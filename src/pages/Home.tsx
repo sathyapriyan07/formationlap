@@ -59,10 +59,10 @@ export default function Home() {
           setUpcomingRace(lastRound || null);
         }
 
-        // Find last completed race & calculate podium details
+        // Find last completed race (latest year's latest round)
         const completedRaces = loadedRaces
           .filter((r) => r.status === "completed")
-          .sort((a, b) => b.round - a.round);
+          .sort((a, b) => b.season - a.season || b.round - a.round);
 
         if (completedRaces.length > 0) {
           const lastCompleted = completedRaces[0];

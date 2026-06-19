@@ -14,6 +14,7 @@ export default function DriverDetail() {
   const [constructors, setConstructors] = useState<Constructor[]>([]);
   const [loading, setLoading] = useState(true);
   const [teamTab, setTeamTab] = useState<"wins" | "podiums" | "poles" | "points">("wins");
+  const [selectedResultYear, setSelectedResultYear] = useState<number>(0);
 
   useEffect(() => {
     async function fetchDriverData() {
@@ -37,6 +38,11 @@ export default function DriverDetail() {
         setResults(loadedResults);
         setRaces(loadedRaces);
         setConstructors(loadedTeams);
+
+        const seasons = [...new Set(loadedRaces.filter((r) => loadedResults.some((res) => res.raceId === r.id)).map((r) => r.season))].sort((a, b) => b - a);
+        if (seasons.length > 0 && selectedResultYear === 0) {
+          setSelectedResultYear(seasons[0]);
+        }
       } catch (err) {
         console.error("Error loading driver details dataset:", err);
       } finally {
@@ -60,6 +66,12 @@ export default function DriverDetail() {
   const podiumsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.podiums - a.podiums);
   const polesRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.poles - a.poles);
   const pointsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.points - a.points);
+
+  // Year-wise result log
+  const raceSeasonMap = new Map(races.map((r) => [r.id, r.season]));
+  const resultYears = [...new Set(results.map((r) => raceSeasonMap.get(r.raceId)).filter(Boolean))].sort((a, b) => b - a) as number[];
+  const yearRaceIds = new Set(races.filter((r) => r.season === selectedResultYear).map((r) => r.id));
+  const filteredResults = results.filter((r) => yearRaceIds.has(r.raceId));
 
   if (loading) {
     return (
@@ -432,12 +444,25 @@ export default function DriverDetail() {
                 <Clock className="w-5 h-5 text-f1" />
                 <span>Season Historical Clasifications</span>
               </h2>
-              <span className="text-[10px] font-mono uppercase bg-f1/10 text-f1 px-2.5 py-0.5 rounded-md font-bold">
-                Telemetry Log
-              </span>
+              <div className="flex items-center gap-3">
+                {resultYears.length > 1 && (
+                  <select
+                    value={selectedResultYear}
+                    onChange={(e) => setSelectedResultYear(Number(e.target.value))}
+                    className="appearance-none bg-black/60 border border-white/10 text-white font-mono text-[10px] font-bold px-2.5 py-1.5 pr-7 rounded-lg focus:outline-none focus:border-f1/50 cursor-pointer"
+                  >
+                    {resultYears.map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
+                  </select>
+                )}
+                <span className="text-[10px] font-mono uppercase bg-f1/10 text-f1 px-2.5 py-0.5 rounded-md font-bold">
+                  Telemetry Log
+                </span>
+              </div>
             </div>
 
-            {results.length > 0 ? (
+            {filteredResults.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-xs border-collapse">
                   <thead>
@@ -452,7 +477,11 @@ export default function DriverDetail() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.03]">
-                    {results.map((res) => {
+                    {[...filteredResults].sort((a, b) => {
+                      const ra = races.find((r) => r.id === a.raceId);
+                      const rb = races.find((r) => r.id === b.raceId);
+                      return (ra?.round || 0) - (rb?.round || 0);
+                    }).map((res) => {
                       const relatedRace = races.find((r) => r.id === res.raceId);
                       const isWinner = res.position === 1;
 

@@ -551,6 +551,72 @@ export const db = {
       if ((c.poles || 0) !== po) { c.poles = po; changed = true; }
       if (changed) await this.saveConstructor(c);
     }
+
+    await this.calculateChampionships();
+  },
+
+  // CHAMPIONSHIPS — auto-calculate constructor and driver championships from year-by-year standings
+  async calculateChampionships(): Promise<void> {
+    const results = await this.getResults();
+    const sprints = await this.getSprintResults();
+    const races = await this.getRaces();
+    const allYearResults = [...results, ...sprints];
+
+    const raceSeason = new Map(races.map((r) => [r.id, r.season]));
+    const seasons: Record<number, Record<string, number>> = {};
+
+    for (const r of allYearResults) {
+      const season = raceSeason.get(r.raceId);
+      if (!season) continue;
+      if (!seasons[season]) seasons[season] = {};
+      seasons[season][r.constructorId] = (seasons[season][r.constructorId] || 0) + r.points;
+    }
+
+    const constructorTitles: Record<string, number> = {};
+    const driverTitles: Record<string, number> = {};
+
+    // Constructor champions per season
+    for (const season of Object.keys(seasons).map(Number)) {
+      const entries = Object.entries(seasons[season]);
+      if (entries.length === 0) continue;
+      entries.sort(([, a], [, b]) => b - a);
+      const winner = entries[0][0];
+      if (winner) constructorTitles[winner] = (constructorTitles[winner] || 0) + 1;
+    }
+
+    // Driver champions per season
+    const driverSeasons: Record<number, Record<string, number>> = {};
+    for (const r of allYearResults) {
+      const season = raceSeason.get(r.raceId);
+      if (!season) continue;
+      if (!driverSeasons[season]) driverSeasons[season] = {};
+      driverSeasons[season][r.driverId] = (driverSeasons[season][r.driverId] || 0) + r.points;
+    }
+    for (const season of Object.keys(driverSeasons).map(Number)) {
+      const entries = Object.entries(driverSeasons[season]);
+      if (entries.length === 0) continue;
+      entries.sort(([, a], [, b]) => b - a);
+      const winner = entries[0][0];
+      if (winner) driverTitles[winner] = (driverTitles[winner] || 0) + 1;
+    }
+
+    const constructors = await this.getConstructors();
+    for (const c of constructors) {
+      const titles = constructorTitles[c.id] || 0;
+      if (c.championships !== titles) {
+        c.championships = titles;
+        await this.saveConstructor(c);
+      }
+    }
+
+    const drivers = await this.getDrivers();
+    for (const d of drivers) {
+      const titles = driverTitles[d.id] || 0;
+      if (d.championships !== titles) {
+        d.championships = titles;
+        await this.saveDriver(d);
+      }
+    }
   },
 
   // STANDINGS — import driver standings from API (updates points + position + wins)
