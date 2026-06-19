@@ -1,15 +1,67 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronRight, ChevronLeft, Calendar, Play, Users } from "lucide-react";
-import { HeroBanner } from "../types";
+import { ChevronRight, ChevronLeft, Clock, Calendar } from "lucide-react";
+import { HeroBanner, Race } from "../types";
+
+interface CountdownValue {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+function calcCountdown(targetDate: string): CountdownValue {
+  const diff = new Date(targetDate).getTime() - Date.now();
+  if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  return { days, hours, minutes, seconds };
+}
+
+function CountdownUnit({ value, label }: { value: number; label: string }) {
+  const [prevValue, setPrevValue] = useState(value);
+  const [animKey, setAnimKey] = useState(0);
+
+  useEffect(() => {
+    if (value !== prevValue) {
+      setPrevValue(value);
+      setAnimKey((k) => k + 1);
+    }
+  }, [value, prevValue]);
+
+  return (
+    <div className="flex flex-col items-center min-w-[52px]">
+      <motion.div
+        key={animKey}
+        initial={{ scaleY: 0.85, opacity: 0.7 }}
+        animate={{ scaleY: 1, opacity: 1 }}
+        transition={{ duration: 0.15 }}
+        className="text-3xl md:text-4xl font-black text-white tabular-nums"
+        style={{ fontFamily: "var(--font-display)", lineHeight: 1 }}
+      >
+        {String(value).padStart(2, "0")}
+      </motion.div>
+      <span
+        className="text-[9px] uppercase tracking-widest mt-1 font-bold"
+        style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
 
 interface HeroSectionProps {
   banners: HeroBanner[];
+  nextRace?: Race | null;
 }
 
-export default function HeroSection({ banners }: HeroSectionProps) {
+export default function HeroSection({ banners, nextRace }: HeroSectionProps) {
   const [index, setIndex] = useState(0);
+  const [countdown, setCountdown] = useState<CountdownValue>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
     if (banners.length <= 1) return;
@@ -19,143 +71,216 @@ export default function HeroSection({ banners }: HeroSectionProps) {
     return () => clearInterval(interval);
   }, [banners]);
 
+  useEffect(() => {
+    if (!nextRace) return;
+    const target = nextRace.date + "T" + nextRace.time;
+    setCountdown(calcCountdown(target));
+    const interval = setInterval(() => {
+      setCountdown(calcCountdown(target));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [nextRace]);
+
   if (!banners || banners.length === 0) {
     return (
-      <div className="w-full h-[60vh] bg-gradient-to-r from-dark-900 to-dark-950 flex flex-col items-center justify-center border-b border-white/5">
+      <div
+        className="w-full flex flex-col items-center justify-center"
+        style={{ minHeight: "60vh", backgroundColor: "#000000", borderBottom: "1px solid #38383F" }}
+      >
         <div className="text-center max-w-lg px-4">
-          <h1 className="font-display font-light text-3xl tracking-wide text-white/50 mb-2">CINEMATIC RACING</h1>
-          <p className="text-gray-500 text-sm">No promotional banners are currently flagged as active in databases.</p>
+          <p className="f1-eyebrow mb-3">Formula 1</p>
+          <h1
+            className="text-4xl md:text-6xl font-black uppercase text-white tracking-tight"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            FOneGrid
+          </h1>
+          <p className="mt-4 text-sm" style={{ color: "#67676D" }}>
+            The complete Formula 1 database. No promotional banners are currently active.
+          </p>
         </div>
       </div>
     );
   }
 
   const current = banners[index];
-
-  const handleNext = () => {
-    setIndex((prev) => (prev + 1) % banners.length);
-  };
-
-  const handlePrev = () => {
-    setIndex((prev) => (prev - 1 + banners.length) % banners.length);
-  };
+  const handleNext = () => setIndex((prev) => (prev + 1) % banners.length);
+  const handlePrev = () => setIndex((prev) => (prev - 1 + banners.length) % banners.length);
 
   return (
-    <div className="relative w-full h-[75vh] md:h-[85vh] overflow-hidden bg-[#050505] flex items-end">
-      {/* Background Image Panel */}
+    <div
+      className="relative w-full overflow-hidden flex items-end"
+      style={{ minHeight: "80vh", backgroundColor: "#000000" }}
+    >
+      {/* Background image */}
       <AnimatePresence mode="wait">
         <motion.div
           key={current.id}
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.9 }}
-          className="absolute inset-0 w-full h-full"
+          transition={{ duration: 0.6 }}
+          className="absolute inset-0"
         >
           <img
             src={current.imageUrl}
             alt={current.title}
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center brightness-[0.35] contrast-[1.1]"
+            className="w-full h-full object-cover object-center"
+            style={{ filter: "brightness(0.3) contrast(1.1)" }}
           />
-          {/* Gradients Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/45 to-transparent z-10" />
-          <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-[#050505] via-[#050505]/65 to-transparent z-10" />
-          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#050505] to-transparent z-10" />
-          {/* Subtle Backlight Blur */}
-          <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[250px] bg-red-600/10 blur-[90px] rounded-[100%] rotate-[-5deg] pointer-events-none z-10"></div>
+          {/* Gradients */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to right, rgba(0,0,0,0.92) 30%, rgba(0,0,0,0.4) 70%, transparent)",
+            }}
+          />
+          <div
+            className="absolute inset-x-0 bottom-0"
+            style={{
+              height: "60%",
+              background: "linear-gradient(to top, rgba(0,0,0,0.95), transparent)",
+            }}
+          />
         </motion.div>
       </AnimatePresence>
 
-      {/* Hero Core Copy Content */}
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-10 pb-16 md:pb-28">
+      {/* Hero content */}
+      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 md:pb-20">
         <div className="max-w-2xl">
-          {/* Tag */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
+          {/* Eyebrow */}
+          <motion.p
+            key={current.id + "-eyebrow"}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="flex items-center space-x-3 mb-4"
+            transition={{ delay: 0.1, duration: 0.2 }}
+            className="f1-eyebrow mb-4"
           >
-            <span className="px-2 py-0.5 bg-f1 text-[10px] font-bold rounded-sm tracking-widest uppercase">
-              Spotlight
-            </span>
-            <span className="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">
-              FORMULA 1 LIVE DATA PLATFORM
-            </span>
-          </motion.div>
+            Formula 1 · Live Data Platform
+          </motion.p>
 
-          {/* Title */}
+          {/* Main headline */}
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            key={current.id + "-title"}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="font-display text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-[0.9] text-white uppercase text-left"
+            transition={{ delay: 0.2, duration: 0.2 }}
+            className="text-4xl sm:text-5xl md:text-7xl font-black uppercase text-white leading-none tracking-tight mb-6"
+            style={{ fontFamily: "var(--font-display)" }}
           >
             {current.title}
           </motion.h1>
 
           {/* Subtitle */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            key={current.id + "-sub"}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="text-gray-300 text-sm sm:text-base font-light tracking-wide leading-relaxed mb-8 max-w-xl text-left"
+            transition={{ delay: 0.25, duration: 0.2 }}
+            className="text-sm leading-relaxed mb-8"
+            style={{ color: "#C4C4C4", maxWidth: "520px" }}
           >
             {current.subtitle}
           </motion.p>
 
-          {/* Button Link CTAs */}
+          {/* CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            key={current.id + "-cta"}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="flex flex-wrap items-center gap-4 text-left"
+            transition={{ delay: 0.3, duration: 0.2 }}
+            className="flex flex-wrap items-center gap-3"
           >
-            <Link
-              to={current.linkUrl}
-              className="px-8 py-3 bg-white text-black text-sm font-bold rounded-md hover:bg-gray-200 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center shadow-lg"
-            >
-              <Play className="w-4 h-4 mr-2 fill-current" />
-              <span>Explore Profile</span>
+            <Link to={current.linkUrl} className="btn-f1 flex items-center gap-2">
+              <span>Explore</span>
+              <ChevronRight className="w-4 h-4" />
             </Link>
-
-            <Link
-              to="/races"
-              className="px-8 py-3 bg-white/10 backdrop-blur-md border border-white/10 text-white text-sm font-bold rounded-md hover:bg-white/20 transition-all flex items-center"
-            >
+            <Link to="/races" className="btn-f1-secondary flex items-center gap-2">
+              <Calendar className="w-4 h-4" />
               <span>Race Calendar</span>
             </Link>
           </motion.div>
         </div>
       </div>
 
-      {/* Manual Sliding Controls */}
+      {/* Countdown widget */}
+      {nextRace && (
+        <div
+          className="absolute right-4 md:right-8 bottom-14 md:bottom-20 z-30 p-4 border"
+          style={{ backgroundColor: "rgba(0,0,0,0.85)", borderColor: "#38383F", borderRadius: 0 }}
+        >
+          <div
+            className="flex items-center gap-1.5 mb-3"
+            style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span className="text-[10px] font-bold uppercase tracking-widest">Next Race</span>
+          </div>
+          <p
+            className="text-[11px] font-bold uppercase tracking-wide text-white mb-3"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {nextRace.name}
+          </p>
+          <div className="flex items-end gap-1">
+            <CountdownUnit value={countdown.days} label="Days" />
+            <span className="text-2xl font-black text-white mb-5 opacity-40">:</span>
+            <CountdownUnit value={countdown.hours} label="Hrs" />
+            <span className="text-2xl font-black text-white mb-5 opacity-40">:</span>
+            <CountdownUnit value={countdown.minutes} label="Min" />
+            <span className="text-2xl font-black text-white mb-5 opacity-40">:</span>
+            <CountdownUnit value={countdown.seconds} label="Sec" />
+          </div>
+        </div>
+      )}
+
+      {/* Slide controls */}
       {banners.length > 1 && (
-        <div className="absolute right-4 sm:right-8 bottom-12 md:bottom-24 z-30 flex items-center space-x-3">
+        <div className="absolute left-4 sm:left-8 bottom-14 md:bottom-20 z-30 flex items-center gap-3">
           <button
             onClick={handlePrev}
-            className="p-2 border border-white/10 rounded-full bg-black/40 hover:bg-f1 text-white hover:border-transparent transition-all hover:scale-105"
-            aria-label="Previous Spotlight"
+            aria-label="Previous"
+            className="p-2 border transition-colors"
+            style={{
+              borderColor: "#38383F",
+              backgroundColor: "rgba(0,0,0,0.6)",
+              borderRadius: 0,
+              color: "#ffffff",
+            }}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <div className="flex space-x-1.5 justify-center">
+          <div className="flex items-center gap-1.5">
             {banners.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setIndex(idx)}
-                className={`h-1 rounded-full transition-all duration-300 ${
-                  idx === index ? "w-6 bg-f1" : "w-1.5 bg-white/30"
-                }`}
-                aria-label={`Go to slide ${idx + 1}`}
+                aria-label={`Slide ${idx + 1}`}
+                className="transition-all duration-200"
+                style={{
+                  height: "2px",
+                  width: idx === index ? "24px" : "8px",
+                  backgroundColor: idx === index ? "#E8002D" : "#38383F",
+                  borderRadius: 0,
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                }}
               />
             ))}
           </div>
           <button
             onClick={handleNext}
-            className="p-2 border border-white/10 rounded-full bg-black/40 hover:bg-f1 text-white hover:border-transparent transition-all hover:scale-105"
-            aria-label="Next Spotlight"
+            aria-label="Next"
+            className="p-2 border transition-colors"
+            style={{
+              borderColor: "#38383F",
+              backgroundColor: "rgba(0,0,0,0.6)",
+              borderRadius: 0,
+              color: "#ffffff",
+            }}
           >
             <ChevronRight className="w-4 h-4" />
           </button>

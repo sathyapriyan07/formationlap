@@ -4,58 +4,104 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 interface ContentRailProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   children: ReactNode;
+  viewAllHref?: string;
 }
 
-export default function ContentRail({ title, subtitle, children }: ContentRailProps) {
+export default function ContentRail({
+  title,
+  subtitle,
+  eyebrow,
+  children,
+  viewAllHref,
+}: ContentRailProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
     if (containerRef.current) {
-      const scrollOffset = direction === "left" ? -400 : 400;
-      containerRef.current.scrollBy({ left: scrollOffset, behavior: "smooth" });
+      containerRef.current.scrollBy({ left: direction === "left" ? -400 : 400, behavior: "smooth" });
     }
   };
 
   return (
     <div className="relative w-full py-8 group/rail">
-      {/* Rail Navigation Titles */}
+      {/* Section header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 flex items-end justify-between">
         <div>
-          <h2 className="font-display font-semibold text-xl md:text-2xl text-white tracking-tight uppercase">
+          {eyebrow && (
+            <p className="f1-eyebrow mb-1.5">{eyebrow}</p>
+          )}
+          <h2
+            className="text-xl md:text-2xl font-bold uppercase text-white tracking-tight"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
             {title}
           </h2>
           {subtitle && (
-            <p className="text-gray-400 text-xs md:text-sm tracking-wide font-light mt-0.5">
+            <p className="mt-1 text-[12px]" style={{ color: "#67676D" }}>
               {subtitle}
             </p>
           )}
         </div>
 
-        {/* Action arrow indicators (slide helper on larger layouts) */}
-        <div className="hidden md:flex items-center space-x-2">
-          <button
-            onClick={() => scroll("left")}
-            className="p-1.5 rounded-full border border-white/10 bg-dark-900 text-gray-400 hover:text-white hover:bg-white/5 hover:border-white/20 transition-all opacity-0 group-hover/rail:opacity-100"
-            aria-label="Scroll Left"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => scroll("right")}
-            className="p-1.5 rounded-full border border-white/10 bg-dark-900 text-gray-400 hover:text-white hover:bg-white/5 hover:border-white/20 transition-all opacity-0 group-hover/rail:opacity-100"
-            aria-label="Scroll Right"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+        <div className="flex items-center gap-3">
+          {/* Scroll arrows (desktop) */}
+          <div className="hidden md:flex items-center gap-2 opacity-0 group-hover/rail:opacity-100 transition-opacity">
+            <button
+              onClick={() => scroll("left")}
+              aria-label="Scroll left"
+              className="p-1.5 border transition-colors"
+              style={{
+                borderColor: "#38383F",
+                color: "#67676D",
+                backgroundColor: "#15151E",
+                borderRadius: 0,
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.borderColor = "#E8002D";
+                (e.currentTarget as HTMLElement).style.color = "#ffffff";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                (e.currentTarget as HTMLElement).style.color = "#67676D";
+              }}
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => scroll("right")}
+              aria-label="Scroll right"
+              className="p-1.5 border transition-colors"
+              style={{
+                borderColor: "#38383F",
+                color: "#67676D",
+                backgroundColor: "#15151E",
+                borderRadius: 0,
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.borderColor = "#E8002D";
+                (e.currentTarget as HTMLElement).style.color = "#ffffff";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                (e.currentTarget as HTMLElement).style.color = "#67676D";
+              }}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Outer wrapper to extend padding beyond limits cleanly */}
-      <div className="w-full relative">
+      {/* Section divider */}
+      <div className="f1-divider mb-5" />
+
+      {/* Scrollable rail */}
+      <div className="w-full">
         <div
           ref={containerRef}
-          className="content-rail-scroll flex space-x-5 overflow-x-auto pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto no-scrollbar"
+          className="content-rail-scroll flex gap-4 overflow-x-auto pb-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto no-scrollbar"
         >
           {children}
         </div>

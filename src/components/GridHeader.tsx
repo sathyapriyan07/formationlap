@@ -9,51 +9,37 @@ interface GridHeaderProps {
 export default function GridHeader({ race, circuit }: GridHeaderProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: -10 }}
+      initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className="mb-8"
+      transition={{ duration: 0.2 }}
+      className="mb-6"
     >
-      <div className="space-y-2">
-        {/* Session Label */}
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-1 bg-f1 rounded-full" />
-          <span className="text-[10px] md:text-xs font-mono font-bold uppercase tracking-[0.15em] text-gray-400">
-            STARTING GRID
-          </span>
-        </div>
-
-        {/* Race Name */}
-        <h2 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white leading-none mb-3">
-          {race.name}
-        </h2>
-
-        {/* Race Info */}
-        <div className="flex flex-wrap items-center gap-2 md:gap-4 text-xs md:text-sm font-mono uppercase tracking-wider text-gray-300">
-          <div className="flex items-center gap-1.5">
-            <span className="text-f1 font-bold">●</span>
+      <p className="f1-eyebrow mb-2">Starting Grid</p>
+      <h2
+        className="text-3xl md:text-5xl font-black uppercase text-white leading-none tracking-tight mb-3"
+        style={{ fontFamily: "var(--font-display)" }}
+      >
+        {race.name}
+      </h2>
+      <div
+        className="flex flex-wrap items-center gap-4 text-[11px] font-bold uppercase tracking-widest"
+        style={{ fontFamily: "var(--font-display)", color: "#67676D" }}
+      >
+        <span>
+          <span style={{ color: "#E8002D" }}>●</span> Round {race.round}
+        </span>
+        <span style={{ color: "#38383F" }}>|</span>
+        <span>
+          <span style={{ color: "#E8002D" }}>●</span> {race.season}
+        </span>
+        {circuit && (
+          <>
+            <span style={{ color: "#38383F" }}>|</span>
             <span>
-              Round {race.round}
+              <span style={{ color: "#E8002D" }}>●</span> {circuit.name}
             </span>
-          </div>
-
-          <div className="w-1 h-1 bg-gray-600 rounded-full" />
-
-          <div className="flex items-center gap-1.5">
-            <span className="text-f1 font-bold">●</span>
-            <span>Season {race.season}</span>
-          </div>
-
-          {circuit && (
-            <>
-              <div className="w-1 h-1 bg-gray-600 rounded-full" />
-              <div className="flex items-center gap-1.5">
-                <span className="text-f1 font-bold">●</span>
-                <span>{circuit.name}</span>
-              </div>
-            </>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </motion.div>
   );

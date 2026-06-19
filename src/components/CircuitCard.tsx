@@ -1,68 +1,123 @@
 import { Link } from "react-router-dom";
 import { Circuit } from "../types";
-import { Compass, Zap, MapPin } from "lucide-react";
+import { MapPin, Zap } from "lucide-react";
 
 interface CircuitCardProps {
-  key?: string | number;
   circuit: Circuit;
+  className?: string;
 }
 
-export default function CircuitCard({ circuit }: CircuitCardProps) {
+export default function CircuitCard({ circuit, className = "" }: CircuitCardProps) {
   return (
     <Link
       to={`/circuits/${circuit.id}`}
-      className="content-rail-item flex-none w-72 md:w-80 group rounded-xl bg-white/5 backdrop-blur-xl overflow-hidden border border-white/10 hover:border-white/25 hover:bg-white/10 hover:scale-[1.01] transition-all duration-300 flex flex-col justify-between"
+      className={`content-rail-item flex-none w-64 md:w-72 group flex flex-col overflow-hidden border transition-colors duration-150 ${className}`}
+      style={{ borderColor: "#38383F", borderRadius: 0, backgroundColor: "#1E1E2A" }}
+      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E8002D")}
+      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#38383F")}
     >
-      {/* Background Track Banner */}
-      <div className="relative h-40 bg-black/40 overflow-hidden">
+      {/* Banner image */}
+      <div className="relative h-36 overflow-hidden" style={{ backgroundColor: "#000" }}>
         <img
-          src={circuit.imageUrl || "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80"}
+          src={circuit.imageUrl}
           alt={circuit.name}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 brightness-[0.8] scale-[1.02]"
+          className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+          style={{ filter: "brightness(0.55)" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 60%)" }}
+        />
 
-        {/* Locality Tag Overlay */}
-        <div className="absolute bottom-3 left-3 flex items-center space-x-1.5 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono tracking-wider font-light text-white/90 border border-white/10">
-          <MapPin className="w-3.5 h-3.5 text-f1 shrink-0" />
-          <span>{circuit.locality}, {circuit.country}</span>
+        {/* Country badge top-right */}
+        <div
+          className="absolute top-3 right-3 text-[9px] font-black uppercase tracking-widest px-2 py-0.5"
+          style={{
+            fontFamily: "var(--font-display)",
+            backgroundColor: "rgba(0,0,0,0.75)",
+            color: "#E8002D",
+            border: "1px solid #E8002D",
+            borderRadius: 0,
+          }}
+        >
+          {circuit.country}
+        </div>
+
+        {/* Location overlay */}
+        <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
+          <MapPin className="w-3 h-3 shrink-0" style={{ color: "#E8002D" }} />
+          <span
+            className="text-[10px] font-medium"
+            style={{ color: "#C4C4C4" }}
+          >
+            {circuit.locality}
+          </span>
         </div>
       </div>
 
-      {/* Primary Details Panel */}
-      <div className="p-5 flex-grow flex flex-col justify-between bg-[#050505]/30">
-        <div>
-          <h3 className="font-display font-bold text-base md:text-lg text-white group-hover:text-f1 transition-colors leading-tight">
-            {circuit.name}
-          </h3>
+      {/* Info panel */}
+      <div className="p-4 flex-grow flex flex-col justify-between">
+        <h3
+          className="text-base font-black uppercase text-white leading-tight tracking-tight"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          {circuit.name}
+        </h3>
 
-          {/* Rapid Metrics Grid */}
-          <div className="mt-4 grid grid-cols-2 gap-3 pb-3 border-b border-white/5">
-            <div className="flex items-center space-x-2">
-              <Compass className="w-4 h-4 text-f1 shrink-0" />
-              <div>
-                <p className="text-[9px] text-gray-500 uppercase tracking-wider leading-none">Length</p>
-                <p className="text-sm font-semibold text-white mt-1 leading-none">{circuit.lengthKm} KM</p>
-              </div>
+        {/* Metrics */}
+        <div
+          className="mt-3 pt-3 grid grid-cols-2 gap-3"
+          style={{ borderTop: "1px solid #38383F" }}
+        >
+          <div className="flex items-center gap-2">
+            <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: "#E8002D" }} />
+            <div>
+              <p className="text-[9px] uppercase tracking-wider" style={{ color: "#67676D" }}>
+                Length
+              </p>
+              <p
+                className="text-[11px] font-black text-white"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                {circuit.lengthKm} km
+              </p>
             </div>
-
-            <div className="flex items-center space-x-2">
-              <Zap className="w-4 h-4 text-f1 shrink-0" />
-              <div>
-                <p className="text-[9px] text-gray-500 uppercase tracking-wider leading-none">Total Corners</p>
-                <p className="text-sm font-semibold text-white mt-1 leading-none">{circuit.turns} Turns</p>
-              </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: "#E8002D" }} />
+            <div>
+              <p className="text-[9px] uppercase tracking-wider" style={{ color: "#67676D" }}>
+                Turns
+              </p>
+              <p
+                className="text-[11px] font-black text-white"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                {circuit.turns}
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Lap Record holder indicator */}
-        <div className="mt-4">
-          <p className="text-[9px] text-gray-500 uppercase tracking-widest leading-none font-mono">Lap Record Holder</p>
-          <div className="flex items-center justify-between mt-1 font-mono">
-            <span className="text-xs font-medium text-gray-300 truncate max-w-[140px]">{circuit.lapRecordHolder}</span>
-            <span className="text-xs font-bold text-f1">{circuit.lapRecordTime}</span>
+        {/* Lap record */}
+        <div className="mt-3">
+          <p
+            className="text-[9px] uppercase tracking-widest font-bold mb-1"
+            style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+          >
+            Lap Record
+          </p>
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] truncate max-w-[120px]" style={{ color: "#C4C4C4" }}>
+              {circuit.lapRecordHolder}
+            </span>
+            <span
+              className="text-[12px] font-black tabular-nums"
+              style={{ color: "#E8002D", fontFamily: "var(--font-mono)" }}
+            >
+              {circuit.lapRecordTime}
+            </span>
           </div>
         </div>
       </div>

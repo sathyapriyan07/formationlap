@@ -1,92 +1,119 @@
 import { Link } from "react-router-dom";
 import { Driver } from "../types";
-import { Trophy, Compass } from "lucide-react";
 
 interface DriverCardProps {
-  key?: string | number;
   driver: Driver;
   teamColor?: string;
   teamName?: string;
+  className?: string;
 }
 
-export default function DriverCard({ driver, teamColor = "#EF1A2D", teamName = "Unknown Team" }: DriverCardProps) {
+export default function DriverCard({
+  driver,
+  teamColor = "#E8002D",
+  teamName = "—",
+  className = "",
+}: DriverCardProps) {
+  const color = teamColor || "#E8002D";
+
   return (
     <Link
       to={`/drivers/${driver.id}`}
-      className="content-rail-item flex-none w-64 md:w-72 group rounded-xl bg-white/5 backdrop-blur-xl overflow-hidden border border-white/10 hover:border-white/25 hover:bg-white/10 hover:scale-[1.01] hover:shadow-2xl transition-all duration-300 relative"
+      className={`content-rail-item flex-none w-60 md:w-64 group block relative overflow-hidden border transition-colors duration-150 ${className}`}
+      style={{ borderColor: "#38383F", borderRadius: 0, backgroundColor: "#1E1E2A" }}
+      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E8002D")}
+      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#38383F")}
     >
-      <div className="relative h-72 w-full overflow-hidden bg-black/40">
-        {/* Driver Portrait Image */}
+      {/* Team color left border (timing strip) */}
+      <div
+        className="absolute top-0 left-0 bottom-0 z-10"
+        style={{ width: "4px", backgroundColor: color }}
+      />
+
+      {/* Driver image */}
+      <div className="relative h-64 w-full overflow-hidden" style={{ backgroundColor: "#000" }}>
         <img
-          src={driver.imageUrl || "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=400&q=80"}
+          src={driver.imageUrl || "https://picsum.photos/256/256?grayscale"}
           alt={`${driver.givenName} ${driver.familyName}`}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 brightness-[0.85]"
+          className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+          style={{ filter: "brightness(0.85)" }}
+        />
+        {/* Gradient overlay */}
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 20%, transparent 60%)" }}
         />
 
-        {/* Ambient Darkened Bottom Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+        {/* Driver number watermark */}
+        <div
+          className="absolute bottom-2 right-3 text-7xl font-black leading-none pointer-events-none"
+          style={{
+            fontFamily: "var(--font-display)",
+            color: color,
+            opacity: 0.18,
+            lineHeight: 1,
+          }}
+        >
+          {driver.permanentNumber}
+        </div>
 
-        {/* Driver Number Badge */}
-        <div className="absolute top-3 right-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded font-mono font-bold text-xs text-white/90 border border-white/10">
+        {/* Number badge */}
+        <div
+          className="absolute top-3 right-3 text-[11px] font-black tabular-nums px-2 py-0.5"
+          style={{
+            fontFamily: "var(--font-display)",
+            backgroundColor: "rgba(0,0,0,0.7)",
+            color: color,
+            borderRadius: 0,
+            border: `1px solid ${color}`,
+          }}
+        >
           #{driver.permanentNumber}
-        </div>
-
-        {/* Driver Code Stamp */}
-        <div className="absolute bottom-1 right-3 font-display font-black text-7xl text-white/5 opacity-10 pointer-events-none tracking-tighter uppercase whitespace-nowrap">
-          {driver.code}
-        </div>
-
-        {/* Nationality Icon tag */}
-        <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono tracking-wider font-light uppercase text-white/75 flex items-center space-x-1 border border-white/10">
-          <Compass className="w-3 h-3 text-f1" />
-          <span>{driver.nationality}</span>
         </div>
       </div>
 
-      {/* Driver metadata panel */}
-      <div className="p-5 relative bg-[#050505]/30">
-        {/* Dynamic colored accent light-bar on hover */}
-        <div
-          className="absolute top-0 left-0 right-0 h-0.5 transition-all duration-300 scale-x-0 group-hover:scale-x-100"
-          style={{ backgroundColor: teamColor || "#EF1A2D" }}
-        />
-
+      {/* Info panel */}
+      <div className="pl-6 pr-4 pt-3 pb-4">
+        {/* Team name */}
         <p
-          className="text-[10px] font-mono tracking-widest uppercase mb-1 font-semibold"
-          style={{ color: teamColor || "#9ca3af" }}
+          className="text-[10px] font-bold uppercase tracking-widest mb-1"
+          style={{ fontFamily: "var(--font-display)", color: "#E8002D" }}
         >
           {teamName}
         </p>
 
-        <h3 className="font-display font-bold text-lg text-white group-hover:text-f1 transition-colors leading-tight">
-          {driver.givenName}{" "}
-          <span className="uppercase text-white font-extrabold">{driver.familyName}</span>
-        </h3>
+        {/* Driver name */}
+        <div style={{ fontFamily: "var(--font-display)" }}>
+          <span className="text-[13px] font-semibold text-white">{driver.givenName} </span>
+          <span className="text-base font-black uppercase text-white">{driver.familyName}</span>
+        </div>
 
-        {/* Statistics grids */}
-        <div className="mt-4 pt-4 border-t border-white/5 grid grid-cols-3 gap-1 text-center font-mono">
-          <div>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider">Points</p>
-            <p className="text-sm font-bold text-white mt-0.5">{driver.points}</p>
-          </div>
-          <div>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider">Podiums</p>
-            <p className="text-sm font-semibold text-white mt-0.5">{driver.podiums}</p>
-          </div>
-          <div>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider">Titles</p>
-            <p className="text-xs font-black text-f1 mt-1 flex items-center justify-center space-x-0.5">
-              {driver.championships > 0 ? (
-                <>
-                  <Trophy className="w-3.5 h-3.5" />
-                  <span>{driver.championships}</span>
-                </>
-              ) : (
-                <span className="text-gray-600 font-bold">-</span>
-              )}
-            </p>
-          </div>
+        {/* Stats row */}
+        <div
+          className="mt-3 pt-3 grid grid-cols-3 gap-1 text-center"
+          style={{ borderTop: "1px solid #38383F" }}
+        >
+          {[
+            { label: "Pts", value: driver.points },
+            { label: "Wins", value: driver.wins },
+            { label: "Poles", value: driver.poles },
+          ].map(({ label, value }) => (
+            <div key={label}>
+              <p
+                className="text-[9px] uppercase tracking-wider"
+                style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+              >
+                {label}
+              </p>
+              <p
+                className="text-sm font-black tabular-nums text-white mt-0.5"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                {value}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </Link>

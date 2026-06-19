@@ -1,78 +1,157 @@
 import { Link } from "react-router-dom";
 import { Race, Circuit } from "../types";
-import { Calendar, MapPin, Flag, ChevronRight, CheckCircle2 } from "lucide-react";
+import { MapPin, ChevronRight } from "lucide-react";
 
 interface RaceCardProps {
-  key?: string | number;
   race: Race;
   circuit?: Circuit | null;
+  className?: string;
 }
 
-export default function RaceCard({ race, circuit }: RaceCardProps) {
+function StatusBadge({ status, isNext }: { status: Race["status"]; isNext?: boolean }) {
+  if (isNext) {
+    return (
+      <span
+        className="f1-live-pulse inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-1"
+        style={{
+          fontFamily: "var(--font-display)",
+          backgroundColor: "#E8002D",
+          color: "#ffffff",
+          borderRadius: 0,
+        }}
+      >
+        <span
+          className="w-1.5 h-1.5 rounded-full"
+          style={{ backgroundColor: "#ffffff" }}
+        />
+        Next Race
+      </span>
+    );
+  }
+  if (status === "completed") {
+    return (
+      <span
+        className="text-[9px] font-bold uppercase tracking-widest px-2.5 py-1"
+        style={{
+          fontFamily: "var(--font-display)",
+          backgroundColor: "#38383F",
+          color: "#67676D",
+          borderRadius: 0,
+        }}
+      >
+        Completed
+      </span>
+    );
+  }
+  return (
+    <span
+      className="text-[9px] font-bold uppercase tracking-widest px-2.5 py-1"
+      style={{
+        fontFamily: "var(--font-display)",
+        backgroundColor: "#1E1E2A",
+        color: "#C4C4C4",
+        border: "1px solid #38383F",
+        borderRadius: 0,
+      }}
+    >
+      Upcoming
+    </span>
+  );
+}
+
+export default function RaceCard({ race, circuit, className = "" }: RaceCardProps) {
   const isCompleted = race.status === "completed";
   const formattedDate = new Date(race.date).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
-    year: "numeric"
+    year: "numeric",
   });
 
   return (
     <Link
       to={`/races/${race.id}`}
-      className="content-rail-item flex-none w-[280px] md:w-80 group rounded-xl bg-white/5 backdrop-blur-xl overflow-hidden border border-white/10 hover:border-white/25 hover:bg-white/10 hover:scale-[1.01] transition-all duration-300 flex flex-col justify-between"
+      className={`content-rail-item flex-none w-72 group flex flex-col overflow-hidden border transition-colors duration-150 ${className}`}
+      style={{ borderColor: "#38383F", borderRadius: 0, backgroundColor: "#1E1E2A" }}
+      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E8002D")}
+      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#38383F")}
     >
-      {/* Visual Header Image */}
-      <div className="relative h-36 bg-black/40 overflow-hidden">
+      {/* Header image */}
+      <div className="relative h-32 overflow-hidden" style={{ backgroundColor: "#000" }}>
         <img
-          src={circuit?.imageUrl || "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80"}
+          src={circuit?.imageUrl || "https://picsum.photos/288/128?grayscale"}
           alt={race.name}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-[0.8]"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          style={{ filter: isCompleted ? "brightness(0.45) grayscale(0.3)" : "brightness(0.55)" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 15%, transparent 60%)" }}
+        />
 
-        {/* Status badges */}
-        <div className="absolute top-3 left-3 flex items-center space-x-2">
-          <span className="bg-black/85 backdrop-blur-md text-[10px] font-mono tracking-widest text-f1 px-2.5 py-1 rounded-md font-bold uppercase border border-white/10">
-            Round {race.round}
+        {/* Badges */}
+        <div className="absolute top-3 left-3 flex items-center gap-2">
+          <span
+            className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5"
+            style={{
+              fontFamily: "var(--font-display)",
+              backgroundColor: "#E8002D",
+              color: "#ffffff",
+              borderRadius: 0,
+            }}
+          >
+            R{race.round}
           </span>
-          {isCompleted ? (
-            <span className="bg-zinc-800/80 backdrop-blur-md text-[9px] font-mono tracking-wider text-green-400 px-2 py-1 rounded-md font-semibold uppercase flex items-center space-x-1 border border-white/10">
-              <CheckCircle2 className="w-3 h-3 text-green-400" />
-              <span>Finished</span>
-            </span>
-          ) : (
-            <span className="bg-f1/90 backdrop-blur-md text-[9px] font-mono tracking-wider text-white px-2 py-1 rounded-md font-bold uppercase animate-pulse border border-f1/30">
-              Upcoming
-            </span>
-          )}
+          <StatusBadge status={race.status} />
         </div>
       </div>
 
-      {/* Main Core Info */}
-      <div className="p-5 flex-grow flex flex-col justify-between bg-[#050505]/30">
-        <div>
-          <div className="flex items-center space-x-1 text-[10px] font-mono text-gray-400 uppercase tracking-widest mb-1.5">
-            <Calendar className="w-3.5 h-3.5 text-f1" />
-            <span>{formattedDate}</span>
-          </div>
+      {/* Content – lower-third broadcast style */}
+      <div className="flex flex-col flex-grow p-4">
+        {/* Date */}
+        <p
+          className="text-[10px] font-bold uppercase tracking-widest mb-1.5"
+          style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
+        >
+          {formattedDate}
+        </p>
 
-          <h3 className="font-display font-semibold text-base md:text-lg text-white group-hover:text-f1 transition-colors leading-tight">
-            {race.name}
-          </h3>
+        {/* Race name */}
+        <h3
+          className="text-base font-black uppercase text-white leading-tight mb-2"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          {race.name}
+        </h3>
 
-          <div className="flex items-center space-x-1 text-xs text-gray-500 mt-2 font-light">
-            <MapPin className="w-3 h-3 text-gray-500 shrink-0" />
-            <span className="truncate">
-              {circuit ? `${circuit.locality}, ${circuit.country}` : "Location pending"}
+        {/* Location */}
+        {circuit && (
+          <div className="flex items-center gap-1.5 mb-auto">
+            <MapPin className="w-3 h-3 shrink-0" style={{ color: "#67676D" }} />
+            <span className="text-[11px]" style={{ color: "#67676D" }}>
+              {circuit.locality}, {circuit.country}
             </span>
           </div>
-        </div>
+        )}
 
-        {/* View Details Clicker Link */}
-        <div className="mt-5 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono font-medium text-gray-400 group-hover:text-white transition-colors">
-          <span>Explore GP Stats</span>
-          <ChevronRight className="w-4 h-4 text-f1 group-hover:translate-x-1 transition-transform" />
+        {/* Season divider + footer */}
+        <div
+          className="mt-4 pt-3 flex items-center justify-between"
+          style={{ borderTop: "1px solid #38383F" }}
+        >
+          <span
+            className="text-[10px] font-bold uppercase tracking-widest"
+            style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+          >
+            {race.season} Season
+          </span>
+          <span
+            className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider transition-colors group-hover:text-f1"
+            style={{ color: "#67676D" }}
+          >
+            View GP
+            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </span>
         </div>
       </div>
     </Link>

@@ -1,81 +1,91 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "motion/react";
-import { Menu, X, Search, Settings, ShieldAlert, Flag, Sun, Moon, LogIn, LogOut, User } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
+import { AnimatePresence, motion } from "motion/react";
+import { Menu, X, Search, Settings, LogIn, LogOut, User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
+const NAV_LINKS = [
+  { name: "Home", path: "/" },
+  { name: "Races", path: "/races" },
+  { name: "Drivers", path: "/drivers" },
+  { name: "Teams", path: "/teams" },
+  { name: "Circuits", path: "/circuits" },
+  { name: "Standings", path: "/standings" },
+];
+
 export default function Navbar() {
-  const { theme, toggleTheme } = useTheme();
   const { user, isAdmin, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close mobile menu on path changes
   useEffect(() => {
     setIsOpen(false);
   }, [location.pathname]);
 
-  const navLinks = [
-    { name: "Home", path: "/" },
-    { name: "Races", path: "/races" },
-    { name: "Drivers", path: "/drivers" },
-    { name: "Teams", path: "/teams" },
-    { name: "Circuits", path: "/circuits" }
-  ];
+  const isActive = (path: string) =>
+    path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
   return (
     <nav
       id="main-app-navbar"
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-dark-950/80 backdrop-blur-md border-b border-white/5 py-3"
-          : "bg-gradient-to-b from-dark-950/90 to-transparent py-5"
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 transition-all duration-200"
+      style={{
+        backgroundColor: "#15151E",
+        borderBottom: isScrolled ? "1px solid #38383F" : "1px solid transparent",
+      }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
-          {/* Logo Brand */}
-          <div className="flex items-center">
-            <Link to="/" className="flex items-center group">
-              <span className="text-2xl font-black tracking-tighter text-f1 italic group-hover:text-red-500 transition-colors">
-                F<span className="text-white ml-1 not-italic font-light opacity-80">OneGrid</span>
-              </span>
-            </Link>
-          </div>
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-0.5 shrink-0" aria-label="FOneGrid Home">
+            <span
+              className="text-xl font-black uppercase tracking-tight"
+              style={{ fontFamily: "var(--font-display)", color: "#E8002D" }}
+            >
+              F
+            </span>
+            <span
+              className="text-xl font-black uppercase tracking-tight text-white"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              OneGrid
+            </span>
+          </Link>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => {
-              const isActive =
-                link.path === "/"
-                  ? location.pathname === "/"
-                  : location.pathname.startsWith(link.path);
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center gap-7">
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.path);
               return (
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`text-xs font-semibold tracking-widest transition-colors duration-200 relative py-1 ${
-                    isActive
-                      ? "text-white font-bold"
-                      : "text-white/60 hover:text-white"
-                  }`}
+                  className="relative py-4 text-[13px] font-bold tracking-widest uppercase transition-colors duration-150"
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    color: active ? "#ffffff" : "#67676D",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!active) (e.currentTarget as HTMLElement).style.color = "#ffffff";
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!active) (e.currentTarget as HTMLElement).style.color = "#67676D";
+                  }}
                 >
                   {link.name.toUpperCase()}
-                  {isActive && (
+                  {active && (
                     <motion.div
-                      layoutId="nav-active-bar"
-                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-f1 rounded-full"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      layoutId="nav-indicator"
+                      className="absolute bottom-0 left-0 right-0"
+                      style={{ height: "3px", backgroundColor: "#E8002D", borderRadius: 0 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 35 }}
                     />
                   )}
                 </Link>
@@ -83,53 +93,56 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Utility Tools & Admin CTA */}
-          <div className="hidden md:flex items-center space-x-5">
+          {/* Right Actions */}
+          <div className="hidden md:flex items-center gap-4">
             <Link
               to="/search"
-              aria-label="Search FOneGrid"
-              className="p-1.5 text-gray-400 hover:text-white rounded-full hover:bg-white/5 transition-all"
+              aria-label="Search"
+              className="p-2 transition-colors"
+              style={{ color: "#67676D" }}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#fff")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#67676D")}
             >
-              <Search className="w-5 h-5" />
+              <Search className="w-4 h-4" />
             </Link>
-
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle Theme Style"
-              title={theme === "dark-cinema" ? "Technical White Mode" : "Dark Cinema Mode"}
-              className="p-1.5 text-gray-400 hover:text-white rounded-full hover:bg-white/5 transition-all flex items-center justify-center cursor-pointer"
-            >
-              {theme === "dark-cinema" ? (
-                <Sun className="w-5 h-5 text-amber-400" />
-              ) : (
-                <Moon className="w-5 h-5 text-slate-700" />
-              )}
-            </button>
 
             {user ? (
               <>
-                <span className="text-[10px] text-gray-500 font-mono">{user.email}</span>
                 {isAdmin && (
                   <Link
                     to="/admin"
-                    className="flex items-center space-x-1.5 bg-white/5 hover:bg-f1 text-white text-xs font-semibold px-4 py-2 rounded-full border border-white/10 hover:border-transparent transition-all"
+                    className="flex items-center gap-1.5 text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 border transition-colors"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      borderColor: "#38383F",
+                      borderRadius: 0,
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "#E8002D";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                    }}
                   >
-                    <Settings className="w-3.5 h-3.5" />
-                    <span>Admin Hub</span>
+                    <Settings className="w-3 h-3" />
+                    <span>Admin</span>
                   </Link>
                 )}
                 <button
                   onClick={logout}
-                  className="flex items-center space-x-1.5 text-gray-400 hover:text-white text-xs font-semibold px-3 py-2 rounded-full hover:bg-white/5 transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 transition-colors"
+                  style={{ fontFamily: "var(--font-display)", color: "#67676D" }}
+                  onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#fff")}
+                  onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#67676D")}
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Logout</span>
+                  <span>Sign Out</span>
                 </button>
               </>
             ) : (
               <Link
                 to="/login"
-                className="flex items-center space-x-1.5 bg-f1 hover:bg-f1-hover text-white text-xs font-semibold px-4 py-2 rounded-full transition-all"
+                className="btn-f1 flex items-center gap-1.5 text-[11px] px-4 py-2"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In</span>
@@ -137,81 +150,71 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile Hamburguer Trigger */}
-          <div className="md:hidden flex items-center space-x-4">
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle Theme Style"
-              className="p-1 text-gray-400 hover:text-white cursor-pointer"
-            >
-              {theme === "dark-cinema" ? (
-                <Sun className="w-5 h-5 text-amber-500" />
-              ) : (
-                <Moon className="w-5 h-5 text-slate-700" />
-              )}
-            </button>
-
-            <Link
-              to="/search"
-              aria-label="Search"
-              className="p-1 text-gray-400 hover:text-white"
-            >
+          {/* Mobile Hamburger */}
+          <div className="md:hidden flex items-center gap-3">
+            <Link to="/search" aria-label="Search" style={{ color: "#67676D" }}>
               <Search className="w-5 h-5" />
             </Link>
-            
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="text-gray-400 hover:text-white focus:outline-none focus:ring-1 focus:ring-white/10 p-1"
-              aria-label="Toggle navigation menu"
+              aria-label="Toggle menu"
+              style={{ color: "#67676D" }}
             >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer Slide-out menu */}
+      {/* Mobile Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden bg-dark-900 border-b border-white/10"
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="md:hidden overflow-hidden border-t"
+            style={{ backgroundColor: "#15151E", borderTopColor: "#38383F" }}
           >
-            <div className="px-4 pt-2 pb-6 space-y-3">
-              {navLinks.map((link) => {
-                const isActive =
-                  link.path === "/"
-                    ? location.pathname === "/"
-                    : location.pathname.startsWith(link.path);
+            <div className="px-4 py-4 space-y-1">
+              {NAV_LINKS.map((link) => {
+                const active = isActive(link.path);
                 return (
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`block px-3 py-2.5 rounded-lg text-xs font-bold tracking-widest transition-colors ${
-                      isActive
-                        ? "bg-f1/10 text-white font-bold"
-                        : "text-white/60 hover:bg-white/5 hover:text-white"
-                    }`}
+                    className="flex items-center px-4 py-3 text-[13px] font-bold uppercase tracking-widest transition-colors"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: active ? "#ffffff" : "#67676D",
+                      borderLeft: active ? "3px solid #E8002D" : "3px solid transparent",
+                    }}
                   >
                     {link.name.toUpperCase()}
                   </Link>
                 );
               })}
 
-              <div className="pt-4 border-t border-white/5 flex flex-col space-y-3">
+              <div className="pt-4 mt-4 border-t space-y-2" style={{ borderTopColor: "#38383F" }}>
                 {user ? (
                   <>
-                    <div className="flex items-center justify-center space-x-2 text-gray-400 text-xs font-mono py-2">
+                    <div
+                      className="flex items-center gap-2 px-4 py-2 text-xs"
+                      style={{ color: "#67676D", fontFamily: "var(--font-mono)" }}
+                    >
                       <User className="w-3.5 h-3.5" />
                       <span>{user.email}</span>
                     </div>
                     {isAdmin && (
                       <Link
                         to="/admin"
-                        className="flex items-center justify-center space-x-2 bg-f1 text-white text-sm font-semibold py-3 rounded-lg"
+                        className="flex items-center justify-center gap-2 w-full py-3 text-[13px] font-bold uppercase tracking-widest text-white"
+                        style={{
+                          fontFamily: "var(--font-display)",
+                          backgroundColor: "#E8002D",
+                          borderRadius: 0,
+                        }}
                       >
                         <Settings className="w-4 h-4" />
                         <span>Admin Hub</span>
@@ -219,38 +222,33 @@ export default function Navbar() {
                     )}
                     <button
                       onClick={logout}
-                      className="flex items-center justify-center space-x-2 bg-white/5 border border-white/10 text-white text-sm font-semibold py-3 rounded-lg cursor-pointer"
+                      className="flex items-center justify-center gap-2 w-full py-3 text-[13px] font-bold uppercase tracking-widest border"
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        color: "#ffffff",
+                        borderColor: "#38383F",
+                        backgroundColor: "transparent",
+                        borderRadius: 0,
+                      }}
                     >
                       <LogOut className="w-4 h-4" />
-                      <span>Logout</span>
+                      <span>Sign Out</span>
                     </button>
                   </>
                 ) : (
                   <Link
                     to="/login"
-                    className="flex items-center justify-center space-x-2 bg-f1 text-white text-sm font-semibold py-3 rounded-lg"
+                    className="flex items-center justify-center gap-2 w-full py-3 text-[13px] font-bold uppercase tracking-widest text-white"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      backgroundColor: "#E8002D",
+                      borderRadius: 0,
+                    }}
                   >
                     <LogIn className="w-4 h-4" />
                     <span>Sign In</span>
                   </Link>
                 )}
-
-                <button
-                  onClick={toggleTheme}
-                  className="flex items-center justify-center space-x-2 bg-white/5 border border-white/10 text-white text-sm font-semibold py-3 rounded-lg cursor-pointer"
-                >
-                  {theme === "dark-cinema" ? (
-                    <>
-                      <Sun className="w-4 h-4 text-amber-500" />
-                      <span>Technical White Mode</span>
-                    </>
-                  ) : (
-                    <>
-                      <Moon className="w-4 h-4 text-slate-700" />
-                      <span>Dark Cinema Mode</span>
-                    </>
-                  )}
-                </button>
               </div>
             </div>
           </motion.div>
