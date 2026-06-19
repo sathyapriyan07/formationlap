@@ -120,6 +120,7 @@ export default function AdminCRUD() {
         dateOfBirth: "1995-01-01",
         biography: "",
         imageUrl: "",
+        numberLogoUrl: "",
         featured: false,
         wins: 0,
         podiums: 0,
@@ -134,7 +135,7 @@ export default function AdminCRUD() {
         nationality: "",
         biography: "",
         imageUrl: "",
-        colorCode: "#EF1A2D",
+        colorCode: "#E8002D",
         featured: false,
         wins: 0,
         championships: 0,
@@ -424,6 +425,15 @@ export default function AdminCRUD() {
                       id={formDriver.id || "new"}
                       label="Driver Image"
                       onUrlChange={(url) => setFormDriver({ ...formDriver, imageUrl: url })}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formDriver.numberLogoUrl || ""}
+                      entity="driver-number-logos"
+                      id={formDriver.id || "new"}
+                      label="Driver Number Logo"
+                      onUrlChange={(url) => setFormDriver({ ...formDriver, numberLogoUrl: url })}
                     />
                   </div>
                 </>

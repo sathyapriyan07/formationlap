@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner } from "../types";
+import { getDriverConstructorId } from "../lib/teamLinks";
 import HeroSection from "../components/HeroSection";
 import ContentRail from "../components/ContentRail";
 import DriverCard from "../components/DriverCard";
@@ -16,6 +17,7 @@ export default function Home() {
   const [constructors, setConstructors] = useState<Constructor[]>([]);
   const [circuits, setCircuits] = useState<Circuit[]>([]);
   const [races, setRaces] = useState<Race[]>([]);
+  const [allResults, setAllResults] = useState<RaceResult[]>([]);
   const [recentResults, setRecentResults] = useState<{ race: Race; podium: { driver: Driver; result: RaceResult; constructor: Constructor }[] } | null>(null);
   const [upcomingRace, setUpcomingRace] = useState<Race | null>(null);
   const [upcomingCircuit, setUpcomingCircuit] = useState<Circuit | null>(null);
@@ -39,6 +41,7 @@ export default function Home() {
         setConstructors(loadedTeams);
         setCircuits(loadedCircuits);
         setRaces(loadedRaces);
+        setAllResults(loadedAllResults);
 
         // Find closest upcoming race
         const now = new Date();
@@ -295,15 +298,8 @@ export default function Home() {
           subtitle="Cinematic athlete profiles running F1's premiere cockpit grid array"
         >
           {drivers.filter(d => d.featured).map((driver) => {
-            // Find constructor
-            const mappingTeamId = driver.id === "hamilton" || driver.id === "leclerc" ? "ferrari"
-              : driver.id === "verstappen" ? "red_bull"
-              : driver.id === "norris" || driver.id === "piastri" ? "mclaren"
-              : driver.id === "russell" ? "mercedes"
-              : driver.id === "sainz" ? "williams"
-              : "aston_martin";
-
-            const relatedTeam = constructors.find((c) => c.id === mappingTeamId);
+            const relatedTeamId = getDriverConstructorId(driver.id, allResults, races);
+            const relatedTeam = constructors.find((c) => c.id === relatedTeamId);
 
             return (
               <DriverCard
@@ -347,13 +343,8 @@ export default function Home() {
 
               <div className="space-y-3 font-mono">
                 {drivers.slice(0, 5).map((d, index) => {
-                  const tagTeamMapping = d.id === "hamilton" || d.id === "leclerc" ? "ferrari"
-                    : d.id === "verstappen" ? "red_bull"
-                    : d.id === "norris" || d.id === "piastri" ? "mclaren"
-                    : d.id === "russell" ? "mercedes"
-                    : d.id === "sainz" ? "williams"
-                    : "aston_martin";
-                  const mappedTeam = constructors.find((co) => co.id === tagTeamMapping);
+                  const mappedTeamId = getDriverConstructorId(d.id, allResults, races);
+                  const mappedTeam = constructors.find((co) => co.id === mappedTeamId);
 
                   return (
                     <RouterLink

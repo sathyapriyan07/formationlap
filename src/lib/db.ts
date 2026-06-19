@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult } from "../types";
+import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, QualifyingResult } from "../types";
 
 const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
@@ -31,6 +31,7 @@ const STORAGE_KEYS = {
   RACES: "f1_db_races_v1",
   RESULTS: "f1_db_results_v1",
   SPRINT_RESULTS: "f1_db_sprint_results_v1",
+  QUALIFYING: "f1_db_qualifying_v1",
   HERO_BANNERS: "f1_db_hero_banners_v1"
 };
 
@@ -71,6 +72,7 @@ export const db = {
     localStorage.removeItem(STORAGE_KEYS.RACES);
     localStorage.removeItem(STORAGE_KEYS.RESULTS);
     localStorage.removeItem(STORAGE_KEYS.SPRINT_RESULTS);
+    localStorage.removeItem(STORAGE_KEYS.QUALIFYING);
     localStorage.removeItem(STORAGE_KEYS.HERO_BANNERS);
   },
 
@@ -437,7 +439,57 @@ export const db = {
     saveLocal(STORAGE_KEYS.SPRINT_RESULTS, list);
   },
 
-  // STANDINGS — recalculate driver and constructor points, podiums, poles from race + sprint results
+  // QUALIFYING
+  async getQualifyingResults(): Promise<QualifyingResult[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("qualifying").select("*");
+        if (!error && data) return data as QualifyingResult[];
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    return getLocal<QualifyingResult>(STORAGE_KEYS.QUALIFYING, [] as QualifyingResult[]);
+  },
+
+  async getRaceQualifying(raceId: string): Promise<QualifyingResult[]> {
+    const list = await this.getQualifyingResults();
+    return list.filter((q) => q.raceId === raceId);
+  },
+
+  async saveQualifyingResult(result: QualifyingResult): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("qualifying").upsert(result);
+        if (!error) return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<QualifyingResult>(STORAGE_KEYS.QUALIFYING, [] as QualifyingResult[]);
+    const index = list.findIndex((r) => r.id === result.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...result };
+    } else {
+      list.push(result);
+    }
+    saveLocal(STORAGE_KEYS.QUALIFYING, list);
+  },
+
+  async deleteQualifyingResult(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        await supabase.from("qualifying").delete().eq("id", id);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<QualifyingResult>(STORAGE_KEYS.QUALIFYING, [] as QualifyingResult[]);
+    list = list.filter((r) => r.id !== id);
+    saveLocal(STORAGE_KEYS.QUALIFYING, list);
+  },
+
+  // STANDINGS — recalculate driver and constructor points, podiums, poles from race + sprint + qualifying results
   async calculateStandings(): Promise<void> {
     const results = await this.getResults();
     const sprints = await this.getSprintResults();
@@ -457,7 +509,7 @@ export const db = {
     for (const r of results) {
       if (r.position === 1) driverWins[r.driverId] = (driverWins[r.driverId] || 0) + 1;
       if (r.position >= 1 && r.position <= 3) driverPodiums[r.driverId] = (driverPodiums[r.driverId] || 0) + 1;
-      if (r.grid === 1) driverPoles[r.driverId] = (driverPoles[r.driverId] || 0) + 1;
+      if (Number(r.grid) === 1) driverPoles[r.driverId] = (driverPoles[r.driverId] || 0) + 1;
     }
 
     const drivers = await this.getDrivers();
@@ -485,7 +537,7 @@ export const db = {
 
     for (const r of results) {
       if (r.position === 1) constructorWins[r.constructorId] = (constructorWins[r.constructorId] || 0) + 1;
-      if (r.grid === 1) constructorPoles[r.constructorId] = (constructorPoles[r.constructorId] || 0) + 1;
+      if (Number(r.grid) === 1) constructorPoles[r.constructorId] = (constructorPoles[r.constructorId] || 0) + 1;
     }
 
     const constructors = await this.getConstructors();

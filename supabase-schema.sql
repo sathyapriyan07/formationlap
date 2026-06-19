@@ -15,16 +15,19 @@ create table if not exists user_roles (
 alter table user_roles enable row level security;
 
 -- Everyone can read their own role
+drop policy if exists "Users can read own role" on user_roles;
 create policy "Users can read own role"
   on user_roles for select
   using (auth.uid() = id);
 
 -- Allow inserting own role during signup (anon)
+drop policy if exists "Users can insert own role during signup" on user_roles;
 create policy "Users can insert own role during signup"
   on user_roles for insert
   with check (auth.uid() = id);
 
 -- Only existing admins can update roles
+drop policy if exists "Only admins can update roles" on user_roles;
 create policy "Only admins can update roles"
   on user_roles for update
   using (exists (select 1 from user_roles where id = auth.uid() and role = 'admin'));
@@ -73,6 +76,7 @@ create table if not exists drivers (
   biography text not null default '',
   "imageUrl" text not null default '',
   "bannerUrl" text default '',
+  "numberLogoUrl" text default '',
   featured boolean not null default false,
   wins integer not null default 0,
   podiums integer not null default 0,
@@ -82,20 +86,26 @@ create table if not exists drivers (
   position integer
 );
 
+alter table drivers add column if not exists "numberLogoUrl" text default '';
+
 alter table drivers enable row level security;
 
+drop policy if exists "Public read drivers" on drivers;
 create policy "Public read drivers"
   on drivers for select
   using (true);
 
+drop policy if exists "Admin insert drivers" on drivers;
 create policy "Admin insert drivers"
   on drivers for insert
   with check (public.is_admin());
 
+drop policy if exists "Admin update drivers" on drivers;
 create policy "Admin update drivers"
   on drivers for update
   using (public.is_admin());
 
+drop policy if exists "Admin delete drivers" on drivers;
 create policy "Admin delete drivers"
   on drivers for delete
   using (public.is_admin());
@@ -119,18 +129,22 @@ create table if not exists constructors (
 
 alter table constructors enable row level security;
 
+drop policy if exists "Public read constructors" on constructors;
 create policy "Public read constructors"
   on constructors for select
   using (true);
 
+drop policy if exists "Admin insert constructors" on constructors;
 create policy "Admin insert constructors"
   on constructors for insert
   with check (public.is_admin());
 
+drop policy if exists "Admin update constructors" on constructors;
 create policy "Admin update constructors"
   on constructors for update
   using (public.is_admin());
 
+drop policy if exists "Admin delete constructors" on constructors;
 create policy "Admin delete constructors"
   on constructors for delete
   using (public.is_admin());
@@ -154,18 +168,22 @@ create table if not exists circuits (
 
 alter table circuits enable row level security;
 
+drop policy if exists "Public read circuits" on circuits;
 create policy "Public read circuits"
   on circuits for select
   using (true);
 
+drop policy if exists "Admin insert circuits" on circuits;
 create policy "Admin insert circuits"
   on circuits for insert
   with check (public.is_admin());
 
+drop policy if exists "Admin update circuits" on circuits;
 create policy "Admin update circuits"
   on circuits for update
   using (public.is_admin());
 
+drop policy if exists "Admin delete circuits" on circuits;
 create policy "Admin delete circuits"
   on circuits for delete
   using (public.is_admin());
@@ -186,18 +204,22 @@ create table if not exists races (
 
 alter table races enable row level security;
 
+drop policy if exists "Public read races" on races;
 create policy "Public read races"
   on races for select
   using (true);
 
+drop policy if exists "Admin insert races" on races;
 create policy "Admin insert races"
   on races for insert
   with check (public.is_admin());
 
+drop policy if exists "Admin update races" on races;
 create policy "Admin update races"
   on races for update
   using (public.is_admin());
 
+drop policy if exists "Admin delete races" on races;
 create policy "Admin delete races"
   on races for delete
   using (public.is_admin());
@@ -221,18 +243,22 @@ create table if not exists results (
 
 alter table results enable row level security;
 
+drop policy if exists "Public read results" on results;
 create policy "Public read results"
   on results for select
   using (true);
 
+drop policy if exists "Admin insert results" on results;
 create policy "Admin insert results"
   on results for insert
   with check (public.is_admin());
 
+drop policy if exists "Admin update results" on results;
 create policy "Admin update results"
   on results for update
   using (public.is_admin());
 
+drop policy if exists "Admin delete results" on results;
 create policy "Admin delete results"
   on results for delete
   using (public.is_admin());
@@ -253,20 +279,58 @@ create table if not exists sprint_results (
 
 alter table sprint_results enable row level security;
 
+drop policy if exists "Public read sprint_results" on sprint_results;
 create policy "Public read sprint_results"
   on sprint_results for select
   using (true);
 
+drop policy if exists "Admin insert sprint_results" on sprint_results;
 create policy "Admin insert sprint_results"
   on sprint_results for insert
   with check (public.is_admin());
 
+drop policy if exists "Admin update sprint_results" on sprint_results;
 create policy "Admin update sprint_results"
   on sprint_results for update
   using (public.is_admin());
 
+drop policy if exists "Admin delete sprint_results" on sprint_results;
 create policy "Admin delete sprint_results"
   on sprint_results for delete
+  using (public.is_admin());
+
+-- QUALIFYING RESULTS
+create table if not exists qualifying (
+  id text primary key,
+  "raceId" text not null references races(id),
+  "driverId" text not null references drivers(id),
+  "constructorId" text not null references constructors(id),
+  position integer not null default 0,
+  q1 text default '',
+  q2 text default '',
+  q3 text default ''
+);
+
+alter table qualifying enable row level security;
+
+drop policy if exists "Public read qualifying" on qualifying;
+create policy "Public read qualifying"
+  on qualifying for select
+  using (true);
+
+drop policy if exists "Admin insert qualifying" on qualifying;
+create policy "Admin insert qualifying"
+  on qualifying for insert
+  with check (public.is_admin());
+
+drop policy if exists "Admin update qualifying" on qualifying;
+create policy "Admin update qualifying"
+  on qualifying for update
+  using (public.is_admin());
+
+drop policy if exists "Admin delete qualifying" on qualifying;
+create policy "Admin delete qualifying"
+  on qualifying for delete
   using (public.is_admin());
 
 -- HERO BANNERS
@@ -281,18 +345,22 @@ create table if not exists hero_banners (
 
 alter table hero_banners enable row level security;
 
+drop policy if exists "Public read hero_banners" on hero_banners;
 create policy "Public read hero_banners"
   on hero_banners for select
   using (true);
 
+drop policy if exists "Admin insert hero_banners" on hero_banners;
 create policy "Admin insert hero_banners"
   on hero_banners for insert
   with check (public.is_admin());
 
+drop policy if exists "Admin update hero_banners" on hero_banners;
 create policy "Admin update hero_banners"
   on hero_banners for update
   using (public.is_admin());
 
+drop policy if exists "Admin delete hero_banners" on hero_banners;
 create policy "Admin delete hero_banners"
   on hero_banners for delete
   using (public.is_admin());
@@ -335,11 +403,13 @@ values ('images', 'images', true)
 on conflict (id) do nothing;
 
 -- Allow public read access to images
+drop policy if exists "Public read images" on storage.objects;
 create policy "Public read images"
   on storage.objects for select
   using (bucket_id = 'images');
 
 -- Allow authenticated admins to upload/update/delete images
+drop policy if exists "Admin insert images" on storage.objects;
 create policy "Admin insert images"
   on storage.objects for insert
   with check (
@@ -347,6 +417,7 @@ create policy "Admin insert images"
     and (select public.is_admin())
   );
 
+drop policy if exists "Admin update images" on storage.objects;
 create policy "Admin update images"
   on storage.objects for update
   using (
@@ -354,6 +425,7 @@ create policy "Admin update images"
     and (select public.is_admin())
   );
 
+drop policy if exists "Admin delete images" on storage.objects;
 create policy "Admin delete images"
   on storage.objects for delete
   using (

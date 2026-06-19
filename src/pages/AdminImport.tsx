@@ -1,21 +1,82 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult } from "../types";
-import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, BarChart3, Zap } from "lucide-react";
+import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult, QualifyingResult } from "../types";
+import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, BarChart3, Zap, Flag } from "lucide-react";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const SEASON_YEARS = Array.from({ length: CURRENT_YEAR - 1950 + 2 }, (_, i) => 1950 + i).reverse();
 
 const API_BASE = "https://api.jolpi.ca/ergast/f1";
 
+const DEFAULT_CIRCUIT_LENGTH_KM = 5.4;
+const DEFAULT_CIRCUIT_TURNS = 15;
+
+const TEAM_COLORS: Record<string, string> = {
+  ferrari: "#E8002D",
+  mclaren: "#FF8000",
+  mercedes: "#00D2BE",
+  red_bull: "#3671C6",
+  aston_martin: "#229971",
+  williams: "#1868DB",
+  alpine: "#0090FF",
+  haas: "#B6BABD",
+  rb: "#FFFFFF",
+  racing_bulls: "#FFFFFF",
+  audi: "#BB0A30",
+  sauber: "#BB0A30",
+  cadillac: "#003DA5"
+};
+
+const CIRCUIT_SPECS: Record<string, { lengthKm: number; turns: number }> = {
+  albert_park: { lengthKm: 5.278, turns: 14 },
+  americas: { lengthKm: 5.513, turns: 20 },
+  bahrain: { lengthKm: 5.412, turns: 15 },
+  baku: { lengthKm: 6.003, turns: 20 },
+  catalunya: { lengthKm: 4.657, turns: 14 },
+  hungaroring: { lengthKm: 4.381, turns: 14 },
+  imola: { lengthKm: 4.909, turns: 19 },
+  interlagos: { lengthKm: 4.309, turns: 15 },
+  jeddah: { lengthKm: 6.174, turns: 27 },
+  losail: { lengthKm: 5.419, turns: 16 },
+  marina_bay: { lengthKm: 4.94, turns: 19 },
+  miami: { lengthKm: 5.412, turns: 19 },
+  monaco: { lengthKm: 3.337, turns: 19 },
+  monza: { lengthKm: 5.793, turns: 11 },
+  red_bull_ring: { lengthKm: 4.318, turns: 10 },
+  rodriguez: { lengthKm: 4.304, turns: 17 },
+  shanghai: { lengthKm: 5.451, turns: 16 },
+  silverstone: { lengthKm: 5.891, turns: 18 },
+  spa: { lengthKm: 7.004, turns: 19 },
+  suzuka: { lengthKm: 5.807, turns: 18 },
+  vegas: { lengthKm: 6.201, turns: 17 },
+  villeneuve: { lengthKm: 4.361, turns: 14 },
+  yas_marina: { lengthKm: 5.281, turns: 16 },
+  zandvoort: { lengthKm: 4.259, turns: 14 },
+  hockenheimring: { lengthKm: 4.574, turns: 17 },
+  indianapolis: { lengthKm: 4.192, turns: 13 },
+  istanbul: { lengthKm: 5.338, turns: 14 },
+  magny_cours: { lengthKm: 4.411, turns: 17 },
+  mugello: { lengthKm: 5.245, turns: 15 },
+  nurburgring: { lengthKm: 5.148, turns: 15 },
+  portimao: { lengthKm: 4.653, turns: 15 },
+  sepang: { lengthKm: 5.543, turns: 15 },
+  sochi: { lengthKm: 5.848, turns: 18 },
+  valencia: { lengthKm: 5.419, turns: 25 },
+  yeongam: { lengthKm: 5.615, turns: 18 }
+};
+
+function getTeamColor(constructorId: string, name: string): string {
+  const normalizedName = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  return TEAM_COLORS[constructorId] || TEAM_COLORS[normalizedName] || "#FFFFFF";
+}
+
 async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void): Promise<any> {
-  const limit = 1000;
   let offset = 0;
   let combinedData: any = null;
 
   while (true) {
-    const url = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}limit=${limit}&offset=${offset}`;
+    const url = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}offset=${offset}`;
     appendLog(`  Fetching offset=${offset}...`);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`API returned ${res.status}`);
@@ -30,8 +91,10 @@ async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void)
       for (const race of newRaces) {
         const existing = existingRaces.find((r: any) => r.round === race.round);
         if (existing) {
-          // If we already have this round, merge results arrays
-          existing.Results = [...(existing.Results || []), ...(race.Results || [])];
+          // If we already have this round, merge any paginated session arrays.
+          for (const key of ["Results", "SprintResults", "QualifyingResults"]) {
+            if (race[key]) existing[key] = [...(existing[key] || []), ...race[key]];
+          }
         } else {
           existingRaces.push(race);
         }
@@ -39,8 +102,19 @@ async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void)
     }
 
     const total = Number(data.MRData.total);
-    offset += limit;
-    if (offset >= total) break;
+    const returnedLimit = Number(data.MRData.limit);
+    const returnedOffset = Number(data.MRData.offset);
+    const pageSize = Number.isFinite(returnedLimit) && returnedLimit > 0
+      ? returnedLimit
+      : data.MRData.RaceTable.Races.reduce((count: number, race: any) => {
+          return count
+            + (race.Results?.length || 0)
+            + (race.SprintResults?.length || 0)
+            + (race.QualifyingResults?.length || 0);
+        }, 0);
+
+    offset = returnedOffset + pageSize;
+    if (offset >= total || pageSize === 0) break;
   }
 
   return combinedData;
@@ -56,7 +130,7 @@ export default function AdminImport() {
     setImportLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
   };
 
-  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results" | "driverstandings" | "constructorstandings" | "sprint") => {
+  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results" | "driverstandings" | "constructorstandings" | "sprint" | "qualifying") => {
     setIsImporting(true);
     setImportStatus("running");
     setImportLogs([]);
@@ -75,6 +149,7 @@ export default function AdminImport() {
 
         for (const item of driverTable) {
           const fallback = (v: string | undefined, def: string) => v && v.trim() ? v : def;
+          const existingDriver = await db.getDriver(item.driverId);
           const givenName = fallback(item.givenName, "Unknown");
           const familyName = fallback(item.familyName, "Driver");
           const mapped: Driver = {
@@ -85,14 +160,17 @@ export default function AdminImport() {
             permanentNumber: item.permanentNumber || "0",
             nationality: fallback(item.nationality, "Unknown"),
             dateOfBirth: item.dateOfBirth || "1990-01-01",
-            biography: `${givenName} ${familyName} is a professional motorsport driver.`,
-            imageUrl: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=400&q=80",
-            featured: false,
-            wins: 0,
-            podiums: 0,
-            poles: 0,
-            championships: 0,
-            points: 0
+            biography: existingDriver?.biography || `${givenName} ${familyName} is a professional motorsport driver.`,
+            imageUrl: existingDriver?.imageUrl || "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=400&q=80",
+            bannerUrl: existingDriver?.bannerUrl || "",
+            numberLogoUrl: existingDriver?.numberLogoUrl || "",
+            featured: existingDriver?.featured || false,
+            wins: existingDriver?.wins || 0,
+            podiums: existingDriver?.podiums || 0,
+            poles: existingDriver?.poles || 0,
+            championships: existingDriver?.championships || 0,
+            points: existingDriver?.points || 0,
+            position: existingDriver?.position
           };
           await db.saveDriver(mapped);
           appendLog(`Ingested Driver: ${mapped.givenName} ${mapped.familyName} [${mapped.code}]`);
@@ -109,26 +187,27 @@ export default function AdminImport() {
         const constructorTable = data.MRData.ConstructorTable.Constructors;
         appendLog(`Received ${constructorTable.length} constructors.`);
 
-        const colors = ["#EF1A2D", "#0600EF", "#FF8000", "#27F4D2", "#229971", "#00A0DE"];
-
         for (const item of constructorTable) {
           const fallback = (v: string | undefined, def: string) => v && v.trim() ? v : def;
+          const existingConstructor = await db.getConstructor(item.constructorId);
           const name = fallback(item.name, "Unknown Constructor");
           const mapped: Constructor = {
             id: item.constructorId || `team_${Date.now()}`,
             name,
             nationality: fallback(item.nationality, "Unknown"),
-            biography: `${name} is an elite Grand Prix constructor.`,
-            imageUrl: "https://images.unsplash.com/photo-1547949003-9792a18a2601?auto=format&fit=crop&w=400&q=80",
-            logoUrl: "",
-            colorCode: colors[Math.floor(Math.random() * colors.length)],
-            featured: false,
-            wins: 0,
-            championships: 0,
-            points: 0
+            biography: existingConstructor?.biography || `${name} is an elite Grand Prix constructor.`,
+            imageUrl: existingConstructor?.imageUrl || "https://images.unsplash.com/photo-1547949003-9792a18a2601?auto=format&fit=crop&w=400&q=80",
+            logoUrl: existingConstructor?.logoUrl || "",
+            colorCode: getTeamColor(item.constructorId, name),
+            featured: existingConstructor?.featured || false,
+            wins: existingConstructor?.wins || 0,
+            poles: existingConstructor?.poles || 0,
+            championships: existingConstructor?.championships || 0,
+            points: existingConstructor?.points || 0,
+            position: existingConstructor?.position
           };
           await db.saveConstructor(mapped);
-          appendLog(`Ingested Constructor: ${mapped.name}`);
+          appendLog(`Ingested Constructor: ${mapped.name} [${mapped.colorCode}]`);
         }
       }
 
@@ -143,22 +222,29 @@ export default function AdminImport() {
         appendLog(`Received ${circuitsTable.length} circuits.`);
 
         for (const item of circuitsTable) {
+          const existingCircuit = await db.getCircuit(item.circuitId);
+          const importedSpec = CIRCUIT_SPECS[item.circuitId] || {
+            lengthKm: DEFAULT_CIRCUIT_LENGTH_KM,
+            turns: DEFAULT_CIRCUIT_TURNS
+          };
+          const hasCustomLength = existingCircuit && existingCircuit.lengthKm !== DEFAULT_CIRCUIT_LENGTH_KM;
+          const hasCustomTurns = existingCircuit && existingCircuit.turns !== DEFAULT_CIRCUIT_TURNS;
           const mapped: Circuit = {
             id: item.circuitId,
             name: item.circuitName,
             locality: item.Location.locality,
             country: item.Location.country,
-            lengthKm: 5.4,
-            turns: 15,
-            lapRecordTime: "1:31.000",
-            lapRecordHolder: "Lap Record",
-            lapRecordYear: `${targetSeason}`,
-            imageUrl: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80",
-            biography: `${item.circuitName} is a motorsport track located in ${item.Location.locality}, ${item.Location.country}. Hosts the Grand Prix events of Formula 1.`,
-            featured: false
+            lengthKm: hasCustomLength ? existingCircuit.lengthKm : importedSpec.lengthKm,
+            turns: hasCustomTurns ? existingCircuit.turns : importedSpec.turns,
+            lapRecordTime: existingCircuit?.lapRecordTime || "1:31.000",
+            lapRecordHolder: existingCircuit?.lapRecordHolder || "Lap Record",
+            lapRecordYear: existingCircuit?.lapRecordYear || `${targetSeason}`,
+            imageUrl: existingCircuit?.imageUrl || "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80",
+            biography: existingCircuit?.biography || `${item.circuitName} is a motorsport track located in ${item.Location.locality}, ${item.Location.country}. Hosts the Grand Prix events of Formula 1.`,
+            featured: existingCircuit?.featured || false
           };
           await db.saveCircuit(mapped);
-          appendLog(`Ingested Circuit: ${mapped.name} [${mapped.country}]`);
+          appendLog(`Ingested Circuit: ${mapped.name} [${mapped.country}] - ${mapped.lengthKm} km, ${mapped.turns} turns`);
         }
       }
 
@@ -236,6 +322,11 @@ export default function AdminImport() {
         }
 
         appendLog(`Ingested ${totalResults} total result rows across ${races.length} races.`);
+
+        // Auto-calculate standings, podiums, poles from fresh data
+        appendLog("Auto-calculating standings from imported results...");
+        await db.calculateStandings();
+        appendLog("Standings, podiums, and poles updated.");
       }
 
       else if (type === "driverstandings") {
@@ -348,6 +439,57 @@ export default function AdminImport() {
         } else {
           appendLog(`Ingested ${totalSprints} total sprint result rows.`);
         }
+
+        if (totalSprints > 0) {
+          appendLog("Auto-calculating standings from sprint results...");
+          await db.calculateStandings();
+          appendLog("Standings, podiums, and poles updated.");
+        }
+      }
+
+      else if (type === "qualifying") {
+        const baseUrl = `${API_BASE}/${targetSeason}/qualifying.json`;
+        appendLog(`Fetching all qualifying results from "${baseUrl}" (paginated)...`);
+        const data = await fetchPaginated(baseUrl, appendLog);
+
+        const races = data.MRData.RaceTable.Races;
+        if (!races || races.length === 0) {
+          throw new Error("No qualifying results found for this season.");
+        }
+
+        appendLog(`Received qualifying for ${races.length} race(s).`);
+
+        let totalQualifying = 0;
+        for (const race of races) {
+          const round = String(race.round).padStart(2, "0");
+          const raceId = `${targetSeason}_${round}`;
+          const qualyArray = race.QualifyingResults || [];
+
+          for (const item of qualyArray) {
+            const mapped: QualifyingResult = {
+              id: `qual_${raceId}_${item.position}_${item.Driver.driverId}`,
+              raceId,
+              driverId: item.Driver.driverId,
+              constructorId: item.Constructor.constructorId,
+              position: Number(item.position),
+              q1: item.Q1,
+              q2: item.Q2,
+              q3: item.Q3
+            };
+            await db.saveQualifyingResult(mapped);
+            totalQualifying++;
+          }
+
+          appendLog(`  Round ${round}: ${qualyArray.length} qualifying entries for "${race.raceName}"`);
+        }
+
+        appendLog(`Ingested ${totalQualifying} total qualifying rows across ${races.length} races.`);
+
+        if (totalQualifying > 0) {
+          appendLog("Auto-calculating pole positions from qualifying data...");
+          await db.calculateStandings();
+          appendLog("Pole positions updated.");
+        }
       }
 
       appendLog(`Batch ingestion completed successfully for ${type}!`);
@@ -457,6 +599,15 @@ export default function AdminImport() {
           >
             <Zap className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Sprint Results</span>
+          </button>
+
+          <button
+            onClick={() => executeApiImport("qualifying")}
+            disabled={isImporting}
+            className="p-4 rounded-xl bg-dark-900 hover:bg-white/5 border border-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group"
+          >
+            <Flag className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Qualifying</span>
           </button>
 
           <button

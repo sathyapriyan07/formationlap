@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Constructor, Driver, RaceResult, Race } from "../types";
+import { getConstructorDriverIds } from "../lib/teamLinks";
 import { Award, Trophy, MapPin, Layers, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft } from "lucide-react";
 
 export default function TeamDetail() {
@@ -17,26 +18,19 @@ export default function TeamDetail() {
       if (!id) return;
       try {
         setLoading(true);
-        const [loadedTeam, loadedAllDrivers, loadedResults, loadedRaces] = await Promise.all([
+        const [loadedTeam, loadedAllDrivers, loadedResults, loadedAllResults, loadedRaces] = await Promise.all([
           db.getConstructor(id),
           db.getDrivers(),
           db.getConstructorResults(id),
+          db.getResults(),
           db.getRaces()
         ]);
 
         if (loadedTeam) {
           setTeam(loadedTeam);
 
-          // Find active target drivers linked to this team ID
-          const activeDrivers = loadedAllDrivers.filter((dr) => {
-            const mapTeam = dr.id === "hamilton" || dr.id === "leclerc" ? "ferrari"
-              : dr.id === "verstappen" ? "red_bull"
-              : dr.id === "norris" || dr.id === "piastri" ? "mclaren"
-              : dr.id === "russell" ? "mercedes"
-              : dr.id === "sainz" ? "williams"
-              : "aston_martin";
-            return mapTeam === loadedTeam.id;
-          });
+          const activeDriverIds = getConstructorDriverIds(loadedTeam.id, loadedAllResults, loadedRaces);
+          const activeDrivers = loadedAllDrivers.filter((dr) => activeDriverIds.includes(dr.id));
           setDrivers(activeDrivers);
         }
 
@@ -74,6 +68,8 @@ export default function TeamDetail() {
       </div>
     );
   }
+
+  const polePositions = results.filter((result) => Number(result.grid) === 1).length;
 
   return (
     <div id="team-detail-view" className="bg-dark-950 min-h-screen text-white pt-20 pb-20">
@@ -155,7 +151,7 @@ export default function TeamDetail() {
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center font-mono text-center">
                 <Layers className="w-5 h-5 text-blue-400 mb-1" />
                 <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Pole positions</span>
-                <span className="text-base font-black text-white mt-1.5 leading-none">{team.poles || "-"} Positions</span>
+                <span className="text-base font-black text-white mt-1.5 leading-none">{polePositions || "-"} Positions</span>
               </div>
             </div>
           </div>

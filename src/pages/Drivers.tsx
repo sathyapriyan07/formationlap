@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor } from "../types";
+import { Driver, Constructor, Race, RaceResult } from "../types";
+import { getDriverConstructorId } from "../lib/teamLinks";
 import DriverCard from "../components/DriverCard";
 import { Award, Compass, Search, Trophy, RefreshCw, Layers } from "lucide-react";
 
 export default function Drivers() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [constructors, setConstructors] = useState<Constructor[]>([]);
+  const [results, setResults] = useState<RaceResult[]>([]);
+  const [races, setRaces] = useState<Race[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -15,12 +18,16 @@ export default function Drivers() {
     async function fetchDriversData() {
       try {
         setLoading(true);
-        const [loadedDrivers, loadedConstructors] = await Promise.all([
+        const [loadedDrivers, loadedConstructors, loadedResults, loadedRaces] = await Promise.all([
           db.getDrivers(),
-          db.getConstructors()
+          db.getConstructors(),
+          db.getResults(),
+          db.getRaces()
         ]);
         setDrivers(loadedDrivers);
         setConstructors(loadedConstructors);
+        setResults(loadedResults);
+        setRaces(loadedRaces);
       } catch (err) {
         console.error("Error loading drivers:", err);
       } finally {
@@ -91,15 +98,8 @@ export default function Drivers() {
         {filteredDrivers.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredDrivers.map((driver) => {
-              // Map team identities
-              const mappingTeamId = driver.id === "hamilton" || driver.id === "leclerc" ? "ferrari"
-                : driver.id === "verstappen" ? "red_bull"
-                : driver.id === "norris" || driver.id === "piastri" ? "mclaren"
-                : driver.id === "russell" ? "mercedes"
-                : driver.id === "sainz" ? "williams"
-                : "aston_martin";
-
-              const relatedTeam = constructors.find((c) => c.id === mappingTeamId);
+              const relatedTeamId = getDriverConstructorId(driver.id, results, races);
+              const relatedTeam = constructors.find((c) => c.id === relatedTeamId);
 
               return (
                 <div key={driver.id} className="relative group/parent">

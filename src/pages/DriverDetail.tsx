@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, RaceResult, Race } from "../types";
+import { getDriverConstructorId } from "../lib/teamLinks";
 import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft } from "lucide-react";
 
 export default function DriverDetail() {
@@ -26,15 +27,8 @@ export default function DriverDetail() {
 
         if (loadedDriver) {
           setDriver(loadedDriver);
-          // Map team relationship
-          const mappingTeamId = loadedDriver.id === "hamilton" || loadedDriver.id === "leclerc" ? "ferrari"
-            : loadedDriver.id === "verstappen" ? "red_bull"
-            : loadedDriver.id === "norris" || loadedDriver.id === "piastri" ? "mclaren"
-            : loadedDriver.id === "russell" ? "mercedes"
-            : loadedDriver.id === "sainz" ? "williams"
-            : "aston_martin";
-
-          const foundTeam = loadedTeams.find((c) => c.id === mappingTeamId);
+          const linkedTeamId = getDriverConstructorId(loadedDriver.id, loadedResults, loadedRaces);
+          const foundTeam = loadedTeams.find((c) => c.id === linkedTeamId);
           if (foundTeam) setTeam(foundTeam);
         }
 
@@ -72,6 +66,8 @@ export default function DriverDetail() {
       </div>
     );
   }
+
+  const polePositions = results.filter((result) => Number(result.grid) === 1).length;
 
   return (
     <div id="driver-detail-view" className="bg-dark-950 min-h-screen text-white pt-20 pb-20">
@@ -143,7 +139,7 @@ export default function DriverDetail() {
             </h3>
 
             {/* Grid display */}
-            <div className="grid grid-cols-2 gap-4 text-center font-mono">
+            <div className="grid grid-cols-3 gap-3 text-center font-mono">
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Trophy className="w-5 h-5 text-yellow-500 mb-1" />
                 <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Championships</span>
@@ -152,20 +148,32 @@ export default function DriverDetail() {
 
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Award className="w-5 h-5 text-f1 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Points scored</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Points</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.points}</span>
               </div>
 
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <span className="text-2xl mb-1">🥇</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Wins</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.wins}</span>
+              </div>
+
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Activity className="w-5 h-5 text-green-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Classip. Podiums</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Podiums</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.podiums}</span>
               </div>
 
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <MapPin className="w-5 h-5 text-purple-400 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Pole Positions</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{polePositions}</span>
+              </div>
+
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Calendar className="w-5 h-5 text-blue-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Grand Prix Wins</span>
-                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.wins}</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Races Entered</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{results.length}</span>
               </div>
             </div>
 

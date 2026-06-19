@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap } from "lucide-react";
+import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap, Flag } from "lucide-react";
 
 export default function AdminDashboard() {
   const [counts, setCounts] = useState({
@@ -11,6 +11,7 @@ export default function AdminDashboard() {
     races: 0,
     results: 0,
     sprintResults: 0,
+    qualifying: 0,
     banners: 0
   });
   const [loading, setLoading] = useState(true);
@@ -21,13 +22,14 @@ export default function AdminDashboard() {
   const loadCounts = async () => {
     try {
       setLoading(true);
-      const [dr, co, ci, ra, re, sp, ba] = await Promise.all([
+      const [dr, co, ci, ra, re, sp, qu, ba] = await Promise.all([
         db.getDrivers(),
         db.getConstructors(),
         db.getCircuits(),
         db.getRaces(),
         db.getResults(),
         db.getSprintResults(),
+        db.getQualifyingResults(),
         db.getHeroBanners()
       ]);
       setCounts({
@@ -37,6 +39,7 @@ export default function AdminDashboard() {
         races: ra.length,
         results: re.length,
         sprintResults: sp.length,
+        qualifying: qu.length,
         banners: ba.length
       });
     } catch (err) {
@@ -178,6 +181,12 @@ export default function AdminDashboard() {
             <Zap className="w-5 h-5 text-f1 mx-auto mb-2" />
             <p className="text-[10px] text-gray-500 uppercase tracking-widest">Sprints</p>
             <p className="text-xl font-bold text-white mt-1">{counts.sprintResults}</p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-dark-900 border border-white/5 text-center font-mono">
+            <Flag className="w-5 h-5 text-f1 mx-auto mb-2" />
+            <p className="text-[10px] text-gray-500 uppercase tracking-widest">Qualifying</p>
+            <p className="text-xl font-bold text-white mt-1">{counts.qualifying}</p>
           </div>
 
           <div className="p-4 rounded-xl bg-dark-900 border border-white/5 text-center font-mono">

@@ -9,6 +9,7 @@ export interface Driver {
   biography: string;
   imageUrl: string;
   bannerUrl?: string;
+  numberLogoUrl?: string;
   featured: boolean;
   // Stats
   wins: number;
@@ -101,6 +102,17 @@ export interface SprintResult {
   points: number;
   time?: string;
   status: string;
+}
+
+export interface QualifyingResult {
+  id: string;
+  raceId: string;
+  driverId: string;
+  constructorId: string;
+  position: number;
+  q1?: string;
+  q2?: string;
+  q3?: string;
 }
 
 export interface HeroBanner {

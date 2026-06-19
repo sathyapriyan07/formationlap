@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Race, Circuit, RaceResult, Driver, Constructor } from "../types";
+import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult } from "../types";
 import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp } from "lucide-react";
 
 export default function RaceDetail() {
@@ -9,6 +9,7 @@ export default function RaceDetail() {
   const [race, setRace] = useState<Race | null>(null);
   const [circuit, setCircuit] = useState<Circuit | null>(null);
   const [results, setResults] = useState<RaceResult[]>([]);
+  const [qualifyingResults, setQualifyingResults] = useState<QualifyingResult[]>([]);
   const [allDrivers, setAllDrivers] = useState<Driver[]>([]);
   const [allTeams, setAllTeams] = useState<Constructor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -20,9 +21,10 @@ export default function RaceDetail() {
       if (!id) return;
       try {
         setLoading(true);
-        const [loadedRace, loadedResults, loadedDrivers, loadedTeams, loadedCircuits] = await Promise.all([
+        const [loadedRace, loadedResults, loadedQualifying, loadedDrivers, loadedTeams, loadedCircuits] = await Promise.all([
           db.getRace(id),
           db.getRaceResults(id),
+          db.getRaceQualifying(id),
           db.getDrivers(),
           db.getConstructors(),
           db.getCircuits()
@@ -35,6 +37,7 @@ export default function RaceDetail() {
         }
 
         setResults(loadedResults);
+        setQualifyingResults(loadedQualifying);
         setAllDrivers(loadedDrivers);
         setAllTeams(loadedTeams);
       } catch (err) {
@@ -57,6 +60,19 @@ export default function RaceDetail() {
     return parseFloat(cleanStr) || 82.0;
   };
 
+  const parseQualifyingTimeToSeconds = (timeStr?: string): number | null => {
+    if (!timeStr || timeStr === "-") return null;
+    const cleanStr = timeStr.replace(/[^\d:.]/g, "");
+    if (!cleanStr) return null;
+    if (cleanStr.includes(":")) {
+      const [minutes, seconds] = cleanStr.split(":");
+      const parsed = Number(minutes) * 60 + Number(seconds);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    const parsed = Number(cleanStr);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+
   // Helper to format total seconds back to "m:ss.xxx"
   const formatSecondsToTime = (secs: number): string => {
     const mins = Math.floor(secs / 60);
@@ -67,6 +83,13 @@ export default function RaceDetail() {
   // 1. Get Qualifying Results from the Race Results
   const getQualifyingResults = () => {
     if (results.length === 0) return [];
+
+    const formatGap = (time: string, reference: number | null): string => {
+      const seconds = parseQualifyingTimeToSeconds(time);
+      if (seconds === null || reference === null) return "-";
+      const gap = seconds - reference;
+      return Math.abs(gap) < 0.0005 ? "-" : `+${gap.toFixed(3)}s`;
+    };
     
     // Sort drivers by their starting grid slot
     const sortedByGrid = [...results]
@@ -83,7 +106,7 @@ export default function RaceDetail() {
     const baseRepTime = fastestLapResult?.fastestLapTime || circuit?.lapRecordTime || "1:15.000";
     const baseSecs = parseTimeToSeconds(baseRepTime) - 0.5;
 
-    return finalGridSequence.map((res, index) => {
+    const generatedQualifying = finalGridSequence.map((res, index) => {
       const pos = index + 1;
       
       // Compute deterministic qualifying times based on position to look perfectly realistic
@@ -107,10 +130,6 @@ export default function RaceDetail() {
         q3 = formatSecondsToTime(baseSecs + q3Offset);
       }
 
-      const poleTimeSecs = baseSecs; // P1 Q3 time is the reference
-      const driverQ3Secs = baseSecs + (pos - 1) * 0.11 + Math.abs(Math.sin(pos * 5)) * 0.04;
-      const gap = pos === 1 ? "-" : `+${(driverQ3Secs - poleTimeSecs).toFixed(3)}s`;
-
       return {
         id: res.id,
         position: pos,
@@ -120,7 +139,36 @@ export default function RaceDetail() {
         q1,
         q2,
         q3,
-        gap
+        gap: "-"
+      };
+    });
+
+    const sourceQualifying = qualifyingResults.length > 0
+      ? [...qualifyingResults]
+          .sort((a, b) => a.position - b.position)
+          .map((q) => ({
+            id: q.id,
+            position: q.position,
+            driverId: q.driverId,
+            constructorId: q.constructorId,
+            permanentNumber: allDrivers.find((d) => d.id === q.driverId)?.permanentNumber || "-",
+            q1: q.q1 || "-",
+            q2: q.q2 || "-",
+            q3: q.q3 || "-",
+            gap: "-"
+          }))
+      : generatedQualifying;
+
+    const q1Reference = Math.min(...sourceQualifying.map((q) => parseQualifyingTimeToSeconds(q.q1)).filter((time): time is number => time !== null));
+    const q2Reference = Math.min(...sourceQualifying.map((q) => parseQualifyingTimeToSeconds(q.q2)).filter((time): time is number => time !== null));
+    const q3Reference = Math.min(...sourceQualifying.map((q) => parseQualifyingTimeToSeconds(q.q3)).filter((time): time is number => time !== null));
+
+    return sourceQualifying.map((q) => {
+      const sessionTime = q.q3 !== "-" ? q.q3 : q.q2 !== "-" ? q.q2 : q.q1;
+      const reference = q.q3 !== "-" ? q3Reference : q.q2 !== "-" ? q2Reference : q1Reference;
+      return {
+        ...q,
+        gap: formatGap(sessionTime, Number.isFinite(reference) ? reference : null)
       };
     });
   };
@@ -503,12 +551,21 @@ export default function RaceDetail() {
 
                               <div className="text-right flex flex-col items-end shrink-0">
                                 {driverInfo?.permanentNumber && (
-                                  <div
-                                    className="font-mono font-black text-xl italic text-transparent bg-clip-text"
-                                    style={{ backgroundImage: `linear-gradient(to bottom, #FFFFFF, ${teamInfo?.colorCode || '#AAAAAA'})` }}
-                                  >
-                                    {driverInfo.permanentNumber}
-                                  </div>
+                                  driverInfo.numberLogoUrl ? (
+                                    <img
+                                      src={driverInfo.numberLogoUrl}
+                                      alt={`${driverInfo.familyName} number ${driverInfo.permanentNumber}`}
+                                      className="max-w-16 max-h-10 object-contain"
+                                      referrerPolicy="no-referrer"
+                                    />
+                                  ) : (
+                                    <div
+                                      className="font-mono font-black text-xl italic text-transparent bg-clip-text"
+                                      style={{ backgroundImage: `linear-gradient(to bottom, #FFFFFF, ${teamInfo?.colorCode || '#AAAAAA'})` }}
+                                    >
+                                      {driverInfo.permanentNumber}
+                                    </div>
+                                  )
                                 )}
                                 {res.grid !== res.position && (
                                   <span className="text-[8px] font-mono text-gray-500 uppercase tracking-wider block mt-0.5">
