@@ -1,9 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+/* Local SF Pro Display fonts (placed in /public) */
+@font-face {
+  font-family: 'SF Pro Display';
+  src: url('/SFPRODISPLAYREGULAR.OTF') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SF Pro Display';
+  src: url('/SFPRODISPLAYMEDIUM.OTF') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SF Pro Display';
+  src: url('/SFPRODISPLAYBOLD.OTF') format('opentype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* Fonts — Titillium Web for headings, Inter for body/data */
-  --font-display: "Titillium Web", sans-serif;
+  /* Fonts — SF Pro Display for headings, Inter for body/data */
+  --font-display: "SF Pro Display", "Titillium Web", sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "Inter", "JetBrains Mono", monospace;
 
@@ -142,7 +165,7 @@
 /* ─── F1 Section Eyebrow ────────────────────────────────────────── */
 .f1-eyebrow {
   color: #E8002D;
-  font-family: "Titillium Web", sans-serif;
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -153,7 +176,7 @@
 .btn-f1 {
   background: #E8002D;
   color: #ffffff;
-  font-family: "Titillium Web", sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -171,7 +194,7 @@
 .btn-f1-secondary {
   background: transparent;
   color: #ffffff;
-  font-family: "Titillium Web", sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
