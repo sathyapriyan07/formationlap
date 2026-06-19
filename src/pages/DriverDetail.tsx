@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor, RaceResult, Race } from "../types";
+import { Driver, Constructor, RaceResult, Race, SprintResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
 import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Flag, Star } from "lucide-react";
 
@@ -10,6 +10,8 @@ export default function DriverDetail() {
   const [driver, setDriver] = useState<Driver | null>(null);
   const [team, setTeam] = useState<Constructor | null>(null);
   const [results, setResults] = useState<RaceResult[]>([]);
+  const [allResults, setAllResults] = useState<RaceResult[]>([]);
+  const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
   const [races, setRaces] = useState<Race[]>([]);
   const [constructors, setConstructors] = useState<Constructor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,11 +23,13 @@ export default function DriverDetail() {
       if (!id) return;
       try {
         setLoading(true);
-        const [loadedDriver, loadedResults, loadedRaces, loadedTeams] = await Promise.all([
+        const [loadedDriver, loadedResults, loadedRaces, loadedTeams, loadedAllResults, loadedSprints] = await Promise.all([
           db.getDriver(id),
           db.getDriverResults(id),
           db.getRaces(),
-          db.getConstructors()
+          db.getConstructors(),
+          db.getResults(),
+          db.getSprintResults()
         ]);
 
         if (loadedDriver) {
@@ -36,6 +40,8 @@ export default function DriverDetail() {
         }
 
         setResults(loadedResults);
+        setAllResults(loadedAllResults);
+        setSprintResults(loadedSprints);
         setRaces(loadedRaces);
         setConstructors(loadedTeams);
 
@@ -52,8 +58,25 @@ export default function DriverDetail() {
     fetchDriverData();
   }, [id]);
 
-  // Team-wise stats for this driver
-  const teamMap = new Map(constructors.map((c) => [c.id, c]));
+  // Year-wise result log
+  const raceSeasonMap: Map<string, number> = new Map(races.map((r) => [r.id, r.season]));
+  const yearVals: number[] = results.map((r) => raceSeasonMap.get(r.raceId)).filter((x): x is number => x != null);
+  const resultYears = [...new Set(yearVals)].sort((a, b) => b - a);
+  const yearRaceIds = new Set(races.filter((r) => r.season === selectedResultYear).map((r) => r.id));
+  const filteredResults = results.filter((r) => yearRaceIds.has(r.raceId));
+
+  // Season stats from all results + sprints
+  const driverYearRace = allResults.filter((r) => yearRaceIds.has(r.raceId) && r.driverId === id);
+  const driverYearSprint = sprintResults.filter((s) => yearRaceIds.has(s.raceId) && s.driverId === id);
+  const seasonResults = [...driverYearRace, ...driverYearSprint];
+  const seasonPoints = seasonResults.reduce((sum, r) => sum + r.points, 0);
+  const seasonWins = driverYearRace.filter((r) => r.position === 1).length;
+  const seasonPodiums = driverYearRace.filter((r) => r.position >= 1 && r.position <= 3).length;
+  const seasonPoles = driverYearRace.filter((r) => Number(r.grid) === 1).length;
+  const seasonRacesEntered = driverYearRace.length;
+
+  // Team-wise stats for this driver (totals stored + current season)
+  const teamMap: Map<string, Constructor> = new Map(constructors.map((c) => [c.id, c]));
   const teamStats: Record<string, { wins: number; podiums: number; poles: number; points: number }> = {};
   for (const r of results) {
     if (!teamStats[r.constructorId]) teamStats[r.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
@@ -62,16 +85,49 @@ export default function DriverDetail() {
     if (r.position >= 1 && r.position <= 3) teamStats[r.constructorId].podiums += 1;
     if (Number(r.grid) === 1) teamStats[r.constructorId].poles += 1;
   }
+  // Add current season's team stats on top
+  const seasonTeamStats: Record<string, { wins: number; podiums: number; poles: number; points: number }> = {};
+  for (const r of driverYearRace) {
+    if (!seasonTeamStats[r.constructorId]) seasonTeamStats[r.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    if (r.position === 1) seasonTeamStats[r.constructorId].wins += 1;
+    if (r.position >= 1 && r.position <= 3) seasonTeamStats[r.constructorId].podiums += 1;
+    if (Number(r.grid) === 1) seasonTeamStats[r.constructorId].poles += 1;
+  }
+  for (const r of seasonResults) {
+    if (!seasonTeamStats[r.constructorId]) seasonTeamStats[r.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    seasonTeamStats[r.constructorId].points += r.points;
+  }
+  for (const [cid, s] of Object.entries(seasonTeamStats)) {
+    if (!teamStats[cid]) teamStats[cid] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    teamStats[cid].wins += s.wins;
+    teamStats[cid].podiums += s.podiums;
+    teamStats[cid].poles += s.poles;
+    teamStats[cid].points += s.points;
+  }
   const winsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.wins - a.wins);
   const podiumsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.podiums - a.podiums);
   const polesRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.poles - a.poles);
   const pointsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.points - a.points);
 
-  // Year-wise result log
-  const raceSeasonMap = new Map(races.map((r) => [r.id, r.season]));
-  const resultYears = [...new Set(results.map((r) => raceSeasonMap.get(r.raceId)).filter(Boolean))].sort((a, b) => b - a) as number[];
-  const yearRaceIds = new Set(races.filter((r) => r.season === selectedResultYear).map((r) => r.id));
-  const filteredResults = results.filter((r) => yearRaceIds.has(r.raceId));
+  // Career totals = stored + current season (sprint points included in totals)
+  const careerPoints = (driver?.points || 0) + seasonPoints;
+  const careerWins = (driver?.wins || 0) + seasonWins;
+  const careerPodiums = (driver?.podiums || 0) + seasonPodiums;
+  const careerPoles = results.filter((r) => Number(r.grid) === 1).length + seasonPoles;
+  const careerRaces = results.length + seasonRacesEntered;
+
+  // Active rank based on latest year
+  const latestYear = resultYears[0] || 0;
+  const latestYearRaceIds = new Set(races.filter((r) => r.season === latestYear).map((r) => r.id));
+  const latestYearResults = allResults.filter((r) => latestYearRaceIds.has(r.raceId));
+  const latestYearSprints = sprintResults.filter((s) => latestYearRaceIds.has(s.raceId));
+  const allLatest = [...latestYearResults, ...latestYearSprints];
+  const yearDriverPoints: Record<string, number> = {};
+  for (const r of allLatest) {
+    yearDriverPoints[r.driverId] = (yearDriverPoints[r.driverId] || 0) + r.points;
+  }
+  const yearRanking = Object.entries(yearDriverPoints).sort(([, a], [, b]) => b - a);
+  const activeRank = yearRanking.findIndex(([did]) => did === id) + 1;
 
   if (loading) {
     return (
@@ -97,7 +153,7 @@ export default function DriverDetail() {
     );
   }
 
-  const polePositions = results.filter((result) => Number(result.grid) === 1).length;
+
 
   return (
     <div id="driver-detail-view" className="bg-dark-950 min-h-screen text-white pt-20 pb-20">
@@ -162,65 +218,80 @@ export default function DriverDetail() {
         {/* Left Column: Stats Cards and Biography */}
         <div className="lg:col-span-4 space-y-6">
           
-          {/* Statistical High-end Classified details */}
+          {/* Career Stats */}
           <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
-            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-6 pb-2 border-b border-white/5">
-              Career Classified Achievements
+            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+              Career Stats <span className="text-[10px] text-gray-500 font-mono font-normal normal-case">(all seasons)</span>
             </h3>
-
-            {/* Grid display */}
             <div className="grid grid-cols-3 gap-3 text-center font-mono">
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Trophy className="w-5 h-5 text-yellow-500 mb-1" />
                 <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Championships</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.championships}</span>
               </div>
-
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Award className="w-5 h-5 text-f1 mb-1" />
                 <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Points</span>
-                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.points}</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoints}</span>
               </div>
-
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <span className="text-2xl mb-1">🥇</span>
                 <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Wins</span>
-                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.wins}</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerWins}</span>
               </div>
-
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Activity className="w-5 h-5 text-green-400 mb-1" />
                 <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Podiums</span>
-                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.podiums}</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPodiums}</span>
               </div>
-
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <MapPin className="w-5 h-5 text-purple-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Pole Positions</span>
-                <span className="text-lg font-black text-white mt-1.5 leading-none">{polePositions}</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Poles</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoles}</span>
               </div>
-
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Calendar className="w-5 h-5 text-blue-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Races Entered</span>
-                <span className="text-lg font-black text-white mt-1.5 leading-none">{results.length}</span>
-              </div>
-            </div>
-
-            {/* Quick Metadata parameters */}
-            <div className="mt-6 pt-4 border-t border-white/5 font-mono text-xs text-gray-400 space-y-2.5">
-              <div className="flex justify-between">
-                <span>Date of Birth:</span>
-                <span className="text-white font-medium">{new Date(driver.dateOfBirth).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Active Rank:</span>
-                <span className="text-f1 font-black">P{driver.position || "-"} in Standings</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Races</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerRaces}</span>
               </div>
             </div>
           </div>
 
-          {/* Biography and Description Card */}
+          {/* Current Season Stats */}
+          <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
+            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+              {selectedResultYear} Season Stats
+            </h3>
+            <div className="grid grid-cols-3 gap-3 text-center font-mono">
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <Award className="w-5 h-5 text-f1 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Points</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPoints}</span>
+              </div>
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <span className="text-2xl mb-1">🥇</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Wins</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonWins}</span>
+              </div>
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <Activity className="w-5 h-5 text-green-400 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Podiums</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPodiums}</span>
+              </div>
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <MapPin className="w-5 h-5 text-purple-400 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Poles</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPoles}</span>
+              </div>
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <Calendar className="w-5 h-5 text-blue-400 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Races</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonRacesEntered}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Biography and Metadata */}
           <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
             <h3 className="font-display font-semibold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
               Athlete Biography
@@ -228,6 +299,17 @@ export default function DriverDetail() {
             <p className="text-xs md:text-sm font-light text-gray-300 leading-relaxed tracking-wide">
               {driver.biography}
             </p>
+
+            <div className="mt-6 pt-4 border-t border-white/5 font-mono text-xs text-gray-400 space-y-2.5">
+              <div className="flex justify-between">
+                <span>Date of Birth:</span>
+                <span className="text-white font-medium">{new Date(driver.dateOfBirth).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Active Rank:</span>
+                <span className="text-f1 font-black">P{activeRank || "-"} in {latestYear} Standings</span>
+              </div>
+            </div>
           </div>
 
         </div>

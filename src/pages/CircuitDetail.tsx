@@ -41,7 +41,7 @@ export default function CircuitDetail() {
     loadCircuitData();
   }, [id]);
 
-  const driverMap = new Map(drivers.map((d) => [d.id, d]));
+  const driverMap: Map<string, Driver> = new Map(drivers.map((d) => [d.id, d]));
 
   // Wins per driver at this circuit
   const winCounts: Record<string, number> = {};
@@ -74,7 +74,7 @@ export default function CircuitDetail() {
     .sort(([, a], [, b]) => b - a);
 
   // Fastest lap record at this circuit (from race results with fastestLapRank === 1)
-  const raceIdMap = new Map(races.map((r) => [r.id, r]));
+  const raceIdMap: Map<string, Race> = new Map(races.map((r) => [r.id, r]));
   function parseLapTime(time: string): number {
     const parts = time.split(":");
     if (parts.length === 2) return parseFloat(parts[0]) * 60 + parseFloat(parts[1]);

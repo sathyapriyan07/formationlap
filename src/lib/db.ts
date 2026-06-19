@@ -562,14 +562,23 @@ export const db = {
     const races = await this.getRaces();
     const allYearResults = [...results, ...sprints];
 
-    const raceSeason = new Map(races.map((r) => [r.id, r.season]));
+    const raceSeason: Map<string, number> = new Map(races.map((r) => [r.id, r.season]));
     const seasons: Record<number, Record<string, number>> = {};
 
     for (const r of allYearResults) {
       const season = raceSeason.get(r.raceId);
-      if (!season) continue;
+      if (season == null) continue;
       if (!seasons[season]) seasons[season] = {};
       seasons[season][r.constructorId] = (seasons[season][r.constructorId] || 0) + r.points;
+    }
+
+
+    const driverSeasons: Record<number, Record<string, number>> = {};
+    for (const r of allYearResults) {
+      const season = raceSeason.get(r.raceId);
+      if (season == null) continue;
+      if (!driverSeasons[season]) driverSeasons[season] = {};
+      driverSeasons[season][r.driverId] = (driverSeasons[season][r.driverId] || 0) + r.points;
     }
 
     const constructorTitles: Record<string, number> = {};
@@ -585,13 +594,6 @@ export const db = {
     }
 
     // Driver champions per season
-    const driverSeasons: Record<number, Record<string, number>> = {};
-    for (const r of allYearResults) {
-      const season = raceSeason.get(r.raceId);
-      if (!season) continue;
-      if (!driverSeasons[season]) driverSeasons[season] = {};
-      driverSeasons[season][r.driverId] = (driverSeasons[season][r.driverId] || 0) + r.points;
-    }
     for (const season of Object.keys(driverSeasons).map(Number)) {
       const entries = Object.entries(driverSeasons[season]);
       if (entries.length === 0) continue;

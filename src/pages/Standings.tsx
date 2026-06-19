@@ -15,7 +15,8 @@ export default function Standings() {
   const [selectedYear, setSelectedYear] = useState<number>(0);
 
   const years = useMemo(() => {
-    const y = [...new Set(races.map((r) => r.season))].sort((a, b) => b - a);
+    const allSeasons: number[] = races.map((r) => r.season);
+    const y = [...new Set(allSeasons)].sort((a, b) => b - a);
     return y;
   }, [races]);
 
@@ -96,8 +97,8 @@ export default function Standings() {
       .map((entry, idx) => ({ ...entry, position: idx + 1 }));
   }, [selectedYear, races, results, sprintResults]);
 
-  const driverMap = new Map(drivers.map((d) => [d.id, d]));
-  const constructorMap = new Map(constructors.map((c) => [c.id, c]));
+  const driverMap: Map<string, Driver> = new Map(drivers.map((d) => [d.id, d]));
+  const constructorMap: Map<string, Constructor> = new Map(constructors.map((c) => [c.id, c]));
 
   if (loading) {
     return (

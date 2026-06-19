@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Constructor, Driver, RaceResult, Race } from "../types";
+import { Constructor, Driver, RaceResult, Race, SprintResult } from "../types";
 import { getConstructorDriverIds } from "../lib/teamLinks";
 import { Award, Trophy, MapPin, Layers, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Flag, Star } from "lucide-react";
 
@@ -11,6 +11,7 @@ export default function TeamDetail() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [allDrivers, setAllDrivers] = useState<Driver[]>([]);
   const [results, setResults] = useState<RaceResult[]>([]);
+  const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
   const [races, setRaces] = useState<Race[]>([]);
   const [loading, setLoading] = useState(true);
   const [driverRecordTab, setDriverRecordTab] = useState<"wins" | "podiums" | "poles" | "points">("wins");
@@ -21,12 +22,13 @@ export default function TeamDetail() {
       if (!id) return;
       try {
         setLoading(true);
-        const [loadedTeam, loadedAllDrivers, loadedResults, loadedAllResults, loadedRaces] = await Promise.all([
+        const [loadedTeam, loadedAllDrivers, loadedResults, loadedAllResults, loadedRaces, loadedSprints] = await Promise.all([
           db.getConstructor(id),
           db.getDrivers(),
           db.getConstructorResults(id),
           db.getResults(),
-          db.getRaces()
+          db.getRaces(),
+          db.getSprintResults()
         ]);
 
         if (loadedTeam) {
@@ -39,6 +41,7 @@ export default function TeamDetail() {
 
         setAllDrivers(loadedAllDrivers);
         setResults(loadedResults);
+        setSprintResults(loadedSprints);
         setRaces(loadedRaces);
 
         // Set initial year to latest
@@ -55,8 +58,8 @@ export default function TeamDetail() {
     fetchTeamData();
   }, [id]);
 
-  // Driver records for this team (from all results for this constructor)
-  const driverMap = new Map(allDrivers.map((d) => [d.id, d]));
+  // Driver records for this team (race results + sprint points for this constructor)
+  const driverMap: Map<string, Driver> = new Map(allDrivers.map((d) => [d.id, d]));
   const driverStats: Record<string, { wins: number; podiums: number; poles: number; points: number }> = {};
   for (const r of results) {
     if (!driverStats[r.driverId]) driverStats[r.driverId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
@@ -65,14 +68,21 @@ export default function TeamDetail() {
     if (r.position >= 1 && r.position <= 3) driverStats[r.driverId].podiums += 1;
     if (Number(r.grid) === 1) driverStats[r.driverId].poles += 1;
   }
+  // Include sprint points for this constructor
+  const teamSprintResults = sprintResults.filter((s) => s.constructorId === id);
+  for (const s of teamSprintResults) {
+    if (!driverStats[s.driverId]) driverStats[s.driverId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    driverStats[s.driverId].points += s.points;
+  }
   const winsRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.wins - a.wins);
   const podiumsRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.podiums - a.podiums);
   const polesRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.poles - a.poles);
   const pointsRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.points - a.points);
 
   // Year-wise result log
-  const raceSeasonMap = new Map(races.map((r) => [r.id, r.season]));
-  const resultYears = [...new Set(results.map((r) => raceSeasonMap.get(r.raceId)).filter(Boolean))].sort((a, b) => b - a) as number[];
+  const raceSeasonMap: Map<string, number> = new Map(races.map((r) => [r.id, r.season]));
+  const yearVals: number[] = results.map((r) => raceSeasonMap.get(r.raceId)).filter((x): x is number => x != null);
+  const resultYears = [...new Set(yearVals)].sort((a, b) => b - a);
   const yearRaceIds = new Set(races.filter((r) => r.season === selectedResultYear).map((r) => r.id));
   const filteredResults = results.filter((r) => yearRaceIds.has(r.raceId));
 
@@ -101,6 +111,7 @@ export default function TeamDetail() {
   }
 
   const polePositions = results.filter((result) => Number(result.grid) === 1).length;
+  const totalPoints = results.reduce((sum, r) => sum + r.points, 0) + teamSprintResults.reduce((sum, s) => sum + s.points, 0);
 
   return (
     <div id="team-detail-view" className="bg-dark-950 min-h-screen text-white pt-20 pb-20">
@@ -169,8 +180,8 @@ export default function TeamDetail() {
 
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
                 <Award className="w-5 h-5 text-f1 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Scored Points</span>
-                <span className="text-base font-black text-white mt-1.5 leading-none">{team.points} Pts</span>
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">All-Time Points</span>
+                <span className="text-base font-black text-white mt-1.5 leading-none">{totalPoints} Pts</span>
               </div>
 
               <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
