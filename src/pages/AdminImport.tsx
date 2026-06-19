@@ -9,6 +9,43 @@ const SEASON_YEARS = Array.from({ length: CURRENT_YEAR - 1950 + 2 }, (_, i) => 1
 
 const API_BASE = "https://api.jolpi.ca/ergast/f1";
 
+async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void): Promise<any> {
+  const limit = 1000;
+  let offset = 0;
+  let combinedData: any = null;
+
+  while (true) {
+    const url = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}limit=${limit}&offset=${offset}`;
+    appendLog(`  Fetching offset=${offset}...`);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`API returned ${res.status}`);
+    const data = await res.json();
+
+    if (!combinedData) {
+      combinedData = data;
+    } else {
+      // Merge RaceTable.Races arrays
+      const existingRaces = combinedData.MRData.RaceTable.Races;
+      const newRaces = data.MRData.RaceTable.Races;
+      for (const race of newRaces) {
+        const existing = existingRaces.find((r: any) => r.round === race.round);
+        if (existing) {
+          // If we already have this round, merge results arrays
+          existing.Results = [...(existing.Results || []), ...(race.Results || [])];
+        } else {
+          existingRaces.push(race);
+        }
+      }
+    }
+
+    const total = Number(data.MRData.total);
+    offset += limit;
+    if (offset >= total) break;
+  }
+
+  return combinedData;
+}
+
 export default function AdminImport() {
   const [targetSeason, setTargetSeason] = useState<number>(CURRENT_YEAR);
   const [isImporting, setIsImporting] = useState(false);
@@ -158,11 +195,9 @@ export default function AdminImport() {
       }
 
       else if (type === "results") {
-        const url = `${API_BASE}/${targetSeason}/results.json?limit=1000`;
-        appendLog(`Fetching all race results from "${url}"...`);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Results endpoint failure code");
-        const data = await res.json();
+        const baseUrl = `${API_BASE}/${targetSeason}/results.json`;
+        appendLog(`Fetching all race results from "${baseUrl}" (paginated)...`);
+        const data = await fetchPaginated(baseUrl, appendLog);
 
         const races = data.MRData.RaceTable.Races;
         if (!races || races.length === 0) {
