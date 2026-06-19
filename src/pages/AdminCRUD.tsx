@@ -531,8 +531,8 @@ export default function AdminCRUD() {
                   <div className="md:col-span-3">
                     <ImageUpload
                       currentUrl={formConstructor.logoUrl || ""}
-                      entity="constructors"
-                      id={(formConstructor.id || "new") + "_logo"}
+                      entity="team-logos"
+                      id={formConstructor.id || "new"}
                       label="Team Logo"
                       onUrlChange={(url) => setFormConstructor({ ...formConstructor, logoUrl: url })}
                     />
