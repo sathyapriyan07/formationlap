@@ -1,22 +1,24 @@
-/* Local SF Pro Display fonts (placed in /public) */
+/* Local Formula1 webfonts (placed in /public) */
 @font-face {
-  font-family: 'SF Pro Display';
-  src: url('/SFPRODISPLAYREGULAR.OTF') format('opentype');
+  font-family: 'Formula1';
+  src: url('/Formula1-Regular_web_0.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'SF Pro Display';
-  src: url('/SFPRODISPLAYMEDIUM.OTF') format('opentype');
-  font-weight: 600;
+  font-family: 'Formula1';
+  src: url('/Formula1-Bold_web_0.ttf') format('truetype');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
+
+/* Keep SF Pro as fallback if present in /public */
 @font-face {
   font-family: 'SF Pro Display';
-  src: url('/SFPRODISPLAYBOLD.OTF') format('opentype');
-  font-weight: 800;
+  src: url('/SFPRODISPLAYREGULAR.OTF') format('opentype');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -25,8 +27,8 @@
 @import "tailwindcss";
 
 @theme {
-  /* Fonts — SF Pro Display for headings, Inter for body/data */
-  --font-display: "SF Pro Display", "Titillium Web", sans-serif;
+  /* Fonts — Formula1 for headings, SF Pro/Title fallbacks, Inter for body/data */
+  --font-display: "Formula1", "SF Pro Display", "Titillium Web", sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "Inter", "JetBrains Mono", monospace;
 
