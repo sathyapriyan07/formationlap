@@ -75,7 +75,10 @@ export default function DriverDetail() {
   const seasonPoles = driverYearRace.filter((r) => Number(r.grid) === 1).length;
   const seasonRacesEntered = driverYearRace.length;
 
-  // Team-wise stats for this driver (totals stored + current season)
+  // All sprint results for this driver (used by both team-wise and career stats)
+  const allDriverSprints = sprintResults.filter((s) => s.driverId === id);
+
+  // Team-wise stats for this driver (all race results + all sprint results across all seasons)
   const teamMap: Map<string, Constructor> = new Map(constructors.map((c) => [c.id, c]));
   const teamStats: Record<string, { wins: number; podiums: number; poles: number; points: number }> = {};
   for (const r of results) {
@@ -85,35 +88,20 @@ export default function DriverDetail() {
     if (r.position >= 1 && r.position <= 3) teamStats[r.constructorId].podiums += 1;
     if (Number(r.grid) === 1) teamStats[r.constructorId].poles += 1;
   }
-  // Add current season's team stats on top
-  const seasonTeamStats: Record<string, { wins: number; podiums: number; poles: number; points: number }> = {};
-  for (const r of driverYearRace) {
-    if (!seasonTeamStats[r.constructorId]) seasonTeamStats[r.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
-    if (r.position === 1) seasonTeamStats[r.constructorId].wins += 1;
-    if (r.position >= 1 && r.position <= 3) seasonTeamStats[r.constructorId].podiums += 1;
-    if (Number(r.grid) === 1) seasonTeamStats[r.constructorId].poles += 1;
-  }
-  for (const r of seasonResults) {
-    if (!seasonTeamStats[r.constructorId]) seasonTeamStats[r.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
-    seasonTeamStats[r.constructorId].points += r.points;
-  }
-  for (const [cid, s] of Object.entries(seasonTeamStats)) {
-    if (!teamStats[cid]) teamStats[cid] = { wins: 0, podiums: 0, poles: 0, points: 0 };
-    teamStats[cid].wins += s.wins;
-    teamStats[cid].podiums += s.podiums;
-    teamStats[cid].poles += s.poles;
-    teamStats[cid].points += s.points;
+  for (const s of allDriverSprints) {
+    if (!teamStats[s.constructorId]) teamStats[s.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    teamStats[s.constructorId].points += s.points;
   }
   const winsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.wins - a.wins);
   const podiumsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.podiums - a.podiums);
   const polesRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.poles - a.poles);
   const pointsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.points - a.points);
 
-  // Career totals = stored + current season (sprint points included in totals)
-  const careerPoints = (driver?.points || 0) + seasonPoints;
-  const careerWins = (driver?.wins || 0) + seasonWins;
-  const careerPodiums = (driver?.podiums || 0) + seasonPodiums;
-  const careerPoles = results.filter((r) => Number(r.grid) === 1).length + seasonPoles;
+  // Career totals from all results (race + sprint across all seasons)
+  const careerPoints = results.reduce((sum, r) => sum + r.points, 0) + allDriverSprints.reduce((sum, s) => sum + s.points, 0);
+  const careerWins = results.filter((r) => r.position === 1).length;
+  const careerPodiums = results.filter((r) => r.position >= 1 && r.position <= 3).length;
+  const careerPoles = results.filter((r) => Number(r.grid) === 1).length;
   const careerRaces = results.length + seasonRacesEntered;
 
   // Active rank based on latest year
