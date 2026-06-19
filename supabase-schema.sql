@@ -75,6 +75,8 @@ create table if not exists drivers (
   "dateOfBirth" text not null default '1990-01-01',
   biography text not null default '',
   "imageUrl" text not null default '',
+  "imageUrlOdd" text default '',
+  "imageUrlEven" text default '',
   "bannerUrl" text default '',
   "numberLogoUrl" text default '',
   featured boolean not null default false,

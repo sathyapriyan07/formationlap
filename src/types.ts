@@ -8,6 +8,8 @@ export interface Driver {
   dateOfBirth: string;
   biography: string;
   imageUrl: string;
+  imageUrlOdd?: string;
+  imageUrlEven?: string;
   bannerUrl?: string;
   numberLogoUrl?: string;
   featured: boolean;

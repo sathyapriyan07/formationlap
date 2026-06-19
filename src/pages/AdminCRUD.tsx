@@ -120,6 +120,8 @@ export default function AdminCRUD() {
         dateOfBirth: "1995-01-01",
         biography: "",
         imageUrl: "",
+        imageUrlOdd: "",
+        imageUrlEven: "",
         numberLogoUrl: "",
         featured: false,
         wins: 0,
@@ -427,6 +429,24 @@ export default function AdminCRUD() {
                       id={formDriver.id || "new"}
                       label="Driver Image"
                       onUrlChange={(url) => setFormDriver({ ...formDriver, imageUrl: url })}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formDriver.imageUrlOdd || ""}
+                      entity="driver-odd"
+                      id={formDriver.id || "new"}
+                      label="Odd Grid Position Image"
+                      onUrlChange={(url) => setFormDriver({ ...formDriver, imageUrlOdd: url })}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formDriver.imageUrlEven || ""}
+                      entity="driver-even"
+                      id={formDriver.id || "new"}
+                      label="Even Grid Position Image"
+                      onUrlChange={(url) => setFormDriver({ ...formDriver, imageUrlEven: url })}
                     />
                   </div>
                   <div className="md:col-span-3">

@@ -434,10 +434,14 @@ export default function RaceDetail() {
                                 {driverInfo ? (
                                   <Link
                                     to={`/drivers/${driverInfo.id}`}
-                                    className="font-semibold text-white group-hover:text-f1 transition-colors block"
+                                    className="font-semibold text-white group-hover:text-f1 transition-colors flex items-center gap-3"
                                   >
-                                    {driverInfo.givenName}{" "}
-                                    <span className="font-bold uppercase text-white">{driverInfo.familyName}</span>
+                                    <img
+                                      src={res.grid % 2 === 0 ? (driverInfo.imageUrlEven || driverInfo.imageUrl) : (driverInfo.imageUrlOdd || driverInfo.imageUrl)}
+                                      alt={driverInfo.familyName}
+                                      className="w-8 h-8 rounded-full object-cover shrink-0"
+                                    />
+                                    <span>{driverInfo.givenName}{" "}<span className="font-bold uppercase text-white">{driverInfo.familyName}</span></span>
                                   </Link>
                                 ) : (
                                   <span className="text-gray-400">Independent Driver</span>
@@ -557,18 +561,18 @@ export default function RaceDetail() {
                                 {gridPos}
                               </span>
 
-                              {teamInfo?.logoUrl && (
+                              {driverInfo && (
                                 <img
-                                  src={teamInfo.logoUrl}
-                                  alt={teamInfo.name}
-                                  className="h-6 w-auto shrink-0"
+                                  src={gridPos % 2 === 0 ? (driverInfo.imageUrlEven || driverInfo.imageUrl) : (driverInfo.imageUrlOdd || driverInfo.imageUrl)}
+                                  alt={driverInfo.familyName}
+                                  className="h-8 w-8 rounded-full object-cover shrink-0"
                                 />
                               )}
 
                               <div className="flex-1 min-w-0 leading-tight">
                                 <span className="font-display font-bold text-xs md:text-sm truncate block">
                                   {driverInfo ? (
-                                    <>{driverInfo.givenName} <span style={{ color: teamInfo?.colorCode || "#FFFFFF" }}>{driverInfo.familyName.toUpperCase()}</span></>
+                                    <>{driverInfo.givenName} <span className="block" style={{ color: teamInfo?.colorCode || "#FFFFFF" }}>{driverInfo.familyName.toUpperCase()}</span></>
                                   ) : "UNKNOWN"}
                                 </span>
                               </div>
