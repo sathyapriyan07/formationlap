@@ -392,105 +392,68 @@ export default function RaceDetail() {
                 </div>
 
                 {results.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left font-mono text-xs border-collapse">
-                      <thead>
-                        <tr className="border-b border-white/5 text-gray-500 uppercase tracking-wider pb-3">
-                          <th className="py-3 px-2 text-center w-10">Pos</th>
-                          <th className="py-3 px-2 text-center w-10">No</th>
-                          <th className="py-3 px-3">Driver</th>
-                          <th className="py-3 px-3">Constructor / Team</th>
-                          <th className="py-3 px-2 text-center">Grid</th>
-                          <th className="py-3 px-3">Gap / Time</th>
-                          <th className="py-3 px-2 text-center text-f1">Pts</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/[0.03]">
-                        {results.map((res) => {
-                          const driverInfo = allDrivers.find((d) => d.id === res.driverId);
-                          const teamInfo = allTeams.find((c) => c.id === res.constructorId);
-                          const isPodium = res.position <= 3;
-                          const isFastestTimeRank = res.fastestLapRank === 1;
+                  <div className="space-y-2">
+                    {results.map((res) => {
+                      const driverInfo = allDrivers.find((d) => d.id === res.driverId);
+                      const teamInfo = allTeams.find((c) => c.id === res.constructorId);
+                      const isPodium = res.position <= 3;
+                      const isFastestTimeRank = res.fastestLapRank === 1;
 
-                          return (
-                            <tr key={res.id} className="hover:bg-white/[0.02] transition-colors group">
-                              <td className="py-4 px-2 text-center font-bold">
-                                {isPodium ? (
-                                  <span className={`inline-block font-black text-xs px-2 py-0.5 rounded leading-none ${
-                                    res.position === 1 ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/20"
-                                    : res.position === 2 ? "bg-slate-400/20 text-slate-400 border border-slate-400/20"
-                                    : "bg-amber-600/20 text-amber-500 border border-amber-600/20"
-                                  }`}>
-                                    {res.position}
-                                  </span>
-                                ) : (
-                                  <span className="text-gray-400 font-bold">{res.positionText}</span>
-                                )}
-                              </td>
-                              <td className="py-4 px-2 text-center text-gray-400">
-                                {driverInfo?.permanentNumber || "-"}
-                              </td>
-                              <td className="py-4 px-3 font-display">
-                                {driverInfo ? (
-                                  <Link
-                                    to={`/drivers/${driverInfo.id}`}
-                                    className="font-semibold text-white group-hover:text-f1 transition-colors flex items-center gap-3"
-                                  >
-                                    <img
-                                      src={res.grid % 2 === 0 ? (driverInfo.imageUrlEven || driverInfo.imageUrl) : (driverInfo.imageUrlOdd || driverInfo.imageUrl)}
-                                      alt={driverInfo.familyName}
-                                      className="w-8 h-8 rounded-full object-cover shrink-0"
-                                    />
-                                    <span>{driverInfo.givenName}{" "}<span className="font-bold uppercase text-white">{driverInfo.familyName}</span></span>
-                                  </Link>
-                                ) : (
-                                  <span className="text-gray-400">Independent Driver</span>
-                                )}
-                              </td>
-                              <td className="py-4 px-3">
-                                {teamInfo ? (
-                                  <Link
-                                    to={`/teams/${teamInfo.id}`}
-                                    className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors"
-                                  >
-                                    <div className="w-6 h-6 rounded overflow-hidden shrink-0 flex items-center justify-center">
-                                      {teamInfo.logoUrl ? (
-                                        <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-full h-full object-contain" />
-                                      ) : (
-                                        <div className="w-1 h-3.5 rounded-full" style={{ backgroundColor: teamInfo.colorCode }} />
-                                      )}
-                                    </div>
-                                    <span>{teamInfo.name}</span>
-                                  </Link>
-                                ) : (
-                                  <span className="text-gray-500">Unattached</span>
-                                )}
-                              </td>
-                              <td className="py-4 px-2 text-center text-gray-400">
-                                {res.grid || "-"}
-                              </td>
-                              <td className="py-4 px-3 text-gray-300">
-                                <div className="flex flex-col">
-                                  <span>{res.time || "DNF"}</span>
-                                  {isFastestTimeRank && res.fastestLapTime && (
-                                    <span className="text-[9px] text-f1 bg-f1/10 px-1.5 py-0.5 mt-1 rounded self-start font-mono uppercase font-black tracking-widest">
-                                      🏎️ Fastest Lap: {res.fastestLapTime}
-                                    </span>
-                                  )}
+                      return (
+                        <div key={res.id} className="flex items-center gap-4 bg-black/30 border border-white/5 rounded-xl px-4 py-2 hover:bg-white/[0.03] transition-colors">
+                          {/* Position */}
+                          <div className="w-8 text-center shrink-0">
+                            {isPodium ? (
+                              <span className={`inline-block font-black text-xs px-1.5 py-0.5 rounded leading-none ${
+                                res.position === 1 ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/20"
+                                : res.position === 2 ? "bg-slate-400/20 text-slate-400 border border-slate-400/20"
+                                : "bg-amber-600/20 text-amber-500 border border-amber-600/20"
+                              }`}>{res.position}</span>
+                            ) : (
+                              <span className="text-gray-500 font-bold text-xs font-mono">{res.positionText}</span>
+                            )}
+                          </div>
+
+                          {/* Driver Info - Centered */}
+                          <div className="flex-1 min-w-0">
+                            {driverInfo ? (
+                              <Link to={`/drivers/${driverInfo.id}`} className="hover:text-f1 transition-colors">
+                                <p className="font-display font-bold text-sm text-white leading-tight">{driverInfo.givenName} <span className="font-extrabold uppercase">{driverInfo.familyName}</span></p>
+                              </Link>
+                            ) : (
+                              <p className="text-gray-500 text-xs">Unknown</p>
+                            )}
+                            {/* Time & Points Boxes */}
+                            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                              <div className="bg-black/50 border border-white/10 px-2 py-0.5 rounded text-[10px] font-mono text-gray-300">
+                                {res.time || "DNF"}
+                              </div>
+                              {res.points > 0 && (
+                                <div className="bg-f1/20 border border-f1/30 px-2 py-0.5 rounded text-[10px] font-bold text-f1 font-mono">
+                                  +{res.points} pts
                                 </div>
-                              </td>
-                              <td className="py-4 px-2 text-center font-bold text-white text-sm">
-                                {res.points > 0 ? (
-                                  <span className="text-f1">+{res.points}</span>
-                                ) : (
-                                  <span className="text-gray-600">0</span>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                              )}
+                              {isFastestTimeRank && res.fastestLapTime && (
+                                <div className="bg-f1/20 border border-f1/30 px-2 py-0.5 rounded text-[10px] text-f1 font-mono uppercase font-black tracking-widest">
+                                  🏎️ {res.fastestLapTime}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Driver Image */}
+                          <div className="w-14 h-14 shrink-0 overflow-hidden rounded-lg self-end -mr-3 -mb-2">
+                            {driverInfo?.imageUrlEven ? (
+                              <img src={driverInfo.imageUrlEven} alt={driverInfo.familyName} className="w-full h-full object-cover object-top" />
+                            ) : driverInfo?.imageUrl ? (
+                              <img src={driverInfo.imageUrl} alt={driverInfo.familyName} className="w-full h-full object-cover object-top" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs">?</div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="text-center py-14">
@@ -556,16 +519,16 @@ export default function RaceDetail() {
                             <div className="absolute inset-0 bg-black/40" />
                             <div className="absolute inset-0 bg-gradient-to-r from-white/[0.03] via-transparent to-white/[0.03]" />
 
-                            <div className="relative z-10 h-full flex items-center px-3 gap-2.5">
-                              <span className="font-display font-semibold text-base text-white/20 leading-none w-5 shrink-0 text-center select-none">
+                            <div className="relative z-10 h-full flex items-center px-4 gap-4">
+                              <span className="font-display font-semibold text-base text-white/20 leading-none w-6 shrink-0 text-center select-none">
                                 {gridPos}
                               </span>
 
-                              {driverInfo && (
+                              {gridPos % 2 !== 0 && driverInfo && (
                                 <img
-                                  src={gridPos % 2 === 0 ? (driverInfo.imageUrlEven || driverInfo.imageUrl) : (driverInfo.imageUrlOdd || driverInfo.imageUrl)}
+                                  src={driverInfo.imageUrlOdd || driverInfo.imageUrl}
                                   alt={driverInfo.familyName}
-                                  className="h-8 w-8 rounded-full object-cover shrink-0"
+                                  className="h-[72px] w-[72px] object-cover shrink-0"
                                 />
                               )}
 
@@ -576,6 +539,14 @@ export default function RaceDetail() {
                                   ) : "UNKNOWN"}
                                 </span>
                               </div>
+
+                              {gridPos % 2 === 0 && driverInfo && (
+                                <img
+                                  src={driverInfo.imageUrlEven || driverInfo.imageUrl}
+                                  alt={driverInfo.familyName}
+                                  className="h-[72px] w-[72px] object-cover shrink-0 self-end"
+                                />
+                              )}
                             </div>
 
                           </Link>
@@ -583,11 +554,11 @@ export default function RaceDetail() {
                       };
 
                       return (
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="space-y-3 -mt-6">
+                        <div className="grid grid-cols-2 gap-5">
+                          <div className="space-y-4 -mt-6">
                             {odds.map((res, i) => renderCard(res, i))}
                           </div>
-                          <div className="space-y-3">
+                          <div className="space-y-4">
                             {evens.map((res, i) => renderCard(res, i))}
                           </div>
                         </div>
