@@ -1,0 +1,6 @@
+{
+  "name": "Formula 1 Database",
+  "description": "A premium, Apple TV+-inspired Formula 1 database application with dark layout, standings, schedules, full statistics details, and an admin import dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

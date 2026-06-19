@@ -1,0 +1,823 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { db } from "../lib/db";
+import { Driver, Constructor, Circuit, Race } from "../types";
+import ImageUpload from "../components/ImageUpload";
+import { ArrowLeft, Plus, Edit2, Trash2, Save, X, RefreshCw, Layers, MapPin, Award, Calendar, Database } from "lucide-react";
+
+type ActiveTable = "drivers" | "constructors" | "circuits" | "races";
+
+export default function AdminCRUD() {
+  const [activeTable, setActiveTable] = useState<ActiveTable>("drivers");
+  const [loading, setLoading] = useState(false);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [constructors, setConstructors] = useState<Constructor[]>([]);
+  const [circuits, setCircuits] = useState<Circuit[]>([]);
+  const [races, setRaces] = useState<Race[]>([]);
+
+  // Editing structures
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isCreatingNew, setIsCreatingNew] = useState(false);
+  const [feedback, setFeedback] = useState("");
+
+  // Target Form Values mapped to models
+  const [formDriver, setFormDriver] = useState<Partial<Driver>>({});
+  const [formConstructor, setFormConstructor] = useState<Partial<Constructor>>({});
+  const [formCircuit, setFormCircuit] = useState<Partial<Circuit>>({});
+  const [formRace, setFormRace] = useState<Partial<Race>>({});
+
+  const loadCurrentTableData = async () => {
+    try {
+      setLoading(true);
+      if (activeTable === "drivers") {
+        const list = await db.getDrivers();
+        setDrivers(list);
+      } else if (activeTable === "constructors") {
+        const list = await db.getConstructors();
+        setConstructors(list);
+      } else if (activeTable === "circuits") {
+        const list = await db.getCircuits();
+        setCircuits(list);
+      } else if (activeTable === "races") {
+        const list = await db.getRaces();
+        setRaces(list);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCurrentTableData();
+    // Reset forms and edit modes
+    setEditingId(null);
+    setIsCreatingNew(false);
+  }, [activeTable]);
+
+  const triggerFeedback = (msg: string) => {
+    setFeedback(msg);
+    setTimeout(() => setFeedback(""), 3000);
+  };
+
+  // DELETE
+  const handleDelete = async (id: string) => {
+    if (confirm(`Are you sure you want to delete record ${id}? This is irreversible.`)) {
+      try {
+        if (activeTable === "drivers") {
+          await db.deleteDriver(id);
+        } else if (activeTable === "constructors") {
+          await db.deleteConstructor(id);
+        } else if (activeTable === "circuits") {
+          await db.deleteCircuit(id);
+        } else if (activeTable === "races") {
+          await db.deleteRace(id);
+        }
+        triggerFeedback(`Record ${id} purged successfully.`);
+        loadCurrentTableData();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  // INIT EDIT STATE
+  const startEditing = (row: any) => {
+    setEditingId(row.id);
+    setIsCreatingNew(false);
+    if (activeTable === "drivers") {
+      setFormDriver({ ...row });
+    } else if (activeTable === "constructors") {
+      setFormConstructor({ ...row });
+    } else if (activeTable === "circuits") {
+      setFormCircuit({ ...row });
+    } else if (activeTable === "races") {
+      setFormRace({ ...row });
+    }
+  };
+
+  const startCreating = () => {
+    setIsCreatingNew(true);
+    setEditingId(null);
+    if (activeTable === "drivers") {
+      setFormDriver({
+        id: "driver_" + Date.now().toString().substring(7),
+        givenName: "",
+        familyName: "",
+        code: "",
+        permanentNumber: "0",
+        nationality: "Country",
+        dateOfBirth: "1995-01-01",
+        biography: "",
+        imageUrl: "",
+        featured: false,
+        wins: 0,
+        podiums: 0,
+        poles: 0,
+        championships: 0,
+        points: 0
+      });
+    } else if (activeTable === "constructors") {
+      setFormConstructor({
+        id: "team_" + Date.now().toString().substring(7),
+        name: "",
+        nationality: "",
+        biography: "",
+        imageUrl: "",
+        colorCode: "#EF1A2D",
+        featured: false,
+        wins: 0,
+        championships: 0,
+        points: 0
+      });
+    } else if (activeTable === "circuits") {
+      setFormCircuit({
+        id: "circuit_" + Date.now().toString().substring(7),
+        name: "",
+        locality: "",
+        country: "",
+        lengthKm: 5,
+        turns: 12,
+        lapRecordTime: "1:30.000",
+        lapRecordHolder: "Holder",
+        lapRecordYear: "2026",
+        imageUrl: "",
+        biography: "",
+        featured: false
+      });
+    } else if (activeTable === "races") {
+      setFormRace({
+        id: "race_" + Date.now().toString().substring(7),
+        season: 2026,
+        round: 1,
+        name: "",
+        circuitId: "monaco",
+        date: "2026-03-01",
+        time: "15:00:00Z",
+        schedule: {
+          qualifying: "2026-02-28T15:00:00Z",
+          race: "2026-03-01T15:00:00Z"
+        },
+        featured: false,
+        status: "upcoming"
+      });
+    }
+  };
+
+  // SAVE
+  const handleSave = async () => {
+    try {
+      if (activeTable === "drivers") {
+        if (!formDriver.id || !formDriver.familyName) {
+          alert("Key parameters (ID, Family Name) are required.");
+          return;
+        }
+        await db.saveDriver(formDriver as Driver);
+      } else if (activeTable === "constructors") {
+        if (!formConstructor.id || !formConstructor.name) {
+          alert("Key parameters (ID, Name) are required.");
+          return;
+        }
+        await db.saveConstructor(formConstructor as Constructor);
+      } else if (activeTable === "circuits") {
+        if (!formCircuit.id || !formCircuit.name) {
+          alert("Key parameters (ID, Name) are required.");
+          return;
+        }
+        await db.saveCircuit(formCircuit as Circuit);
+      } else if (activeTable === "races") {
+        if (!formRace.id || !formRace.name) {
+          alert("Key parameters (ID, Name) are required.");
+          return;
+        }
+        await db.saveRace(formRace as Race);
+      }
+
+      triggerFeedback("Records saved and synchronized successfully.");
+      setEditingId(null);
+      setIsCreatingNew(false);
+      loadCurrentTableData();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to synchronize inputs with schema.");
+    }
+  };
+
+  return (
+    <div id="admin-crud-view" className="bg-dark-950 min-h-screen text-white pt-24 pb-20 font-mono">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Navigation back lines */}
+        <Link to="/admin" className="inline-flex items-center space-x-2 text-xs text-gray-400 hover:text-white mb-6 uppercase tracking-wider group font-semibold">
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+          <span>Back to Admin Hub</span>
+        </Link>
+
+        {/* Cinematic Header */}
+        <div className="p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <h1 className="font-display font-black text-2xl text-white uppercase tracking-tight">
+              Manual Records Editor
+            </h1>
+            <p className="text-gray-400 text-xs font-sans mt-2 tracking-wide font-light max-w-sm">
+              Append, delete, or refine row entries across Drivers, Constructors Teams, circuits, and Grand Prix schedules.
+            </p>
+          </div>
+
+          <button
+            onClick={startCreating}
+            className="flex items-center justify-center space-x-1.5 bg-f1 hover:bg-f1-hover text-white text-xs font-extrabold px-5 py-3 rounded-xl cursor-pointer shadow-lg shadow-f1/20 shrink-0 self-start md:self-auto"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Create New Record</span>
+          </button>
+        </div>
+
+        {/* Feedback alert banner */}
+        {feedback && (
+          <div className="p-4 rounded-xl bg-f1/15 border border-f1/20 text-f1 text-center font-mono text-xs mb-8">
+            {feedback}
+          </div>
+        )}
+
+        {/* Toggle table categories tabs */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-8 border-b border-white/10 pb-4">
+          <button
+            onClick={() => setActiveTable("drivers")}
+            className={`py-3 px-4 rounded-xl border font-mono text-xs uppercase font-bold tracking-wider flex items-center justify-center space-x-2 cursor-pointer transition-all ${
+              activeTable === "drivers"
+                ? "bg-f1 text-white border-transparent"
+                : "bg-dark-900 text-gray-400 border-white/5 hover:text-white"
+            }`}
+          >
+            <Award className="w-4 h-4" />
+            <span>Drivers</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTable("constructors")}
+            className={`py-3 px-4 rounded-xl border font-mono text-xs uppercase font-bold tracking-wider flex items-center justify-center space-x-2 cursor-pointer transition-all ${
+              activeTable === "constructors"
+                ? "bg-f1 text-white border-transparent"
+                : "bg-dark-900 text-gray-400 border-white/5 hover:text-white"
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            <span>Teams</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTable("circuits")}
+            className={`py-3 px-4 rounded-xl border font-mono text-xs uppercase font-bold tracking-wider flex items-center justify-center space-x-2 cursor-pointer transition-all ${
+              activeTable === "circuits"
+                ? "bg-f1 text-white border-transparent"
+                : "bg-dark-900 text-gray-400 border-white/5 hover:text-white"
+            }`}
+          >
+            <MapPin className="w-4 h-4" />
+            <span>Circuits</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTable("races")}
+            className={`py-3 px-4 rounded-xl border font-mono text-xs uppercase font-bold tracking-wider flex items-center justify-center space-x-2 cursor-pointer transition-all ${
+              activeTable === "races"
+                ? "bg-f1 text-white border-transparent"
+                : "bg-dark-900 text-gray-400 border-white/5 hover:text-white"
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Races</span>
+          </button>
+        </div>
+
+        {/* Dynamic Insert / Edit Form panel block */}
+        {(isCreatingNew || editingId) && (
+          <div className="p-6 rounded-2xl bg-dark-900 border border-f1/20 mb-8 glass shadow-2xl animate-fade-in">
+            <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
+              <h3 className="font-display font-extrabold text-sm text-white uppercase flex items-center space-x-2 text-f1">
+                <Save className="w-4 h-4 text-f1 animate-pulse" />
+                <span>{isCreatingNew ? `Add New ${activeTable.slice(0, -1)} Record` : `Edit Record ID: ${editingId}`}</span>
+              </h3>
+
+              <button
+                onClick={() => {
+                  setEditingId(null);
+                  setIsCreatingNew(false);
+                }}
+                className="p-1 text-gray-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Custom Input grids based on active table */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-sans text-xs">
+              
+              {/* DRIVERS FORM */}
+              {activeTable === "drivers" && (
+                <>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID (e.g. hamilton)</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formDriver.id || ""}
+                      onChange={(e) => setFormDriver({ ...formDriver, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Given Name</span>
+                    <input
+                      type="text"
+                      value={formDriver.givenName || ""}
+                      onChange={(e) => setFormDriver({ ...formDriver, givenName: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Family Name</span>
+                    <input
+                      type="text"
+                      value={formDriver.familyName || ""}
+                      onChange={(e) => setFormDriver({ ...formDriver, familyName: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Abbreviation Code (e.g. HAM)</span>
+                    <input
+                      type="text"
+                      value={formDriver.code || ""}
+                      onChange={(e) => setFormDriver({ ...formDriver, code: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Permanent Number</span>
+                    <input
+                      type="text"
+                      value={formDriver.permanentNumber || ""}
+                      onChange={(e) => setFormDriver({ ...formDriver, permanentNumber: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Points score</span>
+                    <input
+                      type="number"
+                      value={formDriver.points || 0}
+                      onChange={(e) => setFormDriver({ ...formDriver, points: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Athlete Biography Statement</span>
+                    <textarea
+                      value={formDriver.biography || ""}
+                      onChange={(e) => setFormDriver({ ...formDriver, biography: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono h-20"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formDriver.imageUrl || ""}
+                      entity="drivers"
+                      id={formDriver.id || "new"}
+                      label="Driver Image"
+                      onUrlChange={(url) => setFormDriver({ ...formDriver, imageUrl: url })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* CONSTRUCTORS FORM */}
+              {activeTable === "constructors" && (
+                <>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Team Brand ID (e.g. ferrari)</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formConstructor.id || ""}
+                      onChange={(e) => setFormConstructor({ ...formConstructor, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Brand/Name</span>
+                    <input
+                      type="text"
+                      value={formConstructor.name || ""}
+                      onChange={(e) => setFormConstructor({ ...formConstructor, name: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Nationality Origins</span>
+                    <input
+                      type="text"
+                      value={formConstructor.nationality || ""}
+                      onChange={(e) => setFormConstructor({ ...formConstructor, nationality: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Points aggregate</span>
+                    <input
+                      type="number"
+                      value={formConstructor.points || 0}
+                      onChange={(e) => setFormConstructor({ ...formConstructor, points: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">HEX Color indicator (e.g. #FF8000)</span>
+                    <input
+                      type="text"
+                      value={formConstructor.colorCode || ""}
+                      onChange={(e) => setFormConstructor({ ...formConstructor, colorCode: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formConstructor.imageUrl || ""}
+                      entity="constructors"
+                      id={formConstructor.id || "new"}
+                      label="Team Image"
+                      onUrlChange={(url) => setFormConstructor({ ...formConstructor, imageUrl: url })}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formConstructor.logoUrl || ""}
+                      entity="constructors"
+                      id={(formConstructor.id || "new") + "_logo"}
+                      label="Team Logo"
+                      onUrlChange={(url) => setFormConstructor({ ...formConstructor, logoUrl: url })}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Factory narrative history</span>
+                    <textarea
+                      value={formConstructor.biography || ""}
+                      onChange={(e) => setFormConstructor({ ...formConstructor, biography: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono h-20"
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* PHYSICAL CIRCUITS FORM */}
+              {activeTable === "circuits" && (
+                <>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Track layout ID (e.g. monaco)</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formCircuit.id || ""}
+                      onChange={(e) => setFormCircuit({ ...formCircuit, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Name</span>
+                    <input
+                      type="text"
+                      value={formCircuit.name || ""}
+                      onChange={(e) => setFormCircuit({ ...formCircuit, name: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Locality city</span>
+                    <input
+                      type="text"
+                      value={formCircuit.locality || ""}
+                      onChange={(e) => setFormCircuit({ ...formCircuit, locality: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Country map</span>
+                    <input
+                      type="text"
+                      value={formCircuit.country || ""}
+                      onChange={(e) => setFormCircuit({ ...formCircuit, country: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Length dimension (KM)</span>
+                    <input
+                      type="number"
+                      step="0.001"
+                      value={formCircuit.lengthKm || 0}
+                      onChange={(e) => setFormCircuit({ ...formCircuit, lengthKm: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Bends Corners count</span>
+                    <input
+                      type="number"
+                      value={formCircuit.turns || 0}
+                      onChange={(e) => setFormCircuit({ ...formCircuit, turns: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formCircuit.imageUrl || ""}
+                      entity="circuits"
+                      id={formCircuit.id || "new"}
+                      label="Circuit Image"
+                      onUrlChange={(url) => setFormCircuit({ ...formCircuit, imageUrl: url })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* RACES LIST SCHEDULE */}
+              {activeTable === "races" && (
+                <>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Race round ID (e.g. 2026_01)</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formRace.id || ""}
+                      onChange={(e) => setFormRace({ ...formRace, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Name</span>
+                    <input
+                      type="text"
+                      value={formRace.name || ""}
+                      onChange={(e) => setFormRace({ ...formRace, name: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Circuit Host ID</span>
+                    <input
+                      type="text"
+                      value={formRace.circuitId || ""}
+                      onChange={(e) => setFormRace({ ...formRace, circuitId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Championship Season Year</span>
+                    <input
+                      type="number"
+                      value={formRace.season || 2026}
+                      onChange={(e) => setFormRace({ ...formRace, season: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Round number</span>
+                    <input
+                      type="number"
+                      value={formRace.round || 1}
+                      onChange={(e) => setFormRace({ ...formRace, round: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Status (completed/upcoming)</span>
+                    <select
+                      value={formRace.status || "upcoming"}
+                      onChange={(e) => setFormRace({ ...formRace, status: e.target.value as any })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    >
+                      <option value="upcoming">Upcoming</option>
+                      <option value="completed">Completed</option>
+                    </select>
+                  </div>
+                </>
+              )}
+
+            </div>
+
+            {/* Form actions triggers */}
+            <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-end space-x-3">
+              <button
+                onClick={() => {
+                  setEditingId(null);
+                  setIsCreatingNew(false);
+                }}
+                className="px-5 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:bg-white/5 text-xs font-bold font-mono transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSave}
+                className="px-5 py-2.5 rounded-xl bg-f1 hover:bg-f1-hover text-white text-xs font-bold font-mono transition-colors cursor-pointer"
+              >
+                Save Record changes
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Data list rows panel rendering */}
+        <div className="bg-dark-900 border border-white/5 rounded-2xl p-4 md:p-6 shadow-xl glass">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/5">
+            <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
+              <Database className="w-5 h-5 text-f1" />
+              <span>Table Row entries ({
+                activeTable === "drivers" ? drivers.length
+                : activeTable === "constructors" ? constructors.length
+                : activeTable === "circuits" ? circuits.length
+                : races.length
+              })</span>
+            </h2>
+          </div>
+
+          {loading ? (
+            <div className="text-center py-20 flex flex-col items-center justify-center space-y-3">
+              <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
+              <p className="text-xs text-gray-500 font-mono tracking-widest">LOADING SCHEMA ENTRIES DATA...</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left font-mono text-xs border-collapse font-medium">
+                <thead>
+                  <tr className="border-b border-white/5 text-gray-500 uppercase tracking-widest pb-3">
+                    <th className="py-3 px-2">Unique Id Key</th>
+                    {activeTable === "drivers" && (
+                      <>
+                        <th className="py-3 px-3">Name</th>
+                        <th className="py-3 px-2 text-center w-20">Number</th>
+                        <th className="py-3 px-3">Nationality</th>
+                        <th className="py-3 px-3">Points</th>
+                      </>
+                    )}
+                    {activeTable === "constructors" && (
+                      <>
+                        <th className="py-3 px-3">Brand Name</th>
+                        <th className="py-3 px-3">Nationality</th>
+                        <th className="py-3 px-2 text-center">Color Code</th>
+                        <th className="py-3 px-3">Points</th>
+                      </>
+                    )}
+                    {activeTable === "circuits" && (
+                      <>
+                        <th className="py-3 px-3">Track Name</th>
+                        <th className="py-3 px-3">Locality</th>
+                        <th className="py-3 px-2 text-center">Length</th>
+                        <th className="py-3 px-2 text-center">Turns</th>
+                      </>
+                    )}
+                    {activeTable === "races" && (
+                      <>
+                        <th className="py-3 px-3">Grand Prix Round</th>
+                        <th className="py-3 px-2 text-center w-20">Season</th>
+                        <th className="py-3 px-2 text-center w-20">Round</th>
+                        <th className="py-3 px-3 text-right">Status</th>
+                      </>
+                    )}
+                    <th className="py-3 px-4 text-right">Row Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.03]">
+                  {activeTable === "drivers" &&
+                    drivers.map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">
+                          {item.givenName} {item.familyName}
+                        </td>
+                        <td className="py-3.5 px-2 text-center">#{item.permanentNumber}</td>
+                        <td className="py-3.5 px-3">{item.nationality}</td>
+                        <td className="py-3.5 px-3 font-bold text-white">{item.points} pts</td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-gray-400 hover:text-f1 transition-colors cursor-pointer"
+                            aria-label="Edit Driver"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                            aria-label="Delete Driver"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {activeTable === "constructors" &&
+                    constructors.map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white uppercase">
+                          {item.name}
+                        </td>
+                        <td className="py-3.5 px-3">{item.nationality}</td>
+                        <td className="py-3.5 px-2 text-center">
+                          <span
+                            className="inline-block w-4 h-4 rounded-full border border-white/10"
+                            style={{ backgroundColor: item.colorCode }}
+                          />
+                        </td>
+                        <td className="py-3.5 px-3 font-bold text-white">{item.points} pts</td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-gray-400 hover:text-f1 transition-colors cursor-pointer"
+                            aria-label="Edit Constructor"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                            aria-label="Delete Constructor"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {activeTable === "circuits" &&
+                    circuits.map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">
+                          {item.name}
+                        </td>
+                        <td className="py-3.5 px-3">{item.locality}, {item.country}</td>
+                        <td className="py-3.5 px-2 text-center">{item.lengthKm} KM</td>
+                        <td className="py-3.5 px-2 text-center">{item.turns} bends</td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-gray-400 hover:text-f1 transition-colors cursor-pointer"
+                            aria-label="Edit Circuit"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                            aria-label="Delete Circuit"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {activeTable === "races" &&
+                    races.map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">
+                          {item.name}
+                        </td>
+                        <td className="py-3.5 px-2 text-center">{item.season}</td>
+                        <td className="py-3.5 px-2 text-center">Round {item.round}</td>
+                        <td className="py-3.5 px-3 text-right text-gray-400 uppercase tracking-wide text-[10px]">
+                          {item.status}
+                        </td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-gray-400 hover:text-f1 transition-colors cursor-pointer"
+                            aria-label="Edit Race"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                            aria-label="Delete Race"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+      </div>
+    </div>
+  );
+}

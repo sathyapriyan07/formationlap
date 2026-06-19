@@ -1,0 +1,105 @@
+export interface Driver {
+  id: string; // e.g. "verstappen"
+  givenName: string;
+  familyName: string;
+  code: string; // e.g. "VER"
+  permanentNumber: string; // e.g. "33" or "1"
+  nationality: string;
+  dateOfBirth: string;
+  biography: string;
+  imageUrl: string;
+  bannerUrl?: string;
+  featured: boolean;
+  // Stats
+  wins: number;
+  podiums: number;
+  poles: number;
+  championships: number;
+  points: number;
+  position?: number; // active standings positioning
+}
+
+export interface Constructor {
+  id: string; // e.g. "red_bull"
+  name: string;
+  nationality: string;
+  biography: string;
+  imageUrl: string;
+  logoUrl: string;
+  colorCode: string; // HEX code for borders/bars, e.g. "#0600EF"
+  featured: boolean;
+  // Stats
+  wins: number;
+  poles?: number;
+  championships: number;
+  points: number;
+  position?: number; // active standings positioning
+}
+
+export interface Circuit {
+  id: string; // e.g. "monaco"
+  name: string;
+  locality: string;
+  country: string;
+  lengthKm: number;
+  turns: number;
+  lapRecordTime: string;
+  lapRecordHolder: string;
+  lapRecordYear: string;
+  imageUrl: string;
+  mapSvg?: string; // Inline SVG layout or simple outline
+  biography: string;
+  featured: boolean;
+}
+
+export interface RaceSchedule {
+  fp1?: string; // Date/time string
+  fp2?: string;
+  fp3?: string;
+  qualifying: string;
+  sprint?: string;
+  race: string;
+}
+
+export interface Race {
+  id: string; // e.g. "2026_01"
+  season: number; // e.g. 2026 or 2025
+  round: number;
+  name: string;
+  circuitId: string;
+  date: string; // "2026-03-02"
+  time: string; // "15:00:00Z"
+  schedule: RaceSchedule;
+  featured: boolean;
+  status: "upcoming" | "completed";
+}
+
+export interface RaceResult {
+  id: string; // "result_id"
+  raceId: string;
+  driverId: string;
+  constructorId: string;
+  grid: number;
+  position: number; // 999 for DNF/DSQ or matching post status
+  positionText: string; // "1", "2", "DNF", "DSQ"
+  points: number;
+  time?: string; // e.g. "1:31:22.553"
+  status: string; // "Finished", "Collision", "Engine", etc.
+  fastestLapRank?: number; // e.g. 1
+  fastestLapTime?: string; // e.g. "1:18.232"
+  fastestLapSpeed?: string; // e.g. "242.115"
+}
+
+export interface HeroBanner {
+  id: string;
+  title: string;
+  subtitle: string;
+  imageUrl: string;
+  linkUrl: string;
+  isActive: boolean;
+}
+
+export interface ActiveUser {
+  email: string;
+  role: "admin" | "visitor";
+}

@@ -1,0 +1,432 @@
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner } from "../types";
+
+const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || "";
+const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
+
+let supabase: SupabaseClient | null = null;
+
+if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+  try {
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
+    });
+    console.log("Supabase Client initialized successfully.");
+  } catch (error) {
+    console.error("Failed to initialize Supabase client:", error);
+  }
+}
+
+export { supabase };
+
+// Key names for localStorage fallback
+const STORAGE_KEYS = {
+  DRIVERS: "f1_db_drivers_v1",
+  CONSTRUCTORS: "f1_db_constructors_v1",
+  CIRCUITS: "f1_db_circuits_v1",
+  RACES: "f1_db_races_v1",
+  RESULTS: "f1_db_results_v1",
+  HERO_BANNERS: "f1_db_hero_banners_v1"
+};
+
+// Local storage helpers
+function getLocal<T>(key: string, initial: T[]): T[] {
+  const data = localStorage.getItem(key);
+  if (!data) {
+    localStorage.setItem(key, JSON.stringify(initial));
+    return initial;
+  }
+  try {
+    return JSON.parse(data);
+  } catch {
+    return initial;
+  }
+}
+
+function saveLocal<T>(key: string, data: T[]): void {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+// Unified export manager
+export const db = {
+  isSupabaseEnabled(): boolean {
+    return !!supabase;
+  },
+
+  // RESET
+  async resetDatabase(): Promise<void> {
+    if (supabase) {
+      // For Supabase, we would try to bulk upsert/insert or request admin to re-run.
+      // To prevent crashes during missing permissions, we also update local stores.
+      console.warn("Reset requested. Doing clear in Supabase is omitted for safety — re-seeding local store.");
+    }
+    localStorage.removeItem(STORAGE_KEYS.DRIVERS);
+    localStorage.removeItem(STORAGE_KEYS.CONSTRUCTORS);
+    localStorage.removeItem(STORAGE_KEYS.CIRCUITS);
+    localStorage.removeItem(STORAGE_KEYS.RACES);
+    localStorage.removeItem(STORAGE_KEYS.RESULTS);
+    localStorage.removeItem(STORAGE_KEYS.HERO_BANNERS);
+  },
+
+  // DRIVERS
+  async getDrivers(): Promise<Driver[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("drivers").select("*").order("points", { ascending: false });
+        if (!error && data) return data as Driver[];
+        console.error("Supabase getDrivers error, using local:", error);
+      } catch (err) {
+        console.error("Supabase getDrivers exception, using local:", err);
+      }
+    }
+    // Sort local drivers by points
+    const list = getLocal<Driver>(STORAGE_KEYS.DRIVERS, [] as Driver[]);
+    return list.sort((a, b) => b.points - a.points);
+  },
+
+  async getDriver(id: string): Promise<Driver | null> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("drivers").select("*").eq("id", id).maybeSingle();
+        if (!error && data) return data as Driver;
+      } catch (err) {
+        console.error("Supabase getDriver exception:", err);
+      }
+    }
+    const list = getLocal<Driver>(STORAGE_KEYS.DRIVERS, [] as Driver[]);
+    return list.find((d) => d.id === id) || null;
+  },
+
+  async saveDriver(driver: Driver): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("drivers").upsert(driver);
+        if (!error) return;
+        console.error("Supabase saveDriver error, writing to local too:", error);
+      } catch (err) {
+        console.error("Supabase saveDriver exception:", err);
+      }
+    }
+    const list = getLocal<Driver>(STORAGE_KEYS.DRIVERS, [] as Driver[]);
+    const index = list.findIndex((d) => d.id === driver.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...driver };
+    } else {
+      list.push(driver);
+    }
+    saveLocal(STORAGE_KEYS.DRIVERS, list);
+  },
+
+  async deleteDriver(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("drivers").delete().eq("id", id);
+        if (!error) return;
+        console.error("Supabase deleteDriver error:", error);
+      } catch (err) {
+        console.error("Supabase deleteDriver exception:", err);
+      }
+    }
+    let list = getLocal<Driver>(STORAGE_KEYS.DRIVERS, [] as Driver[]);
+    list = list.filter((d) => d.id !== id);
+    saveLocal(STORAGE_KEYS.DRIVERS, list);
+  },
+
+  // CONSTRUCTORS
+  async getConstructors(): Promise<Constructor[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("constructors").select("*").order("points", { ascending: false });
+        if (!error && data) return data as Constructor[];
+        console.error("Supabase getConstructors error, using local:", error);
+      } catch (err) {
+        console.error("Supabase getConstructors exception:", err);
+      }
+    }
+    const list = getLocal<Constructor>(STORAGE_KEYS.CONSTRUCTORS, [] as Constructor[]);
+    return list.sort((a, b) => b.points - a.points);
+  },
+
+  async getConstructor(id: string): Promise<Constructor | null> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("constructors").select("*").eq("id", id).maybeSingle();
+        if (!error && data) return data as Constructor;
+      } catch (err) {
+        console.error("Supabase getConstructor exception:", err);
+      }
+    }
+    const list = getLocal<Constructor>(STORAGE_KEYS.CONSTRUCTORS, [] as Constructor[]);
+    return list.find((c) => c.id === id) || null;
+  },
+
+  async saveConstructor(team: Constructor): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("constructors").upsert(team);
+        if (!error) return;
+        console.error("Supabase saveConstructor error, writing to local too:", error);
+      } catch (err) {
+        console.error("Supabase saveConstructor exception:", err);
+      }
+    }
+    const list = getLocal<Constructor>(STORAGE_KEYS.CONSTRUCTORS, [] as Constructor[]);
+    const index = list.findIndex((c) => c.id === team.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...team };
+    } else {
+      list.push(team);
+    }
+    saveLocal(STORAGE_KEYS.CONSTRUCTORS, list);
+  },
+
+  async deleteConstructor(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("constructors").delete().eq("id", id);
+        if (!error) return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<Constructor>(STORAGE_KEYS.CONSTRUCTORS, [] as Constructor[]);
+    list = list.filter((c) => c.id !== id);
+    saveLocal(STORAGE_KEYS.CONSTRUCTORS, list);
+  },
+
+  // CIRCUITS
+  async getCircuits(): Promise<Circuit[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("circuits").select("*");
+        if (!error && data) return data as Circuit[];
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    return getLocal<Circuit>(STORAGE_KEYS.CIRCUITS, [] as Circuit[]);
+  },
+
+  async getCircuit(id: string): Promise<Circuit | null> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("circuits").select("*").eq("id", id).maybeSingle();
+        if (!error && data) return data as Circuit;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<Circuit>(STORAGE_KEYS.CIRCUITS, [] as Circuit[]);
+    return list.find((c) => c.id === id) || null;
+  },
+
+  async saveCircuit(circuit: Circuit): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("circuits").upsert(circuit);
+        if (!error) return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<Circuit>(STORAGE_KEYS.CIRCUITS, [] as Circuit[]);
+    const index = list.findIndex((c) => c.id === circuit.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...circuit };
+    } else {
+      list.push(circuit);
+    }
+    saveLocal(STORAGE_KEYS.CIRCUITS, list);
+  },
+
+  async deleteCircuit(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        await supabase.from("circuits").delete().eq("id", id);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<Circuit>(STORAGE_KEYS.CIRCUITS, [] as Circuit[]);
+    list = list.filter((c) => c.id !== id);
+    saveLocal(STORAGE_KEYS.CIRCUITS, list);
+  },
+
+  // RACES
+  async getRaces(): Promise<Race[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("races").select("*").order("round", { ascending: true });
+        if (!error && data) return data as Race[];
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<Race>(STORAGE_KEYS.RACES, [] as Race[]);
+    return list.sort((a, b) => a.round - b.round);
+  },
+
+  async getRace(id: string): Promise<Race | null> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("races").select("*").eq("id", id).maybeSingle();
+        if (!error && data) return data as Race;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<Race>(STORAGE_KEYS.RACES, [] as Race[]);
+    return list.find((r) => r.id === id) || null;
+  },
+
+  async saveRace(race: Race): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("races").upsert(race);
+        if (!error) return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<Race>(STORAGE_KEYS.RACES, [] as Race[]);
+    const index = list.findIndex((r) => r.id === race.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...race };
+    } else {
+      list.push(race);
+    }
+    saveLocal(STORAGE_KEYS.RACES, list);
+  },
+
+  async deleteRace(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        await supabase.from("races").delete().eq("id", id);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<Race>(STORAGE_KEYS.RACES, [] as Race[]);
+    list = list.filter((r) => r.id !== id);
+    saveLocal(STORAGE_KEYS.RACES, list);
+  },
+
+  // RESULTS
+  async getResults(): Promise<RaceResult[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("results").select("*");
+        if (!error && data) return data as RaceResult[];
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    return getLocal<RaceResult>(STORAGE_KEYS.RESULTS, [] as RaceResult[]);
+  },
+
+  async getRaceResults(raceId: string): Promise<RaceResult[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("results").select("*").eq("raceId", raceId).order("position", { ascending: true });
+        if (!error && data) return data as RaceResult[];
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<RaceResult>(STORAGE_KEYS.RESULTS, [] as RaceResult[]);
+    return list
+      .filter((r) => r.raceId === raceId)
+      .sort((a, b) => a.position - b.position);
+  },
+
+  async getDriverResults(driverId: string): Promise<RaceResult[]> {
+    const list = await this.getResults();
+    return list.filter((r) => r.driverId === driverId);
+  },
+
+  async getConstructorResults(constructorId: string): Promise<RaceResult[]> {
+    const list = await this.getResults();
+    return list.filter((r) => r.constructorId === constructorId);
+  },
+
+  async saveResult(result: RaceResult): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("results").upsert(result);
+        if (!error) return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<RaceResult>(STORAGE_KEYS.RESULTS, [] as RaceResult[]);
+    const index = list.findIndex((r) => r.id === result.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...result };
+    } else {
+      list.push(result);
+    }
+    saveLocal(STORAGE_KEYS.RESULTS, list);
+  },
+
+  async deleteResult(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        await supabase.from("results").delete().eq("id", id);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<RaceResult>(STORAGE_KEYS.RESULTS, [] as RaceResult[]);
+    list = list.filter((r) => r.id !== id);
+    saveLocal(STORAGE_KEYS.RESULTS, list);
+  },
+
+  // HERO BANNERS
+  async getHeroBanners(): Promise<HeroBanner[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("hero_banners").select("*");
+        if (!error && data) return data as HeroBanner[];
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    return getLocal<HeroBanner>(STORAGE_KEYS.HERO_BANNERS, [] as HeroBanner[]);
+  },
+
+  async saveHeroBanner(banner: HeroBanner): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("hero_banners").upsert(banner);
+        if (!error) return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<HeroBanner>(STORAGE_KEYS.HERO_BANNERS, [] as HeroBanner[]);
+    const index = list.findIndex((b) => b.id === banner.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...banner };
+    } else {
+      list.push(banner);
+    }
+    saveLocal(STORAGE_KEYS.HERO_BANNERS, list);
+  },
+
+  async deleteHeroBanner(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        await supabase.from("hero_banners").delete().eq("id", id);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<HeroBanner>(STORAGE_KEYS.HERO_BANNERS, [] as HeroBanner[]);
+    list = list.filter((b) => b.id !== id);
+    saveLocal(STORAGE_KEYS.HERO_BANNERS, list);
+  }
+};

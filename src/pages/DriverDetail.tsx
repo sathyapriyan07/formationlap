@@ -1,0 +1,286 @@
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { db } from "../lib/db";
+import { Driver, Constructor, RaceResult, Race } from "../types";
+import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft } from "lucide-react";
+
+export default function DriverDetail() {
+  const { id } = useParams<{ id: string }>();
+  const [driver, setDriver] = useState<Driver | null>(null);
+  const [team, setTeam] = useState<Constructor | null>(null);
+  const [results, setResults] = useState<RaceResult[]>([]);
+  const [races, setRaces] = useState<Race[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchDriverData() {
+      if (!id) return;
+      try {
+        setLoading(true);
+        const [loadedDriver, loadedResults, loadedRaces, loadedTeams] = await Promise.all([
+          db.getDriver(id),
+          db.getDriverResults(id),
+          db.getRaces(),
+          db.getConstructors()
+        ]);
+
+        if (loadedDriver) {
+          setDriver(loadedDriver);
+          // Map team relationship
+          const mappingTeamId = loadedDriver.id === "hamilton" || loadedDriver.id === "leclerc" ? "ferrari"
+            : loadedDriver.id === "verstappen" ? "red_bull"
+            : loadedDriver.id === "norris" || loadedDriver.id === "piastri" ? "mclaren"
+            : loadedDriver.id === "russell" ? "mercedes"
+            : loadedDriver.id === "sainz" ? "williams"
+            : "aston_martin";
+
+          const foundTeam = loadedTeams.find((c) => c.id === mappingTeamId);
+          if (foundTeam) setTeam(foundTeam);
+        }
+
+        setResults(loadedResults);
+        setRaces(loadedRaces);
+      } catch (err) {
+        console.error("Error loading driver details dataset:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchDriverData();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-dark-950 flex flex-col items-center justify-center space-y-4">
+        <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
+        <p className="font-mono text-xs text-gray-500 uppercase tracking-widest">GATHERING RACER DATA...</p>
+      </div>
+    );
+  }
+
+  if (!driver) {
+    return (
+      <div className="min-h-screen bg-dark-950 text-white pt-24 pb-20 px-4">
+        <div className="max-w-md mx-auto text-center py-16 rounded-2xl bg-dark-900 border border-white/5 shadow-2xl">
+          <AlertTriangle className="w-12 h-12 text-f1 mx-auto mb-4" />
+          <h1 className="font-display font-bold text-xl uppercase mb-2">Driver Not Found</h1>
+          <p className="text-gray-400 text-sm mb-6">The requested driver profile cannot be matched with stored database records.</p>
+          <Link to="/drivers" className="bg-f1 text-white text-xs font-bold px-6 py-3 rounded-xl uppercase">
+            Return to Grid
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div id="driver-detail-view" className="bg-dark-950 min-h-screen text-white pt-20 pb-20">
+      
+      {/* Cinematic Hero Cover Section */}
+      <div className="relative w-full h-[40vh] md:h-[55vh] overflow-hidden bg-dark-950 flex items-end">
+        <img
+          src={driver.bannerUrl || driver.imageUrl}
+          alt={`${driver.givenName} ${driver.familyName}`}
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.3] contrast-[1.05]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/40 to-transparent z-10" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-dark-950 to-transparent z-10" />
+
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 md:pb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div className="flex items-center space-x-6">
+            <div className="relative w-24 h-24 md:w-36 md:h-36 rounded-2xl md:rounded-3xl overflow-hidden border-2 border-white/10 shrink-0 bg-dark-900 shadow-2xl">
+              <img
+                src={driver.imageUrl}
+                alt={driver.familyName}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            
+            <div className="text-left">
+              <Link to="/drivers" className="inline-flex items-center space-x-1 text-[10px] font-mono text-gray-400 hover:text-white mb-2 uppercase tracking-widest">
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Drivers Directory</span>
+              </Link>
+              <h1 className="font-display text-2xl md:text-5xl font-extrabold text-white leading-none tracking-tight">
+                {driver.givenName}{" "}
+                <span className="uppercase text-white font-black block md:inline">{driver.familyName}</span>
+              </h1>
+              <p className="text-[11px] font-mono tracking-widest text-gray-400 uppercase mt-2.5 flex items-center gap-1.5 font-semibold">
+                <span className="bg-f1 text-white text-[9px] font-mono font-black px-1.5 py-0.5 rounded leading-none">#{driver.permanentNumber}</span>
+                <span>{driver.code}</span>
+                <span className="text-gray-600">•</span>
+                <span>{driver.nationality}</span>
+              </p>
+            </div>
+          </div>
+
+          {team && (
+            <Link
+              to={`/teams/${team.id}`}
+              className="px-5 py-3 rounded-xl bg-black/60 border border-white/5 hover:border-white/10 text-xs font-mono font-semibold text-white hover:scale-[1.01] transition-all flex items-center space-x-3 backdrop-blur-md"
+            >
+              <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: team.colorCode }} />
+              <div className="text-left">
+                <span className="text-[9px] text-gray-500 block leading-none">ACTIVE DRIVER FOR</span>
+                <span className="text-white text-xs font-bold font-display mt-1 block leading-none">{team.name}</span>
+              </div>
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Column: Stats Cards and Biography */}
+        <div className="lg:col-span-4 space-y-6">
+          
+          {/* Statistical High-end Classified details */}
+          <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
+            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-6 pb-2 border-b border-white/5">
+              Career Classified Achievements
+            </h3>
+
+            {/* Grid display */}
+            <div className="grid grid-cols-2 gap-4 text-center font-mono">
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <Trophy className="w-5 h-5 text-yellow-500 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Championships</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.championships}</span>
+              </div>
+
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <Award className="w-5 h-5 text-f1 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Points scored</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.points}</span>
+              </div>
+
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <Activity className="w-5 h-5 text-green-400 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Classip. Podiums</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.podiums}</span>
+              </div>
+
+              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+                <Calendar className="w-5 h-5 text-blue-400 mb-1" />
+                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Grand Prix Wins</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.wins}</span>
+              </div>
+            </div>
+
+            {/* Quick Metadata parameters */}
+            <div className="mt-6 pt-4 border-t border-white/5 font-mono text-xs text-gray-400 space-y-2.5">
+              <div className="flex justify-between">
+                <span>Date of Birth:</span>
+                <span className="text-white font-medium">{new Date(driver.dateOfBirth).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Active Rank:</span>
+                <span className="text-f1 font-black">P{driver.position || "-"} in Standings</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Biography and Description Card */}
+          <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
+            <h3 className="font-display font-semibold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+              Athlete Biography
+            </h3>
+            <p className="text-xs md:text-sm font-light text-gray-300 leading-relaxed tracking-wide">
+              {driver.biography}
+            </p>
+          </div>
+
+        </div>
+
+        {/* Right Column: Dynamic Results classifications */}
+        <div className="lg:col-span-8">
+          <div className="p-5 md:p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
+            <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
+              <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
+                <Clock className="w-5 h-5 text-f1" />
+                <span>Season Historical Clasifications</span>
+              </h2>
+              <span className="text-[10px] font-mono uppercase bg-f1/10 text-f1 px-2.5 py-0.5 rounded-md font-bold">
+                Telemetry Log
+              </span>
+            </div>
+
+            {results.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-mono text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/5 text-gray-500 uppercase tracking-wider pb-3">
+                      <th className="py-3 px-2">Round</th>
+                      <th className="py-3 px-3">Grand Prix</th>
+                      <th className="py-3 px-2 text-center w-14">Grid</th>
+                      <th className="py-3 px-2 text-center w-14 text-f1">Pos</th>
+                      <th className="py-3 px-3 text-center">Pts</th>
+                      <th className="py-3 px-3">Fastest Lap</th>
+                      <th className="py-3 px-3 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.03]">
+                    {results.map((res) => {
+                      const relatedRace = races.find((r) => r.id === res.raceId);
+                      const isWinner = res.position === 1;
+
+                      return (
+                        <tr key={res.id} className="hover:bg-white/[0.02] transition-colors">
+                          <td className="py-4 px-2 text-gray-400 font-bold">
+                            #{relatedRace?.round || "N/A"}
+                          </td>
+                          <td className="py-4 px-3 font-display">
+                            {relatedRace ? (
+                              <Link
+                                to={`/races/${relatedRace.id}`}
+                                className="font-semibold text-white hover:text-f1 transition-all"
+                              >
+                                {relatedRace.name}
+                              </Link>
+                            ) : (
+                              <span className="text-gray-500">Scheduled Race Run</span>
+                            )}
+                          </td>
+                          <td className="py-4 px-2 text-center text-gray-400">
+                            {res.grid}
+                          </td>
+                          <td className="py-4 px-2 text-center font-bold">
+                            <span className={`inline-block px-2 py-0.5 rounded ${
+                              isWinner ? "bg-yellow-500/20 text-yellow-500 font-black border border-yellow-500/10"
+                              : res.position <= 3 ? "bg-white/10 text-white font-bold"
+                              : "text-gray-400"
+                            }`}>
+                              {res.positionText}
+                            </span>
+                          </td>
+                          <td className="py-4 px-3 text-center text-f1 font-extrabold text-sm">
+                            +{res.points}
+                          </td>
+                          <td className="py-4 px-3 text-gray-400">
+                            {res.fastestLapTime || "-"}
+                          </td>
+                          <td className="py-4 px-3 text-right text-gray-500 uppercase tracking-wider text-[10px]">
+                            {res.status}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="text-center py-16">
+                <Activity className="w-10 h-10 text-gray-600 mx-auto mb-3" />
+                <h4 className="text-gray-400 font-medium">No results recorded in storage fallback database.</h4>
+                <p className="text-gray-500 text-xs mt-1">This athlete has not actively participated in any finalized Grands Prix results records.</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
