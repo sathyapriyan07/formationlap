@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight } from "lucide-react";
+import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap } from "lucide-react";
 
 export default function AdminDashboard() {
   const [counts, setCounts] = useState({
@@ -10,21 +10,24 @@ export default function AdminDashboard() {
     circuits: 0,
     races: 0,
     results: 0,
+    sprintResults: 0,
     banners: 0
   });
   const [loading, setLoading] = useState(true);
   const [resetMessage, setResetMessage] = useState("");
+  const [calcMessage, setCalcMessage] = useState("");
   const isSupabase = db.isSupabaseEnabled();
 
   const loadCounts = async () => {
     try {
       setLoading(true);
-      const [dr, co, ci, ra, re, ba] = await Promise.all([
+      const [dr, co, ci, ra, re, sp, ba] = await Promise.all([
         db.getDrivers(),
         db.getConstructors(),
         db.getCircuits(),
         db.getRaces(),
         db.getResults(),
+        db.getSprintResults(),
         db.getHeroBanners()
       ]);
       setCounts({
@@ -33,6 +36,7 @@ export default function AdminDashboard() {
         circuits: ci.length,
         races: ra.length,
         results: re.length,
+        sprintResults: sp.length,
         banners: ba.length
       });
     } catch (err) {
@@ -60,6 +64,19 @@ export default function AdminDashboard() {
         console.error(err);
         setResetMessage("Reset error occurred.");
       }
+    }
+  };
+
+  const handleCalculateStandings = async () => {
+    try {
+      setCalcMessage("Calculating...");
+      await db.calculateStandings();
+      setCalcMessage("Points recalculated from race + sprint results!");
+      loadCounts();
+      setTimeout(() => setCalcMessage(""), 3000);
+    } catch (err) {
+      console.error(err);
+      setCalcMessage("Calculation error.");
     }
   };
 
@@ -115,6 +132,11 @@ export default function AdminDashboard() {
             {resetMessage}
           </div>
         )}
+        {calcMessage && (
+          <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 font-mono text-xs text-center mb-8 animate-pulse">
+            {calcMessage}
+          </div>
+        )}
 
         {/* Admin Metric Overview Counters */}
         <h2 className="font-display font-bold text-lg text-white mb-4 uppercase tracking-wide">
@@ -150,6 +172,12 @@ export default function AdminDashboard() {
             <FileText className="w-5 h-5 text-f1 mx-auto mb-2" />
             <p className="text-[10px] text-gray-500 uppercase tracking-widest">Results</p>
             <p className="text-xl font-bold text-white mt-1">{counts.results}</p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-dark-900 border border-white/5 text-center font-mono">
+            <Zap className="w-5 h-5 text-f1 mx-auto mb-2" />
+            <p className="text-[10px] text-gray-500 uppercase tracking-widest">Sprints</p>
+            <p className="text-xl font-bold text-white mt-1">{counts.sprintResults}</p>
           </div>
 
           <div className="p-4 rounded-xl bg-dark-900 border border-white/5 text-center font-mono">
@@ -212,24 +240,44 @@ export default function AdminDashboard() {
         </div>
 
         {/* Database Seed reset tools */}
-        <div className="p-6 rounded-2xl bg-dark-900 border border-f1/15 shadow-xl bg-gradient-to-r from-dark-900 to-f1/5 flex flex-col sm:flex-row items-center justify-between gap-6 font-mono">
-          <div className="text-center sm:text-left">
-            <span className="flex items-center justify-center sm:justify-start space-x-1.5 text-f1 text-xs font-bold uppercase mb-2">
-              <AlertCircle className="w-4 h-4 text-f1 shrink-0" />
-              <span>Diagnostic Utilities</span>
-            </span>
-            <h4 className="font-display font-bold text-sm text-white uppercase leading-none">Clear Local Storage Data</h4>
-            <p className="text-gray-500 text-[10px] mt-1.5 leading-relaxed max-w-lg">
-              Removes all locally cached records. Data will be fetched from Supabase on next load.
-            </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+          <div className="p-6 rounded-2xl bg-dark-900 border border-blue-500/15 shadow-xl bg-gradient-to-r from-dark-900 to-blue-500/5 flex flex-col sm:flex-row items-center justify-between gap-6 font-mono">
+            <div className="text-center sm:text-left">
+              <span className="flex items-center justify-center sm:justify-start space-x-1.5 text-blue-400 text-xs font-bold uppercase mb-2">
+                <Calculator className="w-4 h-4 text-blue-400 shrink-0" />
+                <span>Points Engine</span>
+              </span>
+              <h4 className="font-display font-bold text-sm text-white uppercase leading-none">Recalculate Standings</h4>
+              <p className="text-gray-500 text-[10px] mt-1.5 leading-relaxed max-w-lg">
+                Sums points from all race results and sprint results to recompute driver and constructor totals.
+              </p>
+            </div>
+            <button
+              onClick={handleCalculateStandings}
+              className="w-full sm:w-auto bg-black hover:bg-blue-600 text-white text-xs font-bold py-3 px-6 rounded-xl border border-white/10 hover:border-transparent shrink-0 hover:scale-[1.01] transition-all cursor-pointer"
+            >
+              Recalculate Points
+            </button>
           </div>
 
-          <button
-            onClick={handleResetData}
-            className="w-full sm:w-auto bg-black hover:bg-f1 text-white text-xs font-bold py-3 px-6 rounded-xl border border-white/10 hover:border-transparent shrink-0 hover:scale-[1.01] transition-all cursor-pointer"
-          >
-            Clear Local Storage
-          </button>
+          <div className="p-6 rounded-2xl bg-dark-900 border border-f1/15 shadow-xl bg-gradient-to-r from-dark-900 to-f1/5 flex flex-col sm:flex-row items-center justify-between gap-6 font-mono">
+            <div className="text-center sm:text-left">
+              <span className="flex items-center justify-center sm:justify-start space-x-1.5 text-f1 text-xs font-bold uppercase mb-2">
+                <AlertCircle className="w-4 h-4 text-f1 shrink-0" />
+                <span>Diagnostic Utilities</span>
+              </span>
+              <h4 className="font-display font-bold text-sm text-white uppercase leading-none">Clear Local Storage Data</h4>
+              <p className="text-gray-500 text-[10px] mt-1.5 leading-relaxed max-w-lg">
+                Removes all locally cached records. Data will be fetched from Supabase on next load.
+              </p>
+            </div>
+            <button
+              onClick={handleResetData}
+              className="w-full sm:w-auto bg-black hover:bg-f1 text-white text-xs font-bold py-3 px-6 rounded-xl border border-white/10 hover:border-transparent shrink-0 hover:scale-[1.01] transition-all cursor-pointer"
+            >
+              Clear Local Storage
+            </button>
+          </div>
         </div>
 
       </div>

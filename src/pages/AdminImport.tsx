@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor, Circuit, Race, RaceResult } from "../types";
-import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield } from "lucide-react";
+import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult } from "../types";
+import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, BarChart3, Zap } from "lucide-react";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const SEASON_YEARS = Array.from({ length: CURRENT_YEAR - 1950 + 2 }, (_, i) => 1950 + i).reverse();
@@ -19,7 +19,7 @@ export default function AdminImport() {
     setImportLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
   };
 
-  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results") => {
+  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results" | "driverstandings" | "constructorstandings" | "sprint") => {
     setIsImporting(true);
     setImportStatus("running");
     setImportLogs([]);
@@ -146,6 +146,7 @@ export default function AdminImport() {
             time: item.time || "14:00:00Z",
             schedule: {
               qualifying: item.Qualifying?.date || item.date,
+              sprint: item.Sprint?.date || undefined,
               race: item.date
             },
             featured: false,
@@ -202,6 +203,118 @@ export default function AdminImport() {
         appendLog(`Ingested ${totalResults} total result rows across ${races.length} races.`);
       }
 
+      else if (type === "driverstandings") {
+        const url = `${API_BASE}/${targetSeason}/driverstandings.json`;
+        appendLog(`Fetching Driver Standings from "${url}"...`);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Driver standings endpoint failure code");
+        const data = await res.json();
+
+        const standingsList = data.MRData.StandingsTable?.StandingsLists?.[0]?.DriverStandings;
+        if (!standingsList || standingsList.length === 0) {
+          throw new Error("No driver standings found for this season.");
+        }
+
+        appendLog(`Received ${standingsList.length} driver standings entries.`);
+
+        const standings = standingsList.map((s: any) => ({
+          driverId: s.Driver.driverId,
+          points: Number(s.points),
+          position: Number(s.position),
+          wins: Number(s.wins)
+        }));
+
+        await db.importDriverStandings(standings);
+
+        for (const s of standings) {
+          appendLog(`  ${s.position}. ${s.driverId} — ${s.points} pts (${s.wins} wins)`);
+        }
+
+        appendLog(`Driver standings imported successfully.`);
+      }
+
+      else if (type === "constructorstandings") {
+        const url = `${API_BASE}/${targetSeason}/constructorstandings.json`;
+        appendLog(`Fetching Constructor Standings from "${url}"...`);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Constructor standings endpoint failure code");
+        const data = await res.json();
+
+        const standingsList = data.MRData.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings;
+        if (!standingsList || standingsList.length === 0) {
+          throw new Error("No constructor standings found for this season.");
+        }
+
+        appendLog(`Received ${standingsList.length} constructor standings entries.`);
+
+        const standings = standingsList.map((s: any) => ({
+          constructorId: s.Constructor.constructorId,
+          points: Number(s.points),
+          position: Number(s.position),
+          wins: Number(s.wins)
+        }));
+
+        await db.importConstructorStandings(standings);
+
+        for (const s of standings) {
+          appendLog(`  ${s.position}. ${s.constructorId} — ${s.points} pts (${s.wins} wins)`);
+        }
+
+        appendLog(`Constructor standings imported successfully.`);
+      }
+
+      else if (type === "sprint") {
+        // Fetch races for the season to know rounds
+        const racesUrl = `${API_BASE}/${targetSeason}.json`;
+        appendLog(`Fetching race calendar from "${racesUrl}"...`);
+        const racesRes = await fetch(racesUrl);
+        if (!racesRes.ok) throw new Error("Failed to fetch race calendar for sprint import");
+        const racesData = await racesRes.json();
+        const allRaces = racesData.MRData.RaceTable.Races;
+
+        appendLog(`Checking ${allRaces.length} rounds for sprint data...`);
+
+        let totalSprints = 0;
+        for (const race of allRaces) {
+          const round = String(race.round).padStart(2, "0");
+          const raceId = `${targetSeason}_${round}`;
+
+          const sprintUrl = `${API_BASE}/${targetSeason}/${race.round}/sprint.json`;
+          const sprintRes = await fetch(sprintUrl);
+          if (!sprintRes.ok) continue; // no sprint this round, skip
+
+          const sprintData = await sprintRes.json();
+          const sprintRaces = sprintData.MRData.RaceTable?.Races;
+          if (!sprintRaces?.[0]?.SprintResults) continue;
+
+          const sprintResults = sprintRaces[0].SprintResults;
+          for (const item of sprintResults) {
+            const mapped: SprintResult = {
+              id: `spr_${raceId}_${item.position || "dnf"}_${item.Driver.driverId}`,
+              raceId,
+              driverId: item.Driver.driverId,
+              constructorId: item.Constructor.constructorId,
+              grid: Number(item.grid),
+              position: item.position ? Number(item.position) : 999,
+              positionText: item.positionText || "DNF",
+              points: Number(item.points),
+              time: item.Time?.time || "",
+              status: item.status
+            };
+            await db.saveSprintResult(mapped);
+            totalSprints++;
+          }
+
+          appendLog(`  Round ${round}: ${sprintResults.length} sprint results for "${race.raceName}"`);
+        }
+
+        if (totalSprints === 0) {
+          appendLog(`No sprint results found for season ${targetSeason}.`);
+        } else {
+          appendLog(`Ingested ${totalSprints} total sprint result rows.`);
+        }
+      }
+
       appendLog(`Batch ingestion completed successfully for ${type}!`);
       setImportStatus("success");
     } catch (err: any) {
@@ -253,9 +366,9 @@ export default function AdminImport() {
         </div>
 
         <h2 className="font-display font-semibold text-xs text-gray-400 uppercase tracking-widest mb-4">
-          Select Data to Ingest
+          Data Entities
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           
           <button
             onClick={() => executeApiImport("drivers")}
@@ -300,6 +413,33 @@ export default function AdminImport() {
           >
             <CheckCircle className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Race Results</span>
+          </button>
+
+          <button
+            onClick={() => executeApiImport("sprint")}
+            disabled={isImporting}
+            className="p-4 rounded-xl bg-dark-900 hover:bg-white/5 border border-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group"
+          >
+            <Zap className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Sprint Results</span>
+          </button>
+
+          <button
+            onClick={() => executeApiImport("driverstandings")}
+            disabled={isImporting}
+            className="p-4 rounded-xl bg-dark-900 hover:bg-white/5 border border-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group"
+          >
+            <Trophy className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Driver Standings</span>
+          </button>
+
+          <button
+            onClick={() => executeApiImport("constructorstandings")}
+            disabled={isImporting}
+            className="p-4 rounded-xl bg-dark-900 hover:bg-white/5 border border-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group"
+          >
+            <BarChart3 className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Constructor Standings</span>
           </button>
 
         </div>

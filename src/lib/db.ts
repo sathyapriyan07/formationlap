@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner } from "../types";
+import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult } from "../types";
 
 const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
@@ -30,6 +30,7 @@ const STORAGE_KEYS = {
   CIRCUITS: "f1_db_circuits_v1",
   RACES: "f1_db_races_v1",
   RESULTS: "f1_db_results_v1",
+  SPRINT_RESULTS: "f1_db_sprint_results_v1",
   HERO_BANNERS: "f1_db_hero_banners_v1"
 };
 
@@ -69,6 +70,7 @@ export const db = {
     localStorage.removeItem(STORAGE_KEYS.CIRCUITS);
     localStorage.removeItem(STORAGE_KEYS.RACES);
     localStorage.removeItem(STORAGE_KEYS.RESULTS);
+    localStorage.removeItem(STORAGE_KEYS.SPRINT_RESULTS);
     localStorage.removeItem(STORAGE_KEYS.HERO_BANNERS);
   },
 
@@ -383,6 +385,145 @@ export const db = {
     let list = getLocal<RaceResult>(STORAGE_KEYS.RESULTS, [] as RaceResult[]);
     list = list.filter((r) => r.id !== id);
     saveLocal(STORAGE_KEYS.RESULTS, list);
+  },
+
+  // SPRINT RESULTS
+  async getSprintResults(): Promise<SprintResult[]> {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from("sprint_results").select("*");
+        if (!error && data) return data as SprintResult[];
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    return getLocal<SprintResult>(STORAGE_KEYS.SPRINT_RESULTS, [] as SprintResult[]);
+  },
+
+  async getRaceSprintResults(raceId: string): Promise<SprintResult[]> {
+    const list = await this.getSprintResults();
+    return list.filter((r) => r.raceId === raceId);
+  },
+
+  async saveSprintResult(result: SprintResult): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("sprint_results").upsert(result);
+        if (!error) return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const list = getLocal<SprintResult>(STORAGE_KEYS.SPRINT_RESULTS, [] as SprintResult[]);
+    const index = list.findIndex((r) => r.id === result.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...result };
+    } else {
+      list.push(result);
+    }
+    saveLocal(STORAGE_KEYS.SPRINT_RESULTS, list);
+  },
+
+  async deleteSprintResult(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        await supabase.from("sprint_results").delete().eq("id", id);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<SprintResult>(STORAGE_KEYS.SPRINT_RESULTS, [] as SprintResult[]);
+    list = list.filter((r) => r.id !== id);
+    saveLocal(STORAGE_KEYS.SPRINT_RESULTS, list);
+  },
+
+  // STANDINGS — recalculate driver and constructor points, podiums, poles from race + sprint results
+  async calculateStandings(): Promise<void> {
+    const results = await this.getResults();
+    const sprints = await this.getSprintResults();
+    const allResults = [...results, ...sprints];
+
+    // Driver aggregates
+    const driverPoints: Record<string, number> = {};
+    const driverWins: Record<string, number> = {};
+    const driverPodiums: Record<string, number> = {};
+    const driverPoles: Record<string, number> = {};
+
+    for (const r of allResults) {
+      driverPoints[r.driverId] = (driverPoints[r.driverId] || 0) + r.points;
+    }
+
+    // Wins, podiums, poles from race results only
+    for (const r of results) {
+      if (r.position === 1) driverWins[r.driverId] = (driverWins[r.driverId] || 0) + 1;
+      if (r.position >= 1 && r.position <= 3) driverPodiums[r.driverId] = (driverPodiums[r.driverId] || 0) + 1;
+      if (r.grid === 1) driverPoles[r.driverId] = (driverPoles[r.driverId] || 0) + 1;
+    }
+
+    const drivers = await this.getDrivers();
+    for (const driver of drivers) {
+      let changed = false;
+      const pts = driverPoints[driver.id] || 0;
+      if (driver.points !== pts) { driver.points = pts; changed = true; }
+      const w = driverWins[driver.id] || 0;
+      if (driver.wins !== w) { driver.wins = w; changed = true; }
+      const p = driverPodiums[driver.id] || 0;
+      if (driver.podiums !== p) { driver.podiums = p; changed = true; }
+      const po = driverPoles[driver.id] || 0;
+      if (driver.poles !== po) { driver.poles = po; changed = true; }
+      if (changed) await this.saveDriver(driver);
+    }
+
+    // Constructor aggregates
+    const constructorPoints: Record<string, number> = {};
+    const constructorWins: Record<string, number> = {};
+    const constructorPoles: Record<string, number> = {};
+
+    for (const r of allResults) {
+      constructorPoints[r.constructorId] = (constructorPoints[r.constructorId] || 0) + r.points;
+    }
+
+    for (const r of results) {
+      if (r.position === 1) constructorWins[r.constructorId] = (constructorWins[r.constructorId] || 0) + 1;
+      if (r.grid === 1) constructorPoles[r.constructorId] = (constructorPoles[r.constructorId] || 0) + 1;
+    }
+
+    const constructors = await this.getConstructors();
+    for (const c of constructors) {
+      let changed = false;
+      const pts = constructorPoints[c.id] || 0;
+      if (c.points !== pts) { c.points = pts; changed = true; }
+      const w = constructorWins[c.id] || 0;
+      if (c.wins !== w) { c.wins = w; changed = true; }
+      const po = constructorPoles[c.id] || 0;
+      if ((c.poles || 0) !== po) { c.poles = po; changed = true; }
+      if (changed) await this.saveConstructor(c);
+    }
+  },
+
+  // STANDINGS — import driver standings from API (updates points + position + wins)
+  async importDriverStandings(standings: { driverId: string; points: number; position: number; wins: number }[]): Promise<void> {
+    for (const s of standings) {
+      const driver = await this.getDriver(s.driverId);
+      if (driver) {
+        driver.points = s.points;
+        driver.position = s.position;
+        driver.wins = s.wins;
+        await this.saveDriver(driver);
+      }
+    }
+  },
+
+  async importConstructorStandings(standings: { constructorId: string; points: number; position: number; wins: number }[]): Promise<void> {
+    for (const s of standings) {
+      const c = await this.getConstructor(s.constructorId);
+      if (c) {
+        c.points = s.points;
+        c.position = s.position;
+        c.wins = s.wins;
+        await this.saveConstructor(c);
+      }
+    }
   },
 
   // HERO BANNERS

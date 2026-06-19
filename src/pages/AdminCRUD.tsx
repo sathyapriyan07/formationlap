@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor, Circuit, Race } from "../types";
+import { Driver, Constructor, Circuit, Race, HeroBanner } from "../types";
 import ImageUpload from "../components/ImageUpload";
-import { ArrowLeft, Plus, Edit2, Trash2, Save, X, RefreshCw, Layers, MapPin, Award, Calendar, Database } from "lucide-react";
+import { ArrowLeft, Plus, Edit2, Trash2, Save, X, RefreshCw, Layers, MapPin, Award, Calendar, Database, Flame } from "lucide-react";
 
-type ActiveTable = "drivers" | "constructors" | "circuits" | "races";
+type ActiveTable = "drivers" | "constructors" | "circuits" | "races" | "banners";
 
 export default function AdminCRUD() {
   const [activeTable, setActiveTable] = useState<ActiveTable>("drivers");
@@ -14,6 +14,7 @@ export default function AdminCRUD() {
   const [constructors, setConstructors] = useState<Constructor[]>([]);
   const [circuits, setCircuits] = useState<Circuit[]>([]);
   const [races, setRaces] = useState<Race[]>([]);
+  const [banners, setBanners] = useState<HeroBanner[]>([]);
 
   // Editing structures
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -25,6 +26,7 @@ export default function AdminCRUD() {
   const [formConstructor, setFormConstructor] = useState<Partial<Constructor>>({});
   const [formCircuit, setFormCircuit] = useState<Partial<Circuit>>({});
   const [formRace, setFormRace] = useState<Partial<Race>>({});
+  const [formBanner, setFormBanner] = useState<Partial<HeroBanner>>({});
 
   const loadCurrentTableData = async () => {
     try {
@@ -41,6 +43,9 @@ export default function AdminCRUD() {
       } else if (activeTable === "races") {
         const list = await db.getRaces();
         setRaces(list);
+      } else if (activeTable === "banners") {
+        const list = await db.getHeroBanners();
+        setBanners(list);
       }
     } catch (err) {
       console.error(err);
@@ -73,6 +78,8 @@ export default function AdminCRUD() {
           await db.deleteCircuit(id);
         } else if (activeTable === "races") {
           await db.deleteRace(id);
+        } else if (activeTable === "banners") {
+          await db.deleteHeroBanner(id);
         }
         triggerFeedback(`Record ${id} purged successfully.`);
         loadCurrentTableData();
@@ -94,6 +101,8 @@ export default function AdminCRUD() {
       setFormCircuit({ ...row });
     } else if (activeTable === "races") {
       setFormRace({ ...row });
+    } else if (activeTable === "banners") {
+      setFormBanner({ ...row });
     }
   };
 
@@ -162,6 +171,15 @@ export default function AdminCRUD() {
         featured: false,
         status: "upcoming"
       });
+    } else if (activeTable === "banners") {
+      setFormBanner({
+        id: "banner_" + Date.now().toString().substring(7),
+        title: "New Banner",
+        subtitle: "Subtitle text",
+        imageUrl: "",
+        linkUrl: "",
+        isActive: true
+      });
     }
   };
 
@@ -192,6 +210,12 @@ export default function AdminCRUD() {
           return;
         }
         await db.saveRace(formRace as Race);
+      } else if (activeTable === "banners") {
+        if (!formBanner.id || !formBanner.title) {
+          alert("Key parameters (ID, Title) are required.");
+          return;
+        }
+        await db.saveHeroBanner(formBanner as HeroBanner);
       }
 
       triggerFeedback("Records saved and synchronized successfully.");
@@ -289,6 +313,18 @@ export default function AdminCRUD() {
           >
             <Calendar className="w-4 h-4" />
             <span>Races</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTable("banners")}
+            className={`py-3 px-4 rounded-xl border font-mono text-xs uppercase font-bold tracking-wider flex items-center justify-center space-x-2 cursor-pointer transition-all ${
+              activeTable === "banners"
+                ? "bg-f1 text-white border-transparent"
+                : "bg-dark-900 text-gray-400 border-white/5 hover:text-white"
+            }`}
+          >
+            <Flame className="w-4 h-4" />
+            <span>Banners</span>
           </button>
         </div>
 
@@ -542,6 +578,69 @@ export default function AdminCRUD() {
                 </>
               )}
 
+              {/* HERO BANNERS */}
+              {activeTable === "banners" && (
+                <>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Banner ID</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formBanner.id || ""}
+                      onChange={(e) => setFormBanner({ ...formBanner, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Title</span>
+                    <input
+                      type="text"
+                      value={formBanner.title || ""}
+                      onChange={(e) => setFormBanner({ ...formBanner, title: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Subtitle</span>
+                    <input
+                      type="text"
+                      value={formBanner.subtitle || ""}
+                      onChange={(e) => setFormBanner({ ...formBanner, subtitle: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Link URL</span>
+                    <input
+                      type="text"
+                      value={formBanner.linkUrl || ""}
+                      onChange={(e) => setFormBanner({ ...formBanner, linkUrl: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block mb-1 font-mono uppercase tracking-widest text-[10px]">Active</span>
+                    <select
+                      value={formBanner.isActive ? "true" : "false"}
+                      onChange={(e) => setFormBanner({ ...formBanner, isActive: e.target.value === "true" })}
+                      className="w-full bg-black/40 border border-white/10 text-white rounded-lg p-3 font-mono"
+                    >
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
+                    </select>
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formBanner.imageUrl || ""}
+                      entity="banners"
+                      id={formBanner.id || "new"}
+                      label="Banner Image"
+                      onUrlChange={(url) => setFormBanner({ ...formBanner, imageUrl: url })}
+                    />
+                  </div>
+                </>
+              )}
+
               {/* RACES LIST SCHEDULE */}
               {activeTable === "races" && (
                 <>
@@ -637,6 +736,7 @@ export default function AdminCRUD() {
                 activeTable === "drivers" ? drivers.length
                 : activeTable === "constructors" ? constructors.length
                 : activeTable === "circuits" ? circuits.length
+                : activeTable === "banners" ? banners.length
                 : races.length
               })</span>
             </h2>
@@ -683,6 +783,13 @@ export default function AdminCRUD() {
                         <th className="py-3 px-2 text-center w-20">Season</th>
                         <th className="py-3 px-2 text-center w-20">Round</th>
                         <th className="py-3 px-3 text-right">Status</th>
+                      </>
+                    )}
+                    {activeTable === "banners" && (
+                      <>
+                        <th className="py-3 px-3">Title</th>
+                        <th className="py-3 px-3">Subtitle</th>
+                        <th className="py-3 px-3 text-center">Status</th>
                       </>
                     )}
                     <th className="py-3 px-4 text-right">Row Actions</th>
@@ -774,6 +881,36 @@ export default function AdminCRUD() {
                             onClick={() => handleDelete(item.id)}
                             className="p-1.5 rounded-lg border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
                             aria-label="Delete Circuit"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {activeTable === "banners" &&
+                    banners.map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">{item.title}</td>
+                        <td className="py-3.5 px-3 text-gray-400 max-w-[200px] truncate">{item.subtitle}</td>
+                        <td className="py-3.5 px-3 text-center">
+                          <span className={`text-[10px] font-bold uppercase ${item.isActive ? "text-green-400" : "text-gray-500"}`}>
+                            {item.isActive ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-gray-400 hover:text-f1 transition-colors cursor-pointer"
+                            aria-label="Edit Banner"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 rounded-lg border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                            aria-label="Delete Banner"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

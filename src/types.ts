@@ -90,6 +90,19 @@ export interface RaceResult {
   fastestLapSpeed?: string; // e.g. "242.115"
 }
 
+export interface SprintResult {
+  id: string;
+  raceId: string;
+  driverId: string;
+  constructorId: string;
+  grid: number;
+  position: number;
+  positionText: string;
+  points: number;
+  time?: string;
+  status: string;
+}
+
 export interface HeroBanner {
   id: string;
   title: string;

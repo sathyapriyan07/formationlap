@@ -237,6 +237,38 @@ create policy "Admin delete results"
   on results for delete
   using (public.is_admin());
 
+-- SPRINT RESULTS
+create table if not exists sprint_results (
+  id text primary key,
+  "raceId" text not null references races(id),
+  "driverId" text not null references drivers(id),
+  "constructorId" text not null references constructors(id),
+  grid integer not null default 0,
+  position integer not null default 999,
+  "positionText" text not null default '',
+  points double precision not null default 0,
+  time text default '',
+  status text not null default 'Finished'
+);
+
+alter table sprint_results enable row level security;
+
+create policy "Public read sprint_results"
+  on sprint_results for select
+  using (true);
+
+create policy "Admin insert sprint_results"
+  on sprint_results for insert
+  with check (public.is_admin());
+
+create policy "Admin update sprint_results"
+  on sprint_results for update
+  using (public.is_admin());
+
+create policy "Admin delete sprint_results"
+  on sprint_results for delete
+  using (public.is_admin());
+
 -- HERO BANNERS
 create table if not exists hero_banners (
   id text primary key,
