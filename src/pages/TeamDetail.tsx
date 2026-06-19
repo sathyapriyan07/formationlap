@@ -3,15 +3,17 @@ import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Constructor, Driver, RaceResult, Race } from "../types";
 import { getConstructorDriverIds } from "../lib/teamLinks";
-import { Award, Trophy, MapPin, Layers, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft } from "lucide-react";
+import { Award, Trophy, MapPin, Layers, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Flag, Star } from "lucide-react";
 
 export default function TeamDetail() {
   const { id } = useParams<{ id: string }>();
   const [team, setTeam] = useState<Constructor | null>(null);
   const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [allDrivers, setAllDrivers] = useState<Driver[]>([]);
   const [results, setResults] = useState<RaceResult[]>([]);
   const [races, setRaces] = useState<Race[]>([]);
   const [loading, setLoading] = useState(true);
+  const [driverRecordTab, setDriverRecordTab] = useState<"wins" | "podiums" | "poles" | "points">("wins");
 
   useEffect(() => {
     async function fetchTeamData() {
@@ -34,6 +36,7 @@ export default function TeamDetail() {
           setDrivers(activeDrivers);
         }
 
+        setAllDrivers(loadedAllDrivers);
         setResults(loadedResults);
         setRaces(loadedRaces);
       } catch (err) {
@@ -44,6 +47,21 @@ export default function TeamDetail() {
     }
     fetchTeamData();
   }, [id]);
+
+  // Driver records for this team (from all results for this constructor)
+  const driverMap = new Map(allDrivers.map((d) => [d.id, d]));
+  const driverStats: Record<string, { wins: number; podiums: number; poles: number; points: number }> = {};
+  for (const r of results) {
+    if (!driverStats[r.driverId]) driverStats[r.driverId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    driverStats[r.driverId].points += r.points;
+    if (r.position === 1) driverStats[r.driverId].wins += 1;
+    if (r.position >= 1 && r.position <= 3) driverStats[r.driverId].podiums += 1;
+    if (Number(r.grid) === 1) driverStats[r.driverId].poles += 1;
+  }
+  const winsRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.wins - a.wins);
+  const podiumsRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.podiums - a.podiums);
+  const polesRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.poles - a.poles);
+  const pointsRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.points - a.points);
 
   if (loading) {
     return (
@@ -77,7 +95,7 @@ export default function TeamDetail() {
       {/* Visual Cover Header */}
       <div className="relative w-full h-[35vh] md:h-[50vh] overflow-hidden bg-dark-950 flex items-end">
         <img
-          src={team.imageUrl}
+          src={team.bannerUrl || team.imageUrl}
           alt={team.name}
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.25] contrast-[1.05]"
@@ -202,8 +220,192 @@ export default function TeamDetail() {
 
         </div>
 
-        {/* Right Column: Historic Results */}
-        <div className="lg:col-span-8">
+        {/* Right Column: Driver Records & Results */}
+        <div className="lg:col-span-8 space-y-6">
+
+          {/* Driver Records */}
+          <div className="p-5 md:p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
+            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+              Driver Records for This Team
+            </h3>
+
+            {/* Tab switcher */}
+            <div className="flex space-x-1 mb-5 bg-black/30 rounded-xl p-1">
+              <button
+                onClick={() => setDriverRecordTab("wins")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  driverRecordTab === "wins" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Trophy className="w-3.5 h-3.5" />
+                <span>Most Wins</span>
+              </button>
+              <button
+                onClick={() => setDriverRecordTab("podiums")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  driverRecordTab === "podiums" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Most Podiums</span>
+              </button>
+              <button
+                onClick={() => setDriverRecordTab("poles")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  driverRecordTab === "poles" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Flag className="w-3.5 h-3.5" />
+                <span>Most Poles</span>
+              </button>
+              <button
+                onClick={() => setDriverRecordTab("points")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  driverRecordTab === "points" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Star className="w-3.5 h-3.5" />
+                <span>Most Points</span>
+              </button>
+            </div>
+
+            {/* Wins */}
+            {driverRecordTab === "wins" && (
+              <div>
+                {winsRanking.filter(([, s]) => s.wins > 0).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {winsRanking.filter(([, s]) => s.wins > 0).slice(0, 10).map(([driverId, stats], idx) => {
+                      const dr = driverMap.get(driverId);
+                      return (
+                        <Link
+                          key={driverId}
+                          to={`/drivers/${driverId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className="font-mono text-[10px] font-bold text-gray-500 w-5 text-right">{idx + 1}.</span>
+                            {dr && <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 rounded-md object-cover border border-white/5" />}
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
+                              </span>
+                              {dr && <span className="text-[9px] text-gray-500 font-mono ml-2">{dr.nationality}</span>}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-yellow-500">{stats.wins} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.wins === 1 ? "win" : "wins"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No drivers have won for this team yet.</p>
+                )}
+              </div>
+            )}
+
+            {/* Podiums */}
+            {driverRecordTab === "podiums" && (
+              <div>
+                {podiumsRanking.filter(([, s]) => s.podiums > 0).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {podiumsRanking.filter(([, s]) => s.podiums > 0).slice(0, 10).map(([driverId, stats], idx) => {
+                      const dr = driverMap.get(driverId);
+                      return (
+                        <Link
+                          key={driverId}
+                          to={`/drivers/${driverId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className="font-mono text-[10px] font-bold text-gray-500 w-5 text-right">{idx + 1}.</span>
+                            {dr && <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 rounded-md object-cover border border-white/5" />}
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
+                              </span>
+                              {dr && <span className="text-[9px] text-gray-500 font-mono ml-2">{dr.nationality}</span>}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-white">{stats.podiums} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.podiums === 1 ? "podium" : "podiums"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No drivers have podiumed for this team yet.</p>
+                )}
+              </div>
+            )}
+
+            {/* Poles */}
+            {driverRecordTab === "poles" && (
+              <div>
+                {polesRanking.filter(([, s]) => s.poles > 0).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {polesRanking.filter(([, s]) => s.poles > 0).slice(0, 10).map(([driverId, stats], idx) => {
+                      const dr = driverMap.get(driverId);
+                      return (
+                        <Link
+                          key={driverId}
+                          to={`/drivers/${driverId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className="font-mono text-[10px] font-bold text-gray-500 w-5 text-right">{idx + 1}.</span>
+                            {dr && <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 rounded-md object-cover border border-white/5" />}
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
+                              </span>
+                              {dr && <span className="text-[9px] text-gray-500 font-mono ml-2">{dr.nationality}</span>}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-purple-400">{stats.poles} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.poles === 1 ? "pole" : "poles"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No drivers have taken pole for this team yet.</p>
+                )}
+              </div>
+            )}
+
+            {/* Points */}
+            {driverRecordTab === "points" && (
+              <div>
+                {pointsRanking.filter(([, s]) => s.points > 0).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {pointsRanking.filter(([, s]) => s.points > 0).slice(0, 10).map(([driverId, stats], idx) => {
+                      const dr = driverMap.get(driverId);
+                      return (
+                        <Link
+                          key={driverId}
+                          to={`/drivers/${driverId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className="font-mono text-[10px] font-bold text-gray-500 w-5 text-right">{idx + 1}.</span>
+                            {dr && <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 rounded-md object-cover border border-white/5" />}
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
+                              </span>
+                              {dr && <span className="text-[9px] text-gray-500 font-mono ml-2">{dr.nationality}</span>}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-f1">{stats.points} <span className="text-[9px] font-mono text-gray-400 font-normal">pts</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No drivers have scored points for this team yet.</p>
+                )}
+              </div>
+            )}
+          </div>
+
           <div className="p-5 md:p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
             <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
               <h2 className="font-display font-bold text-base text-white uppercase flex items-center gap-2 font-mono">

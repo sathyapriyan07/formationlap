@@ -135,6 +135,8 @@ export default function AdminCRUD() {
         nationality: "",
         biography: "",
         imageUrl: "",
+        logoUrl: "",
+        bannerUrl: "",
         colorCode: "#E8002D",
         featured: false,
         wins: 0,
@@ -513,6 +515,15 @@ export default function AdminCRUD() {
                       id={(formConstructor.id || "new") + "_logo"}
                       label="Team Logo"
                       onUrlChange={(url) => setFormConstructor({ ...formConstructor, logoUrl: url })}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formConstructor.bannerUrl || ""}
+                      entity="constructor-banners"
+                      id={formConstructor.id || "new"}
+                      label="Hero Banner Image"
+                      onUrlChange={(url) => setFormConstructor({ ...formConstructor, bannerUrl: url })}
                     />
                   </div>
                   <div className="md:col-span-3">

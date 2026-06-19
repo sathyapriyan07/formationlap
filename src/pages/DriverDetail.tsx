@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, RaceResult, Race } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
-import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft } from "lucide-react";
+import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Flag, Star } from "lucide-react";
 
 export default function DriverDetail() {
   const { id } = useParams<{ id: string }>();
@@ -11,7 +11,9 @@ export default function DriverDetail() {
   const [team, setTeam] = useState<Constructor | null>(null);
   const [results, setResults] = useState<RaceResult[]>([]);
   const [races, setRaces] = useState<Race[]>([]);
+  const [constructors, setConstructors] = useState<Constructor[]>([]);
   const [loading, setLoading] = useState(true);
+  const [teamTab, setTeamTab] = useState<"wins" | "podiums" | "poles" | "points">("wins");
 
   useEffect(() => {
     async function fetchDriverData() {
@@ -34,6 +36,7 @@ export default function DriverDetail() {
 
         setResults(loadedResults);
         setRaces(loadedRaces);
+        setConstructors(loadedTeams);
       } catch (err) {
         console.error("Error loading driver details dataset:", err);
       } finally {
@@ -42,6 +45,21 @@ export default function DriverDetail() {
     }
     fetchDriverData();
   }, [id]);
+
+  // Team-wise stats for this driver
+  const teamMap = new Map(constructors.map((c) => [c.id, c]));
+  const teamStats: Record<string, { wins: number; podiums: number; poles: number; points: number }> = {};
+  for (const r of results) {
+    if (!teamStats[r.constructorId]) teamStats[r.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    teamStats[r.constructorId].points += r.points;
+    if (r.position === 1) teamStats[r.constructorId].wins += 1;
+    if (r.position >= 1 && r.position <= 3) teamStats[r.constructorId].podiums += 1;
+    if (Number(r.grid) === 1) teamStats[r.constructorId].poles += 1;
+  }
+  const winsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.wins - a.wins);
+  const podiumsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.podiums - a.podiums);
+  const polesRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.poles - a.poles);
+  const pointsRanking = Object.entries(teamStats).sort(([, a], [, b]) => b.points - a.points);
 
   if (loading) {
     return (
@@ -202,8 +220,212 @@ export default function DriverDetail() {
 
         </div>
 
-        {/* Right Column: Dynamic Results classifications */}
-        <div className="lg:col-span-8">
+        {/* Right Column: Team-wise Performance & Results */}
+        <div className="lg:col-span-8 space-y-6">
+
+          {/* Team Wise Performance */}
+          <div className="p-5 md:p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
+            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+              Team-Wise Performance
+            </h3>
+
+            {/* Tab switcher */}
+            <div className="flex space-x-1 mb-5 bg-black/30 rounded-xl p-1">
+              <button
+                onClick={() => setTeamTab("wins")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  teamTab === "wins" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Trophy className="w-3.5 h-3.5" />
+                <span>Wins</span>
+              </button>
+              <button
+                onClick={() => setTeamTab("podiums")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  teamTab === "podiums" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Podiums</span>
+              </button>
+              <button
+                onClick={() => setTeamTab("poles")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  teamTab === "poles" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Flag className="w-3.5 h-3.5" />
+                <span>Poles</span>
+              </button>
+              <button
+                onClick={() => setTeamTab("points")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  teamTab === "points" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Star className="w-3.5 h-3.5" />
+                <span>Points</span>
+              </button>
+            </div>
+
+            {/* Wins */}
+            {teamTab === "wins" && (
+              <div>
+                {winsRanking.filter(([, s]) => s.wins > 0).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {winsRanking.filter(([, s]) => s.wins > 0).map(([constructorId, stats]) => {
+                      const tm = teamMap.get(constructorId);
+                      return (
+                        <Link
+                          key={constructorId}
+                          to={`/teams/${constructorId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden bg-black/40 border border-white/5 shrink-0 flex items-center justify-center p-1.5">
+                              {tm && (tm.logoUrl || tm.imageUrl) ? (
+                                <img src={tm.logoUrl || tm.imageUrl} alt={tm.name} className="w-full h-full object-contain" />
+                              ) : (
+                                <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                              )}
+                            </div>
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {tm?.name || constructorId}
+                              </span>
+                              {tm && <span className="text-[9px] text-gray-500 font-mono ml-2">{tm.nationality}</span>}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-yellow-500">{stats.wins} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.wins === 1 ? "win" : "wins"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No wins recorded for this driver.</p>
+                )}
+              </div>
+            )}
+
+            {/* Podiums */}
+            {teamTab === "podiums" && (
+              <div>
+                {podiumsRanking.filter(([, s]) => s.podiums > 0).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {podiumsRanking.filter(([, s]) => s.podiums > 0).map(([constructorId, stats]) => {
+                      const tm = teamMap.get(constructorId);
+                      return (
+                        <Link
+                          key={constructorId}
+                          to={`/teams/${constructorId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden bg-black/40 border border-white/5 shrink-0 flex items-center justify-center p-1.5">
+                              {tm && (tm.logoUrl || tm.imageUrl) ? (
+                                <img src={tm.logoUrl || tm.imageUrl} alt={tm.name} className="w-full h-full object-contain" />
+                              ) : (
+                                <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                              )}
+                            </div>
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {tm?.name || constructorId}
+                              </span>
+                              {tm && <span className="text-[9px] text-gray-500 font-mono ml-2">{tm.nationality}</span>}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-white">{stats.podiums} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.podiums === 1 ? "podium" : "podiums"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No podiums recorded for this driver.</p>
+                )}
+              </div>
+            )}
+
+            {/* Poles */}
+            {teamTab === "poles" && (
+              <div>
+                {polesRanking.filter(([, s]) => s.poles > 0).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {polesRanking.filter(([, s]) => s.poles > 0).map(([constructorId, stats]) => {
+                      const tm = teamMap.get(constructorId);
+                      return (
+                        <Link
+                          key={constructorId}
+                          to={`/teams/${constructorId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden bg-black/40 border border-white/5 shrink-0 flex items-center justify-center p-1.5">
+                              {tm && (tm.logoUrl || tm.imageUrl) ? (
+                                <img src={tm.logoUrl || tm.imageUrl} alt={tm.name} className="w-full h-full object-contain" />
+                              ) : (
+                                <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                              )}
+                            </div>
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {tm?.name || constructorId}
+                              </span>
+                              {tm && <span className="text-[9px] text-gray-500 font-mono ml-2">{tm.nationality}</span>}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-purple-400">{stats.poles} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.poles === 1 ? "pole" : "poles"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No poles recorded for this driver.</p>
+                )}
+              </div>
+            )}
+
+            {/* Points */}
+            {teamTab === "points" && (
+              <div>
+                {pointsRanking.filter(([, s]) => s.points > 0).length > 0 ? (
+                  <div className="space-y-1.5">
+                    {pointsRanking.filter(([, s]) => s.points > 0).map(([constructorId, stats]) => {
+                      const tm = teamMap.get(constructorId);
+                      return (
+                        <Link
+                          key={constructorId}
+                          to={`/teams/${constructorId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden bg-black/40 border border-white/5 shrink-0 flex items-center justify-center p-1.5">
+                              {tm && (tm.logoUrl || tm.imageUrl) ? (
+                                <img src={tm.logoUrl || tm.imageUrl} alt={tm.name} className="w-full h-full object-contain" />
+                              ) : (
+                                <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                              )}
+                            </div>
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {tm?.name || constructorId}
+                              </span>
+                              {tm && <span className="text-[9px] text-gray-500 font-mono ml-2">{tm.nationality}</span>}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-f1">{stats.points} <span className="text-[9px] font-mono text-gray-400 font-normal">pts</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No points recorded for this driver.</p>
+                )}
+              </div>
+            )}
+          </div>
+
           <div className="p-5 md:p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
             <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
               <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">

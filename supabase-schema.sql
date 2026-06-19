@@ -118,6 +118,7 @@ create table if not exists constructors (
   biography text not null default '',
   "imageUrl" text not null default '',
   "logoUrl" text not null default '',
+  "bannerUrl" text default '',
   "colorCode" text not null default '#EF1A2D',
   featured boolean not null default false,
   wins integer not null default 0,

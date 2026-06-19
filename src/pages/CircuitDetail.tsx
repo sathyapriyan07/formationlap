@@ -1,58 +1,37 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Circuit, Race } from "../types";
-import { Compass, Zap, MapPin, Award, Calendar, RefreshCw, AlertTriangle, ArrowLeft } from "lucide-react";
-
-// Professional curated SVG outlines for famous F1 circuits to show in user interface
-const CIRCUIT_SVGS: Record<string, string> = {
-  monaco: `<svg viewBox="0 0 400 200" className="w-full h-44 stroke-f1 fill-none stroke-[3] stroke-linecap-round" xmlns="http://www.w3.org/2000/svg">
-    <path d="M 50,150 L 50,60 C 50,50 65,35 90,40 L 140,50 C 160,55 180,45 190,30 L 205,10 C 215,2 235,10 240,25 L 250,70 C 255,85 270,95 290,95 L 350,95 C 375,95 385,120 370,135 L 320,180 C 300,195 270,180 260,165 L 240,140 C 230,125 210,120 190,130 L 150,150 C 130,160 100,160 80,150 L 50,150 Z" />
-    <circle cx="50" cy="150" r="5" fill="#EF1A2D" />
-    <text x="35" y="170" fill="#9ca3af" font-family="monospace" font-size="10">START/FINISH</text>
-  </svg>`,
-  silverstone: `<svg viewBox="0 0 400 250" className="w-full h-44 stroke-f1 fill-none stroke-[3] stroke-linecap-round" xmlns="http://www.w3.org/2000/svg">
-    <path d="M 100,200 L 70,140 C 60,120 75,90 100,85 L 180,70 C 205,65 220,40 215,20 C 210,5 235,-5 250,15 L 310,95 C 330,120 360,130 380,115 C 395,105 405,125 390,140 L 320,210 C 300,230 270,230 250,215 L 200,180 C 185,170 160,180 150,200 L 100,200 Z" />
-    <circle cx="100" cy="200" r="5" fill="#EF1A2D" />
-    <text x="85" y="220" fill="#9ca3af" font-family="monospace" font-size="10">START/FINISH</text>
-  </svg>`,
-  monza: `<svg viewBox="0 0 400 150" className="w-full h-44 stroke-f1 fill-none stroke-[3] stroke-linecap-round" xmlns="http://www.w3.org/2000/svg">
-    <path d="M 50,100 L 320,100 C 355,100 375,75 350,60 C 330,50 310,60 290,60 L 120,60 C 100,60 80,40 60,20 C 45,5 30,15 35,40 L 50,100 Z" />
-    <circle cx="50" cy="100" r="5" fill="#EF1A2D" />
-    <text x="35" y="120" fill="#9ca3af" font-family="monospace" font-size="10">START/FINISH</text>
-  </svg>`,
-  spa: `<svg viewBox="0 0 400 250" className="w-full h-44 stroke-f1 fill-none stroke-[3] stroke-linecap-round" xmlns="http://www.w3.org/2000/svg">
-    <path d="M 80,220 L 50,160 C 40,140 55,110 80,100 L 150,80 C 170,75 180,60 175,40 C 170,20 195,10 210,30 L 280,135 C 300,160 330,150 350,130 L 370,110 L 380,135 L 330,200 C 310,225 270,225 240,205 L 180,165 C 160,150 130,165 120,190 L 80,220 Z" />
-    <circle cx="80" cy="220" r="5" fill="#EF1A2D" />
-    <text x="65" y="240" fill="#9ca3af" font-family="monospace" font-size="10">START/FINISH</text>
-  </svg>`
-};
-
-const DEFAULT_CIRCUIT_SVG = `<svg viewBox="0 0 400 200" className="w-full h-44 stroke-f1 fill-none stroke-[2] stroke-dasharray-[4] stroke-linecap-round" xmlns="http://www.w3.org/2000/svg">
-  <rect x="50" y="40" width="300" height="120" rx="30" />
-  <circle cx="200" cy="160" r="4" fill="#EF1A2D" />
-  <text x="165" y="180" fill="#6b7280" font-family="monospace" font-size="10">STANDARD TEST REGION</text>
-</svg>`;
+import { Circuit, Race, RaceResult, Driver } from "../types";
+import { Compass, Zap, MapPin, Award, Calendar, RefreshCw, AlertTriangle, ArrowLeft, Trophy, Layers, Flag } from "lucide-react";
 
 export default function CircuitDetail() {
   const { id } = useParams<{ id: string }>();
   const [circuit, setCircuit] = useState<Circuit | null>(null);
   const [races, setRaces] = useState<Race[]>([]);
+  const [results, setResults] = useState<RaceResult[]>([]);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loading, setLoading] = useState(true);
+  const [recordTab, setRecordTab] = useState<"wins" | "podiums" | "poles">("wins");
 
   useEffect(() => {
     async function loadCircuitData() {
       if (!id) return;
       try {
         setLoading(true);
-        const [loadedCircuit, loadedRaces] = await Promise.all([
+        const [loadedCircuit, loadedRaces, loadedResults, loadedDrivers] = await Promise.all([
           db.getCircuit(id),
-          db.getRaces()
+          db.getRaces(),
+          db.getResults(),
+          db.getDrivers()
         ]);
         if (loadedCircuit) {
           setCircuit(loadedCircuit);
         }
-        setRaces(loadedRaces.filter((r) => r.circuitId === id));
+        const circuitRaces = loadedRaces.filter((r) => r.circuitId === id);
+        const circuitRaceIds = circuitRaces.map((r) => r.id);
+        setRaces(circuitRaces);
+        setResults(loadedResults.filter((r) => circuitRaceIds.includes(r.raceId)));
+        setDrivers(loadedDrivers);
       } catch (err) {
         console.error("Error loading circuit details page:", err);
       } finally {
@@ -61,6 +40,55 @@ export default function CircuitDetail() {
     }
     loadCircuitData();
   }, [id]);
+
+  const driverMap = new Map(drivers.map((d) => [d.id, d]));
+
+  // Wins per driver at this circuit
+  const winCounts: Record<string, number> = {};
+  for (const r of results) {
+    if (r.position === 1) {
+      winCounts[r.driverId] = (winCounts[r.driverId] || 0) + 1;
+    }
+  }
+  const topWinners = Object.entries(winCounts)
+    .sort(([, a], [, b]) => b - a);
+
+  // Podiums per driver at this circuit
+  const podiumCounts: Record<string, number> = {};
+  for (const r of results) {
+    if (r.position >= 1 && r.position <= 3) {
+      podiumCounts[r.driverId] = (podiumCounts[r.driverId] || 0) + 1;
+    }
+  }
+  const topPodiums = Object.entries(podiumCounts)
+    .sort(([, a], [, b]) => b - a);
+
+  // Poles per driver at this circuit (from starting grid position)
+  const poleCounts: Record<string, number> = {};
+  for (const r of results) {
+    if (Number(r.grid) === 1) {
+      poleCounts[r.driverId] = (poleCounts[r.driverId] || 0) + 1;
+    }
+  }
+  const topPoles = Object.entries(poleCounts)
+    .sort(([, a], [, b]) => b - a);
+
+  // Fastest lap record at this circuit (from race results with fastestLapRank === 1)
+  const raceIdMap = new Map(races.map((r) => [r.id, r]));
+  function parseLapTime(time: string): number {
+    const parts = time.split(":");
+    if (parts.length === 2) return parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
+    return parseFloat(parts[0]);
+  }
+  let fastestLap: { time: string; driverId: string; year: number } | null = null;
+  for (const r of results) {
+    if (r.fastestLapRank === 1 && r.fastestLapTime) {
+      const timeNum = parseLapTime(r.fastestLapTime);
+      if (!fastestLap || timeNum < parseLapTime(fastestLap.time)) {
+        fastestLap = { time: r.fastestLapTime, driverId: r.driverId, year: raceIdMap.get(r.raceId)?.season || 0 };
+      }
+    }
+  }
 
   if (loading) {
     return (
@@ -85,8 +113,6 @@ export default function CircuitDetail() {
       </div>
     );
   }
-
-  const activeLayoutSvg = CIRCUIT_SVGS[circuit.id] || DEFAULT_CIRCUIT_SVG;
 
   return (
     <div id="circuit-detail-view" className="bg-dark-950 min-h-screen text-white pt-20 pb-20">
@@ -124,19 +150,6 @@ export default function CircuitDetail() {
         {/* Left Column: Specs / SVGs */}
         <div className="lg:col-span-5 space-y-6">
           
-          {/* Curated Vector Track Outline */}
-          <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass text-center">
-            <h3 className="font-display font-semibold text-xs uppercase text-gray-400 tracking-wider mb-5 pb-2 border-b border-white/5 text-left">
-              Physical Track Geometry Map
-            </h3>
-
-            {/* Inline Vector Map rendering */}
-            <div
-              className="py-4 px-2 bg-black/40 rounded-xl border border-white/5 flex items-center justify-center overflow-hidden"
-              dangerouslySetInnerHTML={{ __html: activeLayoutSvg }}
-            />
-          </div>
-
           {/* Core Specifications parameters details */}
           <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
             <h3 className="font-display font-medium text-xs uppercase text-gray-400 tracking-wider mb-5 pb-2 border-b border-white/5">
@@ -159,18 +172,24 @@ export default function CircuitDetail() {
 
             <div className="mt-6 pt-4 border-t border-white/5 font-mono text-xs text-gray-400">
               <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none font-bold block mb-2">Speed Lap Record</span>
-              <div className="flex justify-between py-1">
-                <span>Record Time:</span>
-                <span className="text-white font-bold">{circuit.lapRecordTime}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span>Set By:</span>
-                <span className="text-white font-semibold">{circuit.lapRecordHolder}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span>Set Year:</span>
-                <span className="text-white font-semibold">{circuit.lapRecordYear}</span>
-              </div>
+              {fastestLap ? (
+                <>
+                  <div className="flex justify-between py-1">
+                    <span>Record Time:</span>
+                    <span className="text-white font-bold">{fastestLap.time}</span>
+                  </div>
+                  <div className="flex justify-between py-1">
+                    <span>Set By:</span>
+                    <span className="text-white font-semibold">{driverMap.get(fastestLap.driverId)?.givenName} {driverMap.get(fastestLap.driverId)?.familyName || fastestLap.driverId}</span>
+                  </div>
+                  <div className="flex justify-between py-1">
+                    <span>Set Year:</span>
+                    <span className="text-white font-semibold">{fastestLap.year}</span>
+                  </div>
+                </>
+              ) : (
+                <p className="text-gray-500 text-[10px] py-2">No fastest lap data recorded for this circuit.</p>
+              )}
             </div>
           </div>
 
@@ -187,6 +206,158 @@ export default function CircuitDetail() {
             <p className="text-sm font-light text-gray-300 leading-relaxed tracking-wider">
               {circuit.biography}
             </p>
+          </div>
+
+          {/* Circuit Records */}
+          <div className="p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
+            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+              Circuit Records
+            </h3>
+
+            {/* Tab switcher */}
+            <div className="flex space-x-1 mb-5 bg-black/30 rounded-xl p-1">
+              <button
+                onClick={() => setRecordTab("wins")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  recordTab === "wins" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Trophy className="w-3.5 h-3.5" />
+                <span>Most Wins</span>
+              </button>
+              <button
+                onClick={() => setRecordTab("podiums")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  recordTab === "podiums" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Most Podiums</span>
+              </button>
+              <button
+                onClick={() => setRecordTab("poles")}
+                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
+                  recordTab === "poles" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Flag className="w-3.5 h-3.5" />
+                <span>Most Poles</span>
+              </button>
+            </div>
+
+            {/* Wins */}
+            {recordTab === "wins" && (
+              <div>
+                {topWinners.length > 0 ? (
+                  <div className="space-y-1.5">
+                    {topWinners.slice(0, 10).map(([driverId, count], idx) => {
+                      const dr = driverMap.get(driverId);
+                      return (
+                        <Link
+                          key={driverId}
+                          to={`/drivers/${driverId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className="font-mono text-[10px] font-bold text-gray-500 w-5 text-right">{idx + 1}.</span>
+                            {dr && (
+                              <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 rounded-md object-cover border border-white/5" />
+                            )}
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
+                              </span>
+                              {dr && (
+                                <span className="text-[9px] text-gray-500 font-mono ml-2">{dr.nationality}</span>
+                              )}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-yellow-500">{count} <span className="text-[9px] font-mono text-gray-400 font-normal">{count === 1 ? "win" : "wins"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No win records logged for this circuit.</p>
+                )}
+              </div>
+            )}
+
+            {/* Podiums */}
+            {recordTab === "podiums" && (
+              <div>
+                {topPodiums.length > 0 ? (
+                  <div className="space-y-1.5">
+                    {topPodiums.slice(0, 10).map(([driverId, count], idx) => {
+                      const dr = driverMap.get(driverId);
+                      return (
+                        <Link
+                          key={driverId}
+                          to={`/drivers/${driverId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className="font-mono text-[10px] font-bold text-gray-500 w-5 text-right">{idx + 1}.</span>
+                            {dr && (
+                              <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 rounded-md object-cover border border-white/5" />
+                            )}
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
+                              </span>
+                              {dr && (
+                                <span className="text-[9px] text-gray-500 font-mono ml-2">{dr.nationality}</span>
+                              )}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-white">{count} <span className="text-[9px] font-mono text-gray-400 font-normal">{count === 1 ? "podium" : "podiums"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No podium records logged for this circuit.</p>
+                )}
+              </div>
+            )}
+
+            {/* Poles */}
+            {recordTab === "poles" && (
+              <div>
+                {topPoles.length > 0 ? (
+                  <div className="space-y-1.5">
+                    {topPoles.slice(0, 10).map(([driverId, count], idx) => {
+                      const dr = driverMap.get(driverId);
+                      return (
+                        <Link
+                          key={driverId}
+                          to={`/drivers/${driverId}`}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className="font-mono text-[10px] font-bold text-gray-500 w-5 text-right">{idx + 1}.</span>
+                            {dr && (
+                              <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 rounded-md object-cover border border-white/5" />
+                            )}
+                            <div>
+                              <span className="font-display font-bold text-xs text-white">
+                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
+                              </span>
+                              {dr && (
+                                <span className="text-[9px] text-gray-500 font-mono ml-2">{dr.nationality}</span>
+                              )}
+                            </div>
+                          </div>
+                          <span className="font-display font-black text-sm text-purple-400">{count} <span className="text-[9px] font-mono text-gray-400 font-normal">{count === 1 ? "pole" : "poles"}</span></span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-xs font-mono text-center py-6">No pole records logged for this circuit.</p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Schedule hosted results */}

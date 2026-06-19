@@ -27,6 +27,7 @@ export interface Constructor {
   biography: string;
   imageUrl: string;
   logoUrl: string;
+  bannerUrl?: string;
   colorCode: string; // HEX code for borders/bars, e.g. "#0600EF"
   featured: boolean;
   // Stats
