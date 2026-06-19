@@ -267,7 +267,13 @@ export default function Standings() {
                         </td>
                         <td className="py-4 px-3">
                           <Link to={`/teams/${entry.constructorId}`} className="flex items-center space-x-3 group">
-                            <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                            <div className="w-8 h-8 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-black/40">
+                              {tm?.logoUrl ? (
+                                <img src={tm.logoUrl} alt={tm.name} className="w-full h-full object-contain" />
+                              ) : (
+                                <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                              )}
+                            </div>
                             <span className="font-display font-bold text-sm text-white group-hover:text-f1 transition-colors">
                               {tm?.name || entry.constructorId}
                             </span>

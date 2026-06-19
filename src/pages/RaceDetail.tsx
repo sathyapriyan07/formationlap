@@ -449,7 +449,13 @@ export default function RaceDetail() {
                                     to={`/teams/${teamInfo.id}`}
                                     className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors"
                                   >
-                                    <div className="w-1 h-3.5 rounded-full" style={{ backgroundColor: teamInfo.colorCode }} />
+                                    <div className="w-6 h-6 rounded overflow-hidden shrink-0 flex items-center justify-center">
+                                      {teamInfo.logoUrl ? (
+                                        <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-full h-full object-contain" />
+                                      ) : (
+                                        <div className="w-1 h-3.5 rounded-full" style={{ backgroundColor: teamInfo.colorCode }} />
+                                      )}
+                                    </div>
                                     <span>{teamInfo.name}</span>
                                   </Link>
                                 ) : (
@@ -495,7 +501,7 @@ export default function RaceDetail() {
             )}
 
             {activeTab === "grid" && (
-              <div className="rounded-2xl bg-dark-900 border border-white/5 overflow-hidden shadow-2xl glass p-4 md:p-6">
+              <div className="rounded-2xl bg-dark-900 border border-white/5 overflow-hidden glass p-4 md:p-6">
                 <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
                   <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
                     <Layers className="w-5 h-5 text-f1" />
@@ -508,75 +514,81 @@ export default function RaceDetail() {
 
                 {results.length > 0 ? (
                   <div className="space-y-4">
-                    <div className="text-xs font-mono text-gray-400 mb-4 uppercase tracking-wider bg-black/30 p-3 rounded-lg border border-white/5 flex items-center justify-between">
-                      <span>🚥 20 grid slots locked strictly on qualifying</span>
-                      <span className="text-f1 font-black">STARTING CONFIG</span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {[...results]
+                    {(() => {
+                      const gridDrivers = [...results]
                         .filter((res) => res.grid && res.grid > 0)
-                        .sort((a, b) => a.grid - b.grid)
-                        .map((res, index) => {
-                          const driverInfo = allDrivers.find((d) => d.id === res.driverId);
-                          const teamInfo = allTeams.find((c) => c.id === res.constructorId);
-                          const gridPos = res.grid || (index + 1);
+                        .sort((a, b) => a.grid - b.grid);
 
-                          return (
-                            <div
-                              key={res.id || index}
-                              className="relative rounded-xl overflow-hidden bg-black/40 border border-white/10 hover:border-white/20 p-4 transition-all duration-300 flex items-center justify-between"
-                            >
-                              <div
-                                className="absolute left-0 top-0 bottom-0 w-1.5"
-                                style={{ backgroundColor: teamInfo?.colorCode || "#FFFFFF" }}
-                              />
+                      const evens = gridDrivers.filter((r) => r.grid % 2 === 0);
+                      const odds = gridDrivers.filter((r) => r.grid % 2 !== 0);
 
-                              <div className="pl-3 flex items-center gap-3">
-                                <span className="font-display font-black text-2xl text-white/25 italic leading-none select-none">
-                                  {String(gridPos).padStart(2, '0')}
+                      const nationalityFlag = (nat: string): string => {
+                        const map: Record<string, string> = {
+                          british: "🇬🇧", dutch: "🇳🇱", monegasque: "🇲🇨", spanish: "🇪🇸",
+                          german: "🇩🇪", french: "🇫🇷", finnish: "🇫🇮", australian: "🇦🇺",
+                          mexican: "🇲🇽", canadian: "🇨🇦", italian: "🇮🇹", japanese: "🇯🇵",
+                          thai: "🇹🇭", danish: "🇩🇰", american: "🇺🇸", swiss: "🇨🇭",
+                          chinese: "🇨🇳", brazilian: "🇧🇷", argentinian: "🇦🇷",
+                          "new zealander": "🇳🇿", belgian: "🇧🇪", austrian: "🇦🇹",
+                          irish: "🇮🇪", polish: "🇵🇱", russian: "🇷🇺", hungarian: "🇭🇺",
+                          indonesian: "🇮🇩", indian: "🇮🇳", "south african": "🇿🇦",
+                          portuguese: "🇵🇹", colombian: "🇨🇴", venezuelan: "🇻🇪",
+                          swedish: "🇸🇪", czech: "🇨🇿",
+                        };
+                        return map[nat.toLowerCase()] || "🏁";
+                      };
+
+                      const renderCard = (res: RaceResult, index: number) => {
+                        const driverInfo = allDrivers.find((d) => d.id === res.driverId);
+                        const teamInfo = allTeams.find((c) => c.id === res.constructorId);
+                        const gridPos = res.grid;
+
+                        return (
+                          <Link
+                            key={res.id || `grid-${index}`}
+                            to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
+                            className="relative h-[60px] block"
+                          >
+                            <div className="absolute inset-0 bg-black/40" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-white/[0.03] via-transparent to-white/[0.03]" />
+
+                            <div className="relative z-10 h-full flex items-center px-3 gap-2.5">
+                              <span className="font-display font-semibold text-base text-white/20 leading-none w-5 shrink-0 text-center select-none">
+                                {gridPos}
+                              </span>
+
+                              {teamInfo?.logoUrl && (
+                                <img
+                                  src={teamInfo.logoUrl}
+                                  alt={teamInfo.name}
+                                  className="h-6 w-auto shrink-0"
+                                />
+                              )}
+
+                              <div className="flex-1 min-w-0 leading-tight">
+                                <span className="font-display font-bold text-xs md:text-sm truncate block">
+                                  {driverInfo ? (
+                                    <>{driverInfo.givenName} <span style={{ color: teamInfo?.colorCode || "#FFFFFF" }}>{driverInfo.familyName.toUpperCase()}</span></>
+                                  ) : "UNKNOWN"}
                                 </span>
-                                <div>
-                                  <Link
-                                    to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
-                                    className="font-display font-bold text-white text-sm hover:text-f1 transition-colors block"
-                                  >
-                                    {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName.toUpperCase()}` : "Unknown Driver"}
-                                  </Link>
-                                  <p className="font-mono text-[9px] text-gray-400 uppercase tracking-widest mt-0.5">
-                                    {teamInfo?.name || "Independent"}
-                                  </p>
-                                </div>
-                              </div>
-
-                              <div className="text-right flex flex-col items-end shrink-0">
-                                {driverInfo?.permanentNumber && (
-                                  driverInfo.numberLogoUrl ? (
-                                    <img
-                                      src={driverInfo.numberLogoUrl}
-                                      alt={`${driverInfo.familyName} number ${driverInfo.permanentNumber}`}
-                                      className="max-w-16 max-h-10 object-contain"
-                                      referrerPolicy="no-referrer"
-                                    />
-                                  ) : (
-                                    <div
-                                      className="font-mono font-black text-xl italic text-transparent bg-clip-text"
-                                      style={{ backgroundImage: `linear-gradient(to bottom, #FFFFFF, ${teamInfo?.colorCode || '#AAAAAA'})` }}
-                                    >
-                                      {driverInfo.permanentNumber}
-                                    </div>
-                                  )
-                                )}
-                                {res.grid !== res.position && (
-                                  <span className="text-[8px] font-mono text-gray-500 uppercase tracking-wider block mt-0.5">
-                                    Finish: P{res.positionText}
-                                  </span>
-                                )}
                               </div>
                             </div>
-                          );
-                        })}
-                    </div>
+
+                          </Link>
+                        );
+                      };
+
+                      return (
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-3 -mt-6">
+                            {odds.map((res, i) => renderCard(res, i))}
+                          </div>
+                          <div className="space-y-3">
+                            {evens.map((res, i) => renderCard(res, i))}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 ) : (
                   <div className="text-center py-14">
@@ -664,7 +676,13 @@ export default function RaceDetail() {
                                     to={`/teams/${teamInfo.id}`}
                                     className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors"
                                   >
-                                    <div className="w-1 h-3.5 rounded-full" style={{ backgroundColor: teamInfo.colorCode }} />
+                                    <div className="w-6 h-6 rounded overflow-hidden shrink-0 flex items-center justify-center">
+                                      {teamInfo.logoUrl ? (
+                                        <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-full h-full object-contain" />
+                                      ) : (
+                                        <div className="w-1 h-3.5 rounded-full" style={{ backgroundColor: teamInfo.colorCode }} />
+                                      )}
+                                    </div>
                                     <span>{teamInfo.name}</span>
                                   </Link>
                                 ) : (
@@ -775,7 +793,13 @@ export default function RaceDetail() {
                                     to={`/teams/${teamInfo.id}`}
                                     className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors"
                                   >
-                                    <div className="w-1 h-3.5 rounded-full" style={{ backgroundColor: teamInfo.colorCode }} />
+                                    <div className="w-6 h-6 rounded overflow-hidden shrink-0 flex items-center justify-center">
+                                      {teamInfo.logoUrl ? (
+                                        <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-full h-full object-contain" />
+                                      ) : (
+                                        <div className="w-1 h-3.5 rounded-full" style={{ backgroundColor: teamInfo.colorCode }} />
+                                      )}
+                                    </div>
                                     <span>{teamInfo.name}</span>
                                   </Link>
                                 ) : (
