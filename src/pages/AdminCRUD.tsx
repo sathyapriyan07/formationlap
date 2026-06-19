@@ -436,6 +436,15 @@ export default function AdminCRUD() {
                       onUrlChange={(url) => setFormDriver({ ...formDriver, numberLogoUrl: url })}
                     />
                   </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formDriver.bannerUrl || ""}
+                      entity="driver-banners"
+                      id={formDriver.id || "new"}
+                      label="Hero Banner Image"
+                      onUrlChange={(url) => setFormDriver({ ...formDriver, bannerUrl: url })}
+                    />
+                  </div>
                 </>
               )}
 

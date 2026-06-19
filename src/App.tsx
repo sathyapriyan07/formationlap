@@ -12,6 +12,7 @@ import TeamDetail from "./pages/TeamDetail";
 import Circuits from "./pages/Circuits";
 import CircuitDetail from "./pages/CircuitDetail";
 import Search from "./pages/Search";
+import Standings from "./pages/Standings";
 import Login from "./pages/Login";
 
 // Admin components
@@ -63,6 +64,7 @@ export default function App() {
             
             {/* Search engine dashboard */}
             <Route path="/search" element={<Search />} />
+            <Route path="/standings" element={<Standings />} />
             <Route path="/login" element={<Login />} />
             
             {/* Administrative console hubs (admin-only) */}

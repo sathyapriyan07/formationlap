@@ -334,7 +334,7 @@ export default function Home() {
                   <span>World Drivers Championship</span>
                 </span>
                 <RouterLink
-                  to="/drivers"
+                  to="/standings"
                   className="text-xs font-mono font-medium text-gray-500 hover:text-f1 transition-colors uppercase tracking-widest"
                 >
                   View Standings
@@ -385,7 +385,7 @@ export default function Home() {
                   <span>World Constructors Championship</span>
                 </span>
                 <RouterLink
-                  to="/teams"
+                  to="/standings"
                   className="text-xs font-mono font-medium text-gray-500 hover:text-f1 transition-colors uppercase tracking-widest"
                 >
                   View Standings
