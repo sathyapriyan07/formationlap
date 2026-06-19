@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult } from "../types";
 import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp } from "lucide-react";
+import StartingGridContainer from "../components/StartingGridContainer";
 
 export default function RaceDetail() {
   const { id } = useParams<{ id: string }>();
@@ -468,113 +469,13 @@ export default function RaceDetail() {
             )}
 
             {activeTab === "grid" && (
-              <div className="rounded-2xl bg-dark-900 border border-white/5 overflow-hidden glass p-4 md:p-6">
-                <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
-                  <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
-                    <Layers className="w-5 h-5 text-f1" />
-                    <span>Official Starting Grid</span>
-                  </h2>
-                  <span className="text-[10px] font-mono uppercase bg-f1/15 text-f1 border border-f1/20 px-2.5 py-0.5 rounded-md font-bold">
-                    Official Order
-                  </span>
-                </div>
-
-                {results.length > 0 ? (
-                  <div className="space-y-4">
-                    {(() => {
-                      const gridDrivers = [...results]
-                        .filter((res) => res.grid && res.grid > 0)
-                        .sort((a, b) => a.grid - b.grid);
-
-                      const evens = gridDrivers.filter((r) => r.grid % 2 === 0);
-                      const odds = gridDrivers.filter((r) => r.grid % 2 !== 0);
-
-                      const nationalityFlag = (nat: string): string => {
-                        const map: Record<string, string> = {
-                          british: "🇬🇧", dutch: "🇳🇱", monegasque: "🇲🇨", spanish: "🇪🇸",
-                          german: "🇩🇪", french: "🇫🇷", finnish: "🇫🇮", australian: "🇦🇺",
-                          mexican: "🇲🇽", canadian: "🇨🇦", italian: "🇮🇹", japanese: "🇯🇵",
-                          thai: "🇹🇭", danish: "🇩🇰", american: "🇺🇸", swiss: "🇨🇭",
-                          chinese: "🇨🇳", brazilian: "🇧🇷", argentinian: "🇦🇷",
-                          "new zealander": "🇳🇿", belgian: "🇧🇪", austrian: "🇦🇹",
-                          irish: "🇮🇪", polish: "🇵🇱", russian: "🇷🇺", hungarian: "🇭🇺",
-                          indonesian: "🇮🇩", indian: "🇮🇳", "south african": "🇿🇦",
-                          portuguese: "🇵🇹", colombian: "🇨🇴", venezuelan: "🇻🇪",
-                          swedish: "🇸🇪", czech: "🇨🇿",
-                        };
-                        return map[nat.toLowerCase()] || "🏁";
-                      };
-
-                      const renderCard = (res: RaceResult, index: number) => {
-                        const driverInfo = allDrivers.find((d) => d.id === res.driverId);
-                        const teamInfo = allTeams.find((c) => c.id === res.constructorId);
-                        const gridPos = res.grid;
-
-                        return (
-                          <Link
-                            key={res.id || `grid-${index}`}
-                            to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
-                            className="relative h-[60px] block"
-                          >
-                            <div className="absolute inset-0 bg-black/40" />
-                            <div className="absolute inset-0 bg-gradient-to-r from-white/[0.03] via-transparent to-white/[0.03]" />
-
-                            <div className="relative z-10 h-full flex items-center px-4 gap-4">
-                              <span className="font-display font-semibold text-base text-white/20 leading-none w-6 shrink-0 text-center select-none">
-                                {gridPos}
-                              </span>
-
-                              {gridPos % 2 !== 0 && driverInfo && (
-                                <img
-                                  src={driverInfo.imageUrlOdd || driverInfo.imageUrl}
-                                  alt={driverInfo.familyName}
-                                  className="h-[72px] w-[72px] object-cover shrink-0"
-                                />
-                              )}
-
-                              <div className="flex-1 min-w-0 leading-tight">
-                                <span className="font-display font-bold text-xs md:text-sm truncate block">
-                                  {driverInfo ? (
-                                    <>{driverInfo.givenName} <span className="block" style={{ color: teamInfo?.colorCode || "#FFFFFF" }}>{driverInfo.familyName.toUpperCase()}</span></>
-                                  ) : "UNKNOWN"}
-                                </span>
-                              </div>
-
-                              {gridPos % 2 === 0 && driverInfo && (
-                                <img
-                                  src={driverInfo.imageUrlEven || driverInfo.imageUrl}
-                                  alt={driverInfo.familyName}
-                                  className="h-[72px] w-[72px] object-cover shrink-0 self-end"
-                                />
-                              )}
-                            </div>
-
-                          </Link>
-                        );
-                      };
-
-                      return (
-                        <div className="grid grid-cols-2 gap-5">
-                          <div className="space-y-4 -mt-6">
-                            {odds.map((res, i) => renderCard(res, i))}
-                          </div>
-                          <div className="space-y-4">
-                            {evens.map((res, i) => renderCard(res, i))}
-                          </div>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                ) : (
-                  <div className="text-center py-14">
-                    <Layers className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                    <p className="text-gray-400 font-medium">Grid Unearned</p>
-                    <p className="text-gray-500 text-xs mt-1">
-                      Grid slots will be formulated during the Saturday Qualifying shootout sessions.
-                    </p>
-                  </div>
-                )}
-              </div>
+              <StartingGridContainer
+                race={race}
+                circuit={circuit}
+                results={results}
+                allDrivers={allDrivers}
+                allTeams={allTeams}
+              />
             )}
 
             {activeTab === "qualifying" && (
