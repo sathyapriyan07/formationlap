@@ -46,12 +46,25 @@ export default function Drivers() {
     );
   }
 
+  // Determine current season and active drivers
+  const currentSeason = races.length > 0 ? Math.max(...races.map(r => r.season)) : new Date().getFullYear();
+  const currentSeasonRaceIds = new Set(races.filter(r => r.season === currentSeason).map(r => r.id));
+  const activeDriverIds = new Set(results.filter(r => currentSeasonRaceIds.has(r.raceId)).map(r => r.driverId));
+
   // Filter based on queries
-  const filteredDrivers = drivers.filter((d) => {
-    const fullName = `${d.givenName} ${d.familyName}`.toLowerCase();
-    const matchSearch = fullName.includes(searchQuery.toLowerCase()) || d.nationality.toLowerCase().includes(searchQuery.toLowerCase()) || d.code.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchSearch;
-  });
+  const filteredDrivers = drivers
+    .filter((d) => {
+      const fullName = `${d.givenName} ${d.familyName}`.toLowerCase();
+      const matchSearch = fullName.includes(searchQuery.toLowerCase()) || d.nationality.toLowerCase().includes(searchQuery.toLowerCase()) || d.code.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchSearch;
+    })
+    .sort((a, b) => {
+      const aActive = activeDriverIds.has(a.id);
+      const bActive = activeDriverIds.has(b.id);
+      if (aActive && !bActive) return -1;
+      if (!aActive && bActive) return 1;
+      return 0;
+    });
 
   return (
     <div id="drivers-directory-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#14181C" }}>
@@ -98,20 +111,19 @@ export default function Drivers() {
 
         {/* Drivers Grid */}
         {filteredDrivers.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredDrivers.map((driver) => {
               const relatedTeamId = getDriverConstructorId(driver.id, results, races);
               const relatedTeam = constructors.find((c) => c.id === relatedTeamId);
 
               return (
                 <div key={driver.id} className="relative group/parent">
-                  <div className="absolute top-2 left-2 z-20 pointer-events-none font-black text-xs px-2 py-1 text-white border border-white/10" style={{ backgroundColor: "#14181C", fontFamily: "var(--font-display)" }}>
-                    RANK {drivers.findIndex((d) => d.id === driver.id) + 1}
-                  </div>
                   <DriverCard
                     driver={driver}
                     teamColor={relatedTeam?.colorCode}
                     teamName={relatedTeam?.name}
+                    teamLogo={relatedTeam?.logoUrl}
+                    active={activeDriverIds.has(driver.id)}
                   />
                 </div>
               );

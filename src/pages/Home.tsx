@@ -143,6 +143,36 @@ export default function Home() {
     .sort(([, a], [, b]) => b - a)
     .slice(0, 10);
 
+  // Podium for completed races
+  const racePodiums: Record<string, { code: string; teamLogo?: string }[]> = {};
+  for (const race of races) {
+    if (race.status !== "completed") continue;
+    const top3 = allResults
+      .filter(r => r.raceId === race.id && r.position >= 1 && r.position <= 3)
+      .sort((a, b) => a.position - b.position);
+    racePodiums[race.id] = top3.map(r => {
+      const d = drivers.find(drv => drv.id === r.driverId);
+      const team = constructors.find(c => c.id === r.constructorId);
+      return { code: d?.code || r.driverId, teamLogo: team?.logoUrl };
+    });
+  }
+
+  // Circuit records — top winner per circuit
+  const circuitTopWinners: Record<string, { driverId: string; wins: number }> = {};
+  const circuitWinsCount: Record<string, Record<string, number>> = {};
+  for (const race of races) {
+    const circuitId = race.circuitId;
+    if (!circuitWinsCount[circuitId]) circuitWinsCount[circuitId] = {};
+    const raceResults = allResults.filter(r => r.raceId === race.id && r.position === 1);
+    for (const res of raceResults) {
+      circuitWinsCount[circuitId][res.driverId] = (circuitWinsCount[circuitId][res.driverId] || 0) + 1;
+    }
+  }
+  for (const [circuitId, driverWins] of Object.entries(circuitWinsCount)) {
+    const top = Object.entries(driverWins).sort(([, a], [, b]) => b - a)[0];
+    if (top) circuitTopWinners[circuitId] = { driverId: top[0], wins: top[1] };
+  }
+
   return (
     <PageTransition>
       <div id="home-view" style={{ backgroundColor: "#14181C" }}>
@@ -161,11 +191,12 @@ export default function Home() {
                 actionHref="/standings"
               />
               <div className="border-b border-white/5 my-4" />
-              <div>
+              <div className="space-y-2">
                 {topDrivers.map(([driverId, pts], i) => {
                   const driver = drivers.find((d) => d.id === driverId);
                   const teamId = driver ? getDriverConstructorId(driver.id, allResults, races) : null;
                   const team = teamId ? constructors.find((c) => c.id === teamId) : null;
+                  const teamColor = team?.colorCode || "#E8002D";
                   return (
                     <motion.div
                       key={driverId}
@@ -175,48 +206,45 @@ export default function Home() {
                     >
                       <RouterLink
                         to={`/drivers/${driverId}`}
-                        className="flex items-center gap-4 px-4 py-3 border-b border-white/5 transition-colors group"
+                        className="group flex items-center gap-3 relative overflow-hidden"
                         style={{
-                          borderLeft: i === 0 ? "3px solid #E8002D" : "3px solid transparent",
-                          backgroundColor: i % 2 === 0 ? "transparent" : "#1A1C23",
+                          height: "68px",
+                          backgroundColor: "#1E1E2A",
+                          border: "1px solid #38383F",
+                          borderLeftWidth: "4px",
+                          borderLeftColor: teamColor,
                         }}
-                        onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.backgroundColor = "#1A1C23")}
-                        onMouseLeave={(e) =>
-                          ((e.currentTarget as HTMLElement).style.backgroundColor = i % 2 === 0 ? "transparent" : "#1A1C23")
-                        }
+                        onMouseEnter={(e) => {
+                          (e.currentTarget as HTMLElement).style.borderColor = teamColor;
+                          (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
+                        }}
+                        onMouseLeave={(e) => {
+                          (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                          (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
+                        }}
                       >
-                        <span
-                          className="w-6 text-right text-[11px] font-black tabular-nums shrink-0"
-                          style={{
-                            fontFamily: "var(--font-display)",
-                            color: i === 0 ? "#E8002D" : "#8899a6",
-                          }}
-                        >
-                          {i + 1}
-                        </span>
-                        {/* Team color dot */}
-                        <div
-                          className="w-1.5 h-6 shrink-0"
-                          style={{ backgroundColor: team?.colorCode || "#38383F", borderRadius: 0 }}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p
-                            className="text-[12px] font-bold uppercase text-white truncate transition-colors group-hover:text-[#E8002D]"
-                            style={{ fontFamily: "var(--font-display)" }}
-                          >
-                            {driver ? `${driver.givenName} ${driver.familyName}` : driverId}
-                          </p>
-                          <p className="text-[10px]" style={{ color: "#8899a6" }}>
-                            {team?.name || "\u2014"}
-                          </p>
+                        <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
+                        <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                          <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{i + 1}</span>
                         </div>
-                        <span
-                          className="text-sm font-black tabular-nums text-white shrink-0"
-                          style={{ fontFamily: "var(--font-display)" }}
-                        >
-                          {pts}
+                        {team?.logoUrl && (
+                          <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
+                            <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
+                          </div>
+                        )}
+                        <div className="relative z-10 flex-1 min-w-0 pr-3">
+                          <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                            {team?.name || "\u2014"}
+                          </span>
+                          <div style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="text-[11px] font-semibold text-white">{driver?.givenName} </span>
+                            <span className="text-[13px] font-black uppercase text-white leading-tight">{driver?.familyName || driverId}</span>
+                          </div>
+                        </div>
+                        <div className="relative z-10 shrink-0 pr-4 text-right">
+                          <span className="text-sm font-black tabular-nums text-white" style={{ fontFamily: "var(--font-display)" }}>{pts}</span>
                           <span className="text-[9px] font-normal ml-0.5" style={{ color: "#8899a6" }}>pts</span>
-                        </span>
+                        </div>
                       </RouterLink>
                     </motion.div>
                   );
@@ -238,9 +266,10 @@ export default function Home() {
                 actionHref="/standings"
               />
               <div className="border-b border-white/5 my-4" />
-              <div>
+              <div className="space-y-2">
                 {topConstructors.map(([constructorId, pts], i) => {
                   const team = constructors.find((c) => c.id === constructorId);
+                  const teamColor = team?.colorCode || "#E8002D";
                   return (
                     <motion.div
                       key={constructorId}
@@ -250,52 +279,44 @@ export default function Home() {
                     >
                       <RouterLink
                         to={`/teams/${constructorId}`}
-                        className="flex items-center gap-4 px-4 py-3 border-b border-white/5 transition-colors group"
+                        className="group flex items-center gap-3 relative overflow-hidden"
                         style={{
-                          borderLeft: i === 0 ? "3px solid #E8002D" : "3px solid transparent",
-                          backgroundColor: i % 2 === 0 ? "transparent" : "#1A1C23",
+                          height: "68px",
+                          backgroundColor: "#1E1E2A",
+                          border: "1px solid #38383F",
+                          borderLeftWidth: "4px",
+                          borderLeftColor: teamColor,
                         }}
-                        onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.backgroundColor = "#1A1C23")}
-                        onMouseLeave={(e) =>
-                          ((e.currentTarget as HTMLElement).style.backgroundColor = i % 2 === 0 ? "transparent" : "#1A1C23")
-                        }
+                        onMouseEnter={(e) => {
+                          (e.currentTarget as HTMLElement).style.borderColor = teamColor;
+                          (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
+                        }}
+                        onMouseLeave={(e) => {
+                          (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                          (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
+                        }}
                       >
-                        <span
-                          className="w-6 text-right text-[11px] font-black tabular-nums shrink-0"
-                          style={{
-                            fontFamily: "var(--font-display)",
-                            color: i === 0 ? "#E8002D" : "#8899a6",
-                          }}
-                        >
-                          {i + 1}
-                        </span>
-                        <div
-                          className="w-1.5 h-6 shrink-0"
-                          style={{ backgroundColor: team?.colorCode || "#38383F", borderRadius: 0 }}
-                        />
-                        {team?.logoUrl ? (
-                          <div className="w-7 h-7 shrink-0 flex items-center justify-center">
-                            <img src={team.logoUrl} alt={team.name} className="w-full h-full object-contain" />
-                          </div>
-                        ) : null}
-                        <div className="flex-1 min-w-0">
-                          <p
-                            className="text-[12px] font-bold uppercase text-white truncate transition-colors group-hover:text-[#E8002D]"
-                            style={{ fontFamily: "var(--font-display)" }}
-                          >
-                            {team?.name || constructorId}
-                          </p>
-                          <p className="text-[10px]" style={{ color: "#8899a6" }}>
-                            {team?.nationality || "\u2014"}
-                          </p>
+                        <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
+                        <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                          <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{i + 1}</span>
                         </div>
-                        <span
-                          className="text-sm font-black tabular-nums text-white shrink-0"
-                          style={{ fontFamily: "var(--font-display)" }}
-                        >
-                          {pts}
+                        {team?.logoUrl && (
+                          <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
+                            <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
+                          </div>
+                        )}
+                        <div className="relative z-10 flex-1 min-w-0 pr-3">
+                          <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                            {team?.nationality || "\u2014"}
+                          </span>
+                          <div style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="text-[13px] font-black uppercase text-white leading-tight">{team?.name || constructorId}</span>
+                          </div>
+                        </div>
+                        <div className="relative z-10 shrink-0 pr-4 text-right">
+                          <span className="text-sm font-black tabular-nums text-white" style={{ fontFamily: "var(--font-display)" }}>{pts}</span>
                           <span className="text-[9px] font-normal ml-0.5" style={{ color: "#8899a6" }}>pts</span>
-                        </span>
+                        </div>
                       </RouterLink>
                     </motion.div>
                   );
@@ -325,6 +346,7 @@ export default function Home() {
                 driver={driver}
                 teamColor={team?.colorCode}
                 teamName={team?.name}
+                teamLogo={team?.logoUrl}
               />
             );
           })}
@@ -349,9 +371,9 @@ export default function Home() {
           title="Grand Prix Schedule"
           subtitle="Official Formula 1 race calendar"
         >
-          {races.map((rc) => {
+          {races.filter((rc) => rc.season === latestYear).sort((a, b) => a.round - b.round).map((rc) => {
             const circuit = circuits.find((ci) => ci.id === rc.circuitId);
-            return <RaceCard key={rc.id} race={rc} circuit={circuit} />;
+            return <RaceCard key={rc.id} race={rc} circuit={circuit} podium={racePodiums[rc.id]} />;
           })}
         </ContentRail>
 
@@ -362,9 +384,13 @@ export default function Home() {
           title="F1 Circuits"
           subtitle="Host tracks for the Formula 1 World Championship"
         >
-          {circuits.map((circ) => (
-            <CircuitCard key={circ.id} circuit={circ} />
-          ))}
+          {circuits.map((circ) => {
+            const topWinner = circuitTopWinners[circ.id];
+            const topWinnerDriver = topWinner ? drivers.find(d => d.id === topWinner.driverId) : null;
+            return (
+              <CircuitCard key={circ.id} circuit={circ} topWinner={topWinnerDriver ? { name: `${topWinnerDriver.givenName} ${topWinnerDriver.familyName}`, wins: topWinner.wins } : undefined} />
+            );
+          })}
         </ContentRail>
 
         <div className="pb-12" />

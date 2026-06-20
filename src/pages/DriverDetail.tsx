@@ -882,9 +882,8 @@ export default function DriverDetail() {
                     <Link
                       key={cr.circuitId}
                       to={`/circuits/${cr.circuitId}`}
-                      className="group flex items-center gap-3 relative overflow-hidden"
+                      className="group flex items-center gap-3 relative overflow-hidden py-3"
                       style={{
-                        height: "68px",
                         backgroundColor: "#1E1E2A",
                         border: "1px solid #38383F",
                         borderLeftWidth: "4px",

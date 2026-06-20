@@ -2,9 +2,15 @@ import { Link } from "react-router-dom";
 import { Race, Circuit } from "../types";
 import { MapPin, ChevronRight } from "lucide-react";
 
+interface PodiumEntry {
+  code: string;
+  teamLogo?: string;
+}
+
 interface RaceCardProps {
   race: Race;
   circuit?: Circuit | null;
+  podium?: PodiumEntry[];
   className?: string;
 }
 
@@ -59,7 +65,7 @@ function StatusBadge({ status, isNext }: { status: Race["status"]; isNext?: bool
   );
 }
 
-export default function RaceCard({ race, circuit, className = "" }: RaceCardProps) {
+export default function RaceCard({ race, circuit, podium, className = "" }: RaceCardProps) {
   const isCompleted = race.status === "completed";
   const formattedDate = new Date(race.date).toLocaleDateString("en-US", {
     month: "short",
@@ -134,25 +140,58 @@ export default function RaceCard({ race, circuit, className = "" }: RaceCardProp
           </div>
         )}
 
-        {/* Season divider + footer */}
-        <div
-          className="mt-4 pt-3 flex items-center justify-between"
-          style={{ borderTop: "1px solid #38383F" }}
-        >
-          <span
-            className="text-[10px] font-bold uppercase tracking-widest"
-            style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+        {/* Podium for completed races */}
+        {isCompleted && podium && podium.length > 0 ? (
+          <div
+            className="mt-4 pt-3"
+            style={{ borderTop: "1px solid #38383F" }}
           >
-            {race.season} Season
-          </span>
-          <span
-            className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider transition-colors group-hover:text-f1"
-            style={{ color: "#67676D" }}
+            <p className="text-[9px] uppercase tracking-widest font-bold mb-1.5" style={{ color: "#67676D", fontFamily: "var(--font-display)" }}>
+              Podium
+            </p>
+            {["1st", "2nd", "3rd"].map((label, i) => {
+              const entry = podium[i];
+              return (
+                <div key={i} className="flex items-center gap-2 py-0.5">
+                  <span
+                    className="text-[9px] font-black tabular-nums w-5 shrink-0 text-center"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      color: i === 0 ? "#fbbf24" : i === 1 ? "#C4C4C4" : "#cd7f32",
+                    }}
+                  >
+                    {label}
+                  </span>
+                  {entry?.teamLogo && (
+                    <img src={entry.teamLogo} alt="" className="w-4 h-4 object-contain shrink-0" />
+                  )}
+                  <span className="text-[11px] font-bold text-white uppercase tracking-wider truncate" style={{ fontFamily: "var(--font-display)" }}>
+                    {entry?.code || "\u2014"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            className="mt-4 pt-3 flex items-center justify-between"
+            style={{ borderTop: "1px solid #38383F" }}
           >
-            View GP
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-          </span>
-        </div>
+            <span
+              className="text-[10px] font-bold uppercase tracking-widest"
+              style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+            >
+              {race.season} Season
+            </span>
+            <span
+              className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider transition-colors group-hover:text-f1"
+              style={{ color: "#67676D" }}
+            >
+              View GP
+              <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </span>
+          </div>
+        )}
       </div>
     </Link>
   );

@@ -5,6 +5,8 @@ interface DriverCardProps {
   driver: Driver;
   teamColor?: string;
   teamName?: string;
+  teamLogo?: string;
+  active?: boolean;
   className?: string;
 }
 
@@ -12,6 +14,8 @@ export default function DriverCard({
   driver,
   teamColor = "#E8002D",
   teamName = "—",
+  teamLogo,
+  active = true,
   className = "",
 }: DriverCardProps) {
   const color = teamColor || "#E8002D";
@@ -20,7 +24,12 @@ export default function DriverCard({
     <Link
       to={`/drivers/${driver.id}`}
       className={`content-rail-item flex-none w-60 md:w-64 group block relative overflow-hidden border transition-colors duration-150 ${className}`}
-      style={{ borderColor: "#38383F", borderRadius: 0, backgroundColor: "#1E1E2A" }}
+      style={{
+        borderColor: "#38383F",
+        borderRadius: 0,
+        backgroundColor: "#1E1E2A",
+        opacity: active ? 1 : 0.5,
+      }}
       onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E8002D")}
       onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#38383F")}
     >
@@ -33,11 +42,11 @@ export default function DriverCard({
       {/* Driver image */}
       <div className="relative h-64 w-full overflow-hidden" style={{ backgroundColor: "#000" }}>
         <img
-          src={driver.imageUrl || "https://picsum.photos/256/256?grayscale"}
+          src={driver.bannerUrl || driver.imageUrl || "https://picsum.photos/256/256?grayscale"}
           alt={`${driver.givenName} ${driver.familyName}`}
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-          style={{ filter: "brightness(0.85)" }}
+          style={{ filter: active ? "brightness(0.85)" : "brightness(0.6) grayscale(0.6)" }}
         />
         {/* Gradient overlay */}
         <div
@@ -45,43 +54,36 @@ export default function DriverCard({
           style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 20%, transparent 60%)" }}
         />
 
-        {/* Driver number watermark */}
-        <div
-          className="absolute bottom-2 right-3 text-7xl font-black leading-none pointer-events-none"
-          style={{
-            fontFamily: "var(--font-display)",
-            color: color,
-            opacity: 0.18,
-            lineHeight: 1,
-          }}
-        >
-          {driver.permanentNumber}
-        </div>
-
-        {/* Number badge */}
-        <div
-          className="absolute top-3 right-3 text-[11px] font-black tabular-nums px-2 py-0.5"
-          style={{
-            fontFamily: "var(--font-display)",
-            backgroundColor: "rgba(0,0,0,0.7)",
-            color: color,
-            borderRadius: 0,
-            border: `1px solid ${color}`,
-          }}
-        >
-          #{driver.permanentNumber}
-        </div>
+        {!active && (
+          <div className="absolute top-3 left-3 z-20">
+            <span
+              className="text-[9px] font-bold uppercase tracking-widest px-2 py-1"
+              style={{
+                fontFamily: "var(--font-display)",
+                backgroundColor: "rgba(0,0,0,0.7)",
+                color: "#8899a6",
+                border: "1px solid #38383F",
+              }}
+            >
+              Non-Active
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Info panel */}
       <div className="pl-6 pr-4 pt-3 pb-4">
-        {/* Team name */}
-        <p
-          className="text-[10px] font-bold uppercase tracking-widest mb-1"
-          style={{ fontFamily: "var(--font-display)", color: "#E8002D" }}
-        >
-          {teamName}
-        </p>
+        {/* Team logo / name */}
+        {teamLogo ? (
+          <img src={teamLogo} alt={teamName} className="h-5 mb-1.5 object-contain object-left" />
+        ) : (
+          <p
+            className="text-[10px] font-bold uppercase tracking-widest mb-1"
+            style={{ fontFamily: "var(--font-display)", color: "#E8002D" }}
+          >
+            {teamName}
+          </p>
+        )}
 
         {/* Driver name */}
         <div style={{ fontFamily: "var(--font-display)" }}>

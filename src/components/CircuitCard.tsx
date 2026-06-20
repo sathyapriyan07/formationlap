@@ -2,12 +2,18 @@ import { Link } from "react-router-dom";
 import { Circuit } from "../types";
 import { MapPin, Zap } from "lucide-react";
 
+interface CircuitCardTopWinner {
+  name: string;
+  wins: number;
+}
+
 interface CircuitCardProps {
   circuit: Circuit;
+  topWinner?: CircuitCardTopWinner;
   className?: string;
 }
 
-export default function CircuitCard({ circuit, className = "" }: CircuitCardProps) {
+export default function CircuitCard({ circuit, topWinner, className = "" }: CircuitCardProps) {
   return (
     <Link
       to={`/circuits/${circuit.id}`}
@@ -100,23 +106,23 @@ export default function CircuitCard({ circuit, className = "" }: CircuitCardProp
           </div>
         </div>
 
-        {/* Lap record */}
+        {/* Track record — most wins */}
         <div className="mt-3">
           <p
             className="text-[9px] uppercase tracking-widest font-bold mb-1"
             style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
           >
-            Lap Record
+            Most Wins
           </p>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] truncate max-w-[120px]" style={{ color: "#C4C4C4" }}>
-              {circuit.lapRecordHolder}
+            <span className="text-[11px] truncate max-w-[140px]" style={{ color: "#C4C4C4" }}>
+              {topWinner ? topWinner.name : "\u2014"}
             </span>
             <span
               className="text-[12px] font-black tabular-nums"
-              style={{ color: "#E8002D", fontFamily: "var(--font-mono)" }}
+              style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
             >
-              {circuit.lapRecordTime}
+              {topWinner ? `${topWinner.wins} ${topWinner.wins === 1 ? "win" : "wins"}` : "\u2014"}
             </span>
           </div>
         </div>
