@@ -119,21 +119,21 @@ export default function DriverDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark-950 flex flex-col items-center justify-center space-y-4">
-        <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
-        <p className="font-mono text-xs text-gray-500 uppercase tracking-widest">GATHERING RACER DATA...</p>
+      <div className="min-h-screen bg-[#14181C] flex flex-col items-center justify-center space-y-4">
+        <RefreshCw className="w-8 h-8 text-[#E8002D] animate-spin" />
+        <p className="text-xs text-[#8899a6] uppercase tracking-widest">Gathering racer data...</p>
       </div>
     );
   }
 
   if (!driver) {
     return (
-      <div className="min-h-screen bg-dark-950 text-white pt-24 pb-20 px-4">
-        <div className="max-w-md mx-auto text-center py-16 rounded-2xl bg-dark-900 border border-white/5 shadow-2xl">
-          <AlertTriangle className="w-12 h-12 text-f1 mx-auto mb-4" />
+      <div className="min-h-screen bg-[#14181C] text-white pt-24 pb-20 px-4">
+        <div className="max-w-md mx-auto text-center py-16 border border-white/5 bg-[#1A1C23]">
+          <AlertTriangle className="w-12 h-12 text-[#E8002D] mx-auto mb-4" />
           <h1 className="font-display font-bold text-xl uppercase mb-2">Driver Not Found</h1>
-          <p className="text-gray-400 text-sm mb-6">The requested driver profile cannot be matched with stored database records.</p>
-          <Link to="/drivers" className="bg-f1 text-white text-xs font-bold px-6 py-3 rounded-xl uppercase">
+          <p className="text-[#8899a6] text-sm mb-6">The requested driver profile cannot be matched with stored database records.</p>
+          <Link to="/drivers" className="bg-[#E8002D] text-white text-xs font-bold px-6 py-3 rounded-sm uppercase">
             Return to Grid
           </Link>
         </div>
@@ -144,22 +144,22 @@ export default function DriverDetail() {
 
 
   return (
-    <div id="driver-detail-view" className="bg-dark-950 min-h-screen text-white pt-20 pb-20">
+    <div id="driver-detail-view" className="bg-[#14181C] min-h-screen text-white pt-20 pb-20">
       
       {/* Cinematic Hero Cover Section */}
-      <div className="relative w-full h-[40vh] md:h-[55vh] overflow-hidden bg-dark-950 flex items-end">
+      <div className="relative w-full h-[40vh] md:h-[55vh] overflow-hidden bg-[#14181C] flex items-end">
         <img
           src={driver.bannerUrl || driver.imageUrl}
           alt={`${driver.givenName} ${driver.familyName}`}
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.3] contrast-[1.05]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/40 to-transparent z-10" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-dark-950 to-transparent z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#14181C] via-[#14181C]/40 to-transparent z-10" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#14181C] to-transparent z-10" />
 
         <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 md:pb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="flex items-center space-x-6">
-            <div className="relative w-24 h-24 md:w-36 md:h-36 rounded-2xl md:rounded-3xl overflow-hidden border-2 border-white/10 shrink-0 bg-dark-900 shadow-2xl">
+            <div className="relative w-24 h-24 md:w-36 md:h-36 overflow-hidden border border-white/10 shrink-0 bg-[#1A1C23]">
               <img
                 src={driver.imageUrl}
                 alt={driver.familyName}
@@ -169,7 +169,7 @@ export default function DriverDetail() {
             </div>
             
             <div className="text-left">
-              <Link to="/drivers" className="inline-flex items-center space-x-1 text-[10px] font-mono text-gray-400 hover:text-white mb-2 uppercase tracking-widest">
+              <Link to="/drivers" className="inline-flex items-center space-x-1 text-[10px] text-[#8899a6] hover:text-white mb-2 uppercase tracking-widest">
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Drivers Directory</span>
               </Link>
@@ -177,10 +177,10 @@ export default function DriverDetail() {
                 {driver.givenName}{" "}
                 <span className="uppercase text-white font-black block md:inline">{driver.familyName}</span>
               </h1>
-              <p className="text-[11px] font-mono tracking-widest text-gray-400 uppercase mt-2.5 flex items-center gap-1.5 font-semibold">
-                <span className="bg-f1 text-white text-[9px] font-mono font-black px-1.5 py-0.5 rounded leading-none">#{driver.permanentNumber}</span>
+              <p className="text-[11px] tracking-widest text-[#8899a6] uppercase mt-2.5 flex items-center gap-1.5 font-semibold">
+                <span className="bg-[#E8002D] text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
                 <span>{driver.code}</span>
-                <span className="text-gray-600">•</span>
+                <span className="text-[#8899a6]">-</span>
                 <span>{driver.nationality}</span>
               </p>
             </div>
@@ -189,13 +189,13 @@ export default function DriverDetail() {
           {team && (
             <Link
               to={`/teams/${team.id}`}
-              className="px-5 py-3 rounded-xl bg-black/60 border border-white/5 hover:border-white/10 text-xs font-mono font-semibold text-white hover:scale-[1.01] transition-all flex items-center space-x-3 backdrop-blur-md"
+              className="px-5 py-3 bg-black/60 border border-white/5 hover:border-white/10 text-xs font-semibold text-white transition-all flex items-center space-x-3"
             >
-              <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+              <div className="w-10 h-10 overflow-hidden shrink-0 flex items-center justify-center">
                 <img src={team.logoUrl || team.imageUrl} alt={team.name} className="w-full h-full object-contain" />
               </div>
               <div className="text-left">
-                <span className="text-[9px] text-gray-500 block leading-none">ACTIVE DRIVER FOR</span>
+                <span className="text-[9px] text-[#8899a6] block leading-none">ACTIVE DRIVER FOR</span>
                 <span className="text-white text-xs font-bold font-display mt-1 block leading-none">{team.name}</span>
               </div>
             </Link>
@@ -209,95 +209,95 @@ export default function DriverDetail() {
         <div className="lg:col-span-4 space-y-6">
           
           {/* Career Stats */}
-          <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
-            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
-              Career Stats <span className="text-[10px] text-gray-500 font-mono font-normal normal-case">(all seasons)</span>
+          <div className="p-5 border border-white/5 bg-[#1A1C23]">
+            <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
+              Career Stats <span className="text-[10px] text-[#8899a6] font-normal normal-case">(all seasons)</span>
             </h3>
-            <div className="grid grid-cols-3 gap-3 text-center font-mono">
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                 <Trophy className="w-5 h-5 text-yellow-500 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Championships</span>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Championships</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.championships}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
-                <Award className="w-5 h-5 text-f1 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Points</span>
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <Award className="w-5 h-5 text-[#E8002D] mb-1" />
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Points</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoints}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
-                <span className="text-2xl mb-1">🥇</span>
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Wins</span>
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <Trophy className="w-5 h-5 text-yellow-500 mb-1" />
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Wins</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{careerWins}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                 <Activity className="w-5 h-5 text-green-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Podiums</span>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Podiums</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPodiums}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                 <MapPin className="w-5 h-5 text-purple-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Poles</span>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Poles</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoles}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                 <Calendar className="w-5 h-5 text-blue-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Races</span>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Races</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{careerRaces}</span>
               </div>
             </div>
           </div>
 
           {/* Current Season Stats */}
-          <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
-            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-5 border border-white/5 bg-[#1A1C23]">
+            <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
               {selectedResultYear} Season Stats
             </h3>
-            <div className="grid grid-cols-3 gap-3 text-center font-mono">
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
-                <Award className="w-5 h-5 text-f1 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Points</span>
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <Award className="w-5 h-5 text-[#E8002D] mb-1" />
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Points</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPoints}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
-                <span className="text-2xl mb-1">🥇</span>
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Wins</span>
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <Trophy className="w-5 h-5 text-yellow-500 mb-1" />
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Wins</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonWins}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                 <Activity className="w-5 h-5 text-green-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Podiums</span>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Podiums</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPodiums}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                 <MapPin className="w-5 h-5 text-purple-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Poles</span>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Poles</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPoles}</span>
               </div>
-              <div className="p-3 bg-black/40 border border-white/5 rounded-xl flex flex-col justify-center items-center">
+              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                 <Calendar className="w-5 h-5 text-blue-400 mb-1" />
-                <span className="text-[9px] text-gray-500 uppercase tracking-widest leading-none">Races</span>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Races</span>
                 <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonRacesEntered}</span>
               </div>
             </div>
           </div>
 
           {/* Biography and Metadata */}
-          <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
-            <h3 className="font-display font-semibold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-5 border border-white/5 bg-[#1A1C23]">
+            <h3 className="font-display font-semibold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
               Athlete Biography
             </h3>
             <p className="text-xs md:text-sm font-light text-gray-300 leading-relaxed tracking-wide">
               {driver.biography}
             </p>
 
-            <div className="mt-6 pt-4 border-t border-white/5 font-mono text-xs text-gray-400 space-y-2.5">
+            <div className="mt-6 pt-4 border-t border-white/5 text-xs text-[#8899a6] space-y-2.5">
               <div className="flex justify-between">
                 <span>Date of Birth:</span>
                 <span className="text-white font-medium">{new Date(driver.dateOfBirth).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
               </div>
               <div className="flex justify-between">
                 <span>Active Rank:</span>
-                <span className="text-f1 font-black">P{activeRank || "-"} in {latestYear} Standings</span>
+                <span className="text-[#E8002D] font-black">P{activeRank || "-"} in {latestYear} Standings</span>
               </div>
             </div>
           </div>
@@ -308,17 +308,17 @@ export default function DriverDetail() {
         <div className="lg:col-span-8 space-y-6">
 
           {/* Team Wise Performance */}
-          <div className="p-5 md:p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
-            <h3 className="font-display font-bold text-sm uppercase text-gray-400 tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-5 md:p-6 border border-white/5 bg-[#1A1C23]">
+            <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
               Team-Wise Performance
             </h3>
 
-            {/* Tab switcher */}
-            <div className="flex space-x-1 mb-5 bg-black/30 rounded-xl p-1">
+            {/* Tab switcher - flat underline */}
+            <div className="flex border-b border-white/10 mb-5">
               <button
                 onClick={() => setTeamTab("wins")}
-                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
-                  teamTab === "wins" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  teamTab === "wins" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5" />
@@ -326,8 +326,8 @@ export default function DriverDetail() {
               </button>
               <button
                 onClick={() => setTeamTab("podiums")}
-                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
-                  teamTab === "podiums" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  teamTab === "podiums" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -335,8 +335,8 @@ export default function DriverDetail() {
               </button>
               <button
                 onClick={() => setTeamTab("poles")}
-                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
-                  teamTab === "poles" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  teamTab === "poles" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
                 }`}
               >
                 <Flag className="w-3.5 h-3.5" />
@@ -344,8 +344,8 @@ export default function DriverDetail() {
               </button>
               <button
                 onClick={() => setTeamTab("points")}
-                className={`flex-1 py-2 px-3 rounded-lg text-[10px] font-mono uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
-                  teamTab === "points" ? "bg-f1 text-white" : "text-gray-400 hover:text-white"
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  teamTab === "points" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
                 }`}
               >
                 <Star className="w-3.5 h-3.5" />
@@ -364,30 +364,30 @@ export default function DriverDetail() {
                         <Link
                           key={constructorId}
                           to={`/teams/${constructorId}`}
-                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                          className="flex items-center justify-between px-3 py-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
                         >
                           <div className="flex items-center space-x-3">
-                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+                            <div className="w-8 h-8 overflow-hidden shrink-0 flex items-center justify-center">
                                 {tm && (tm.logoUrl || tm.imageUrl) ? (
                                   <img src={tm.logoUrl || tm.imageUrl} alt={tm.name} className="w-full h-full object-contain" />
                                 ) : (
-                                  <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                                  <div className="w-1.5 h-6" style={{ backgroundColor: tm?.colorCode || "#666" }} />
                                 )}
                               </div>
                             <div>
                               <span className="font-display font-bold text-xs text-white">
                                 {tm?.name || constructorId}
                               </span>
-                              {tm && <span className="text-[9px] text-gray-500 font-mono ml-2">{tm.nationality}</span>}
+                              {tm && <span className="text-[9px] text-[#8899a6] ml-2">{tm.nationality}</span>}
                             </div>
                           </div>
-                          <span className="font-display font-black text-sm text-yellow-500">{stats.wins} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.wins === 1 ? "win" : "wins"}</span></span>
+                          <span className="font-display font-black text-sm text-yellow-500">{stats.wins} <span className="text-[9px] text-[#8899a6] font-normal">{stats.wins === 1 ? "win" : "wins"}</span></span>
                         </Link>
                       );
                     })}
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-xs font-mono text-center py-6">No wins recorded for this driver.</p>
+                  <p className="text-[#8899a6] text-xs text-center py-6">No wins recorded for this driver.</p>
                 )}
               </div>
             )}
@@ -403,30 +403,30 @@ export default function DriverDetail() {
                         <Link
                           key={constructorId}
                           to={`/teams/${constructorId}`}
-                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                          className="flex items-center justify-between px-3 py-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
                         >
                           <div className="flex items-center space-x-3">
-                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+                            <div className="w-8 h-8 overflow-hidden shrink-0 flex items-center justify-center">
                                 {tm && (tm.logoUrl || tm.imageUrl) ? (
                                   <img src={tm.logoUrl || tm.imageUrl} alt={tm.name} className="w-full h-full object-contain" />
                                 ) : (
-                                  <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                                  <div className="w-1.5 h-6" style={{ backgroundColor: tm?.colorCode || "#666" }} />
                                 )}
                               </div>
                             <div>
                               <span className="font-display font-bold text-xs text-white">
                                 {tm?.name || constructorId}
                               </span>
-                              {tm && <span className="text-[9px] text-gray-500 font-mono ml-2">{tm.nationality}</span>}
+                              {tm && <span className="text-[9px] text-[#8899a6] ml-2">{tm.nationality}</span>}
                             </div>
                           </div>
-                          <span className="font-display font-black text-sm text-white">{stats.podiums} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.podiums === 1 ? "podium" : "podiums"}</span></span>
+                          <span className="font-display font-black text-sm text-white">{stats.podiums} <span className="text-[9px] text-[#8899a6] font-normal">{stats.podiums === 1 ? "podium" : "podiums"}</span></span>
                         </Link>
                       );
                     })}
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-xs font-mono text-center py-6">No podiums recorded for this driver.</p>
+                  <p className="text-[#8899a6] text-xs text-center py-6">No podiums recorded for this driver.</p>
                 )}
               </div>
             )}
@@ -442,30 +442,30 @@ export default function DriverDetail() {
                         <Link
                           key={constructorId}
                           to={`/teams/${constructorId}`}
-                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                          className="flex items-center justify-between px-3 py-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
                         >
                           <div className="flex items-center space-x-3">
-                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+                            <div className="w-8 h-8 overflow-hidden shrink-0 flex items-center justify-center">
                                 {tm && (tm.logoUrl || tm.imageUrl) ? (
                                   <img src={tm.logoUrl || tm.imageUrl} alt={tm.name} className="w-full h-full object-contain" />
                                 ) : (
-                                  <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                                  <div className="w-1.5 h-6" style={{ backgroundColor: tm?.colorCode || "#666" }} />
                                 )}
                               </div>
                             <div>
                               <span className="font-display font-bold text-xs text-white">
                                 {tm?.name || constructorId}
                               </span>
-                              {tm && <span className="text-[9px] text-gray-500 font-mono ml-2">{tm.nationality}</span>}
+                              {tm && <span className="text-[9px] text-[#8899a6] ml-2">{tm.nationality}</span>}
                             </div>
                           </div>
-                          <span className="font-display font-black text-sm text-purple-400">{stats.poles} <span className="text-[9px] font-mono text-gray-400 font-normal">{stats.poles === 1 ? "pole" : "poles"}</span></span>
+                          <span className="font-display font-black text-sm text-purple-400">{stats.poles} <span className="text-[9px] text-[#8899a6] font-normal">{stats.poles === 1 ? "pole" : "poles"}</span></span>
                         </Link>
                       );
                     })}
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-xs font-mono text-center py-6">No poles recorded for this driver.</p>
+                  <p className="text-[#8899a6] text-xs text-center py-6">No poles recorded for this driver.</p>
                 )}
               </div>
             )}
@@ -481,39 +481,39 @@ export default function DriverDetail() {
                         <Link
                           key={constructorId}
                           to={`/teams/${constructorId}`}
-                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
+                          className="flex items-center justify-between px-3 py-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
                         >
                           <div className="flex items-center space-x-3">
-                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+                            <div className="w-8 h-8 overflow-hidden shrink-0 flex items-center justify-center">
                                 {tm && (tm.logoUrl || tm.imageUrl) ? (
                                   <img src={tm.logoUrl || tm.imageUrl} alt={tm.name} className="w-full h-full object-contain" />
                                 ) : (
-                                  <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: tm?.colorCode || "#666" }} />
+                                  <div className="w-1.5 h-6" style={{ backgroundColor: tm?.colorCode || "#666" }} />
                                 )}
                               </div>
                             <div>
                               <span className="font-display font-bold text-xs text-white">
                                 {tm?.name || constructorId}
                               </span>
-                              {tm && <span className="text-[9px] text-gray-500 font-mono ml-2">{tm.nationality}</span>}
+                              {tm && <span className="text-[9px] text-[#8899a6] ml-2">{tm.nationality}</span>}
                             </div>
                           </div>
-                          <span className="font-display font-black text-sm text-f1">{stats.points} <span className="text-[9px] font-mono text-gray-400 font-normal">pts</span></span>
+                          <span className="font-display font-black text-sm text-[#E8002D]">{stats.points} <span className="text-[9px] text-[#8899a6] font-normal">pts</span></span>
                         </Link>
                       );
                     })}
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-xs font-mono text-center py-6">No points recorded for this driver.</p>
+                  <p className="text-[#8899a6] text-xs text-center py-6">No points recorded for this driver.</p>
                 )}
               </div>
             )}
           </div>
 
-          <div className="p-5 md:p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl glass">
+          <div className="p-5 md:p-6 border border-white/5 bg-[#1A1C23]">
             <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
               <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
-                <Clock className="w-5 h-5 text-f1" />
+                <Clock className="w-5 h-5 text-[#E8002D]" />
                 <span>Season Historical Clasifications</span>
               </h2>
               <div className="flex items-center gap-3">
@@ -521,14 +521,14 @@ export default function DriverDetail() {
                   <select
                     value={selectedResultYear}
                     onChange={(e) => setSelectedResultYear(Number(e.target.value))}
-                    className="appearance-none bg-black/60 border border-white/10 text-white font-mono text-[10px] font-bold px-2.5 py-1.5 pr-7 rounded-lg focus:outline-none focus:border-f1/50 cursor-pointer"
+                    className="appearance-none bg-black/60 border border-white/10 text-white text-[10px] font-bold px-2.5 py-1.5 pr-7 focus:outline-none focus:border-[#E8002D]/50 cursor-pointer"
                   >
                     {resultYears.map((y) => (
                       <option key={y} value={y}>{y}</option>
                     ))}
                   </select>
                 )}
-                <span className="text-[10px] font-mono uppercase bg-f1/10 text-f1 px-2.5 py-0.5 rounded-md font-bold">
+                <span className="text-[10px] uppercase bg-[#E8002D]/10 text-[#E8002D] px-2.5 py-0.5 font-bold">
                   Telemetry Log
                 </span>
               </div>
@@ -538,11 +538,11 @@ export default function DriverDetail() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-white/5 text-gray-500 uppercase tracking-wider pb-3">
+                    <tr className="border-b border-white/5 text-[#8899a6] uppercase tracking-wider pb-3">
                       <th className="py-3 px-2">Round</th>
                       <th className="py-3 px-3">Grand Prix</th>
                       <th className="py-3 px-2 text-center w-14">Grid</th>
-                      <th className="py-3 px-2 text-center w-14 text-f1">Pos</th>
+                      <th className="py-3 px-2 text-center w-14 text-[#E8002D]">Pos</th>
                       <th className="py-3 px-3 text-center">Pts</th>
                       <th className="py-3 px-3">Fastest Lap</th>
                       <th className="py-3 px-3 text-right">Status</th>
@@ -559,40 +559,40 @@ export default function DriverDetail() {
 
                       return (
                         <tr key={res.id} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="py-4 px-2 text-gray-400 font-bold">
+                          <td className="py-4 px-2 text-[#8899a6] font-bold">
                             #{relatedRace?.round || "N/A"}
                           </td>
                           <td className="py-4 px-3 font-display">
                             {relatedRace ? (
                               <Link
                                 to={`/races/${relatedRace.id}`}
-                                className="font-semibold text-white hover:text-f1 transition-all"
+                                className="font-semibold text-white hover:text-[#E8002D] transition-all"
                               >
                                 {relatedRace.name}
                               </Link>
                             ) : (
-                              <span className="text-gray-500">Scheduled Race Run</span>
+                              <span className="text-[#8899a6]">Scheduled Race Run</span>
                             )}
                           </td>
-                          <td className="py-4 px-2 text-center text-gray-400">
+                          <td className="py-4 px-2 text-center text-[#8899a6] font-mono">
                             {res.grid}
                           </td>
                           <td className="py-4 px-2 text-center font-bold">
-                            <span className={`inline-block px-2 py-0.5 rounded ${
-                              isWinner ? "bg-yellow-500/20 text-yellow-500 font-black border border-yellow-500/10"
-                              : res.position <= 3 ? "bg-white/10 text-white font-bold"
-                              : "text-gray-400"
+                            <span className={`inline-block px-2 py-0.5 border ${
+                              isWinner ? "bg-yellow-500/20 text-yellow-500 font-black border-yellow-500/10"
+                              : res.position <= 3 ? "bg-white/10 text-white font-bold border-transparent"
+                              : "text-[#8899a6]"
                             }`}>
                               {res.positionText}
                             </span>
                           </td>
-                          <td className="py-4 px-3 text-center text-f1 font-extrabold text-sm">
+                          <td className="py-4 px-3 text-center text-[#E8002D] font-extrabold text-sm">
                             +{res.points}
                           </td>
-                          <td className="py-4 px-3 text-gray-400">
+                          <td className="py-4 px-3 text-[#8899a6] font-mono">
                             {res.fastestLapTime || "-"}
                           </td>
-                          <td className="py-4 px-3 text-right text-gray-500 uppercase tracking-wider text-[10px]">
+                          <td className="py-4 px-3 text-right text-[#8899a6] uppercase tracking-wider text-[10px]">
                             {res.status}
                           </td>
                         </tr>
@@ -604,8 +604,8 @@ export default function DriverDetail() {
             ) : (
               <div className="text-center py-16">
                 <Activity className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                <h4 className="text-gray-400 font-medium">No results recorded in storage fallback database.</h4>
-                <p className="text-gray-500 text-xs mt-1">This athlete has not actively participated in any finalized Grands Prix results records.</p>
+                <h4 className="text-[#8899a6] font-medium">No results recorded in storage fallback database.</h4>
+                <p className="text-[#8899a6] text-xs mt-1">This athlete has not actively participated in any finalized Grands Prix results records.</p>
               </div>
             )}
           </div>

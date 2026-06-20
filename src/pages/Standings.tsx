@@ -82,7 +82,7 @@ export default function Standings() {
   const driverMap = new Map(drivers.map((d) => [d.id, d]));
   const constructorMap = new Map(constructors.map((c) => [c.id, c]));
 
-  if (loading) return <><LoadingBar /><div className="min-h-screen" style={{ backgroundColor: "#15151E" }} /></>;
+  if (loading) return <><LoadingBar /><div className="min-h-screen" style={{ backgroundColor: "#14181C" }} /></>;
 
   const tabs = [
     { key: "drivers", label: "Drivers" },
@@ -93,21 +93,21 @@ export default function Standings() {
     <PageTransition>
       <div
         className="min-h-screen pt-20 pb-20"
-        style={{ backgroundColor: "#15151E" }}
+        style={{ backgroundColor: "#14181C" }}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Page header */}
           <div className="pt-8 mb-10">
-            <p className="f1-eyebrow mb-2">Formula 1</p>
+            <p className="text-[10px] uppercase tracking-widest font-bold mb-2" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>Formula 1</p>
             <h1
               className="text-3xl md:text-5xl font-black uppercase text-white tracking-tight leading-none mb-2"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Championship Standings
             </h1>
-            <p className="text-[13px]" style={{ color: "#67676D" }}>
-              FIA Formula One World Championship — Official Classification
+            <p className="text-[13px]" style={{ color: "#8899a6" }}>
+              FIA Formula One World Championship \u2014 Official Classification
             </p>
           </div>
 
@@ -121,8 +121,8 @@ export default function Standings() {
                 className="appearance-none text-white font-bold text-sm pr-8 pl-4 py-2.5 focus:outline-none"
                 style={{
                   fontFamily: "var(--font-display)",
-                  backgroundColor: "#1E1E2A",
-                  border: "1px solid #38383F",
+                  backgroundColor: "#1A1C23",
+                  border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 0,
                 }}
               >
@@ -130,14 +130,11 @@ export default function Standings() {
                   <option key={y} value={y}>{y} Season</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: "#67676D" }} />
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: "#8899a6" }} />
             </div>
 
-            {/* Tabs */}
-            <div
-              className="flex border"
-              style={{ borderColor: "#38383F", borderRadius: 0 }}
-            >
+            {/* Tabs - flat underline style */}
+            <div className="flex gap-0">
               {tabs.map(({ key, label }) => (
                 <button
                   key={key}
@@ -145,13 +142,11 @@ export default function Standings() {
                   className="px-5 py-2.5 text-[12px] font-black uppercase tracking-widest transition-colors"
                   style={{
                     fontFamily: "var(--font-display)",
-                    borderRadius: 0,
-                    backgroundColor: tab === key ? "#E8002D" : "transparent",
-                    color: tab === key ? "#ffffff" : "#67676D",
-                    borderBottom: tab === key ? "none" : "none",
+                    color: tab === key ? "#ffffff" : "#8899a6",
+                    borderBottom: tab === key ? "2px solid #E8002D" : "2px solid transparent",
                   }}
                   onMouseEnter={(e) => { if (tab !== key) (e.currentTarget as HTMLElement).style.color = "#ffffff"; }}
-                  onMouseLeave={(e) => { if (tab !== key) (e.currentTarget as HTMLElement).style.color = "#67676D"; }}
+                  onMouseLeave={(e) => { if (tab !== key) (e.currentTarget as HTMLElement).style.color = "#8899a6"; }}
                 >
                   {label}
                 </button>
@@ -161,19 +156,19 @@ export default function Standings() {
 
           {/* Standings Table */}
           <div
-            className="border overflow-hidden"
-            style={{ borderColor: "#38383F", borderRadius: 0 }}
+            className="border border-white/5"
+            style={{ borderRadius: 0 }}
           >
             {tab === "drivers" && (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse" style={{ fontFamily: "var(--font-mono)" }}>
                   <thead>
-                    <tr style={{ borderBottom: "1px solid #38383F", backgroundColor: "#000" }}>
+                    <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)", backgroundColor: "#14181C" }}>
                       {["Pos", "Driver", "Team", "Wins", "Podiums", "Pts"].map((h, i) => (
                         <th
                           key={h}
                           className={`py-3 px-4 text-[10px] font-black uppercase tracking-widest ${i >= 3 ? "text-center" : ""} ${i === 5 ? "text-right" : ""}`}
-                          style={{ color: "#67676D" }}
+                          style={{ color: "#8899a6" }}
                         >
                           {h}
                         </th>
@@ -183,15 +178,13 @@ export default function Standings() {
                   <tbody>
                     {driverStandings.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="py-16 text-center text-[12px]" style={{ color: "#67676D" }}>
+                        <td colSpan={6} className="py-16 text-center text-[12px]" style={{ color: "#8899a6" }}>
                           No driver data for this season.
                         </td>
                       </tr>
                     )}
                     {driverStandings.map((entry, i) => {
                       const dr = driverMap.get(entry.driverId);
-                      const teamId = dr ? dr.id : null;
-                      // find team via results
                       const teamResult = results.find(
                         (r) =>
                           r.driverId === entry.driverId &&
@@ -205,15 +198,15 @@ export default function Standings() {
                           animate={{ opacity: 1 }}
                           transition={{ delay: i * 0.03 }}
                           style={{
-                            backgroundColor: i % 2 === 0 ? "#15151E" : "#1E1E2A",
-                            borderBottom: "1px solid #38383F",
+                            backgroundColor: i % 2 === 0 ? "transparent" : "#1A1C23",
+                            borderBottom: "1px solid rgba(255,255,255,0.05)",
                             borderLeft: i === 0 ? "3px solid #E8002D" : "3px solid transparent",
                           }}
                         >
                           <td className="py-3.5 px-4">
                             <span
                               className="text-[12px] font-black tabular-nums"
-                              style={{ color: i === 0 ? "#E8002D" : "#67676D", fontFamily: "var(--font-display)" }}
+                              style={{ color: i === 0 ? "#E8002D" : "#8899a6", fontFamily: "var(--font-display)" }}
                             >
                               {entry.position}
                             </span>
@@ -223,20 +216,15 @@ export default function Standings() {
                               to={`/drivers/${entry.driverId}`}
                               className="flex items-center gap-3 group"
                             >
-                              {dr?.imageUrl && (
-                                <div className="w-8 h-8 overflow-hidden shrink-0" style={{ borderRadius: 0 }}>
-                                  <img src={dr.imageUrl} alt="" className="w-full h-full object-cover" />
-                                </div>
-                              )}
                               <div>
                                 <p
-                                  className="text-[13px] font-bold text-white uppercase leading-tight group-hover:text-f1 transition-colors"
+                                  className="text-[13px] font-bold text-white leading-tight group-hover:text-[#E8002D] transition-colors"
                                   style={{ fontFamily: "var(--font-display)" }}
                                 >
-                                  {dr ? `${dr.givenName} ${dr.familyName}` : entry.driverId}
+                                  {dr ? `${dr.givenName.charAt(0).toUpperCase() + dr.givenName.slice(1).toLowerCase()} ${dr.familyName.toUpperCase()}` : entry.driverId}
                                 </p>
                                 {dr && (
-                                  <p className="text-[10px] uppercase tracking-widest" style={{ color: "#67676D" }}>
+                                  <p className="text-[10px] uppercase tracking-widest" style={{ color: "#8899a6" }}>
                                     {dr.code}
                                   </p>
                                 )}
@@ -245,12 +233,18 @@ export default function Standings() {
                           </td>
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2">
-                              {team?.colorCode && (
+                              {team?.logoUrl ? (
+                                <div className="w-8 h-8 shrink-0 flex items-center justify-center">
+                                  <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
+                                </div>
+                              ) : team?.colorCode ? (
                                 <div className="w-1 h-5" style={{ backgroundColor: team.colorCode, borderRadius: 0 }} />
+                              ) : null}
+                              {!team?.logoUrl && (
+                                <span className="text-[12px]" style={{ color: "#8899a6" }}>
+                                  {team?.name || "\u2014"}
+                                </span>
                               )}
-                              <span className="text-[12px]" style={{ color: "#C4C4C4" }}>
-                                {team?.name || "—"}
-                              </span>
                             </div>
                           </td>
                           <td className="py-3.5 px-4 text-center text-[12px] font-bold text-white">{entry.wins}</td>
@@ -272,12 +266,12 @@ export default function Standings() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse" style={{ fontFamily: "var(--font-mono)" }}>
                   <thead>
-                    <tr style={{ borderBottom: "1px solid #38383F", backgroundColor: "#000" }}>
+                    <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)", backgroundColor: "#14181C" }}>
                       {["Pos", "Constructor", "Nationality", "Wins", "Pts"].map((h, i) => (
                         <th
                           key={h}
                           className={`py-3 px-4 text-[10px] font-black uppercase tracking-widest ${i >= 3 ? "text-center" : ""} ${i === 4 ? "text-right" : ""}`}
-                          style={{ color: "#67676D" }}
+                          style={{ color: "#8899a6" }}
                         >
                           {h}
                         </th>
@@ -287,7 +281,7 @@ export default function Standings() {
                   <tbody>
                     {constructorStandings.length === 0 && (
                       <tr>
-                        <td colSpan={5} className="py-16 text-center text-[12px]" style={{ color: "#67676D" }}>
+                        <td colSpan={5} className="py-16 text-center text-[12px]" style={{ color: "#8899a6" }}>
                           No constructor data for this season.
                         </td>
                       </tr>
@@ -301,15 +295,15 @@ export default function Standings() {
                           animate={{ opacity: 1 }}
                           transition={{ delay: i * 0.03 }}
                           style={{
-                            backgroundColor: i % 2 === 0 ? "#15151E" : "#1E1E2A",
-                            borderBottom: "1px solid #38383F",
+                            backgroundColor: i % 2 === 0 ? "transparent" : "#1A1C23",
+                            borderBottom: "1px solid rgba(255,255,255,0.05)",
                             borderLeft: i === 0 ? "3px solid #E8002D" : "3px solid transparent",
                           }}
                         >
                           <td className="py-3.5 px-4">
                             <span
                               className="text-[12px] font-black tabular-nums"
-                              style={{ color: i === 0 ? "#E8002D" : "#67676D", fontFamily: "var(--font-display)" }}
+                              style={{ color: i === 0 ? "#E8002D" : "#8899a6", fontFamily: "var(--font-display)" }}
                             >
                               {entry.position}
                             </span>
@@ -325,15 +319,15 @@ export default function Standings() {
                                 <div className="w-1 h-5" style={{ backgroundColor: tm.colorCode, borderRadius: 0 }} />
                               )}
                               <span
-                                className="text-[13px] font-bold uppercase text-white group-hover:text-f1 transition-colors"
+                                className="text-[13px] font-bold uppercase text-white group-hover:text-[#E8002D] transition-colors"
                                 style={{ fontFamily: "var(--font-display)" }}
                               >
                                 {tm?.name || entry.constructorId}
                               </span>
                             </Link>
                           </td>
-                          <td className="py-3.5 px-4 text-[12px]" style={{ color: "#C4C4C4" }}>
-                            {tm?.nationality || "—"}
+                          <td className="py-3.5 px-4 text-[12px]" style={{ color: "#8899a6" }}>
+                            {tm?.nationality || "\u2014"}
                           </td>
                           <td className="py-3.5 px-4 text-center text-[12px] font-bold text-white">{entry.wins}</td>
                           <td className="py-3.5 px-4 text-right">

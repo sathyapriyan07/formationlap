@@ -56,16 +56,6 @@ export default function StartingGridContainer({
 
   return (
     <div className="space-y-2">
-      {/* Legend */}
-      <div
-        className="flex items-center justify-between px-4 py-2 mb-4 text-[10px] font-bold uppercase tracking-widest"
-        style={{ fontFamily: "var(--font-display)", color: "#67676D", borderBottom: "1px solid #38383F" }}
-      >
-        <span>Left Row (Odd)</span>
-        <span style={{ color: "#E8002D" }}>{race.name}</span>
-        <span>Right Row (Even)</span>
-      </div>
-
       {/* Staggered grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
         {Array.from({ length: Math.max(leftColumn.length, rightColumn.length) }).map((_, rowIdx) => {

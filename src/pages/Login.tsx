@@ -53,16 +53,16 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-950 flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: "#14181C" }}>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-f1/10 border border-f1/20 mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 border border-f1/20 mb-4" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
             <Shield className="w-8 h-8 text-f1" />
           </div>
-          <h1 className="font-display font-black text-2xl text-white uppercase tracking-tight">
+          <h1 className="font-display font-black text-2xl text-white uppercase tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
             {mode === "signin" ? "Sign In" : "Create Account"}
           </h1>
-          <p className="text-gray-500 text-xs font-mono mt-2">
+          <p className="text-[#8899a6] text-xs mt-2">
             {mode === "signin" ? "Sign in to FOneGrid" : "Register for a new account"}
           </p>
           {!isSupabaseAuth && (
@@ -72,30 +72,30 @@ export default function Login() {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 rounded-2xl bg-dark-900 border border-white/5 shadow-xl space-y-5">
+        <form onSubmit={handleSubmit} className="border border-white/5 p-6 space-y-5" style={{ backgroundColor: "#1A1C23" }}>
           <div>
-            <label className="block text-[10px] font-mono uppercase tracking-widest text-gray-400 mb-1.5">
+            <label className="block text-[10px] font-mono uppercase tracking-widest text-[#8899a6] mb-1.5">
               Email
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8899a6]" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="user@example.com"
                 required
-                className="w-full bg-black/40 border border-white/10 text-white rounded-lg pl-10 pr-4 py-3 font-mono text-sm focus:outline-none focus:border-f1/50"
+                className="w-full bg-black/40 border border-white/10 text-white pl-10 pr-4 py-3 font-mono text-sm focus:outline-none focus:border-f1/50 rounded-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono uppercase tracking-widest text-gray-400 mb-1.5">
+            <label className="block text-[10px] font-mono uppercase tracking-widest text-[#8899a6] mb-1.5">
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8899a6]" />
               <input
                 type="password"
                 value={password}
@@ -103,13 +103,13 @@ export default function Login() {
                 placeholder="••••••••"
                 required
                 minLength={6}
-                className="w-full bg-black/40 border border-white/10 text-white rounded-lg pl-10 pr-4 py-3 font-mono text-sm focus:outline-none focus:border-f1/50"
+                className="w-full bg-black/40 border border-white/10 text-white pl-10 pr-4 py-3 font-mono text-sm focus:outline-none focus:border-f1/50 rounded-sm"
               />
             </div>
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg bg-f1/10 border border-f1/20 text-f1 text-xs font-mono text-center">
+            <div className="p-3 border border-f1/20 text-f1 text-xs font-mono text-center" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
               {error}
             </div>
           )}
@@ -117,7 +117,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-f1 hover:bg-f1-hover disabled:opacity-50 text-white font-bold text-sm py-3.5 rounded-xl transition-all cursor-pointer flex items-center justify-center space-x-2"
+            className="w-full bg-f1 hover:bg-f1-hover disabled:opacity-50 text-white font-bold text-sm py-3.5 transition-all cursor-pointer flex items-center justify-center space-x-2 rounded-sm"
           >
             {loading ? (
               <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -133,7 +133,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); }}
-              className="text-gray-500 hover:text-white text-xs font-mono transition-colors cursor-pointer"
+              className="text-[#8899a6] hover:text-white text-xs transition-colors cursor-pointer"
             >
               {mode === "signin" ? "No account? Create one" : "Already have an account? Sign in"}
             </button>

@@ -28,7 +28,7 @@ function SectionHeading({
   return (
     <div className="flex items-end justify-between mb-0">
       <div>
-        {eyebrow && <p className="f1-eyebrow mb-1.5">{eyebrow}</p>}
+        {eyebrow && <p className="text-[10px] uppercase tracking-widest font-bold mb-1.5" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>{eyebrow}</p>}
         <h2
           className="text-xl md:text-2xl font-bold uppercase text-white tracking-tight"
           style={{ fontFamily: "var(--font-display)" }}
@@ -40,9 +40,9 @@ function SectionHeading({
         <RouterLink
           to={actionHref}
           className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest transition-colors"
-          style={{ fontFamily: "var(--font-display)", color: "#67676D" }}
+          style={{ fontFamily: "var(--font-display)", color: "#8899a6" }}
           onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#E8002D")}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#67676D")}
+          onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#8899a6")}
         >
           {actionLabel}
           <ChevronRight className="w-3.5 h-3.5" />
@@ -107,11 +107,11 @@ export default function Home() {
         <LoadingBar />
         <div
           className="min-h-screen flex items-center justify-center"
-          style={{ backgroundColor: "#15151E" }}
+          style={{ backgroundColor: "#14181C" }}
         >
           <p
             className="text-[11px] uppercase tracking-widest font-bold"
-            style={{ fontFamily: "var(--font-display)", color: "#67676D" }}
+            style={{ fontFamily: "var(--font-display)", color: "#8899a6" }}
           >
             Loading FOneGrid...
           </p>
@@ -145,7 +145,7 @@ export default function Home() {
 
   return (
     <PageTransition>
-      <div id="home-view" style={{ backgroundColor: "#15151E" }}>
+      <div id="home-view" style={{ backgroundColor: "#14181C" }}>
         {/* Hero */}
         <HeroSection banners={banners} nextRace={upcomingRace} />
 
@@ -160,7 +160,7 @@ export default function Home() {
                 actionLabel="Full Standings"
                 actionHref="/standings"
               />
-              <div className="f1-divider my-4" />
+              <div className="border-b border-white/5 my-4" />
               <div>
                 {topDrivers.map(([driverId, pts], i) => {
                   const driver = drivers.find((d) => d.id === driverId);
@@ -175,22 +175,21 @@ export default function Home() {
                     >
                       <RouterLink
                         to={`/drivers/${driverId}`}
-                        className="flex items-center gap-4 px-4 py-3 border-b transition-colors group"
+                        className="flex items-center gap-4 px-4 py-3 border-b border-white/5 transition-colors group"
                         style={{
-                          borderBottomColor: "#38383F",
                           borderLeft: i === 0 ? "3px solid #E8002D" : "3px solid transparent",
-                          backgroundColor: i % 2 === 0 ? "#15151E" : "#1E1E2A",
+                          backgroundColor: i % 2 === 0 ? "transparent" : "#1A1C23",
                         }}
-                        onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.backgroundColor = "#1E1E2A")}
+                        onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.backgroundColor = "#1A1C23")}
                         onMouseLeave={(e) =>
-                          ((e.currentTarget as HTMLElement).style.backgroundColor = i % 2 === 0 ? "#15151E" : "#1E1E2A")
+                          ((e.currentTarget as HTMLElement).style.backgroundColor = i % 2 === 0 ? "transparent" : "#1A1C23")
                         }
                       >
                         <span
                           className="w-6 text-right text-[11px] font-black tabular-nums shrink-0"
                           style={{
                             fontFamily: "var(--font-display)",
-                            color: i === 0 ? "#E8002D" : "#67676D",
+                            color: i === 0 ? "#E8002D" : "#8899a6",
                           }}
                         >
                           {i + 1}
@@ -202,13 +201,13 @@ export default function Home() {
                         />
                         <div className="flex-1 min-w-0">
                           <p
-                            className="text-[12px] font-bold uppercase text-white truncate transition-colors group-hover:text-f1"
+                            className="text-[12px] font-bold uppercase text-white truncate transition-colors group-hover:text-[#E8002D]"
                             style={{ fontFamily: "var(--font-display)" }}
                           >
                             {driver ? `${driver.givenName} ${driver.familyName}` : driverId}
                           </p>
-                          <p className="text-[10px]" style={{ color: "#67676D" }}>
-                            {team?.name || "—"}
+                          <p className="text-[10px]" style={{ color: "#8899a6" }}>
+                            {team?.name || "\u2014"}
                           </p>
                         </div>
                         <span
@@ -216,14 +215,14 @@ export default function Home() {
                           style={{ fontFamily: "var(--font-display)" }}
                         >
                           {pts}
-                          <span className="text-[9px] font-normal ml-0.5" style={{ color: "#67676D" }}>pts</span>
+                          <span className="text-[9px] font-normal ml-0.5" style={{ color: "#8899a6" }}>pts</span>
                         </span>
                       </RouterLink>
                     </motion.div>
                   );
                 })}
                 {topDrivers.length === 0 && (
-                  <p className="text-[12px] py-8 text-center" style={{ color: "#67676D" }}>
+                  <p className="text-[12px] py-8 text-center" style={{ color: "#8899a6" }}>
                     No standings data available.
                   </p>
                 )}
@@ -238,7 +237,7 @@ export default function Home() {
                 actionLabel="Full Standings"
                 actionHref="/standings"
               />
-              <div className="f1-divider my-4" />
+              <div className="border-b border-white/5 my-4" />
               <div>
                 {topConstructors.map(([constructorId, pts], i) => {
                   const team = constructors.find((c) => c.id === constructorId);
@@ -251,22 +250,21 @@ export default function Home() {
                     >
                       <RouterLink
                         to={`/teams/${constructorId}`}
-                        className="flex items-center gap-4 px-4 py-3 border-b transition-colors group"
+                        className="flex items-center gap-4 px-4 py-3 border-b border-white/5 transition-colors group"
                         style={{
-                          borderBottomColor: "#38383F",
                           borderLeft: i === 0 ? "3px solid #E8002D" : "3px solid transparent",
-                          backgroundColor: i % 2 === 0 ? "#15151E" : "#1E1E2A",
+                          backgroundColor: i % 2 === 0 ? "transparent" : "#1A1C23",
                         }}
-                        onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.backgroundColor = "#1E1E2A")}
+                        onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.backgroundColor = "#1A1C23")}
                         onMouseLeave={(e) =>
-                          ((e.currentTarget as HTMLElement).style.backgroundColor = i % 2 === 0 ? "#15151E" : "#1E1E2A")
+                          ((e.currentTarget as HTMLElement).style.backgroundColor = i % 2 === 0 ? "transparent" : "#1A1C23")
                         }
                       >
                         <span
                           className="w-6 text-right text-[11px] font-black tabular-nums shrink-0"
                           style={{
                             fontFamily: "var(--font-display)",
-                            color: i === 0 ? "#E8002D" : "#67676D",
+                            color: i === 0 ? "#E8002D" : "#8899a6",
                           }}
                         >
                           {i + 1}
@@ -282,13 +280,13 @@ export default function Home() {
                         ) : null}
                         <div className="flex-1 min-w-0">
                           <p
-                            className="text-[12px] font-bold uppercase text-white truncate transition-colors group-hover:text-f1"
+                            className="text-[12px] font-bold uppercase text-white truncate transition-colors group-hover:text-[#E8002D]"
                             style={{ fontFamily: "var(--font-display)" }}
                           >
                             {team?.name || constructorId}
                           </p>
-                          <p className="text-[10px]" style={{ color: "#67676D" }}>
-                            {team?.nationality || "—"}
+                          <p className="text-[10px]" style={{ color: "#8899a6" }}>
+                            {team?.nationality || "\u2014"}
                           </p>
                         </div>
                         <span
@@ -296,14 +294,14 @@ export default function Home() {
                           style={{ fontFamily: "var(--font-display)" }}
                         >
                           {pts}
-                          <span className="text-[9px] font-normal ml-0.5" style={{ color: "#67676D" }}>pts</span>
+                          <span className="text-[9px] font-normal ml-0.5" style={{ color: "#8899a6" }}>pts</span>
                         </span>
                       </RouterLink>
                     </motion.div>
                   );
                 })}
                 {topConstructors.length === 0 && (
-                  <p className="text-[12px] py-8 text-center" style={{ color: "#67676D" }}>
+                  <p className="text-[12px] py-8 text-center" style={{ color: "#8899a6" }}>
                     No standings data available.
                   </p>
                 )}
@@ -332,7 +330,7 @@ export default function Home() {
           })}
         </ContentRail>
 
-        <div className="f1-divider" />
+        <div className="border-b border-white/5" />
 
         <ContentRail
           eyebrow="Formula 1"
@@ -344,7 +342,7 @@ export default function Home() {
           ))}
         </ContentRail>
 
-        <div className="f1-divider" />
+        <div className="border-b border-white/5" />
 
         <ContentRail
           eyebrow="Race Calendar"
@@ -357,7 +355,7 @@ export default function Home() {
           })}
         </ContentRail>
 
-        <div className="f1-divider" />
+        <div className="border-b border-white/5" />
 
         <ContentRail
           eyebrow="Tracks"

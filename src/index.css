@@ -14,23 +14,12 @@
   font-display: swap;
 }
 
-/* Keep SF Pro as fallback if present in /public */
-@font-face {
-  font-family: 'SF Pro Display';
-  src: url('/SFPRODISPLAYREGULAR.OTF') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* Fonts — Formula1 for headings, SF Pro/Title fallbacks, Inter for body/data */
-  --font-display: "Formula1", "SF Pro Display", "Titillium Web", sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "Inter", "JetBrains Mono", monospace;
+  --font-display: "Formula1", sans-serif;
+  --font-sans: "Formula1", sans-serif;
+  --font-mono: "Formula1", monospace;
 
   /* F1 Official Color Tokens */
   --color-f1: #E8002D;
@@ -54,7 +43,7 @@
   #root {
     background-color: #15151E;
     color: #ffffff;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Formula1", sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
     scrollbar-width: thin;

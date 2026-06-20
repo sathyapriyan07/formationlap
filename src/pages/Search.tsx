@@ -37,14 +37,13 @@ export default function Search() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center space-y-4">
+      <div className="min-h-screen flex flex-col items-center justify-center space-y-4" style={{ backgroundColor: "#14181C" }}>
         <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
-        <p className="font-mono text-xs text-gray-500 uppercase tracking-widest">SEEDING UNIFIED INDEX SEARCH...</p>
+        <p className="text-xs text-[#8899a6] uppercase tracking-widest">LOADING SEARCH INDEX...</p>
       </div>
     );
   }
 
-  // Matching logic
   const normalizedQuery = query.toLowerCase().trim();
 
   const matchedDrivers = normalizedQuery
@@ -89,68 +88,61 @@ export default function Search() {
     matchedRaces.length > 0;
 
   return (
-    <div id="unified-search-view" className="bg-transparent min-h-screen text-white pt-24 pb-20">
+    <div id="unified-search-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#14181C" }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         
-        {/* Cinematic Title text */}
         <div className="text-center mb-8">
-          <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2">
+          <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2" style={{ fontFamily: "var(--font-display)" }}>
             Global Search
           </h1>
-          <p className="text-gray-400 text-sm font-light max-w-md mx-auto">
-            Classified queries indexing teams, active drivers, track telemetry configurations, and scheduled season rounds.
+          <p className="text-[#8899a6] text-sm font-light max-w-md mx-auto">
+            Search drivers, constructors, circuits, and races.
           </p>
         </div>
 
-        {/* Floating high-end Input banner search */}
-        <div className="relative rounded-2xl bg-dark-900 border border-white/5 p-4 shadow-2xl glass mb-12">
+        <div className="border border-white/5 p-4 mb-12">
           <div className="relative">
-            <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#8899a6]" />
             <input
               type="text"
-              placeholder="Query athlete name, constructor brand, race calendar, country..."
+              placeholder="Search drivers, teams, circuits, races..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 rounded-xl text-sm font-mono text-white pl-12 pr-4 py-3.5 focus:outline-none focus:border-f1 focus:ring-1 focus:ring-f1/30 transition-all font-medium"
+              className="w-full bg-black/40 border border-white/10 text-white pl-12 pr-4 py-3.5 font-mono text-sm focus:outline-none focus:border-f1 focus:ring-1 focus:ring-f1/30 transition-all"
               autoFocus
             />
           </div>
         </div>
 
-        {/* Match classifications sections */}
         {query.trim() === "" ? (
-          <div className="text-center py-16 text-gray-500 font-mono">
-            <HelpCircle className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-            <p className="text-xs uppercase tracking-widest">Awaiting filter input parameters...</p>
-            <p className="text-[10px] text-gray-600 mt-1 max-w-xs mx-auto">
-              Type keywords above to instantly query databases for matching drivers, constructors, circuits, or Grands Prix.
-            </p>
+          <div className="text-center py-16 text-[#8899a6]">
+            <HelpCircle className="w-10 h-10 text-[#8899a6] mx-auto mb-3" />
+            <p className="text-xs uppercase tracking-widest">Enter a search term to begin...</p>
           </div>
         ) : hasAnyMatches ? (
           <div className="space-y-10">
             
-            {/* Drivers Match row */}
             {matchedDrivers.length > 0 && (
-              <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 glass">
-                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2">
+              <div className="border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
                   <Award className="w-4 h-4" />
                   <span>Matching Drivers ({matchedDrivers.length})</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
                   {matchedDrivers.map((d) => (
                     <Link
                       key={d.id}
                       to={`/drivers/${d.id}`}
-                      className="flex items-center space-x-3 p-3 rounded-lg bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all font-mono group"
+                      className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
                     >
-                      <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-white/10 bg-dark-950">
+                      <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10" style={{ backgroundColor: "#14181C" }}>
                         <img src={d.imageUrl} alt={d.familyName} className="w-full h-full object-cover" />
                       </div>
                       <div className="text-left">
-                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none">
+                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none" style={{ fontFamily: "var(--font-display)" }}>
                           {d.givenName} <span className="uppercase text-white font-extrabold">{d.familyName}</span>
                         </p>
-                        <p className="text-[10px] text-gray-500 mt-1 leading-none">#{d.permanentNumber} • {d.nationality}</p>
+                        <p className="text-[10px] text-[#8899a6] mt-1 leading-none">#{d.permanentNumber} &bull; {d.nationality}</p>
                       </div>
                     </Link>
                   ))}
@@ -158,28 +150,27 @@ export default function Search() {
               </div>
             )}
 
-            {/* Constructors Match Row */}
             {matchedConstructors.length > 0 && (
-              <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 glass">
-                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2">
+              <div className="border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
                   <Layers className="w-4 h-4" />
                   <span>Matching Constructors ({matchedConstructors.length})</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
                   {matchedConstructors.map((c) => (
                     <Link
                       key={c.id}
                       to={`/teams/${c.id}`}
-                      className="flex items-center space-x-3 p-3 rounded-lg bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all font-mono group"
+                      className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
                     >
-                      <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-white/10 bg-dark-950 flex items-center justify-center p-1.5">
-                        <img src={c.logoUrl || c.imageUrl} alt={c.name} className="w-full h-full object-contain filter" />
+                      <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10 flex items-center justify-center p-1.5" style={{ backgroundColor: "#14181C" }}>
+                        <img src={c.logoUrl || c.imageUrl} alt={c.name} className="w-full h-full object-contain" />
                       </div>
                       <div className="text-left">
-                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none uppercase">
+                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none uppercase" style={{ fontFamily: "var(--font-display)" }}>
                           {c.name}
                         </p>
-                        <p className="text-[10px] text-gray-500 mt-1 leading-none">{c.nationality} • {c.points} Points</p>
+                        <p className="text-[10px] text-[#8899a6] mt-1 leading-none">{c.nationality} &bull; {c.points} Points</p>
                       </div>
                     </Link>
                   ))}
@@ -187,28 +178,27 @@ export default function Search() {
               </div>
             )}
 
-            {/* Track Circuits Match Row */}
             {matchedCircuits.length > 0 && (
-              <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 glass">
-                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2">
+              <div className="border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
                   <MapPin className="w-4 h-4" />
                   <span>Matching Track Circuits ({matchedCircuits.length})</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
                   {matchedCircuits.map((ci) => (
                     <Link
                       key={ci.id}
                       to={`/circuits/${ci.id}`}
-                      className="flex items-center space-x-3 p-3 rounded-lg bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all font-mono group"
+                      className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
                     >
-                      <div className="w-12 h-9 rounded overflow-hidden shrink-0 border border-white/10 bg-dark-950">
+                      <div className="w-12 h-9 overflow-hidden shrink-0 border border-white/10" style={{ backgroundColor: "#14181C" }}>
                         <img src={ci.imageUrl} alt={ci.name} className="w-full h-full object-cover" />
                       </div>
                       <div className="text-left">
-                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none">
+                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none" style={{ fontFamily: "var(--font-display)" }}>
                           {ci.name}
                         </p>
-                        <p className="text-[10px] text-gray-500 mt-1 leading-none">{ci.locality}, {ci.country} • {ci.lengthKm}km</p>
+                        <p className="text-[10px] text-[#8899a6] mt-1 leading-none">{ci.locality}, {ci.country} &bull; {ci.lengthKm}km</p>
                       </div>
                     </Link>
                   ))}
@@ -216,29 +206,27 @@ export default function Search() {
               </div>
             )}
 
-            {/* Grands Prix Calendar match */}
             {matchedRaces.length > 0 && (
-              <div className="p-5 rounded-2xl bg-dark-900 border border-white/5 glass">
-                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2">
+              <div className="border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
                   <Calendar className="w-4 h-4" />
                   <span>Matching Races ({matchedRaces.length})</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
                   {matchedRaces.map((ra) => (
                     <Link
                       key={ra.id}
                       to={`/races/${ra.id}`}
-                      className="flex items-center justify-between p-3 rounded-lg bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all font-mono group"
+                      className="flex items-center justify-between p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
                     >
                       <div className="text-left">
                         <span className="text-[9px] text-f1 font-extrabold uppercase tracking-wide">ROUND {ra.round}</span>
-                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none mt-0.5">
+                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none mt-0.5" style={{ fontFamily: "var(--font-display)" }}>
                           {ra.name}
                         </p>
-                        <p className="text-[10px] text-gray-500 mt-1 leading-none">{ra.season} SEASON • {new Date(ra.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
+                        <p className="text-[10px] text-[#8899a6] mt-1 leading-none">{ra.season} SEASON &bull; {new Date(ra.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
                       </div>
-
-                      <span className="text-[9px] uppercase px-2 py-0.5 font-bold rounded bg-zinc-800 text-gray-400">
+                      <span className="text-[9px] uppercase px-2 py-0.5 font-bold border border-white/10 text-[#8899a6]">
                         {ra.status}
                       </span>
                     </Link>
@@ -249,11 +237,11 @@ export default function Search() {
 
           </div>
         ) : (
-          <div className="text-center py-16 text-gray-500 font-mono">
-            <HelpCircle className="w-10 h-10 text-gray-600 mx-auto mb-3" />
+          <div className="text-center py-16 text-[#8899a6]">
+            <HelpCircle className="w-10 h-10 text-[#8899a6] mx-auto mb-3" />
             <p className="text-xs uppercase tracking-widest">No matching results found...</p>
-            <p className="text-[10px] text-gray-600 mt-1 max-w-xs mx-auto">
-              Please try searching using different terms or F1 acronyms.
+            <p className="text-[10px] text-[#8899a6] mt-1 max-w-xs mx-auto">
+              Try searching with different terms.
             </p>
           </div>
         )}
