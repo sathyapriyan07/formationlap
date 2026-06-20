@@ -360,10 +360,11 @@ export const db = {
   async saveResult(result: RaceResult): Promise<void> {
     if (supabase) {
       try {
-        const { error } = await supabase.from("results").upsert(result);
-        if (!error) return;
+        const { data, error } = await supabase.from("results").upsert(result).select();
+        if (!error && data && data.length > 0) return;
+        if (error) console.error("Supabase saveResult error, writing to local too:", error);
       } catch (err) {
-        console.error(err);
+        console.error("Supabase saveResult exception:", err);
       }
     }
     const list = getLocal<RaceResult>(STORAGE_KEYS.RESULTS, [] as RaceResult[]);
@@ -410,10 +411,11 @@ export const db = {
   async saveSprintResult(result: SprintResult): Promise<void> {
     if (supabase) {
       try {
-        const { error } = await supabase.from("sprint_results").upsert(result);
-        if (!error) return;
+        const { data, error } = await supabase.from("sprint_results").upsert(result).select();
+        if (!error && data && data.length > 0) return;
+        if (error) console.error("Supabase saveSprintResult error, writing to local too:", error);
       } catch (err) {
-        console.error(err);
+        console.error("Supabase saveSprintResult exception:", err);
       }
     }
     const list = getLocal<SprintResult>(STORAGE_KEYS.SPRINT_RESULTS, [] as SprintResult[]);
@@ -460,10 +462,11 @@ export const db = {
   async saveQualifyingResult(result: QualifyingResult): Promise<void> {
     if (supabase) {
       try {
-        const { error } = await supabase.from("qualifying").upsert(result);
-        if (!error) return;
+        const { data, error } = await supabase.from("qualifying").upsert(result).select();
+        if (!error && data && data.length > 0) return;
+        if (error) console.error("Supabase saveQualifyingResult error, writing to local too:", error);
       } catch (err) {
-        console.error(err);
+        console.error("Supabase saveQualifyingResult exception:", err);
       }
     }
     const list = getLocal<QualifyingResult>(STORAGE_KEYS.QUALIFYING, [] as QualifyingResult[]);
