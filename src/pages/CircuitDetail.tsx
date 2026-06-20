@@ -249,31 +249,75 @@ export default function CircuitDetail() {
             {recordTab === "wins" && (
               <div>
                 {topWinners.length > 0 ? (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {topWinners.slice(0, 10).map(([driverId, count], idx) => {
                       const dr = driverMap.get(driverId);
+                      const accentColor = "#fbbf24";
                       return (
-                        <Link
+                        <div
                           key={driverId}
-                          to={`/drivers/${driverId}`}
-                          className="flex items-center justify-between px-3 py-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
                         >
-                          <div className="flex items-center space-x-3">
-                            <span className="font-mono text-[10px] font-bold text-[#8899a6] w-5 text-right">{idx + 1}.</span>
-                            {dr && (
-                              <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 object-cover border border-white/5" />
-                            )}
-                            <div>
-                              <span className="font-display font-bold text-xs text-white">
-                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
-                              </span>
-                              {dr && (
-                                <span className="text-[9px] text-[#8899a6] ml-2">{dr.nationality}</span>
+                          <Link
+                            to={`/drivers/${driverId}`}
+                            className="group flex items-center gap-3 relative overflow-hidden"
+                            style={{
+                              height: "68px",
+                              backgroundColor: "#1E1E2A",
+                              border: "1px solid #38383F",
+                              borderLeftWidth: "4px",
+                              borderLeftColor: accentColor,
+                            }}
+                            onMouseEnter={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = accentColor;
+                              (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                            }}
+                            onMouseLeave={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                              (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                            }}
+                          >
+                            <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
+
+                            <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                              {idx === 0 ? (
+                                <div className="flex items-center justify-center text-[11px] font-black" style={{ width: "32px", height: "32px", backgroundColor: "#fbbf24", color: "#000", fontFamily: "var(--font-display)" }}>
+                                  1
+                                </div>
+                              ) : (
+                                <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                  {idx + 1}
+                                </span>
                               )}
                             </div>
-                          </div>
-                          <span className="font-display font-black text-sm text-yellow-500">{count} <span className="text-[9px] text-[#8899a6] font-normal">{count === 1 ? "win" : "wins"}</span></span>
-                        </Link>
+
+                            <div className="relative z-10 flex-1 min-w-0 pr-3">
+                              {dr ? (
+                                <>
+                                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: accentColor, fontFamily: "var(--font-display)" }}>
+                                    #{dr.permanentNumber} &middot; {dr.code}
+                                  </span>
+                                  <div style={{ fontFamily: "var(--font-display)" }}>
+                                    <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                                    <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                                  </div>
+                                </>
+                              ) : (
+                                <span className="text-sm text-gray-500">{driverId}</span>
+                              )}
+                            </div>
+
+                            <div className="relative z-10 shrink-0 pr-4 text-right">
+                              <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
+                              <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "win" : "wins"}</span>
+                            </div>
+
+                            {dr?.imageUrlEven && (
+                              <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                                <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                              </div>
+                            )}
+                          </Link>
+                        </div>
                       );
                     })}
                   </div>
@@ -287,31 +331,75 @@ export default function CircuitDetail() {
             {recordTab === "podiums" && (
               <div>
                 {topPodiums.length > 0 ? (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {topPodiums.slice(0, 10).map(([driverId, count], idx) => {
                       const dr = driverMap.get(driverId);
+                      const accentColor = "#8899a6";
                       return (
-                        <Link
+                        <div
                           key={driverId}
-                          to={`/drivers/${driverId}`}
-                          className="flex items-center justify-between px-3 py-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
                         >
-                          <div className="flex items-center space-x-3">
-                            <span className="font-mono text-[10px] font-bold text-[#8899a6] w-5 text-right">{idx + 1}.</span>
-                            {dr && (
-                              <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 object-cover border border-white/5" />
-                            )}
-                            <div>
-                              <span className="font-display font-bold text-xs text-white">
-                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
-                              </span>
-                              {dr && (
-                                <span className="text-[9px] text-[#8899a6] ml-2">{dr.nationality}</span>
+                          <Link
+                            to={`/drivers/${driverId}`}
+                            className="group flex items-center gap-3 relative overflow-hidden"
+                            style={{
+                              height: "68px",
+                              backgroundColor: "#1E1E2A",
+                              border: "1px solid #38383F",
+                              borderLeftWidth: "4px",
+                              borderLeftColor: accentColor,
+                            }}
+                            onMouseEnter={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = accentColor;
+                              (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                            }}
+                            onMouseLeave={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                              (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                            }}
+                          >
+                            <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
+
+                            <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                              {idx === 0 ? (
+                                <div className="flex items-center justify-center text-[11px] font-black" style={{ width: "32px", height: "32px", backgroundColor: "#fbbf24", color: "#000", fontFamily: "var(--font-display)" }}>
+                                  1
+                                </div>
+                              ) : (
+                                <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                  {idx + 1}
+                                </span>
                               )}
                             </div>
-                          </div>
-                          <span className="font-display font-black text-sm text-white">{count} <span className="text-[9px] text-[#8899a6] font-normal">{count === 1 ? "podium" : "podiums"}</span></span>
-                        </Link>
+
+                            <div className="relative z-10 flex-1 min-w-0 pr-3">
+                              {dr ? (
+                                <>
+                                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: accentColor, fontFamily: "var(--font-display)" }}>
+                                    #{dr.permanentNumber} &middot; {dr.code}
+                                  </span>
+                                  <div style={{ fontFamily: "var(--font-display)" }}>
+                                    <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                                    <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                                  </div>
+                                </>
+                              ) : (
+                                <span className="text-sm text-gray-500">{driverId}</span>
+                              )}
+                            </div>
+
+                            <div className="relative z-10 shrink-0 pr-4 text-right">
+                              <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
+                              <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "podium" : "podiums"}</span>
+                            </div>
+
+                            {dr?.imageUrlEven && (
+                              <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                                <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                              </div>
+                            )}
+                          </Link>
+                        </div>
                       );
                     })}
                   </div>
@@ -325,31 +413,75 @@ export default function CircuitDetail() {
             {recordTab === "poles" && (
               <div>
                 {topPoles.length > 0 ? (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {topPoles.slice(0, 10).map(([driverId, count], idx) => {
                       const dr = driverMap.get(driverId);
+                      const accentColor = "#E8002D";
                       return (
-                        <Link
+                        <div
                           key={driverId}
-                          to={`/drivers/${driverId}`}
-                          className="flex items-center justify-between px-3 py-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all"
                         >
-                          <div className="flex items-center space-x-3">
-                            <span className="font-mono text-[10px] font-bold text-[#8899a6] w-5 text-right">{idx + 1}.</span>
-                            {dr && (
-                              <img src={dr.imageUrl} alt={dr.familyName} className="w-7 h-7 object-cover border border-white/5" />
-                            )}
-                            <div>
-                              <span className="font-display font-bold text-xs text-white">
-                                {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
-                              </span>
-                              {dr && (
-                                <span className="text-[9px] text-[#8899a6] ml-2">{dr.nationality}</span>
+                          <Link
+                            to={`/drivers/${driverId}`}
+                            className="group flex items-center gap-3 relative overflow-hidden"
+                            style={{
+                              height: "68px",
+                              backgroundColor: "#1E1E2A",
+                              border: "1px solid #38383F",
+                              borderLeftWidth: "4px",
+                              borderLeftColor: accentColor,
+                            }}
+                            onMouseEnter={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = accentColor;
+                              (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                            }}
+                            onMouseLeave={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                              (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                            }}
+                          >
+                            <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
+
+                            <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                              {idx === 0 ? (
+                                <div className="flex items-center justify-center text-[11px] font-black" style={{ width: "32px", height: "32px", backgroundColor: "#fbbf24", color: "#000", fontFamily: "var(--font-display)" }}>
+                                  1
+                                </div>
+                              ) : (
+                                <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                  {idx + 1}
+                                </span>
                               )}
                             </div>
-                          </div>
-                          <span className="font-display font-black text-sm text-purple-400">{count} <span className="text-[9px] text-[#8899a6] font-normal">{count === 1 ? "pole" : "poles"}</span></span>
-                        </Link>
+
+                            <div className="relative z-10 flex-1 min-w-0 pr-3">
+                              {dr ? (
+                                <>
+                                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: accentColor, fontFamily: "var(--font-display)" }}>
+                                    #{dr.permanentNumber} &middot; {dr.code}
+                                  </span>
+                                  <div style={{ fontFamily: "var(--font-display)" }}>
+                                    <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                                    <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                                  </div>
+                                </>
+                              ) : (
+                                <span className="text-sm text-gray-500">{driverId}</span>
+                              )}
+                            </div>
+
+                            <div className="relative z-10 shrink-0 pr-4 text-right">
+                              <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
+                              <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "pole" : "poles"}</span>
+                            </div>
+
+                            {dr?.imageUrlEven && (
+                              <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                                <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                              </div>
+                            )}
+                          </Link>
+                        </div>
                       );
                     })}
                   </div>

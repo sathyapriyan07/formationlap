@@ -1,5 +1,4 @@
 import { Driver, Constructor, RaceResult } from "../types";
-import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 
 const TEAM_COLORS: Record<string, string> = {
@@ -49,11 +48,7 @@ export default function GridDriverBar({
   const teamColor = resolveTeamColor(team);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.25, delay: index * 0.03 }}
-    >
+    <div>
       <Link
         to={driver ? `/drivers/${driver.id}` : "#"}
         className="group flex items-center gap-3 relative overflow-hidden"
@@ -149,6 +144,6 @@ export default function GridDriverBar({
           </div>
         )}
       </Link>
-    </motion.div>
+    </div>
   );
 }

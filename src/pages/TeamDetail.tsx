@@ -76,6 +76,14 @@ export default function TeamDetail() {
   const polesRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.poles - a.poles);
   const pointsRanking = Object.entries(driverStats).sort(([, a], [, b]) => b.points - a.points);
 
+  // Previous drivers (have results for this team but are not current active)
+  const allTeamDriverIds = [...new Set(results.map((r) => r.driverId as string))] as string[];
+  const activeDriverIds = new Set(drivers.map((d) => d.id));
+  const previousDriverIds = allTeamDriverIds.filter((did) => !activeDriverIds.has(did));
+  const previousDrivers = previousDriverIds
+    .map((did) => driverMap.get(did))
+    .filter((d): d is Driver => d != null);
+
   const raceSeasonMap: Map<string, number> = new Map(races.map((r) => [r.id, r.season]));
   const yearVals: number[] = results.map((r) => raceSeasonMap.get(r.raceId)).filter((x): x is number => x != null);
   const resultYears = [...new Set(yearVals)].sort((a, b) => b - a);
@@ -262,25 +270,57 @@ export default function TeamDetail() {
               <span className="text-[#8899a6] font-normal text-xs">({drivers.length})</span>
             </h2>
             {drivers.length > 0 ? (
-              <div className="space-y-1">
-                {drivers.map((dr) => (
+              <div className="space-y-2">
+                {drivers.map((dr, idx) => (
                   <Link
                     key={dr.id}
                     to={`/drivers/${dr.id}`}
-                    className="flex items-center gap-3 px-3 py-2.5 hover:bg-white/[0.03] transition-colors group"
+                    className="group flex items-center gap-3 relative overflow-hidden"
+                    style={{
+                      height: "68px",
+                      backgroundColor: "#1E1E2A",
+                      border: "1px solid #38383F",
+                      borderLeftWidth: "4px",
+                      borderLeftColor: team.colorCode || "#E8002D",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
+                      (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                      (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                    }}
                   >
-                    <div className="w-10 h-10 rounded-sm overflow-hidden bg-[#1A1C23] border border-white/5 shrink-0">
-                      <img src={dr.imageUrl} alt={dr.familyName} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
+
+                    <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                      <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                        {idx + 1}
+                      </span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium group-hover:text-[#E8002D] transition-colors truncate">
-                        {dr.givenName} <span className="font-bold uppercase">{dr.familyName}</span>
-                      </p>
-                      <p className="text-xs text-[#8899a6]">
-                        #{dr.permanentNumber} &middot; {dr.nationality}
-                      </p>
+
+                    {team.logoUrl && (
+                      <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
+                        <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
+                      </div>
+                    )}
+
+                    <div className="relative z-10 flex-1 min-w-0 pr-3">
+                      <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                        #{dr.permanentNumber} &middot; {dr.code}
+                      </span>
+                      <div style={{ fontFamily: "var(--font-display)" }}>
+                        <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                        <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                      </div>
                     </div>
-                    <span className="text-xs text-[#8899a6]">{dr.code}</span>
+
+                    {dr.imageUrlEven && (
+                      <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                        <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                      </div>
+                    )}
                   </Link>
                 ))}
               </div>
@@ -288,6 +328,76 @@ export default function TeamDetail() {
               <p className="text-sm text-[#8899a6]">No active drivers found for this team.</p>
             )}
           </section>
+
+          {/* === Previous Drivers === */}
+          {previousDrivers.length > 0 && (
+            <section>
+              <h2 className="text-base font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
+                Previous Drivers
+                <span className="text-[#8899a6] font-normal text-xs">({previousDrivers.length})</span>
+              </h2>
+              <div className="space-y-2">
+                {previousDrivers.map((dr) => {
+                  const pts = driverStats[dr.id]?.points || 0;
+                  return (
+                    <Link
+                      key={dr.id}
+                      to={`/drivers/${dr.id}`}
+                      className="group flex items-center gap-3 relative overflow-hidden"
+                      style={{
+                        height: "68px",
+                        backgroundColor: "#1E1E2A",
+                        border: "1px solid #38383F",
+                        borderLeftWidth: "4px",
+                        borderLeftColor: team.colorCode || "#E8002D",
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
+                        (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                        (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                      }}
+                    >
+                      <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
+
+                      <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                        <div className="w-8 h-8 overflow-hidden flex items-center justify-center">
+                          {dr.imageUrl ? (
+                            <img src={dr.imageUrl} alt={dr.familyName} className="w-full h-full object-contain" />
+                          ) : (
+                            <div className="w-1.5 h-6" style={{ backgroundColor: team.colorCode || "#666" }} />
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 flex-1 min-w-0 pr-3">
+                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                          #{dr.permanentNumber} &middot; {dr.code}
+                        </span>
+                        <div style={{ fontFamily: "var(--font-display)" }}>
+                          <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                          <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 shrink-0 pr-4 text-right">
+                        <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{pts}</span>
+                        <span className="text-[9px] text-[#8899a6] ml-1">pts</span>
+                      </div>
+
+                      {dr.imageUrlEven && (
+                        <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                          <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                        </div>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* === Driver Records === */}
           <section>
@@ -333,7 +443,7 @@ export default function TeamDetail() {
                   );
                 }
                 return (
-                  <div className="space-y-0.5">
+                  <div className="space-y-2">
                     {filtered.slice(0, 10).map(([driverId, stats], idx) => {
                       const dr = driverMap.get(driverId);
                       const statValue = stats[driverRecordTab];
@@ -341,25 +451,68 @@ export default function TeamDetail() {
                         <Link
                           key={driverId}
                           to={`/drivers/${driverId}`}
-                          className="flex items-center justify-between px-3 py-2.5 hover:bg-white/[0.03] transition-colors group"
+                          className="group flex items-center gap-3 relative overflow-hidden"
+                          style={{
+                            height: "68px",
+                            backgroundColor: "#1E1E2A",
+                            border: "1px solid #38383F",
+                            borderLeftWidth: "4px",
+                            borderLeftColor: team.colorCode || "#E8002D",
+                          }}
+                          onMouseEnter={(e) => {
+                            (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
+                            (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                          }}
+                          onMouseLeave={(e) => {
+                            (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                            (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                          }}
                         >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className="text-xs text-[#8899a6] font-mono w-5 shrink-0 text-right">{idx + 1}.</span>
-                            {dr && (
-                              <div className="w-7 h-7 rounded-sm overflow-hidden bg-[#1A1C23] border border-white/5 shrink-0">
-                                <img src={dr.imageUrl} alt="" className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
+
+                          <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                            {idx === 0 ? (
+                              <div className="flex items-center justify-center text-[11px] font-black" style={{ width: "32px", height: "32px", backgroundColor: "#fbbf24", color: "#000", fontFamily: "var(--font-display)" }}>
+                                1
                               </div>
-                            )}
-                            <div className="truncate">
-                              <span className="text-sm group-hover:text-[#E8002D] transition-colors">
-                                {dr ? `${dr.givenName} ${dr.familyName.toUpperCase()}` : driverId}
+                            ) : (
+                              <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                {idx + 1}
                               </span>
-                              {dr && (
-                                <span className="text-xs text-[#8899a6] ml-2">{dr.nationality}</span>
-                              )}
-                            </div>
+                            )}
                           </div>
-                          <span className="text-sm font-bold shrink-0 ml-3">{statValue}</span>
+
+                          {team.logoUrl && (
+                            <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
+                              <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
+                            </div>
+                          )}
+
+                          <div className="relative z-10 flex-1 min-w-0 pr-3">
+                            {dr ? (
+                              <>
+                                <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                                  #{dr.permanentNumber} &middot; {dr.code}
+                                </span>
+                                <div style={{ fontFamily: "var(--font-display)" }}>
+                                  <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                                  <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                                </div>
+                              </>
+                            ) : (
+                              <span className="text-sm text-gray-500">{driverId}</span>
+                            )}
+                          </div>
+
+                          <div className="relative z-10 shrink-0 pr-4 text-right">
+                            <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{statValue}</span>
+                          </div>
+
+                          {dr?.imageUrlEven && (
+                            <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                              <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                            </div>
+                          )}
                         </Link>
                       );
                     })}
@@ -425,8 +578,16 @@ export default function TeamDetail() {
                           )}
                         </div>
                         {/* Driver */}
-                        <div className="text-xs text-[#8899a6] w-20 truncate shrink-0 text-right hidden sm:block">
-                          {res.driverId}
+                        <div className="text-xs text-[#8899a6] w-24 truncate shrink-0 text-right hidden sm:block">
+                          {(() => {
+                            const d = allDrivers.find(drv => drv.id === res.driverId);
+                            if (!d) return res.driverId;
+                            return (
+                              <Link to={`/drivers/${d.id}`} className="hover:text-[#E8002D] transition-colors">
+                                {d.givenName} {d.familyName}
+                              </Link>
+                            );
+                          })()}
                         </div>
                         {/* Grid */}
                         <div className="w-10 shrink-0 text-center">
