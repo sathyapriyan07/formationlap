@@ -595,75 +595,84 @@ export default function RaceDetail() {
                   </div>
                 </div>
 
-                {results.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left font-mono text-xs border-collapse">
-                      <thead>
-                        <tr className="border-b border-white/5 text-[#8899a6] uppercase tracking-wider pb-3">
-                          <th className="py-3 px-2 text-center w-10">Pos</th>
-                          <th className="py-3 px-3">Driver</th>
-                          <th className="py-3 px-3">Constructor / Team</th>
-                          <th className="py-3 px-2 text-center">Best Lap</th>
-                          <th className="py-3 px-2 text-center">Laps Completed</th>
-                          <th className="py-3 px-2 text-right">Gap to Leader</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/[0.03]">
-                        {getPracticeResults(activePracticeSession).map((pRes) => {
-                          const driverInfo = allDrivers.find((d) => d.id === pRes.driverId);
-                          const teamInfo = allTeams.find((c) => c.id === pRes.constructorId);
+                {getPracticeResults(activePracticeSession).length > 0 ? (
+                  <div className="space-y-2">
+                    {getPracticeResults(activePracticeSession).map((pRes) => {
+                      const driverInfo = allDrivers.find((d) => d.id === pRes.driverId);
+                      const teamInfo = allTeams.find((c) => c.id === pRes.constructorId);
+                      const teamColor = teamInfo?.colorCode || "#E8002D";
 
-                          return (
-                            <tr key={pRes.position} className="hover:bg-white/[0.02] transition-colors group border-l-4" style={{ borderLeftColor: teamInfo?.colorCode || "#E8002D" }}>
-                              <td className="py-4 px-2 text-center font-bold text-[#8899a6]">
-                                <span className={pRes.position === 1 ? "text-[#E8002D] font-black text-sm" : ""}>{pRes.position}</span>
-                              </td>
-                              <td className="py-4 px-3 font-display">
-                                {driverInfo ? (
-                                  <Link
-                                    to={`/drivers/${driverInfo.id}`}
-                                    className="font-semibold text-white group-hover:text-[#E8002D] transition-colors block"
-                                  >
-                                    {driverInfo.givenName}{" "}
-                                    <span className="font-bold uppercase text-white">{driverInfo.familyName}</span>
-                                  </Link>
-                                ) : (
-                                  <span className="text-[#8899a6]">Independent Driver</span>
-                                )}
-                              </td>
-                              <td className="py-4 px-3">
-                                {teamInfo ? (
-                                  <Link
-                                    to={`/teams/${teamInfo.id}`}
-                                    className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors"
-                                  >
-                                    <div className="w-6 h-6 overflow-hidden shrink-0 flex items-center justify-center">
-                                      {teamInfo.logoUrl ? (
-                                        <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-full h-full object-contain" />
-                                      ) : (
-                                        <div className="w-1 h-3.5" style={{ backgroundColor: teamInfo.colorCode }} />
-                                      )}
-                                    </div>
-                                    <span>{teamInfo.name}</span>
-                                  </Link>
-                                ) : (
-                                  <span className="text-[#8899a6]">Unattached</span>
-                                )}
-                              </td>
-                              <td className="py-4 px-2 text-center font-mono text-white text-xs font-bold bg-white/[0.01]">
-                                {pRes.bestLap}
-                              </td>
-                              <td className="py-4 px-2 text-center text-[#8899a6] font-mono">
-                                {pRes.laps}
-                              </td>
-                              <td className="py-4 px-2 text-right text-[#8899a6] font-mono">
-                                {pRes.gap}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                      return (
+                        <div key={pRes.position}>
+                          <Link
+                            to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
+                            className="group flex items-center gap-3 relative overflow-hidden"
+                            style={{
+                              height: "68px",
+                              backgroundColor: "#1E1E2A",
+                              border: "1px solid #38383F",
+                              borderLeftWidth: "4px",
+                              borderLeftColor: teamColor,
+                            }}
+                            onMouseEnter={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = teamColor;
+                              (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
+                            }}
+                            onMouseLeave={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                              (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
+                            }}
+                          >
+                            <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
+
+                            <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                              {pRes.position === 1 ? (
+                                <div className="flex items-center justify-center text-[11px] font-black" style={{ width: "32px", height: "32px", backgroundColor: "#fbbf24", color: "#000", fontFamily: "var(--font-display)" }}>P</div>
+                              ) : (
+                                <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{pRes.position}</span>
+                              )}
+                            </div>
+
+                            <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
+                              {teamInfo?.logoUrl ? (
+                                <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-7 h-7 object-contain" />
+                              ) : null}
+                            </div>
+
+                            <div className="relative z-10 flex-1 min-w-0 pr-3">
+                              {driverInfo ? (
+                                <>
+                                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                                    #{driverInfo.permanentNumber} &middot; {driverInfo.code}
+                                  </span>
+                                  <div style={{ fontFamily: "var(--font-display)" }}>
+                                    <span className="text-[11px] font-semibold text-white">{driverInfo.givenName} </span>
+                                    <span className="text-[13px] font-black uppercase text-white leading-tight">{driverInfo.familyName}</span>
+                                  </div>
+                                </>
+                              ) : (
+                                <span className="text-sm text-gray-500">Unknown Driver</span>
+                              )}
+                            </div>
+
+                            <div className="relative z-10 shrink-0 flex items-center gap-3 pr-4">
+                              <div className="text-right">
+                                <span className="text-[10px] font-mono" style={{ color: "#8899a6" }}>Best Lap</span>
+                                <p className="text-[12px] font-mono font-bold text-white">{pRes.bestLap}</p>
+                              </div>
+                              <div className="text-right">
+                                <span className="text-[10px] font-mono" style={{ color: "#8899a6" }}>Laps</span>
+                                <p className="text-[12px] font-mono text-white">{pRes.laps}</p>
+                              </div>
+                              <div className="text-right">
+                                <span className="text-[10px] font-mono" style={{ color: "#8899a6" }}>Gap</span>
+                                <p className="text-[12px] font-mono text-white">{pRes.gap}</p>
+                              </div>
+                            </div>
+                          </Link>
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="text-center py-14">
