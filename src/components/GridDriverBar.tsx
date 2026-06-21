@@ -96,7 +96,7 @@ export default function GridDriverBar({
             </div>
           ) : (
             <span
-              className="text-xl font-black text-white tabular-nums"
+              className="text-sm font-black text-white tabular-nums"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {position}
@@ -116,17 +116,11 @@ export default function GridDriverBar({
           {driver ? (
             <>
               <span
-                className="text-[9px] font-bold uppercase tracking-widest block"
-                style={{ color: teamColor, fontFamily: "var(--font-display)" }}
+                className="text-sm font-black uppercase tracking-wider block"
+                style={{ color: "#ffffff", fontFamily: "var(--font-display)" }}
               >
-                #{driver.permanentNumber} · {driver.code}
+                {driver.code}
               </span>
-              <div style={{ fontFamily: "var(--font-display)" }}>
-                <span className="text-[11px] font-semibold text-white">{driver.givenName} </span>
-                <span className="text-[13px] font-black uppercase text-white leading-tight">
-                  {driver.familyName}
-                </span>
-              </div>
             </>
           ) : (
             <span className="text-sm text-f1-mid">Unknown Driver</span>

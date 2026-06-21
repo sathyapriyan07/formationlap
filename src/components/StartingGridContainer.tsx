@@ -57,7 +57,7 @@ export default function StartingGridContainer({
   return (
     <div className="space-y-2">
       {/* Staggered grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-2">
         {Array.from({ length: Math.max(leftColumn.length, rightColumn.length) }).map((_, rowIdx) => {
           const left = leftColumn[rowIdx];
           const right = rightColumn[rowIdx];
@@ -82,7 +82,7 @@ export default function StartingGridContainer({
 
               {/* Right position – offset on larger screens */}
               {right ? (
-                <div className="md:mt-8">
+                <div className="mt-8">
                   <GridDriverBar
                     position={right.grid || rowIdx * 2 + 2}
                     result={right}
