@@ -51,9 +51,9 @@ export default function GridDriverBar({
     <div>
       <Link
         to={driver ? `/drivers/${driver.id}` : "#"}
-        className="group flex items-center gap-3 relative overflow-hidden"
+        className="group flex items-center gap-2 relative overflow-hidden"
         style={{
-          height: "68px",
+          height: "52px",
           backgroundColor: "#1E1E2A",
           borderLeft: `4px solid ${teamColor}`,
           border: "1px solid #38383F",
@@ -78,36 +78,20 @@ export default function GridDriverBar({
         {/* Position */}
         <div
           className="relative z-10 shrink-0 flex items-center justify-center"
-          style={{ width: "52px" }}
+          style={{ width: "40px" }}
         >
-          {isPolePosition ? (
-            <div
-              className="flex items-center justify-center text-[11px] font-black"
-              style={{
-                width: "32px",
-                height: "32px",
-                backgroundColor: "#fbbf24",
-                color: "#000",
-                fontFamily: "var(--font-display)",
-                borderRadius: 0,
-              }}
-            >
-              P
-            </div>
-          ) : (
-            <span
-              className="text-sm font-black text-white tabular-nums"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              {position}
-            </span>
-          )}
+          <span
+            className="text-sm font-black text-white tabular-nums"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {position}
+          </span>
         </div>
 
         {/* Team logo */}
         {team?.logoUrl && (
-          <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
-            <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
+          <div className="relative z-10 shrink-0 w-6 h-6 flex items-center justify-center">
+            <img src={team.logoUrl} alt={team.name} className="w-5 h-5 object-contain" />
           </div>
         )}
 
@@ -129,7 +113,7 @@ export default function GridDriverBar({
 
         {/* Driver image */}
         {driver?.imageUrlEven && (
-          <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+          <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "36px", height: "52px" }}>
             <img
               src={driver.imageUrlEven}
               alt={driver.familyName}
