@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, Circuit, Race, HeroBanner } from "../types";
@@ -25,6 +25,7 @@ export default function AdminCRUD() {
   const [formCircuit, setFormCircuit] = useState<Partial<Circuit>>({});
   const [formRace, setFormRace] = useState<Partial<Race>>({});
   const [formBanner, setFormBanner] = useState<Partial<HeroBanner>>({});
+  const [tableSearch, setTableSearch] = useState("");
 
   const loadCurrentTableData = async () => {
     try {
@@ -56,6 +57,7 @@ export default function AdminCRUD() {
     loadCurrentTableData();
     setEditingId(null);
     setIsCreatingNew(false);
+    setTableSearch("");
   }, [activeTable]);
 
   const triggerFeedback = (msg: string) => {
@@ -85,6 +87,14 @@ export default function AdminCRUD() {
     }
   };
 
+  const formRef = useRef<HTMLDivElement>(null);
+
+  const scrollToForm = () => {
+    setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+  };
+
   const startEditing = (row: any) => {
     setEditingId(row.id);
     setIsCreatingNew(false);
@@ -99,11 +109,13 @@ export default function AdminCRUD() {
     } else if (activeTable === "banners") {
       setFormBanner({ ...row });
     }
+    scrollToForm();
   };
 
   const startCreating = () => {
     setIsCreatingNew(true);
     setEditingId(null);
+    scrollToForm();
     if (activeTable === "drivers") {
       setFormDriver({
         id: "driver_" + Date.now().toString().substring(7),
@@ -324,7 +336,7 @@ export default function AdminCRUD() {
         </div>
 
         {(isCreatingNew || editingId) && (
-          <div className="p-6 border border-f1/20 mb-8" style={{ backgroundColor: "#1A1C23" }}>
+          <div ref={formRef} className="p-6 border border-f1/20 mb-8" style={{ backgroundColor: "#1A1C23" }}>
             <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
               <h3 className="font-display font-extrabold text-sm text-white uppercase flex items-center space-x-2" style={{ fontFamily: "var(--font-display)" }}>
                 <Save className="w-4 h-4 text-f1" />
@@ -760,7 +772,7 @@ export default function AdminCRUD() {
         )}
 
         <div className="border border-white/5 p-4 md:p-6" style={{ backgroundColor: "#1A1C23" }}>
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/5">
+          <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-white/5 flex-wrap">
             <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
               <Database className="w-5 h-5 text-f1" />
               <span>Table Row entries ({
@@ -771,6 +783,15 @@ export default function AdminCRUD() {
                 : races.length
               })</span>
             </h2>
+            {(activeTable === "drivers" || activeTable === "constructors") && (
+              <input
+                type="text"
+                placeholder={`Search ${activeTable}...`}
+                value={tableSearch}
+                onChange={(e) => setTableSearch(e.target.value)}
+                className="bg-black/40 border border-white/10 text-white text-xs font-mono px-3 py-2 rounded-sm w-64 focus:outline-none focus:border-f1/50"
+              />
+            )}
           </div>
 
           {loading ? (
@@ -828,7 +849,11 @@ export default function AdminCRUD() {
                 </thead>
                 <tbody className="divide-y divide-white/[0.03]">
                   {activeTable === "drivers" &&
-                    drivers.map((item) => (
+                    drivers.filter((d) => {
+                      if (!tableSearch) return true;
+                      const q = tableSearch.toLowerCase();
+                      return d.id.toLowerCase().includes(q) || d.givenName.toLowerCase().includes(q) || d.familyName.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || d.nationality.toLowerCase().includes(q);
+                    }).map((item) => (
                       <tr key={item.id} className="hover:bg-white/[0.02]">
                         <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
                         <td className="py-3.5 px-3 font-display font-semibold text-white">
@@ -857,7 +882,11 @@ export default function AdminCRUD() {
                     ))}
 
                   {activeTable === "constructors" &&
-                    constructors.map((item) => (
+                    constructors.filter((c) => {
+                      if (!tableSearch) return true;
+                      const q = tableSearch.toLowerCase();
+                      return c.id.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.nationality.toLowerCase().includes(q);
+                    }).map((item) => (
                       <tr key={item.id} className="hover:bg-white/[0.02]">
                         <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
                         <td className="py-3.5 px-3 font-display font-semibold text-white uppercase">

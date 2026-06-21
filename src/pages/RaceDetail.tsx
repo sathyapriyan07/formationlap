@@ -28,6 +28,7 @@ function RacePodium({
           const team = allTeams.find((c) => c.id === res.constructorId);
           const teamColor = team?.colorCode || "#E8002D";
           const rankLabel = res.position === 1 ? "1ST" : res.position === 2 ? "2ND" : "3RD";
+          const posChange = res.grid > 0 && res.position < 999 ? res.grid - res.position : null;
 
           return (
             <Link
@@ -58,6 +59,11 @@ function RacePodium({
               </div>
               <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-3">
                 <div className="flex items-center gap-1.5 mb-1.5">
+                  {posChange !== null && (
+                    <span className={posChange > 0 ? "text-[9px] sm:text-[10px] font-mono font-black text-green-400" : posChange < 0 ? "text-[9px] sm:text-[10px] font-mono font-black text-red-400" : "text-[9px] sm:text-[10px] font-mono font-black text-white/60"}>
+                      {posChange > 0 ? `▲${posChange}` : posChange < 0 ? `▼${Math.abs(posChange)}` : "="}
+                    </span>
+                  )}
                   {team?.logoUrl ? (
                     <img src={team.logoUrl} alt={team.name} className="h-4 w-4 object-contain" />
                   ) : (
@@ -70,12 +76,65 @@ function RacePodium({
                 <div className="text-sm sm:text-base font-black uppercase leading-none text-white" style={{ fontFamily: "var(--font-display)" }}>
                   {driver?.familyName || res.driverId}
                 </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] sm:text-[10px] font-mono font-bold">
+                  <span className="text-white/80">{res.time || res.status || "DNF"}</span>
+                  {res.points > 0 && <span className="text-[#E8002D]">+{res.points} pts</span>}
+                </div>
               </div>
             </Link>
           );
         })}
       </div>
     </div>
+  );
+}
+
+function FastestLapCard({
+  results,
+  allDrivers,
+  allTeams,
+}: {
+  results: RaceResult[];
+  allDrivers: Driver[];
+  allTeams: Constructor[];
+}) {
+  const fastest = results.find((res) => res.fastestLapRank === 1 && res.fastestLapTime);
+  if (!fastest) return null;
+
+  const driver = allDrivers.find((d) => d.id === fastest.driverId);
+  const team = allTeams.find((c) => c.id === fastest.constructorId);
+  const teamColor = team?.colorCode || "#E8002D";
+
+  return (
+    <Link
+      to={driver ? `/drivers/${driver.id}` : "#"}
+      className="mb-6 grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 overflow-hidden bg-[#1E1E2A] px-4 py-3 hover:bg-white/[0.04] transition-colors"
+      style={{ borderLeft: `4px solid ${teamColor}` }}
+    >
+      <div className="flex h-10 w-10 items-center justify-center">
+        {team?.logoUrl ? (
+          <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
+        ) : (
+          <div className="w-5 h-0.5" style={{ backgroundColor: teamColor }} />
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="text-[9px] font-black uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>
+          Fastest Lap
+        </p>
+        <p className="truncate text-sm font-black uppercase text-white" style={{ fontFamily: "var(--font-display)" }}>
+          {driver ? `${driver.givenName} ${driver.familyName}` : fastest.driverId}
+        </p>
+      </div>
+      <div className="text-right">
+        <p className="text-base font-black text-[#E8002D] tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+          {fastest.fastestLapTime}
+        </p>
+        {fastest.fastestLapSpeed && (
+          <p className="text-[10px] font-mono text-[#8899a6]">{fastest.fastestLapSpeed} km/h</p>
+        )}
+      </div>
+    </Link>
   );
 }
 
@@ -413,12 +472,13 @@ export default function RaceDetail() {
           {/* Main content Tab lists */}
           <div className="lg:col-span-8">
             {activeTab === "race" && (
-              <div className="border border-white/5 bg-[#1A1C23] p-4 md:p-6">
+              <div>
                 {results.length > 0 ? (
                   <>
                   <RacePodium results={results} allDrivers={allDrivers} allTeams={allTeams} />
+                  <FastestLapCard results={results} allDrivers={allDrivers} allTeams={allTeams} />
                   <div className="space-y-2">
-                    {results.map((res) => {
+                    {results.filter((res) => res.position > 3).map((res) => {
                       const driverInfo = allDrivers.find((d) => d.id === res.driverId);
                       const teamInfo = allTeams.find((c) => c.id === res.constructorId);
                       const isFastestTimeRank = res.fastestLapRank === 1;
@@ -430,7 +490,7 @@ export default function RaceDetail() {
                         >
                           <Link
                             to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
-                            className="group flex items-center gap-3 relative overflow-hidden"
+                            className="group grid grid-cols-[40px_28px_30px_minmax(0,1fr)_44px] sm:grid-cols-[52px_32px_32px_minmax(0,1fr)_48px] items-center gap-1.5 sm:gap-3 relative overflow-hidden"
                             style={{
                               height: "68px",
                               backgroundColor: "#1E1E2A",
@@ -452,7 +512,7 @@ export default function RaceDetail() {
                               style={{ backgroundColor: teamColor }}
                             />
 
-                            <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                            <div className="relative z-10 flex items-center justify-center">
                               {res.position === 1 ? (
                                 <div
                                   className="flex items-center justify-center text-[11px] font-black"
@@ -467,13 +527,13 @@ export default function RaceDetail() {
                                   P
                                 </div>
                               ) : (
-                                <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                <span className="text-base font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
                                   {res.position}
                                 </span>
                               )}
                             </div>
 
-                            <div className="relative z-10 shrink-0 flex items-center justify-center w-8">
+                            <div className="relative z-10 flex items-center justify-center">
                               {(() => {
                                 const posChange = res.grid > 0 && res.position < 999 ? res.grid - res.position : null;
                                 if (posChange === null) return null;
@@ -483,13 +543,13 @@ export default function RaceDetail() {
                               })()}
                             </div>
 
-                            <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
+                            <div className="relative z-10 h-8 flex items-center justify-center">
                               {teamInfo?.logoUrl ? (
-                                <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-7 h-7 object-contain" />
+                                <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-6 h-6 sm:w-7 sm:h-7 object-contain" />
                               ) : null}
                             </div>
 
-                            <div className="relative z-10 flex-1 min-w-0 pr-3">
+                            <div className="relative z-10 min-w-0 pr-1 sm:pr-3">
                               {driverInfo ? (
                                 <>
                                   <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
@@ -514,7 +574,7 @@ export default function RaceDetail() {
                               )}
                             </div>
 
-                            <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                            <div className="relative z-10 self-end overflow-hidden" style={{ height: "68px" }}>
                               {driverInfo?.imageUrlEven ? (
                                 <img src={driverInfo.imageUrlEven} alt={driverInfo.familyName} className="w-full h-full object-cover object-top" />
                               ) : driverInfo?.imageUrl ? (

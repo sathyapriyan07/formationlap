@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { Upload, X, Loader } from "lucide-react";
-import { uploadImage } from "../lib/storage";
+import { uploadImage, deleteImage } from "../lib/storage";
 
 interface ImageUploadProps {
   currentUrl: string;
@@ -8,6 +8,18 @@ interface ImageUploadProps {
   id: string;
   label: string;
   onUrlChange: (url: string) => void;
+}
+
+function extractStoragePath(url: string): string | null {
+  if (!url) return null;
+  const match = url.match(/\/storage\/v1\/object\/public\/images\/(.+)/);
+  return match ? match[1] : null;
+}
+
+function addCacheBuster(url: string): string {
+  if (!url) return url;
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}_cb=${Date.now()}`;
 }
 
 export default function ImageUpload({ currentUrl, entity, id, label, onUrlChange }: ImageUploadProps) {
@@ -25,14 +37,20 @@ export default function ImageUpload({ currentUrl, entity, id, label, onUrlChange
     if (inputRef.current) inputRef.current.value = "";
   };
 
+  const handleDelete = async () => {
+    const path = extractStoragePath(currentUrl);
+    if (path) await deleteImage(path);
+    onUrlChange("");
+  };
+
   return (
     <div className="flex items-start gap-4">
       {currentUrl && (
         <div className="relative w-16 h-16 shrink-0 rounded-lg overflow-hidden border border-white/10 bg-black/40">
-          <img src={currentUrl} alt="" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none" }} />
+          <img src={addCacheBuster(currentUrl)} alt="" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none" }} />
           <button
             type="button"
-            onClick={() => onUrlChange("")}
+            onClick={handleDelete}
             className="absolute top-0.5 right-0.5 w-4 h-4 bg-black/70 rounded-full flex items-center justify-center cursor-pointer hover:bg-f1 transition-colors"
           >
             <X className="w-3 h-3 text-white" />
