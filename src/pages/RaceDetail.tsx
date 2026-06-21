@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop, OpenF1Session, OpenF1Stint, OpenF1Weather, OpenF1Lap, OpenF1TeamRadio } from "../types";
-import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, Wrench, Radio, Cloud, GripVertical } from "lucide-react";
+import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop } from "../types";
+import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, Wrench } from "lucide-react";
 import StartingGridContainer from "../components/StartingGridContainer";
-import WeatherWidget from "../components/WeatherWidget";
 
 function RacePodium({
   results,
@@ -148,13 +147,8 @@ export default function RaceDetail() {
   const [allDrivers, setAllDrivers] = useState<Driver[]>([]);
   const [allTeams, setAllTeams] = useState<Constructor[]>([]);
   const [pitStops, setPitStops] = useState<PitStop[]>([]);
-  const [openF1Sessions, setOpenF1Sessions] = useState<OpenF1Session[]>([]);
-  const [openF1Weather, setOpenF1Weather] = useState<OpenF1Weather[]>([]);
-  const [openF1Stints, setOpenF1Stints] = useState<OpenF1Stint[]>([]);
-  const [openF1Laps, setOpenF1Laps] = useState<OpenF1Lap[]>([]);
-  const [openF1Radio, setOpenF1Radio] = useState<OpenF1TeamRadio[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"race" | "grid" | "qualifying" | "practice" | "schedule" | "pitstops" | "radio">("race");
+  const [activeTab, setActiveTab] = useState<"race" | "grid" | "qualifying" | "practice" | "schedule" | "pitstops">("race");
   const [activePracticeSession, setActivePracticeSession] = useState<"FP1" | "FP2" | "FP3">("FP1");
 
   useEffect(() => {
@@ -182,33 +176,6 @@ export default function RaceDetail() {
 
           const loadedPitStops = await db.getRacePitStops(id);
           setPitStops(loadedPitStops);
-
-          // Load OpenF1 data if available
-          const sessions = await db.getOpenF1Sessions(id);
-          setOpenF1Sessions(sessions);
-          if (sessions.length > 0) {
-            const raceSession = sessions.find(s => s.session_type === "Race" || s.session_name === "Race");
-            const allWeather: OpenF1Weather[] = [];
-            const allStints: OpenF1Stint[] = [];
-            const allLaps: OpenF1Lap[] = [];
-            const allRadio: OpenF1TeamRadio[] = [];
-            for (const sess of sessions) {
-              const [w, st, l, r] = await Promise.all([
-                db.getOpenF1Weather(sess.session_key),
-                db.getOpenF1Stints(sess.session_key),
-                db.getOpenF1Laps(sess.session_key),
-                db.getOpenF1TeamRadio(sess.session_key),
-              ]);
-              allWeather.push(...w);
-              allStints.push(...st);
-              allLaps.push(...l);
-              allRadio.push(...r);
-            }
-            setOpenF1Weather(allWeather);
-            setOpenF1Stints(allStints);
-            setOpenF1Laps(allLaps);
-            setOpenF1Radio(allRadio);
-          }
         }
       } catch (err) {
         console.error("Error loading Grand Prix details page:", err);
@@ -480,26 +447,14 @@ export default function RaceDetail() {
 
         <FastestLapCard results={results} allDrivers={allDrivers} allTeams={allTeams} />
 
-        {/* Weekend Hub Link */}
-        <div className="flex justify-end mb-4">
-          <Link
-            to={`/races/${id}/weekend`}
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white bg-[#E8002D] hover:bg-[#c5001f] transition-colors px-4 py-2"
-          >
-            <Award className="w-4 h-4" />
-            Weekend Hub
-          </Link>
-        </div>
-
         {/* Tab Selection */}
-        <div className="grid grid-cols-7 border border-white/5 mb-8">
+        <div className="grid grid-cols-6 border border-white/5 mb-8">
           {([
             { key: "race",      icon: Award,      label: "Race Results" },
             { key: "grid",      icon: Layers,     label: "Starting Grid" },
             { key: "qualifying",icon: Zap,        label: "Qualifying" },
             { key: "practice",  icon: TrendingUp, label: "Practices" },
             { key: "pitstops",  icon: Wrench,     label: "Pit Stops" },
-            { key: "radio",     icon: Radio,      label: "Radio" },
             { key: "schedule",  icon: Clock,      label: "Session Plan" },
           ] as const).map(({ key, icon: Icon, label }) => (
             <button
@@ -999,64 +954,6 @@ export default function RaceDetail() {
               </div>
             )}
 
-            {activeTab === "radio" && (
-              <div className="border border-white/5 bg-[#1A1C23] p-4 md:p-6">
-                <h2 className="font-display font-semibold text-lg uppercase text-white mb-6 flex items-center gap-2">
-                  <Radio className="w-5 h-5 text-[#E8002D]" />
-                  <span>Team Radio</span>
-                </h2>
-
-                {openF1Radio.length > 0 ? (() => {
-                  const grouped: Record<string, OpenF1TeamRadio[]> = {};
-                  for (const msg of openF1Radio) {
-                    const key = msg.driver_id || String(msg.driver_number);
-                    if (!grouped[key]) grouped[key] = [];
-                    grouped[key].push(msg);
-                  }
-                  return (
-                    <div className="space-y-6">
-                      {Object.entries(grouped).map(([driverKey, msgs]) => {
-                        const driverInfo = allDrivers.find(d => d.id === driverKey || d.permanentNumber === String(msgs[0].driver_number));
-                        return (
-                          <div key={driverKey}>
-                            <div className="flex items-center gap-2 mb-3 border-b border-white/5 pb-2">
-                              <span className="text-xs font-black uppercase text-white" style={{ fontFamily: "var(--font-display)" }}>
-                                {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : driverKey}
-                              </span>
-                              <span className="text-[10px] text-[#8899a6]">{msgs.length} messages</span>
-                            </div>
-                            <div className="space-y-2">
-                              {msgs.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).map((msg) => (
-                                <div key={msg.id} className="flex gap-3 p-3 bg-black/30 border-l-2 border-[#E8002D]">
-                                  <div className="shrink-0 text-center">
-                                    <div className="text-[10px] text-[#8899a6] font-mono">
-                                      {msg.lap_number ? `L${msg.lap_number}` : "-"}
-                                    </div>
-                                    <div className="text-[9px] text-[#8899a6] font-mono mt-0.5">
-                                      {new Date(msg.date).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
-                                    </div>
-                                  </div>
-                                  <p className="text-xs text-white/90 leading-relaxed">{msg.transcript}</p>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })() : (
-                  <div className="text-center py-14">
-                    <Radio className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                    <p className="text-[#8899a6] font-medium">No team radio data available</p>
-                    <p className="text-[#8899a6] text-xs mt-1">
-                      Import OpenF1 data from the admin panel to display team radio messages.
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-
             {activeTab === "schedule" && (
               <div className="border border-white/5 bg-[#1A1C23] p-6">
                 <h2 className="font-display font-semibold text-lg uppercase text-white mb-6 flex items-center gap-2">
@@ -1122,12 +1019,7 @@ export default function RaceDetail() {
 
           {/* Right Sidebar Details */}
           <div className="lg:col-span-4 space-y-6">
-
-            {/* Weather Widget */}
-            {openF1Weather.length > 0 && (
-              <WeatherWidget data={openF1Weather} title="Race Weekend Weather" />
-            )}
-
+            
             {/* Associated Circuit Overview */}
             {circuit && (
               <div className="border border-white/5 bg-[#1A1C23] p-5">

@@ -51,7 +51,7 @@ export default function GridDriverBar({
     <div>
       <Link
         to={driver ? `/drivers/${driver.id}` : "#"}
-        className="group flex items-center gap-2 relative overflow-hidden pl-3"
+        className="group flex items-center gap-2 relative overflow-hidden"
         style={{
           height: "44px",
           backgroundColor: "#1E1E2A",
@@ -74,6 +74,19 @@ export default function GridDriverBar({
           className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]"
           style={{ backgroundColor: teamColor }}
         />
+
+        {/* Position */}
+        <div
+          className="relative z-10 shrink-0 flex items-center justify-center"
+          style={{ width: "32px" }}
+        >
+          <span
+            className="text-xs font-black text-white tabular-nums"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {position}
+          </span>
+        </div>
 
         {/* Team logo */}
         {team?.logoUrl && (

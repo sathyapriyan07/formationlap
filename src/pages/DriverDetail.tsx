@@ -180,6 +180,19 @@ export default function DriverDetail() {
     return r.position === 999 || r.positionText === "DNF" || r.positionText === "R";
   }).length;
   const careerFastestLaps = results.filter((r) => r.fastestLapRank === 1).length;
+  const careerAvgFinish = (() => {
+    const finished = results.filter((r) => r.position < 999 && r.positionText !== "DNS" && r.positionText !== "DNF" && r.positionText !== "R");
+    if (finished.length === 0) return 0;
+    return Math.round((finished.reduce((sum, r) => sum + r.position, 0) / finished.length) * 10) / 10;
+  })();
+  const careerWinPct = careerRaces > 0 ? Math.round((careerWins / careerRaces) * 100) : 0;
+  const careerPodiumPct = careerRaces > 0 ? Math.round((careerPodiums / careerRaces) * 100) : 0;
+  const careerSeasons = new Set(results.map((r) => races.find((rc) => rc.id === r.raceId)?.season).filter(Boolean)).size;
+  const careerAvgPointsPerSeason = careerSeasons > 0 ? Math.round((careerPoints / careerSeasons) * 10) / 10 : 0;
+  const careerWinsFromPole = results.filter((r) => r.position === 1 && Number(r.grid) === 1).length;
+  const careerPoleConversion = careerPoles > 0 ? Math.round((careerWinsFromPole / careerPoles) * 100) : 0;
+  const careerWinFromPolePct = careerWins > 0 ? Math.round((careerWinsFromPole / careerWins) * 100) : 0;
+  const careerRacesLed = careerWins + results.filter((r) => r.position === 2 && Number(r.grid) <= 2).length + results.filter((r) => r.position === 3 && Number(r.grid) === 1).length;
 
   const winResults = results.filter((r) => r.position === 1).sort((a, b) => {
     const raceA = races.find((r) => r.id === a.raceId);
@@ -387,6 +400,34 @@ export default function DriverDetail() {
                 <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Fastest Laps</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{careerFastestLaps}</span>
+                </div>
+                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Avg Finish</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">P{careerAvgFinish}</span>
+                </div>
+                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Win %</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerWinPct}%</span>
+                </div>
+                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Podium %</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPodiumPct}%</span>
+                </div>
+                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Avg Pts/Season</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerAvgPointsPerSeason}</span>
+                </div>
+                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Pole Conv %</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoleConversion}%</span>
+                </div>
+                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Win from Pole %</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerWinFromPolePct}%</span>
+                </div>
+                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Races Led (est)</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerRacesLed}</span>
                 </div>
                 {firstWin && (
                   <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center col-span-2 sm:col-span-1 md:col-span-2">

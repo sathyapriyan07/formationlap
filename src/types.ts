@@ -128,69 +128,6 @@ export interface PitStop {
   duration: string;
 }
 
-// ─── OpenF1 Data Types ─────────────────────────────────────────
-
-export interface OpenF1Session {
-  session_key: number;
-  meeting_key: number;
-  race_id: string;
-  session_name: string;
-  session_type: string;
-  date_start?: string;
-  date_end?: string;
-  gmt_offset?: string;
-  location?: string;
-}
-
-export interface OpenF1Stint {
-  id: string;
-  session_key: number;
-  driver_number: number;
-  driver_id?: string;
-  stint_number: number;
-  lap_start: number;
-  lap_end: number;
-  compound: string;
-  tire_age: number;
-}
-
-export interface OpenF1Weather {
-  id: string;
-  session_key: number;
-  date: string;
-  air_temperature?: number;
-  track_temperature?: number;
-  humidity?: number;
-  rainfall?: boolean;
-  wind_speed?: number;
-  wind_direction?: number;
-}
-
-export interface OpenF1Lap {
-  id: string;
-  session_key: number;
-  driver_number: number;
-  driver_id?: string;
-  lap_number: number;
-  lap_time?: number;
-  sector_1_time?: number;
-  sector_2_time?: number;
-  sector_3_time?: number;
-  compound?: string;
-  is_pit_out_lap?: boolean;
-}
-
-export interface OpenF1TeamRadio {
-  id: string;
-  session_key: number;
-  driver_number: number;
-  driver_id?: string;
-  date: string;
-  lap_number?: number;
-  transcript: string;
-  url?: string;
-}
-
 export interface HeroBanner {
   id: string;
   title: string;

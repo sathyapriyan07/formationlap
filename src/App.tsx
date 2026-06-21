@@ -18,7 +18,6 @@ import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminImport from "./pages/AdminImport";
 import AdminCRUD from "./pages/AdminCRUD";
-import RaceWeekendHub from "./pages/RaceWeekendHub";
 
 function FooterAdminLink() {
   const { isAdmin } = useAuth();
@@ -42,7 +41,6 @@ function AnimatedRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/races" element={<Races />} />
         <Route path="/races/:id" element={<RaceDetail />} />
-        <Route path="/races/:id/weekend" element={<RaceWeekendHub />} />
         <Route path="/drivers" element={<Drivers />} />
         <Route path="/drivers/:id" element={<DriverDetail />} />
         <Route path="/teams" element={<Teams />} />

@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult, QualifyingResult, PitStop, OpenF1Session, OpenF1Stint, OpenF1Weather, OpenF1Lap, OpenF1TeamRadio } from "../types";
-import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, BarChart3, Zap, Flag, Wrench, CloudSun } from "lucide-react";
+import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult, QualifyingResult, PitStop } from "../types";
+import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, BarChart3, Zap, Flag, Wrench } from "lucide-react";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const SEASON_YEARS = Array.from({ length: CURRENT_YEAR - 1950 + 2 }, (_, i) => 1950 + i).reverse();
 
 const API_BASE = "https://api.jolpi.ca/ergast/f1";
-const OPENF1_BASE = "https://api.openf1.org/v1";
 
 const DEFAULT_CIRCUIT_LENGTH_KM = 5.4;
 const DEFAULT_CIRCUIT_TURNS = 15;
@@ -126,7 +125,7 @@ export default function AdminImport() {
     setImportLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
   };
 
-  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results" | "driverstandings" | "constructorstandings" | "sprint" | "qualifying" | "pitstops" | "openf1") => {
+  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results" | "driverstandings" | "constructorstandings" | "sprint" | "qualifying" | "pitstops") => {
     setIsImporting(true);
     setImportStatus("running");
     setImportLogs([]);
@@ -534,142 +533,6 @@ export default function AdminImport() {
         }
       }
 
-      else if (type === "openf1") {
-        appendLog(`Starting OpenF1 data import for season ${targetSeason}...`);
-
-        const allDriversList = await db.getDrivers();
-        const numberToDriverId: Record<string, string> = {};
-        for (const d of allDriversList) {
-          if (d.permanentNumber) numberToDriverId[d.permanentNumber] = d.id;
-        }
-
-        const allRacesList = await db.getRaces();
-        const seasonRaces = allRacesList.filter(r => r.season === targetSeason);
-
-        const meetingsRes = await fetch(`${OPENF1_BASE}/meetings?year=${targetSeason}`);
-        const meetings = await meetingsRes.json();
-        appendLog(`Found ${meetings.length} meetings for ${targetSeason}`);
-
-        let totalSessions = 0;
-        let totalStints = 0;
-        let totalWeather = 0;
-        let totalLaps = 0;
-        let totalRadio = 0;
-
-        for (const meeting of meetings) {
-          const locationLower = (meeting.meeting_name || meeting.country_name || "").toLowerCase();
-          const matchedRace = seasonRaces.find(r => {
-            const raceLower = r.name.toLowerCase();
-            return raceLower.includes(locationLower) || locationLower.includes(raceLower);
-          });
-
-          if (!matchedRace) {
-            appendLog(`  No race match for meeting: ${meeting.meeting_name} (${meeting.country_name}), skipping...`);
-            continue;
-          }
-
-          const raceId = matchedRace.id;
-
-          const sessionsRes = await fetch(`${OPENF1_BASE}/sessions?meeting_key=${meeting.meeting_key}`);
-          const sessions = await sessionsRes.json();
-
-          for (const sess of sessions) {
-            const sessionKey = sess.session_key;
-
-            const openF1Session: OpenF1Session = {
-              session_key: sessionKey,
-              meeting_key: meeting.meeting_key,
-              race_id: raceId,
-              session_name: sess.session_name || sess.session_type || "Unknown",
-              session_type: sess.session_type || "",
-              date_start: sess.date_start,
-              date_end: sess.date_end,
-              gmt_offset: sess.gmt_offset || "",
-              location: sess.location || ""
-            };
-            await db.saveOpenF1Session(openF1Session);
-            totalSessions++;
-
-            const stintsRes = await fetch(`${OPENF1_BASE}/stints?session_key=${sessionKey}`);
-            const stints = await stintsRes.json();
-            for (const s of stints) {
-              const stint: OpenF1Stint = {
-                id: `stint_${sessionKey}_${s.driver_number}_${s.stint_number}`,
-                session_key: sessionKey,
-                driver_number: s.driver_number,
-                driver_id: numberToDriverId[String(s.driver_number)] || undefined,
-                stint_number: s.stint_number,
-                lap_start: s.lap_start,
-                lap_end: s.lap_end,
-                compound: s.compound || "",
-                tire_age: s.tyre_age || 0
-              };
-              await db.saveOpenF1Stint(stint);
-              totalStints++;
-            }
-
-            const weatherRes = await fetch(`${OPENF1_BASE}/weather?session_key=${sessionKey}`);
-            const weatherData = await weatherRes.json();
-            for (const w of weatherData) {
-              const weather: OpenF1Weather = {
-                id: `weather_${sessionKey}_${new Date(w.date).getTime()}`,
-                session_key: sessionKey,
-                date: w.date,
-                air_temperature: w.air_temperature,
-                track_temperature: w.track_temperature,
-                humidity: w.humidity,
-                rainfall: w.rainfall,
-                wind_speed: w.wind_speed,
-                wind_direction: w.wind_direction
-              };
-              await db.saveOpenF1Weather(weather);
-              totalWeather++;
-            }
-
-            const lapsRes = await fetch(`${OPENF1_BASE}/laps?session_key=${sessionKey}`);
-            const lapsData = await lapsRes.json();
-            for (const l of lapsData) {
-              const lap: OpenF1Lap = {
-                id: `lap_${sessionKey}_${l.driver_number}_${l.lap_number}`,
-                session_key: sessionKey,
-                driver_number: l.driver_number,
-                driver_id: numberToDriverId[String(l.driver_number)] || undefined,
-                lap_number: l.lap_number,
-                lap_time: l.lap_duration,
-                sector_1_time: l.duration_sector_1,
-                sector_2_time: l.duration_sector_2,
-                sector_3_time: l.duration_sector_3,
-                compound: l.compound || "",
-                is_pit_out_lap: l.is_pit_out_lap || false
-              };
-              await db.saveOpenF1Lap(lap);
-              totalLaps++;
-            }
-
-            const radioRes = await fetch(`${OPENF1_BASE}/team_radio?session_key=${sessionKey}`);
-            const radioData = await radioRes.json();
-            for (const r of radioData) {
-              const radio: OpenF1TeamRadio = {
-                id: `radio_${sessionKey}_${r.driver_number}_${new Date(r.date || r.recording_url || Date.now()).getTime()}`,
-                session_key: sessionKey,
-                driver_number: r.driver_number,
-                driver_id: numberToDriverId[String(r.driver_number)] || undefined,
-                date: r.date,
-                lap_number: r.lap_number,
-                transcript: r.transcript || r.message || "",
-                url: r.recording_url || ""
-              };
-              await db.saveOpenF1TeamRadio(radio);
-              totalRadio++;
-            }
-          }
-
-          appendLog(`  ${meeting.meeting_name || meeting.country_name}: ${sessions.length} sessions imported`);
-        }
-
-        appendLog(`OpenF1 import complete: ${totalSessions} sessions, ${totalStints} stints, ${totalWeather} weather records, ${totalLaps} laps, ${totalRadio} radio messages`);
-      }
-
       appendLog(`Batch ingestion completed successfully for ${type}!`);
       setImportStatus("success");
     } catch (err: any) {
@@ -813,15 +676,6 @@ export default function AdminImport() {
           >
             <Wrench className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Pitstops</span>
-          </button>
-
-          <button
-            onClick={() => executeApiImport("openf1")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
-          >
-            <CloudSun className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">OpenF1 Data</span>
           </button>
 
         </div>
