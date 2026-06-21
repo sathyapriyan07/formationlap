@@ -442,6 +442,8 @@ export default function RaceDetail() {
           </div>
         </div>
 
+        <FastestLapCard results={results} allDrivers={allDrivers} allTeams={allTeams} />
+
         {/* Tab Selection */}
         <div className="grid grid-cols-5 border border-white/5 mb-8">
           {([
@@ -476,7 +478,6 @@ export default function RaceDetail() {
                 {results.length > 0 ? (
                   <>
                   <RacePodium results={results} allDrivers={allDrivers} allTeams={allTeams} />
-                  <FastestLapCard results={results} allDrivers={allDrivers} allTeams={allTeams} />
                   <div className="space-y-2">
                     {results.filter((res) => res.position > 3).map((res) => {
                       const driverInfo = allDrivers.find((d) => d.id === res.driverId);
@@ -552,9 +553,7 @@ export default function RaceDetail() {
                             <div className="relative z-10 min-w-0 pr-1 sm:pr-3">
                               {driverInfo ? (
                                 <>
-                                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
-                                    #{driverInfo.permanentNumber} &middot; {driverInfo.code}
-                                  </span>
+
                                   <div style={{ fontFamily: "var(--font-display)" }}>
                                     <span className="text-[11px] font-semibold text-white">{driverInfo.givenName} </span>
                                     <span className="text-[13px] font-black uppercase text-white leading-tight">{driverInfo.familyName}</span>

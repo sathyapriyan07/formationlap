@@ -31,15 +31,23 @@ export default function ImageUpload({ currentUrl, entity, id, label, onUrlChange
     if (!file) return;
 
     setUploading(true);
-    const url = await uploadImage(file, entity, id);
-    if (url) onUrlChange(url);
+    try {
+      const url = await uploadImage(file, entity, id);
+      if (url) onUrlChange(url);
+    } catch (err) {
+      console.error("Upload failed:", err);
+    }
     setUploading(false);
     if (inputRef.current) inputRef.current.value = "";
   };
 
   const handleDelete = async () => {
-    const path = extractStoragePath(currentUrl);
-    if (path) await deleteImage(path);
+    try {
+      const path = extractStoragePath(currentUrl);
+      if (path) await deleteImage(path);
+    } catch (err) {
+      console.error("Storage delete failed:", err);
+    }
     onUrlChange("");
   };
 

@@ -869,12 +869,6 @@ export default function DriverDetail() {
                             </span>
                           </div>
 
-                          {tmTeam?.logoUrl && (
-                            <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
-                              <img src={tmTeam.logoUrl} alt={tmTeam.name} className="w-7 h-7 object-contain" />
-                            </div>
-                          )}
-
                           <div className="relative z-10 flex-1 min-w-0 pr-3">
                             {dr ? (
                               <>

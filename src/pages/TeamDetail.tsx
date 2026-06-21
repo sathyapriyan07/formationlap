@@ -461,15 +461,9 @@ export default function TeamDetail() {
                           <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
 
                           <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                            {idx === 0 ? (
-                              <div className="flex items-center justify-center text-[11px] font-black" style={{ width: "32px", height: "32px", backgroundColor: "#fbbf24", color: "#000", fontFamily: "var(--font-display)" }}>
-                                1
-                              </div>
-                            ) : (
-                              <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
-                                {idx + 1}
-                              </span>
-                            )}
+                            <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                              {idx + 1}
+                            </span>
                           </div>
 
                           {team.logoUrl && (

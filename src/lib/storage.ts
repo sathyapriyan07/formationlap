@@ -6,7 +6,8 @@ export async function uploadImage(
   id: string
 ): Promise<string | null> {
   const ext = file.name.split(".").pop() || "png";
-  const path = `${entity}/${id}.${ext}`;
+  const ts = Date.now();
+  const path = `${entity}/${id}_${ts}.${ext}`;
 
   if (supabase) {
     const { error } = await supabase.storage.from("images").upload(path, file, {
