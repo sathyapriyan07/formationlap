@@ -389,6 +389,176 @@ create index if not exists idx_results_raceid on results("raceId");
 create index if not exists idx_results_driverid on results("driverId");
 create index if not exists idx_results_constructorid on results("constructorId");
 
+---------------------------------------------------------------
+-- 5b. OPENF1 TABLES
+---------------------------------------------------------------
+
+-- OpenF1 Sessions (maps OpenF1 session_key to our races)
+create table if not exists openf1_sessions (
+  session_key integer primary key,
+  meeting_key integer not null,
+  race_id text not null references races(id),
+  session_name text not null,
+  session_type text not null,
+  date_start timestamptz,
+  date_end timestamptz,
+  gmt_offset text default '',
+  location text default ''
+);
+
+alter table openf1_sessions enable row level security;
+
+drop policy if exists "Public read openf1_sessions" on openf1_sessions;
+create policy "Public read openf1_sessions"
+  on openf1_sessions for select
+  using (true);
+
+drop policy if exists "Admin insert openf1_sessions" on openf1_sessions;
+create policy "Admin insert openf1_sessions"
+  on openf1_sessions for insert
+  with check (public.is_admin());
+
+drop policy if exists "Admin update openf1_sessions" on openf1_sessions;
+create policy "Admin update openf1_sessions"
+  on openf1_sessions for update
+  using (public.is_admin());
+
+drop policy if exists "Admin delete openf1_sessions" on openf1_sessions;
+create policy "Admin delete openf1_sessions"
+  on openf1_sessions for delete
+  using (public.is_admin());
+
+-- OpenF1 Stints (tire compounds)
+create table if not exists openf1_stints (
+  id text primary key,
+  session_key integer not null references openf1_sessions(session_key),
+  driver_number integer not null,
+  driver_id text,
+  stint_number integer not null,
+  lap_start integer not null,
+  lap_end integer not null,
+  compound text not null,
+  tire_age integer not null default 0
+);
+
+alter table openf1_stints enable row level security;
+
+drop policy if exists "Public read openf1_stints" on openf1_stints;
+create policy "Public read openf1_stints"
+  on openf1_stints for select
+  using (true);
+
+drop policy if exists "Admin insert openf1_stints" on openf1_stints;
+create policy "Admin insert openf1_stints"
+  on openf1_stints for insert
+  with check (public.is_admin());
+
+drop policy if exists "Admin delete openf1_stints" on openf1_stints;
+create policy "Admin delete openf1_stints"
+  on openf1_stints for delete
+  using (public.is_admin());
+
+-- OpenF1 Weather
+create table if not exists openf1_weather (
+  id text primary key,
+  session_key integer not null references openf1_sessions(session_key),
+  date timestamptz not null,
+  air_temperature double precision,
+  track_temperature double precision,
+  humidity double precision,
+  rainfall boolean default false,
+  wind_speed double precision,
+  wind_direction integer
+);
+
+alter table openf1_weather enable row level security;
+
+drop policy if exists "Public read openf1_weather" on openf1_weather;
+create policy "Public read openf1_weather"
+  on openf1_weather for select
+  using (true);
+
+drop policy if exists "Admin insert openf1_weather" on openf1_weather;
+create policy "Admin insert openf1_weather"
+  on openf1_weather for insert
+  with check (public.is_admin());
+
+drop policy if exists "Admin delete openf1_weather" on openf1_weather;
+create policy "Admin delete openf1_weather"
+  on openf1_weather for delete
+  using (public.is_admin());
+
+-- OpenF1 Laps (with sector times)
+create table if not exists openf1_laps (
+  id text primary key,
+  session_key integer not null references openf1_sessions(session_key),
+  driver_number integer not null,
+  driver_id text,
+  lap_number integer not null,
+  lap_time double precision,
+  sector_1_time double precision,
+  sector_2_time double precision,
+  sector_3_time double precision,
+  compound text default '',
+  is_pit_out_lap boolean default false
+);
+
+alter table openf1_laps enable row level security;
+
+drop policy if exists "Public read openf1_laps" on openf1_laps;
+create policy "Public read openf1_laps"
+  on openf1_laps for select
+  using (true);
+
+drop policy if exists "Admin insert openf1_laps" on openf1_laps;
+create policy "Admin insert openf1_laps"
+  on openf1_laps for insert
+  with check (public.is_admin());
+
+drop policy if exists "Admin delete openf1_laps" on openf1_laps;
+create policy "Admin delete openf1_laps"
+  on openf1_laps for delete
+  using (public.is_admin());
+
+-- OpenF1 Team Radio
+create table if not exists openf1_team_radio (
+  id text primary key,
+  session_key integer not null references openf1_sessions(session_key),
+  driver_number integer not null,
+  driver_id text,
+  date timestamptz not null,
+  lap_number integer,
+  transcript text not null,
+  url text default ''
+);
+
+alter table openf1_team_radio enable row level security;
+
+drop policy if exists "Public read openf1_team_radio" on openf1_team_radio;
+create policy "Public read openf1_team_radio"
+  on openf1_team_radio for select
+  using (true);
+
+drop policy if exists "Admin insert openf1_team_radio" on openf1_team_radio;
+create policy "Admin insert openf1_team_radio"
+  on openf1_team_radio for insert
+  with check (public.is_admin());
+
+drop policy if exists "Admin delete openf1_team_radio" on openf1_team_radio;
+create policy "Admin delete openf1_team_radio"
+  on openf1_team_radio for delete
+  using (public.is_admin());
+
+-- Indexes for OpenF1 tables
+create index if not exists idx_openf1_stints_session on openf1_stints(session_key);
+create index if not exists idx_openf1_stints_driver on openf1_stints(driver_number);
+create index if not exists idx_openf1_weather_session on openf1_weather(session_key);
+create index if not exists idx_openf1_laps_session on openf1_laps(session_key);
+create index if not exists idx_openf1_laps_driver on openf1_laps(driver_number);
+create index if not exists idx_openf1_radio_session on openf1_team_radio(session_key);
+create index if not exists idx_openf1_radio_driver on openf1_team_radio(driver_number);
+create index if not exists idx_openf1_sessions_race on openf1_sessions(race_id);
+
 ----------------------------------------------------------------
 -- 6. SEED FIRST ADMIN (run manually after creating your user)
 -- Replace the UUID below with your auth.users id after signup:

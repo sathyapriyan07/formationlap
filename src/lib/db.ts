@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, QualifyingResult, PitStop } from "../types";
+import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, QualifyingResult, PitStop, OpenF1Session, OpenF1Stint, OpenF1Weather, OpenF1Lap, OpenF1TeamRadio } from "../types";
 
 const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
@@ -582,6 +582,121 @@ export const db = {
     let list = getLocal<PitStop>(STORAGE_KEYS.PITSTOPS, [] as PitStop[]);
     list = list.filter((p) => p.id !== id);
     saveLocal(STORAGE_KEYS.PITSTOPS, list);
+  },
+
+  // OPENF1 SESSIONS
+  async getOpenF1Sessions(raceId: string): Promise<OpenF1Session[]> {
+    if (!supabase) return [];
+    try {
+      return await fetchAllSupabaseRows<OpenF1Session>("openf1_sessions", {
+        filters: [{ column: "race_id", value: raceId }]
+      });
+    } catch (err) {
+      console.error("Supabase getOpenF1Sessions error:", err);
+      return [];
+    }
+  },
+
+  async saveOpenF1Session(session: OpenF1Session): Promise<void> {
+    if (!supabase) return;
+    try {
+      const { error } = await supabase.from("openf1_sessions").upsert(session);
+      if (error) console.error("Supabase saveOpenF1Session error:", error);
+    } catch (err) {
+      console.error("Supabase saveOpenF1Session exception:", err);
+    }
+  },
+
+  // OPENF1 STINTS
+  async getOpenF1Stints(sessionKey: number): Promise<OpenF1Stint[]> {
+    if (!supabase) return [];
+    try {
+      return await fetchAllSupabaseRows<OpenF1Stint>("openf1_stints", {
+        filters: [{ column: "session_key", value: sessionKey }]
+      });
+    } catch (err) {
+      console.error("Supabase getOpenF1Stints error:", err);
+      return [];
+    }
+  },
+
+  async saveOpenF1Stint(stint: OpenF1Stint): Promise<void> {
+    if (!supabase) return;
+    try {
+      const { error } = await supabase.from("openf1_stints").upsert(stint);
+      if (error) console.error("Supabase saveOpenF1Stint error:", error);
+    } catch (err) {
+      console.error("Supabase saveOpenF1Stint exception:", err);
+    }
+  },
+
+  // OPENF1 WEATHER
+  async getOpenF1Weather(sessionKey: number): Promise<OpenF1Weather[]> {
+    if (!supabase) return [];
+    try {
+      return await fetchAllSupabaseRows<OpenF1Weather>("openf1_weather", {
+        filters: [{ column: "session_key", value: sessionKey }]
+      });
+    } catch (err) {
+      console.error("Supabase getOpenF1Weather error:", err);
+      return [];
+    }
+  },
+
+  async saveOpenF1Weather(weather: OpenF1Weather): Promise<void> {
+    if (!supabase) return;
+    try {
+      const { error } = await supabase.from("openf1_weather").upsert(weather);
+      if (error) console.error("Supabase saveOpenF1Weather error:", error);
+    } catch (err) {
+      console.error("Supabase saveOpenF1Weather exception:", err);
+    }
+  },
+
+  // OPENF1 LAPS
+  async getOpenF1Laps(sessionKey: number): Promise<OpenF1Lap[]> {
+    if (!supabase) return [];
+    try {
+      return await fetchAllSupabaseRows<OpenF1Lap>("openf1_laps", {
+        filters: [{ column: "session_key", value: sessionKey }]
+      });
+    } catch (err) {
+      console.error("Supabase getOpenF1Laps error:", err);
+      return [];
+    }
+  },
+
+  async saveOpenF1Lap(lap: OpenF1Lap): Promise<void> {
+    if (!supabase) return;
+    try {
+      const { error } = await supabase.from("openf1_laps").upsert(lap);
+      if (error) console.error("Supabase saveOpenF1Lap error:", error);
+    } catch (err) {
+      console.error("Supabase saveOpenF1Lap exception:", err);
+    }
+  },
+
+  // OPENF1 TEAM RADIO
+  async getOpenF1TeamRadio(sessionKey: number): Promise<OpenF1TeamRadio[]> {
+    if (!supabase) return [];
+    try {
+      return await fetchAllSupabaseRows<OpenF1TeamRadio>("openf1_team_radio", {
+        filters: [{ column: "session_key", value: sessionKey }]
+      });
+    } catch (err) {
+      console.error("Supabase getOpenF1TeamRadio error:", err);
+      return [];
+    }
+  },
+
+  async saveOpenF1TeamRadio(radio: OpenF1TeamRadio): Promise<void> {
+    if (!supabase) return;
+    try {
+      const { error } = await supabase.from("openf1_team_radio").upsert(radio);
+      if (error) console.error("Supabase saveOpenF1TeamRadio error:", error);
+    } catch (err) {
+      console.error("Supabase saveOpenF1TeamRadio exception:", err);
+    }
   },
 
   // STANDINGS — recalculate driver and constructor points, podiums, poles from race + sprint + qualifying results
