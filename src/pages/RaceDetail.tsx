@@ -414,7 +414,7 @@ export default function RaceDetail() {
                                     <span className="text-[13px] font-black uppercase text-white leading-tight">{driverInfo.familyName}</span>
                                   </div>
                                   <div className="flex items-center gap-1.5 mt-1">
-                                    <span className="text-[10px] font-mono text-gray-400">{res.time || "DNF"}</span>
+                                    <span className="text-[10px] font-mono text-gray-400">{res.time || res.status || "DNF"}</span>
                                     {res.points > 0 && (
                                       <span className="text-[10px] font-mono font-bold text-[#E8002D]">+{res.points} pts</span>
                                     )}

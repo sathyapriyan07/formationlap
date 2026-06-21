@@ -19,7 +19,7 @@ export default function StartingGridContainer({
   allTeams,
 }: StartingGridContainerProps) {
   const gridDrivers = results
-    .filter((res) => res.grid && res.grid > 0)
+    .filter((res) => res.grid > 0)
     .sort((a, b) => a.grid - b.grid);
 
   const polePosition = gridDrivers[0] ?? null;

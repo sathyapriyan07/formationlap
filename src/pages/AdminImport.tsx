@@ -76,7 +76,7 @@ async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void)
   let combinedData: any = null;
 
   while (true) {
-    const url = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}offset=${offset}`;
+    const url = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}limit=1000&offset=${offset}`;
     appendLog(`  Fetching offset=${offset}...`);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`API returned ${res.status}`);
@@ -100,16 +100,13 @@ async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void)
     }
 
     const total = Number(data.MRData.total);
-    const returnedLimit = Number(data.MRData.limit);
     const returnedOffset = Number(data.MRData.offset);
-    const pageSize = Number.isFinite(returnedLimit) && returnedLimit > 0
-      ? returnedLimit
-      : data.MRData.RaceTable.Races.reduce((count: number, race: any) => {
-          return count
-            + (race.Results?.length || 0)
-            + (race.SprintResults?.length || 0)
-            + (race.QualifyingResults?.length || 0);
-        }, 0);
+    const pageSize = data.MRData.RaceTable.Races.reduce((count: number, race: any) => {
+      return count
+        + (race.Results?.length || 0)
+        + (race.SprintResults?.length || 0)
+        + (race.QualifyingResults?.length || 0);
+    }, 0);
 
     offset = returnedOffset + pageSize;
     if (offset >= total || pageSize === 0) break;

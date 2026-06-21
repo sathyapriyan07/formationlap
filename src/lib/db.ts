@@ -81,7 +81,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("drivers").select("*").order("points", { ascending: false });
-        if (!error && data) return data as Driver[];
+        if (!error && data && data.length > 0) return data as Driver[];
         console.error("Supabase getDrivers error, using local:", error);
       } catch (err) {
         console.error("Supabase getDrivers exception, using local:", err);
@@ -145,7 +145,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("constructors").select("*").order("points", { ascending: false });
-        if (!error && data) return data as Constructor[];
+        if (!error && data && data.length > 0) return data as Constructor[];
         console.error("Supabase getConstructors error, using local:", error);
       } catch (err) {
         console.error("Supabase getConstructors exception:", err);
@@ -207,7 +207,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("circuits").select("*");
-        if (!error && data) return data as Circuit[];
+        if (!error && data && data.length > 0) return data as Circuit[];
       } catch (err) {
         console.error(err);
       }
@@ -265,7 +265,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("races").select("*").order("round", { ascending: true });
-        if (!error && data) return data as Race[];
+        if (!error && data && data.length > 0) return data as Race[];
       } catch (err) {
         console.error(err);
       }
@@ -324,7 +324,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("results").select("*");
-        if (!error && data) return data as RaceResult[];
+        if (!error && data && data.length > 0) return data as RaceResult[];
       } catch (err) {
         console.error(err);
       }
@@ -336,7 +336,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("results").select("*").eq("raceId", raceId).order("position", { ascending: true });
-        if (!error && data) return data as RaceResult[];
+        if (!error && data && data.length > 0) return data as RaceResult[];
       } catch (err) {
         console.error(err);
       }
@@ -360,9 +360,9 @@ export const db = {
   async saveResult(result: RaceResult): Promise<void> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("results").upsert(result).select();
-        if (!error && data && data.length > 0) return;
-        if (error) console.error("Supabase saveResult error, writing to local too:", error);
+        const { error } = await supabase.from("results").upsert(result);
+        if (!error) return;
+        console.error("Supabase saveResult error, writing to local too:", error);
       } catch (err) {
         console.error("Supabase saveResult exception:", err);
       }
@@ -395,7 +395,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("sprint_results").select("*");
-        if (!error && data) return data as SprintResult[];
+        if (!error && data && data.length > 0) return data as SprintResult[];
       } catch (err) {
         console.error(err);
       }
@@ -411,9 +411,9 @@ export const db = {
   async saveSprintResult(result: SprintResult): Promise<void> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("sprint_results").upsert(result).select();
-        if (!error && data && data.length > 0) return;
-        if (error) console.error("Supabase saveSprintResult error, writing to local too:", error);
+        const { error } = await supabase.from("sprint_results").upsert(result);
+        if (!error) return;
+        console.error("Supabase saveSprintResult error, writing to local too:", error);
       } catch (err) {
         console.error("Supabase saveSprintResult exception:", err);
       }
@@ -446,7 +446,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("qualifying").select("*");
-        if (!error && data) return data as QualifyingResult[];
+        if (!error && data && data.length > 0) return data as QualifyingResult[];
       } catch (err) {
         console.error(err);
       }
@@ -462,9 +462,9 @@ export const db = {
   async saveQualifyingResult(result: QualifyingResult): Promise<void> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("qualifying").upsert(result).select();
-        if (!error && data && data.length > 0) return;
-        if (error) console.error("Supabase saveQualifyingResult error, writing to local too:", error);
+        const { error } = await supabase.from("qualifying").upsert(result);
+        if (!error) return;
+        console.error("Supabase saveQualifyingResult error, writing to local too:", error);
       } catch (err) {
         console.error("Supabase saveQualifyingResult exception:", err);
       }
@@ -654,7 +654,7 @@ export const db = {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("hero_banners").select("*");
-        if (!error && data) return data as HeroBanner[];
+        if (!error && data && data.length > 0) return data as HeroBanner[];
       } catch (err) {
         console.error(err);
       }
