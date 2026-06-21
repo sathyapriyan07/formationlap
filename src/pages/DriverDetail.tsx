@@ -81,6 +81,11 @@ export default function DriverDetail() {
   const seasonPodiums = driverYearRace.filter((r) => r.position >= 1 && r.position <= 3).length;
   const seasonPoles = driverYearRace.filter((r) => Number(r.grid) === 1).length;
   const seasonRacesEntered = driverYearRace.length;
+  const seasonFastestLaps = driverYearRace.filter((r) => r.fastestLapRank === 1).length;
+  const seasonTop10s = driverYearRace.filter((r) => r.position >= 1 && r.position <= 10).length;
+  const seasonBestFinish = driverYearRace
+    .filter((r) => r.position < 999)
+    .reduce((best, r) => Math.min(best, r.position), 999);
 
   // All sprint results for this driver (used by both team-wise and career stats)
   const allDriverSprints = sprintResults.filter((s) => s.driverId === id);
@@ -174,6 +179,15 @@ export default function DriverDetail() {
     if (r.positionText === "DNS" || r.status === "DNS" || r.status?.toLowerCase() === "did not start") return false;
     return r.position === 999 || r.positionText === "DNF" || r.positionText === "R";
   }).length;
+  const careerFastestLaps = results.filter((r) => r.fastestLapRank === 1).length;
+
+  const winResults = results.filter((r) => r.position === 1).sort((a, b) => {
+    const raceA = races.find((r) => r.id === a.raceId);
+    const raceB = races.find((r) => r.id === b.raceId);
+    return (raceA?.season || 0) - (raceB?.season || 0) || (raceA?.round || 0) - (raceB?.round || 0);
+  });
+  const firstWin = winResults.length > 0 ? races.find((r) => r.id === winResults[0].raceId) : null;
+  const lastWin = winResults.length > 0 ? races.find((r) => r.id === winResults[winResults.length - 1].raceId) : null;
 
   // Active rank based on latest year
   const latestYear = resultYears[0] || 0;
@@ -370,6 +384,22 @@ export default function DriverDetail() {
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">DNFs</span>
                   <span className="text-lg font-black text-red-500 mt-1.5 leading-none">{careerDNFs}</span>
                 </div>
+                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Fastest Laps</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerFastestLaps}</span>
+                </div>
+                {firstWin && (
+                  <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center col-span-2 sm:col-span-1 md:col-span-2">
+                    <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">First Win</span>
+                    <Link to={`/races/${firstWin.id}`} className="text-sm font-black text-white mt-1.5 leading-tight text-center hover:text-[#E8002D] transition-colors">{firstWin.name} <span className="text-[10px] text-[#8899a6] font-normal">({firstWin.season})</span></Link>
+                  </div>
+                )}
+                {lastWin && lastWin.id !== firstWin?.id && (
+                  <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center col-span-2 sm:col-span-1 md:col-span-2">
+                    <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Latest Win</span>
+                    <Link to={`/races/${lastWin.id}`} className="text-sm font-black text-white mt-1.5 leading-tight text-center hover:text-[#E8002D] transition-colors">{lastWin.name} <span className="text-[10px] text-[#8899a6] font-normal">({lastWin.season})</span></Link>
+                  </div>
+                )}
               </div>
           </div>
 
@@ -378,7 +408,7 @@ export default function DriverDetail() {
             <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
               {selectedResultYear} Season Stats
             </h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-center">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
                 <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Points</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPoints}</span>
@@ -395,9 +425,21 @@ export default function DriverDetail() {
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Poles</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPoles}</span>
                 </div>
-                <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center md:col-span-1 col-span-2">
+                <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Races</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonRacesEntered}</span>
+                </div>
+                <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Fastest Laps</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonFastestLaps}</span>
+                </div>
+                <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Top 10s</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonTop10s}</span>
+                </div>
+                <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Best Finish</span>
+                  <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonBestFinish < 999 ? `P${seasonBestFinish}` : "-"}</span>
                 </div>
               </div>
           </div>
@@ -789,8 +831,8 @@ export default function DriverDetail() {
                         >
                           <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
 
-                          <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                            <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                          <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "40px" }}>
+                            <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
                               {count}
                             </span>
                           </div>

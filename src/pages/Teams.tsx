@@ -85,10 +85,7 @@ export default function Teams() {
         {filteredTeams.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredTeams.map((team, index) => (
-              <div key={team.id} className="relative group/parent">
-                <div className="absolute top-2 left-2 z-20 pointer-events-none font-black text-xs px-3 py-1 text-white border border-white/10" style={{ backgroundColor: "#14181C", fontFamily: "var(--font-display)" }}>
-                  RANK {constructors.findIndex((c) => c.id === team.id) + 1}
-                </div>
+              <div key={team.id}>
                 <TeamCard constructor={team} />
               </div>
             ))}

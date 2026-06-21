@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult, QualifyingResult } from "../types";
-import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, BarChart3, Zap, Flag } from "lucide-react";
+import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult, QualifyingResult, PitStop } from "../types";
+import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, BarChart3, Zap, Flag, Wrench } from "lucide-react";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const SEASON_YEARS = Array.from({ length: CURRENT_YEAR - 1950 + 2 }, (_, i) => 1950 + i).reverse();
@@ -125,7 +125,7 @@ export default function AdminImport() {
     setImportLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
   };
 
-  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results" | "driverstandings" | "constructorstandings" | "sprint" | "qualifying") => {
+  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results" | "driverstandings" | "constructorstandings" | "sprint" | "qualifying" | "pitstops") => {
     setIsImporting(true);
     setImportStatus("running");
     setImportLogs([]);
@@ -485,6 +485,54 @@ export default function AdminImport() {
         }
       }
 
+      else if (type === "pitstops") {
+        const racesUrl = `${API_BASE}/${targetSeason}.json`;
+        appendLog(`Fetching race calendar from "${racesUrl}"...`);
+        const racesRes = await fetch(racesUrl);
+        if (!racesRes.ok) throw new Error("Failed to fetch race calendar for pitstop import");
+        const racesData = await racesRes.json();
+        const allRaces = racesData.MRData.RaceTable.Races;
+
+        appendLog(`Checking ${allRaces.length} rounds for pitstop data...`);
+
+        let totalPitstops = 0;
+        for (const race of allRaces) {
+          const round = String(race.round).padStart(2, "0");
+          const raceId = `${targetSeason}_${round}`;
+
+          const pitUrl = `${API_BASE}/${targetSeason}/${race.round}/pitstops.json`;
+          const pitRes = await fetch(pitUrl);
+          if (!pitRes.ok) continue;
+
+          const pitData = await pitRes.json();
+          const pitRaces = pitData.MRData.RaceTable?.Races;
+          if (!pitRaces?.[0]?.PitStops) continue;
+
+          const pitStops = pitRaces[0].PitStops;
+          for (const item of pitStops) {
+            const mapped: PitStop = {
+              id: `pit_${raceId}_${item.driverId}_${item.stop}_${item.lap}`,
+              raceId,
+              driverId: item.driverId,
+              lap: Number(item.lap),
+              stop: Number(item.stop),
+              time: item.time,
+              duration: item.duration
+            };
+            await db.savePitStop(mapped);
+            totalPitstops++;
+          }
+
+          appendLog(`  Round ${round}: ${pitStops.length} pitstops for "${race.raceName}"`);
+        }
+
+        if (totalPitstops === 0) {
+          appendLog(`No pitstop data found for season ${targetSeason}.`);
+        } else {
+          appendLog(`Ingested ${totalPitstops} total pitstop records.`);
+        }
+      }
+
       appendLog(`Batch ingestion completed successfully for ${type}!`);
       setImportStatus("success");
     } catch (err: any) {
@@ -619,6 +667,15 @@ export default function AdminImport() {
           >
             <BarChart3 className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Constructor Standings</span>
+          </button>
+
+          <button
+            onClick={() => executeApiImport("pitstops")}
+            disabled={isImporting}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+          >
+            <Wrench className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Pitstops</span>
           </button>
 
         </div>

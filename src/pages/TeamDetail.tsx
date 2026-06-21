@@ -150,16 +150,14 @@ export default function TeamDetail() {
       {/* === Poster + Title (overlaps backdrop) === */}
       <div className="max-w-[1300px] mx-auto px-6 -mt-40 relative z-10">
         <div className="flex gap-8 items-end">
-          {/* Poster — team logo in a 2:3 frame (like film poster) */}
+          {/* Poster — team logo */}
           <div className="w-36 md:w-48 shrink-0">
-            <div className="aspect-[2/3] bg-[#1A1C23] border border-white/5 flex items-center justify-center p-4 md:p-6">
-              <img
-                src={team.logoUrl || team.imageUrl}
-                alt={`${team.name} logo`}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-contain"
-              />
-            </div>
+            <img
+              src={team.logoUrl || team.imageUrl}
+              alt={`${team.name} logo`}
+              referrerPolicy="no-referrer"
+              className="w-full object-contain"
+            />
           </div>
 
           {/* Title + Quick Stats */}
@@ -299,12 +297,6 @@ export default function TeamDetail() {
                         {idx + 1}
                       </span>
                     </div>
-
-                    {team.logoUrl && (
-                      <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
-                        <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
-                      </div>
-                    )}
 
                     <div className="relative z-10 flex-1 min-w-0 pr-3">
                       <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
@@ -466,12 +458,6 @@ export default function TeamDetail() {
                             </span>
                           </div>
 
-                          {team.logoUrl && (
-                            <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
-                              <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
-                            </div>
-                          )}
-
                           <div className="relative z-10 flex-1 min-w-0 pr-3">
                             {dr ? (
                               <>
@@ -548,7 +534,7 @@ export default function TeamDetail() {
                         <div className="w-10 shrink-0 text-center">
                           <span className="text-xs text-[#8899a6] font-mono">R{relatedRace?.round || "?"}</span>
                         </div>
-                        {/* Race name */}
+                        {/* Race name + driver */}
                         <div className="flex-1 min-w-0">
                           {relatedRace ? (
                             <Link
@@ -560,18 +546,16 @@ export default function TeamDetail() {
                           ) : (
                             <span className="text-sm text-[#8899a6]">Unknown Race</span>
                           )}
-                        </div>
-                        {/* Driver */}
-                        <div className="text-xs text-[#8899a6] w-24 truncate shrink-0 text-right hidden sm:block">
-                          {(() => {
-                            const d = allDrivers.find(drv => drv.id === res.driverId);
-                            if (!d) return res.driverId;
-                            return (
-                              <Link to={`/drivers/${d.id}`} className="hover:text-[#E8002D] transition-colors">
-                                {d.givenName} {d.familyName}
-                              </Link>
-                            );
-                          })()}
+                          <div className="text-[10px] text-[#8899a6] mt-0.5">
+                            {(() => {
+                              const d = allDrivers.find(drv => drv.id === res.driverId);
+                              return d ? (
+                                <Link to={`/drivers/${d.id}`} className="hover:text-[#E8002D] transition-colors">
+                                  {d.code}
+                                </Link>
+                              ) : res.driverId;
+                            })()}
+                          </div>
                         </div>
                         {/* Grid */}
                         <div className="w-10 shrink-0 text-center">

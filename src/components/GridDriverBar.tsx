@@ -53,7 +53,7 @@ export default function GridDriverBar({
         to={driver ? `/drivers/${driver.id}` : "#"}
         className="group flex items-center gap-2 relative overflow-hidden"
         style={{
-          height: "52px",
+          height: "44px",
           backgroundColor: "#1E1E2A",
           borderLeft: `4px solid ${teamColor}`,
           border: "1px solid #38383F",
@@ -78,10 +78,10 @@ export default function GridDriverBar({
         {/* Position */}
         <div
           className="relative z-10 shrink-0 flex items-center justify-center"
-          style={{ width: "40px" }}
+          style={{ width: "32px" }}
         >
           <span
-            className="text-sm font-black text-white tabular-nums"
+            className="text-xs font-black text-white tabular-nums"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {position}
@@ -90,8 +90,8 @@ export default function GridDriverBar({
 
         {/* Team logo */}
         {team?.logoUrl && (
-          <div className="relative z-10 shrink-0 w-6 h-6 flex items-center justify-center">
-            <img src={team.logoUrl} alt={team.name} className="w-5 h-5 object-contain" />
+          <div className="relative z-10 shrink-0 w-5 h-5 flex items-center justify-center">
+            <img src={team.logoUrl} alt={team.name} className="w-4 h-4 object-contain" />
           </div>
         )}
 
@@ -100,10 +100,10 @@ export default function GridDriverBar({
           {driver ? (
             <>
               <span
-                className="text-sm font-black uppercase tracking-wider block"
-                style={{ color: "#ffffff", fontFamily: "var(--font-display)" }}
+                className="text-xs font-black uppercase text-white block leading-tight"
+                style={{ fontFamily: "var(--font-display)" }}
               >
-                {driver.code}
+                {driver.familyName}
               </span>
             </>
           ) : (
@@ -113,7 +113,7 @@ export default function GridDriverBar({
 
         {/* Driver image */}
         {driver?.imageUrlEven && (
-          <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "36px", height: "52px" }}>
+          <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "28px", height: "44px" }}>
             <img
               src={driver.imageUrlEven}
               alt={driver.familyName}

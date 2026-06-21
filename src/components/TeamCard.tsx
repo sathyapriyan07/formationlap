@@ -55,20 +55,17 @@ export default function TeamCard({ constructor: team, className = "" }: TeamCard
       {/* Info panel */}
       <div className="pl-8 pr-4 pt-4 pb-4 flex-grow flex flex-col justify-between">
         <div>
-          <h3
-            className="text-base font-black uppercase text-white leading-tight tracking-tight mb-1"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {team.name}
-          </h3>
-          {team.position != null && (
-            <p
-              className="text-[10px] font-bold uppercase tracking-widest"
-              style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+          <div className="flex items-center gap-2 mb-1">
+            {team.logoUrl && (
+              <img src={team.logoUrl} alt={team.name} className="w-6 h-6 object-contain shrink-0" />
+            )}
+            <h3
+              className="text-base font-black uppercase text-white leading-tight tracking-tight"
+              style={{ fontFamily: "var(--font-display)" }}
             >
-              P{team.position} Constructor
-            </p>
-          )}
+              {team.name}
+            </h3>
+          </div>
         </div>
 
         {/* Stats */}

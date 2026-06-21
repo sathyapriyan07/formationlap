@@ -118,6 +118,16 @@ export interface QualifyingResult {
   q3?: string;
 }
 
+export interface PitStop {
+  id: string;
+  raceId: string;
+  driverId: string;
+  lap: number;
+  stop: number;
+  time: string;
+  duration: string;
+}
+
 export interface HeroBanner {
   id: string;
   title: string;

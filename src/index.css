@@ -21,6 +21,19 @@
   --font-sans: "Formula1", sans-serif;
   --font-mono: "Formula1", monospace;
 
+  /* Reduced font sizes */
+  --font-size-xs: 0.6875rem;
+  --font-size-sm: 0.75rem;
+  --font-size-base: 0.8125rem;
+  --font-size-lg: 0.875rem;
+  --font-size-xl: 1rem;
+  --font-size-2xl: 1.125rem;
+  --font-size-3xl: 1.5rem;
+  --font-size-4xl: 1.875rem;
+  --font-size-5xl: 2.25rem;
+  --font-size-6xl: 3rem;
+  --font-size-7xl: 3.75rem;
+
   /* F1 Official Color Tokens */
   --color-f1: #E8002D;
   --color-f1-hover: #c5001f;

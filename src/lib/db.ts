@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, QualifyingResult } from "../types";
+import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, QualifyingResult, PitStop } from "../types";
 
 const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
@@ -32,7 +32,8 @@ const STORAGE_KEYS = {
   RESULTS: "f1_db_results_v1",
   SPRINT_RESULTS: "f1_db_sprint_results_v1",
   QUALIFYING: "f1_db_qualifying_v1",
-  HERO_BANNERS: "f1_db_hero_banners_v1"
+  HERO_BANNERS: "f1_db_hero_banners_v1",
+  PITSTOPS: "f1_db_pitstops_v1"
 };
 
 // Local storage helpers
@@ -112,6 +113,7 @@ export const db = {
     localStorage.removeItem(STORAGE_KEYS.SPRINT_RESULTS);
     localStorage.removeItem(STORAGE_KEYS.QUALIFYING);
     localStorage.removeItem(STORAGE_KEYS.HERO_BANNERS);
+    localStorage.removeItem(STORAGE_KEYS.PITSTOPS);
   },
 
   // DRIVERS
@@ -529,6 +531,57 @@ export const db = {
     let list = getLocal<QualifyingResult>(STORAGE_KEYS.QUALIFYING, [] as QualifyingResult[]);
     list = list.filter((r) => r.id !== id);
     saveLocal(STORAGE_KEYS.QUALIFYING, list);
+  },
+
+  // PITSTOPS
+  async getPitStops(): Promise<PitStop[]> {
+    if (supabase) {
+      try {
+        const data = await fetchAllSupabaseRows<PitStop>("pitstops");
+        if (data.length > 0) return data;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    return getLocal<PitStop>(STORAGE_KEYS.PITSTOPS, [] as PitStop[]);
+  },
+
+  async getRacePitStops(raceId: string): Promise<PitStop[]> {
+    const list = await this.getPitStops();
+    return list.filter((p) => p.raceId === raceId).sort((a, b) => a.lap - b.lap || a.stop - b.stop);
+  },
+
+  async savePitStop(pitstop: PitStop): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("pitstops").upsert(pitstop);
+        if (!error) return;
+        console.error("Supabase savePitStop error, writing to local too:", error);
+      } catch (err) {
+        console.error("Supabase savePitStop exception:", err);
+      }
+    }
+    const list = getLocal<PitStop>(STORAGE_KEYS.PITSTOPS, [] as PitStop[]);
+    const index = list.findIndex((p) => p.id === pitstop.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...pitstop };
+    } else {
+      list.push(pitstop);
+    }
+    saveLocal(STORAGE_KEYS.PITSTOPS, list);
+  },
+
+  async deletePitStop(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        await supabase.from("pitstops").delete().eq("id", id);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<PitStop>(STORAGE_KEYS.PITSTOPS, [] as PitStop[]);
+    list = list.filter((p) => p.id !== id);
+    saveLocal(STORAGE_KEYS.PITSTOPS, list);
   },
 
   // STANDINGS — recalculate driver and constructor points, podiums, poles from race + sprint + qualifying results
