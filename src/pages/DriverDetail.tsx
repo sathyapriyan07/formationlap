@@ -325,7 +325,7 @@ export default function DriverDetail() {
             <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
               Career Stats <span className="text-[10px] text-[#8899a6] font-normal normal-case">(all seasons)</span>
             </h3>
-              <div className="grid grid-cols-4 gap-2 text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-center">
                 <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Championships</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.championships}</span>
@@ -378,7 +378,7 @@ export default function DriverDetail() {
             <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
               {selectedResultYear} Season Stats
             </h3>
-            <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-center">
                 <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Points</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPoints}</span>
@@ -395,7 +395,7 @@ export default function DriverDetail() {
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Poles</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonPoles}</span>
                 </div>
-                <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center md:col-span-1 col-span-2">
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Races</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{seasonRacesEntered}</span>
                 </div>
@@ -442,8 +442,8 @@ export default function DriverDetail() {
               Team-Wise Performance
             </h3>
 
-            {/* Tab switcher - flat underline */}
-            <div className="flex border-b border-white/10 mb-5">
+            {/* Tab switcher - grid 3 per row */}
+            <div className="grid grid-cols-3 border-b border-white/10 mb-5">
               <button
                 onClick={() => setTeamTab("wins")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
@@ -831,7 +831,7 @@ export default function DriverDetail() {
               <div>
                 {teammateRanking.length > 0 ? (
                   <div className="space-y-2">
-                    {teammateRanking.map(([driverId, h2h]) => {
+                    {teammateRanking.map(([driverId, h2h], idx) => {
                       const dr = allDrivers.find((d) => d.id === driverId);
                       const tmConstructorId = allResults.find((r) => r.driverId === driverId)?.constructorId;
                       const tmTeam = tmConstructorId ? teamMap.get(tmConstructorId) : undefined;
@@ -846,7 +846,7 @@ export default function DriverDetail() {
                           to={`/drivers/${driverId}`}
                           className="group flex items-center gap-3 relative overflow-hidden"
                           style={{
-                            height: "80px",
+                            height: "68px",
                             backgroundColor: "#1E1E2A",
                             border: "1px solid #38383F",
                             borderLeftWidth: "4px",
@@ -864,36 +864,26 @@ export default function DriverDetail() {
                           <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
 
                           <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                            <div className="w-8 h-8 overflow-hidden flex items-center justify-center">
-                              {dr?.imageUrl ? (
-                                <img src={dr.imageUrl} alt={dr?.familyName} className="w-full h-full object-cover" />
-                              ) : (
-                                <div className="w-1.5 h-6" style={{ backgroundColor: teamColor }} />
-                              )}
-                            </div>
+                            <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                              {idx + 1}
+                            </span>
                           </div>
+
+                          {tmTeam?.logoUrl && (
+                            <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
+                              <img src={tmTeam.logoUrl} alt={tmTeam.name} className="w-7 h-7 object-contain" />
+                            </div>
+                          )}
 
                           <div className="relative z-10 flex-1 min-w-0 pr-3">
                             {dr ? (
                               <>
                                 <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
-                                  {dr.givenName} {dr.familyName}
+                                  #{dr.permanentNumber} · {dr.code}
                                 </span>
-                                <div className="flex gap-4 mt-1.5">
-                                  <div className="text-[10px]">
-                                    <span className="text-[#8899a6] uppercase tracking-wider">Quali </span>
-                                    <span className="text-white font-bold">{h2h.qualifying.won}</span>
-                                    <span className="text-[#8899a6]">-</span>
-                                    <span className="text-white font-bold">{h2h.qualifying.lost}</span>
-                                    <span className="text-[#67676D] ml-1">({qualiPct}%)</span>
-                                  </div>
-                                  <div className="text-[10px]">
-                                    <span className="text-[#8899a6] uppercase tracking-wider">Race </span>
-                                    <span className="text-[#E8002D] font-bold">{h2h.race.won}</span>
-                                    <span className="text-[#8899a6]">-</span>
-                                    <span className="text-white font-bold">{h2h.race.lost}</span>
-                                    <span className="text-[#67676D] ml-1">({racePct}%)</span>
-                                  </div>
+                                <div style={{ fontFamily: "var(--font-display)" }}>
+                                  <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                                  <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
                                 </div>
                               </>
                             ) : (
@@ -901,8 +891,21 @@ export default function DriverDetail() {
                             )}
                           </div>
 
+                          <div className="relative z-10 shrink-0 flex items-center gap-3 pr-4">
+                            <div className="text-right">
+                              <div className="text-[9px] text-[#8899a6] uppercase tracking-wider leading-tight">Quali</div>
+                              <div className="text-[11px] font-bold text-white tabular-nums">{h2h.qualifying.won}<span className="text-[#8899a6] font-normal">-</span>{h2h.qualifying.lost}</div>
+                              <div className="text-[9px] text-[#67676D] tabular-nums">{qualiPct}%</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-[9px] text-[#8899a6] uppercase tracking-wider leading-tight">Race</div>
+                              <div className="text-[11px] font-bold text-[#E8002D] tabular-nums">{h2h.race.won}<span className="text-[#8899a6] font-normal">-</span>{h2h.race.lost}</div>
+                              <div className="text-[9px] text-[#67676D] tabular-nums">{racePct}%</div>
+                            </div>
+                          </div>
+
                           {dr?.imageUrlEven && (
-                            <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "80px" }}>
+                            <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
                               <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
                             </div>
                           )}

@@ -5,6 +5,80 @@ import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult } from
 import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp } from "lucide-react";
 import StartingGridContainer from "../components/StartingGridContainer";
 
+function RacePodium({
+  results,
+  allDrivers,
+  allTeams,
+}: {
+  results: RaceResult[];
+  allDrivers: Driver[];
+  allTeams: Constructor[];
+}) {
+  const podium = [2, 1, 3]
+    .map((position) => results.find((res) => res.position === position))
+    .filter((res): res is RaceResult => Boolean(res));
+
+  if (podium.length < 3) return null;
+
+  return (
+    <div className="mb-6">
+      <div className="grid grid-cols-3 gap-1 sm:gap-2 max-w-xl mx-auto">
+        {podium.map((res) => {
+          const driver = allDrivers.find((d) => d.id === res.driverId);
+          const team = allTeams.find((c) => c.id === res.constructorId);
+          const teamColor = team?.colorCode || "#E8002D";
+          const rankLabel = res.position === 1 ? "1ST" : res.position === 2 ? "2ND" : "3RD";
+
+          return (
+            <Link
+              key={res.id}
+              to={driver ? `/drivers/${driver.id}` : "#"}
+              className={`group relative block overflow-hidden border border-white/10 bg-[#111820] ${
+                res.position === 1 ? "min-h-[245px] sm:min-h-[280px]" : "min-h-[220px] sm:min-h-[255px] mt-5"
+              }`}
+            >
+              <div className="absolute inset-0 opacity-70" style={{ background: `linear-gradient(150deg, ${teamColor} 0%, rgba(14,18,21,0.4) 48%, #0E1215 100%)` }} />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+
+              {driver?.imageUrl ? (
+                <img
+                  src={driver.imageUrl}
+                  alt={driver.familyName}
+                  className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center text-4xl font-black text-white/15">
+                  {driver?.code || res.driverId.slice(0, 3).toUpperCase()}
+                </div>
+              )}
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-black/15" />
+              <div className="absolute right-2 top-2 text-xl sm:text-2xl font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
+                {rankLabel}
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-3">
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  {team?.logoUrl ? (
+                    <img src={team.logoUrl} alt={team.name} className="h-4 w-4 object-contain" />
+                  ) : (
+                    <span className="h-3 w-3" style={{ backgroundColor: teamColor }} />
+                  )}
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-white" style={{ fontFamily: "var(--font-display)" }}>
+                    {driver?.code || res.driverId}
+                  </span>
+                </div>
+                <div className="text-sm sm:text-base font-black uppercase leading-none text-white" style={{ fontFamily: "var(--font-display)" }}>
+                  {driver?.familyName || res.driverId}
+                </div>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function RaceDetail() {
   const { id } = useParams<{ id: string }>();
   const [race, setRace] = useState<Race | null>(null);
@@ -341,8 +415,10 @@ export default function RaceDetail() {
             {activeTab === "race" && (
               <div className="border border-white/5 bg-[#1A1C23] p-4 md:p-6">
                 {results.length > 0 ? (
+                  <>
+                  <RacePodium results={results} allDrivers={allDrivers} allTeams={allTeams} />
                   <div className="space-y-2">
-                    {results.map((res, idx) => {
+                    {results.map((res) => {
                       const driverInfo = allDrivers.find((d) => d.id === res.driverId);
                       const teamInfo = allTeams.find((c) => c.id === res.constructorId);
                       const isFastestTimeRank = res.fastestLapRank === 1;
@@ -397,6 +473,16 @@ export default function RaceDetail() {
                               )}
                             </div>
 
+                            <div className="relative z-10 shrink-0 flex items-center justify-center w-8">
+                              {(() => {
+                                const posChange = res.grid > 0 && res.position < 999 ? res.grid - res.position : null;
+                                if (posChange === null) return null;
+                                if (posChange === 0) return <span className="text-[10px] font-mono text-gray-500">=</span>;
+                                if (posChange > 0) return <span className="text-[10px] font-mono font-bold text-green-500">▲{posChange}</span>;
+                                return <span className="text-[10px] font-mono font-bold text-red-500">▼{Math.abs(posChange)}</span>;
+                              })()}
+                            </div>
+
                             <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
                               {teamInfo?.logoUrl ? (
                                 <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-7 h-7 object-contain" />
@@ -413,15 +499,15 @@ export default function RaceDetail() {
                                     <span className="text-[11px] font-semibold text-white">{driverInfo.givenName} </span>
                                     <span className="text-[13px] font-black uppercase text-white leading-tight">{driverInfo.familyName}</span>
                                   </div>
-                                  <div className="flex items-center gap-1.5 mt-1">
-                                    <span className="text-[10px] font-mono text-gray-400">{res.time || res.status || "DNF"}</span>
-                                    {res.points > 0 && (
-                                      <span className="text-[10px] font-mono font-bold text-[#E8002D]">+{res.points} pts</span>
-                                    )}
-                                    {isFastestTimeRank && res.fastestLapTime && (
-                                      <span className="text-[10px] font-mono font-black text-[#E8002D] uppercase">{res.fastestLapTime}</span>
-                                    )}
-                                  </div>
+                                    <div className="flex items-center gap-1.5 mt-1">
+                                      <span className="text-[10px] font-mono text-gray-400">{res.time || res.status || "DNF"}</span>
+                                      {res.points > 0 && (
+                                        <span className="text-[10px] font-mono font-bold text-[#E8002D]">+{res.points} pts</span>
+                                      )}
+                                      {isFastestTimeRank && res.fastestLapTime && (
+                                        <span className="text-[10px] font-mono font-black text-[#E8002D] uppercase">{res.fastestLapTime}</span>
+                                      )}
+                                    </div>
                                 </>
                               ) : (
                                 <span className="text-sm text-gray-500">Unknown Driver</span>
@@ -442,6 +528,7 @@ export default function RaceDetail() {
                       );
                     })}
                   </div>
+                  </>
                 ) : (
                   <div className="text-center py-14">
                     <Activity className="w-10 h-10 text-gray-600 mx-auto mb-3" />

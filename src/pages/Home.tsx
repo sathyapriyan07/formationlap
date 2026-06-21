@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { motion } from "motion/react";
 import { db } from "../lib/db";
-import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult, HeroBanner } from "../types";
+import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
-import HeroSection from "../components/HeroSection";
 import ContentRail from "../components/ContentRail";
 import DriverCard from "../components/DriverCard";
 import TeamCard from "../components/TeamCard";
@@ -12,7 +11,7 @@ import RaceCard from "../components/RaceCard";
 import CircuitCard from "../components/CircuitCard";
 import LoadingBar from "../components/LoadingBar";
 import PageTransition from "../components/PageTransition";
-import { ChevronRight, Trophy, Layers } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 function SectionHeading({
   eyebrow,
@@ -53,7 +52,6 @@ function SectionHeading({
 }
 
 export default function Home() {
-  const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [constructors, setConstructors] = useState<Constructor[]>([]);
   const [circuits, setCircuits] = useState<Circuit[]>([]);
@@ -61,6 +59,7 @@ export default function Home() {
   const [allResults, setAllResults] = useState<RaceResult[]>([]);
   const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
   const [upcomingRace, setUpcomingRace] = useState<Race | null>(null);
+  const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -68,10 +67,9 @@ export default function Home() {
       try {
         setLoading(true);
         const [
-          loadedBanners, loadedDrivers, loadedTeams, loadedCircuits, loadedRaces,
+          loadedDrivers, loadedTeams, loadedCircuits, loadedRaces,
           loadedAllResults, loadedSprints,
         ] = await Promise.all([
-          db.getHeroBanners(),
           db.getDrivers(),
           db.getConstructors(),
           db.getCircuits(),
@@ -80,7 +78,6 @@ export default function Home() {
           db.getSprintResults(),
         ]);
 
-        setBanners(loadedBanners.filter((b) => b.isActive));
         setDrivers(loadedDrivers);
         setConstructors(loadedTeams);
         setCircuits(loadedCircuits);
@@ -100,6 +97,24 @@ export default function Home() {
     }
     fetchHomeData();
   }, []);
+
+  useEffect(() => {
+    if (!upcomingRace) return;
+    function tick() {
+      const now = new Date().getTime();
+      const raceDate = new Date(upcomingRace.date + "T" + (upcomingRace.time || "00:00:00Z")).getTime();
+      const diff = Math.max(0, raceDate - now);
+      setCountdown({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+      });
+    }
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [upcomingRace]);
 
   if (loading) {
     return (
@@ -175,9 +190,43 @@ export default function Home() {
 
   return (
     <PageTransition>
-      <div id="home-view" style={{ backgroundColor: "#14181C" }}>
-        {/* Hero */}
-        <HeroSection banners={banners} nextRace={upcomingRace} />
+      <div id="home-view" className="pt-14" style={{ backgroundColor: "#14181C" }}>
+        {/* Hero / Countdown */}
+        {upcomingRace && (
+          <div className="relative overflow-hidden border-b border-white/5" style={{ backgroundColor: "#0E1215" }}>
+            <div className="absolute inset-0 opacity-[0.03]" style={{ background: "linear-gradient(135deg, #E8002D 0%, transparent 50%, #E8002D 100%)" }} />
+            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 text-center">
+              <p className="text-[10px] uppercase tracking-widest font-bold mb-2" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
+                {upcomingRace.status === "upcoming" ? "Next Race" : "Latest Race"}
+              </p>
+              <h1 className="text-2xl md:text-4xl font-black uppercase text-white mb-1" style={{ fontFamily: "var(--font-display)" }}>
+                {upcomingRace.name.replace("Grand Prix", "GP")}
+              </h1>
+              <p className="text-[11px] uppercase tracking-wider mb-6" style={{ color: "#8899a6" }}>
+                {upcomingRace.circuitId.replace(/-/g, " ")} &middot; {upcomingRace.date}
+              </p>
+              {upcomingRace.status === "upcoming" && (
+                <div className="flex justify-center gap-4 md:gap-8">
+                  {[
+                    { label: "Days", value: countdown.days },
+                    { label: "Hours", value: countdown.hours },
+                    { label: "Minutes", value: countdown.minutes },
+                    { label: "Seconds", value: countdown.seconds },
+                  ].map((unit) => (
+                    <div key={unit.label} className="text-center">
+                      <div className="text-3xl md:text-5xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>
+                        {String(unit.value).padStart(2, "0")}
+                      </div>
+                      <div className="text-[9px] uppercase tracking-widest mt-1.5" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
+                        {unit.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Standings strips */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">

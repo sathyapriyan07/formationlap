@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import { db } from "../lib/db";
 import { Driver, Constructor, Race, RaceResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
-import DriverCard from "../components/DriverCard";
-import { Award, Compass, Search, Trophy, RefreshCw, Layers } from "lucide-react";
+import { Search, Trophy, RefreshCw } from "lucide-react";
 
 export default function Drivers() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -73,7 +73,7 @@ export default function Drivers() {
         {/* Page header */}
         <div className="mb-10">
           <div className="inline-flex items-center gap-1.5 mb-3">
-            <Award className="w-4 h-4" style={{ color: "#E8002D" }} />
+            <Trophy className="w-4 h-4" style={{ color: "#E8002D" }} />
             <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
               World Championship Standings
             </span>
@@ -109,23 +109,77 @@ export default function Drivers() {
           </div>
         </div>
 
-        {/* Drivers Grid */}
+        {/* Drivers Grid — horizontal bar cards */}
         {filteredDrivers.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredDrivers.map((driver) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {filteredDrivers.map((driver, idx) => {
               const relatedTeamId = getDriverConstructorId(driver.id, results, races);
               const relatedTeam = constructors.find((c) => c.id === relatedTeamId);
+              const teamColor = relatedTeam?.colorCode || "#E8002D";
+              const isActive = activeDriverIds.has(driver.id);
 
               return (
-                <div key={driver.id} className="relative group/parent">
-                  <DriverCard
-                    driver={driver}
-                    teamColor={relatedTeam?.colorCode}
-                    teamName={relatedTeam?.name}
-                    teamLogo={relatedTeam?.logoUrl}
-                    active={activeDriverIds.has(driver.id)}
-                  />
-                </div>
+                <motion.div
+                  key={driver.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: idx * 0.02 }}
+                  style={{ opacity: isActive ? 1 : 0.5 }}
+                >
+                  <Link
+                    to={`/drivers/${driver.id}`}
+                    className="group flex items-center gap-3 relative overflow-hidden"
+                    style={{
+                      height: "68px",
+                      backgroundColor: "#1E1E2A",
+                      border: "1px solid #38383F",
+                      borderLeftWidth: "4px",
+                      borderLeftColor: teamColor,
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = teamColor;
+                      (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                      (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
+                    }}
+                  >
+                    <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
+
+                    <div className="relative z-10 flex-1 min-w-0 px-4">
+                      <div style={{ fontFamily: "var(--font-display)" }}>
+                        <span className="text-[13px] font-semibold text-white">{driver.givenName} </span>
+                        <span className="text-[15px] font-black uppercase text-white leading-tight">{driver.familyName}</span>
+                      </div>
+                      <div className="flex items-center gap-1 mt-1">
+                        {Array.from(
+                          new Map(
+                            results
+                              .filter(r => r.driverId === driver.id && r.constructorId)
+                              .sort((a, b) => {
+                                const raceA = races.find(ra => ra.id === a.raceId);
+                                const raceB = races.find(ra => ra.id === b.raceId);
+                                return (raceB?.season || 0) - (raceA?.season || 0);
+                              })
+                              .map(r => [r.constructorId, r.constructorId] as [string, string])
+                          ).values()
+                        ).slice(0, 4).map(cId => {
+                          const team = constructors.find(c => c.id === cId);
+                          return team?.logoUrl ? (
+                            <img key={cId} src={team.logoUrl} alt={team.name} className="h-4 object-contain" title={team.name} />
+                          ) : null;
+                        })}
+                      </div>
+                    </div>
+
+                    {driver.imageUrlEven && (
+                      <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                        <img src={driver.imageUrlEven} alt={driver.familyName} className="w-full h-full object-cover object-top" />
+                      </div>
+                    )}
+                  </Link>
+                </motion.div>
               );
             })}
           </div>

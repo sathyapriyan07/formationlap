@@ -362,17 +362,7 @@ export default function TeamDetail() {
                     >
                       <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
 
-                      <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                        <div className="w-8 h-8 overflow-hidden flex items-center justify-center">
-                          {dr.imageUrl ? (
-                            <img src={dr.imageUrl} alt={dr.familyName} className="w-full h-full object-contain" />
-                          ) : (
-                            <div className="w-1.5 h-6" style={{ backgroundColor: team.colorCode || "#666" }} />
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="relative z-10 flex-1 min-w-0 pr-3">
+                      <div className="relative z-10 flex-1 min-w-0 px-4">
                         <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
                           #{dr.permanentNumber} &middot; {dr.code}
                         </span>

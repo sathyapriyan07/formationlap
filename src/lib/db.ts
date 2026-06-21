@@ -53,6 +53,44 @@ function saveLocal<T>(key: string, data: T[]): void {
   localStorage.setItem(key, JSON.stringify(data));
 }
 
+const SUPABASE_PAGE_SIZE = 1000;
+
+async function fetchAllSupabaseRows<T>(
+  table: string,
+  options: {
+    order?: { column: string; ascending: boolean };
+    filters?: Array<{ column: string; value: string | number | boolean }>;
+  } = {}
+): Promise<T[]> {
+  if (!supabase) return [];
+
+  const rows: T[] = [];
+  let from = 0;
+
+  while (true) {
+    let query: any = supabase.from(table).select("*");
+
+    for (const filter of options.filters || []) {
+      query = query.eq(filter.column, filter.value);
+    }
+
+    if (options.order) {
+      query = query.order(options.order.column, { ascending: options.order.ascending });
+    }
+
+    const { data, error } = await query.range(from, from + SUPABASE_PAGE_SIZE - 1);
+    if (error) throw error;
+    if (!data || data.length === 0) break;
+
+    rows.push(...(data as T[]));
+
+    if (data.length < SUPABASE_PAGE_SIZE) break;
+    from += SUPABASE_PAGE_SIZE;
+  }
+
+  return rows;
+}
+
 // Unified export manager
 export const db = {
   isSupabaseEnabled(): boolean {
@@ -80,9 +118,8 @@ export const db = {
   async getDrivers(): Promise<Driver[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("drivers").select("*").order("points", { ascending: false });
-        if (!error && data && data.length > 0) return data as Driver[];
-        console.error("Supabase getDrivers error, using local:", error);
+        const data = await fetchAllSupabaseRows<Driver>("drivers", { order: { column: "points", ascending: false } });
+        if (data.length > 0) return data;
       } catch (err) {
         console.error("Supabase getDrivers exception, using local:", err);
       }
@@ -144,9 +181,8 @@ export const db = {
   async getConstructors(): Promise<Constructor[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("constructors").select("*").order("points", { ascending: false });
-        if (!error && data && data.length > 0) return data as Constructor[];
-        console.error("Supabase getConstructors error, using local:", error);
+        const data = await fetchAllSupabaseRows<Constructor>("constructors", { order: { column: "points", ascending: false } });
+        if (data.length > 0) return data;
       } catch (err) {
         console.error("Supabase getConstructors exception:", err);
       }
@@ -206,8 +242,8 @@ export const db = {
   async getCircuits(): Promise<Circuit[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("circuits").select("*");
-        if (!error && data && data.length > 0) return data as Circuit[];
+        const data = await fetchAllSupabaseRows<Circuit>("circuits");
+        if (data.length > 0) return data;
       } catch (err) {
         console.error(err);
       }
@@ -264,8 +300,8 @@ export const db = {
   async getRaces(): Promise<Race[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("races").select("*").order("round", { ascending: true });
-        if (!error && data && data.length > 0) return data as Race[];
+        const data = await fetchAllSupabaseRows<Race>("races", { order: { column: "round", ascending: true } });
+        if (data.length > 0) return data;
       } catch (err) {
         console.error(err);
       }
@@ -323,8 +359,8 @@ export const db = {
   async getResults(): Promise<RaceResult[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("results").select("*");
-        if (!error && data && data.length > 0) return data as RaceResult[];
+        const data = await fetchAllSupabaseRows<RaceResult>("results");
+        if (data.length > 0) return data;
       } catch (err) {
         console.error(err);
       }
@@ -335,8 +371,11 @@ export const db = {
   async getRaceResults(raceId: string): Promise<RaceResult[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("results").select("*").eq("raceId", raceId).order("position", { ascending: true });
-        if (!error && data && data.length > 0) return data as RaceResult[];
+        const data = await fetchAllSupabaseRows<RaceResult>("results", {
+          filters: [{ column: "raceId", value: raceId }],
+          order: { column: "position", ascending: true }
+        });
+        if (data.length > 0) return data;
       } catch (err) {
         console.error(err);
       }
@@ -394,8 +433,8 @@ export const db = {
   async getSprintResults(): Promise<SprintResult[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("sprint_results").select("*");
-        if (!error && data && data.length > 0) return data as SprintResult[];
+        const data = await fetchAllSupabaseRows<SprintResult>("sprint_results");
+        if (data.length > 0) return data;
       } catch (err) {
         console.error(err);
       }
@@ -445,8 +484,8 @@ export const db = {
   async getQualifyingResults(): Promise<QualifyingResult[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("qualifying").select("*");
-        if (!error && data && data.length > 0) return data as QualifyingResult[];
+        const data = await fetchAllSupabaseRows<QualifyingResult>("qualifying");
+        if (data.length > 0) return data;
       } catch (err) {
         console.error(err);
       }
@@ -653,8 +692,8 @@ export const db = {
   async getHeroBanners(): Promise<HeroBanner[]> {
     if (supabase) {
       try {
-        const { data, error } = await supabase.from("hero_banners").select("*");
-        if (!error && data && data.length > 0) return data as HeroBanner[];
+        const data = await fetchAllSupabaseRows<HeroBanner>("hero_banners");
+        if (data.length > 0) return data;
       } catch (err) {
         console.error(err);
       }
