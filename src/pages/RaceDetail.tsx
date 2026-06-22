@@ -438,6 +438,35 @@ export default function RaceDetail() {
     return map;
   })();
 
+  const getCircuitAllTimeRecord = () => {
+    if (!circuit || allResults.length === 0 || allRaces.length === 0) return null;
+
+    const circuitRaces = allRaces.filter((r) => r.circuitId === circuit.id);
+    const circuitRaceIds = new Set(circuitRaces.map((r) => r.id));
+    const circuitResults = allResults.filter((r) => circuitRaceIds.has(r.raceId));
+
+    const parseLapTime = (time: string): number => {
+      const parts = time.split(":");
+      if (parts.length === 2) return parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
+      return parseFloat(parts[0]);
+    };
+
+    let fastest: { time: string; driverId: string; year: number } | null = null;
+    for (const r of circuitResults) {
+      if (r.fastestLapRank === 1 && r.fastestLapTime) {
+        const timeNum = parseLapTime(r.fastestLapTime);
+        if (!fastest || timeNum < parseLapTime(fastest.time)) {
+          fastest = {
+            time: r.fastestLapTime,
+            driverId: r.driverId,
+            year: allRaces.find((race) => race.id === r.raceId)?.season || 0
+          };
+        }
+      }
+    }
+    return fastest;
+  };
+
   return (
     <div id="gp-detail-view" className="bg-[#14181C] min-h-screen text-white pt-20 pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -447,7 +476,7 @@ export default function RaceDetail() {
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span>Back to All Grands Prix</span>
         </Link>
-
+ 
         {/* Cinematic Header Block */}
         <div className="relative border border-white/5 bg-[#1A1C23] py-10 px-6 md:p-12 mb-8">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
@@ -470,7 +499,7 @@ export default function RaceDetail() {
                 )}
               </p>
             </div>
-
+ 
             {/* Quick circuit track specs summary */}
             {circuit && (
               <div className="p-4 border border-white/5 bg-black/40 shrink-0 flex items-center space-x-4">
@@ -486,12 +515,30 @@ export default function RaceDetail() {
                 <div className="h-8 w-px bg-white/10" />
                 <div className="text-center">
                   <span className="text-[10px] text-[#8899a6] uppercase tracking-widest">Fastest Lap</span>
-                  <p className="text-xs font-black text-[#E8002D] mt-1">{circuit.lapRecordTime || "—"}</p>
-                  {circuit.lapRecordHolder && (
-                    <p className="text-[10px] text-[#8899a6] mt-0.5">
-                      {circuit.lapRecordHolder} {circuit.lapRecordYear ? `(${circuit.lapRecordYear})` : ""}
-                    </p>
-                  )}
+                  {(() => {
+                    const record = getCircuitAllTimeRecord();
+                    if (record) {
+                      const recDriver = allDrivers.find((d) => d.id === record.driverId);
+                      return (
+                        <>
+                          <p className="text-xs font-black text-[#E8002D] mt-1">{record.time}</p>
+                          <p className="text-[10px] text-[#8899a6] mt-0.5">
+                            {recDriver ? `${recDriver.givenName} ${recDriver.familyName}` : record.driverId} ({record.year})
+                          </p>
+                        </>
+                      );
+                    }
+                    return (
+                      <>
+                        <p className="text-xs font-black text-[#E8002D] mt-1">{circuit.lapRecordTime || "—"}</p>
+                        {circuit.lapRecordHolder && (
+                          <p className="text-[10px] text-[#8899a6] mt-0.5">
+                            {circuit.lapRecordHolder} {circuit.lapRecordYear ? `(${circuit.lapRecordYear})` : ""}
+                          </p>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             )}
