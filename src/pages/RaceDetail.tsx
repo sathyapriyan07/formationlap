@@ -990,11 +990,15 @@ export default function RaceDetail() {
                             <div className="grid grid-cols-5 gap-px bg-white/5 overflow-hidden">
                               <div className="bg-[#1A1C23] p-3 text-center">
                                 <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Fastest Driver</p>
-                                <p className="text-sm font-black text-white mt-0.5 truncate" style={{ fontFamily: "var(--font-display)" }}>{fastestDriver?.familyName || fastest?.driverId || "—"}</p>
+                                <p className="text-sm font-black text-white mt-0.5 truncate" style={{ fontFamily: "var(--font-display)" }}>{fastestDriver?.code || fastest?.driverId || "—"}</p>
                               </div>
-                              <div className="bg-[#1A1C23] p-3 text-center">
+                              <div className="bg-[#1A1C23] p-3 flex flex-col items-center justify-center text-center">
                                 <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Fastest Team</p>
-                                <p className="text-sm font-black text-white mt-0.5 truncate" style={{ fontFamily: "var(--font-display)" }}>{fastestTeam?.name || "—"}</p>
+                                {fastestTeam?.logoUrl ? (
+                                  <img src={fastestTeam.logoUrl} alt={fastestTeam.name} className="h-6 w-auto object-contain mt-0.5" />
+                                ) : (
+                                  <p className="text-sm font-black text-white mt-0.5 truncate" style={{ fontFamily: "var(--font-display)" }}>{fastestTeam?.name || "—"}</p>
+                                )}
                               </div>
                               <div className="bg-[#1A1C23] p-3 text-center">
                                 <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Fastest Sector</p>
@@ -1216,8 +1220,8 @@ export default function RaceDetail() {
                                         className="flex items-center gap-3 group-hover:text-[#E8002D] transition-colors"
                                       >
                                         <div className="w-8 h-8 overflow-hidden shrink-0 bg-[#111820]">
-                                          {driverInfo.imageUrl ? (
-                                            <img src={driverInfo.imageUrl} alt={driverInfo.familyName} className="w-full h-full object-cover object-top" />
+                                          {driverInfo.imageUrlEven || driverInfo.imageUrl ? (
+                                            <img src={driverInfo.imageUrlEven || driverInfo.imageUrl} alt={driverInfo.familyName} className="w-full h-full object-cover object-top" />
                                           ) : (
                                             <div className="w-full h-full flex items-center justify-center text-[10px] font-black text-white/20">
                                               {driverInfo.code}
@@ -1292,15 +1296,30 @@ export default function RaceDetail() {
                                   </span>
                                 </div>
                                 <div className="flex-1 min-w-0 px-3 py-2.5 flex items-center justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <p className="text-sm font-black uppercase text-white leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
-                                      {driverInfo?.familyName || pRes.driverId}
-                                    </p>
-                                    <div className="flex items-center gap-1 mt-0.5">
-                                      {teamInfo?.logoUrl && (
-                                        <img src={teamInfo.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-11 h-11 rounded-sm overflow-hidden bg-[#111820] shrink-0">
+                                      {driverInfo?.imageUrlEven || driverInfo?.imageUrl ? (
+                                        <img
+                                          src={driverInfo.imageUrlEven || driverInfo.imageUrl}
+                                          alt={driverInfo?.familyName || "Driver"}
+                                          className="w-full h-full object-cover object-top"
+                                        />
+                                      ) : (
+                                        <div className="w-full h-full flex items-center justify-center text-[10px] font-black text-white/20">
+                                          {driverInfo?.code || "DR"}
+                                        </div>
                                       )}
-                                      <span className="text-[10px] text-gray-400 truncate">{teamInfo?.name || "—"}</span>
+                                    </div>
+                                    <div className="min-w-0">
+                                      <p className="text-sm font-black uppercase text-white leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                        {driverInfo?.familyName || pRes.driverId}
+                                      </p>
+                                      <div className="flex items-center gap-1 mt-0.5">
+                                        {teamInfo?.logoUrl && (
+                                          <img src={teamInfo.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />
+                                        )}
+                                        <span className="text-[10px] text-gray-400 truncate">{teamInfo?.name || "—"}</span>
+                                      </div>
                                     </div>
                                   </div>
                                   <div className="shrink-0 text-right">

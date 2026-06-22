@@ -812,7 +812,9 @@ export default function TeamDetail() {
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
-                      {dr?.imageUrl ? (
+                      {dr?.imageUrlEven ? (
+                        <img src={dr.imageUrlEven} alt={dr?.familyName || driverId} className="w-full h-full object-cover object-top" />
+                      ) : dr?.imageUrl ? (
                         <img src={dr.imageUrl} alt={dr?.familyName || driverId} className="w-full h-full object-cover object-top" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
