@@ -154,6 +154,10 @@ export default function RaceDetail() {
   const [activeTab, setActiveTab] = useState<"race" | "grid" | "qualifying" | "practice" | "schedule" | "pitstops" | "championship" | "history" | "records">("race");
   const [activePracticeSession, setActivePracticeSession] = useState<"FP1" | "FP2" | "FP3">("FP1");
   const [expandedResultId, setExpandedResultId] = useState<string | null>(null);
+  const [showAllWinners, setShowAllWinners] = useState(false);
+  const [showAllPoles, setShowAllPoles] = useState(false);
+  const [showAllSuccessfulDrivers, setShowAllSuccessfulDrivers] = useState(false);
+  const [showAllSuccessfulTeams, setShowAllSuccessfulTeams] = useState(false);
 
   useEffect(() => {
     async function loadGPDetails() {
@@ -501,10 +505,10 @@ export default function RaceDetail() {
           const dnfCount = results.filter((r) => r.position === 999).length;
           const duration = winnerRes?.time || null;
           return (
-            <div className="mb-6 grid grid-cols-5 gap-px bg-white/5 overflow-hidden">
+            <div className="mb-6 grid grid-cols-4 gap-px bg-white/5 overflow-hidden">
               <div className="bg-[#1A1C23] p-3 text-center">
                 <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Winner</p>
-                <p className="text-sm font-black text-white mt-0.5 truncate" style={{ fontFamily: "var(--font-display)" }}>{winnerDr?.familyName || winnerRes?.driverId || "—"}</p>
+                <p className="text-sm font-black text-white mt-0.5 truncate" style={{ fontFamily: "var(--font-display)" }}>{winnerDr?.code || "—"}</p>
               </div>
               <div className="bg-[#1A1C23] p-3 text-center">
                 <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Duration</p>
@@ -513,16 +517,13 @@ export default function RaceDetail() {
               <div className="bg-[#1A1C23] p-3 text-center">
                 <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Fastest Lap</p>
                 <p className="text-sm font-black text-white mt-0.5 truncate" style={{ fontFamily: "var(--font-display)" }}>{flDr?.familyName || flRes?.driverId || "—"}</p>
-                {flRes?.fastestLapTime && <p className="text-[9px] font-mono text-[#E8002D]">{flRes.fastestLapTime}</p>}
+                {circuit?.lapRecordTime && <p className="text-[9px] font-mono text-[#E8002D]">{circuit.lapRecordTime}</p>}
               </div>
               <div className="bg-[#1A1C23] p-3 text-center">
-                <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>DNFs</p>
+                <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>DNF + Retired</p>
                 <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{dnfCount}</p>
               </div>
-              <div className="bg-[#1A1C23] p-3 text-center">
-                <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Safety Cars</p>
-                <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>N/A</p>
-              </div>
+
             </div>
           );
         })()}
@@ -869,7 +870,18 @@ export default function RaceDetail() {
                                 </div>
 
                                 {/* Mobile layout */}
-                                <div className="flex sm:hidden items-stretch min-h-[72px]">
+                                <div className="flex sm:hidden items-stretch min-h-[72px] relative overflow-hidden group">
+                                  {/* Driver image anchored bottom-right */}
+                                  {(driverInfo?.imageUrlEven || driverInfo?.imageUrl) && (
+                                    <div className="absolute bottom-0 right-0 w-16 h-16 pointer-events-none overflow-hidden opacity-100">
+                                      <img
+                                        src={driverInfo.imageUrlEven || driverInfo.imageUrl}
+                                        alt=""
+                                        className="w-full h-full object-cover object-top"
+                                      />
+                                    </div>
+                                  )}
+                                  
                                   {/* Position column */}
                                   <div className="relative z-10 shrink-0 flex flex-col items-center justify-center px-3 border-r border-white/5">
                                     <span className="text-base font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
@@ -891,8 +903,11 @@ export default function RaceDetail() {
                                   </div>
 
                                   {/* Info + times */}
-                                  <div className="relative z-10 flex-1 min-w-0 px-3 py-2.5 flex items-center justify-between">
-                                    <div className="min-w-0 mr-3">
+                                  <div className="relative z-10 flex-1 min-w-0 px-3 py-2.5 flex flex-col items-start justify-center">
+                                    <div className="flex items-center gap-2">
+                                      {teamInfo?.logoUrl && (
+                                        <img src={teamInfo.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />
+                                      )}
                                       {driverInfo ? (
                                         <p className="text-sm font-black uppercase text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>
                                           {driverInfo.familyName}
@@ -900,20 +915,12 @@ export default function RaceDetail() {
                                       ) : (
                                         <p className="text-sm text-gray-500">Unknown</p>
                                       )}
-                                      {teamInfo && (
-                                        <div className="flex items-center gap-1 mt-0.5">
-                                          {teamInfo.logoUrl && (
-                                            <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-3.5 h-3.5 object-contain shrink-0" />
-                                          )}
-                                          <span className="text-[10px] text-gray-400 truncate">{teamInfo.name}</span>
-                                        </div>
-                                      )}
                                     </div>
-                                    <div className="shrink-0 text-right space-y-0.5">
-                                      <p className="text-[10px] font-mono text-[#8899a6]">Q1 {qRes.q1}</p>
-                                      <p className="text-[10px] font-mono" style={{ color: qRes.q2 === "-" ? "#38383F" : "#8899a6" }}>Q2 {qRes.q2 || "—"}</p>
-                                      <p className="text-[10px] font-mono font-bold text-white">Q3 {qRes.q3 || "—"}</p>
-                                      <p className="text-[8px] font-mono text-[#8899a6]">{qRes.gap}</p>
+                                    <div className="flex items-center gap-2 text-center mt-2">
+                                      <span className="text-[9px] font-mono text-[#8899a6]">Q1 {qRes.q1}</span>
+                                      <span className="text-[9px] font-mono" style={{ color: qRes.q2 === "-" ? "#38383F" : "#8899a6" }}>Q2 {qRes.q2 || "—"}</span>
+                                      <span className="text-[9px] font-mono font-bold text-white">Q3 {qRes.q3 || "—"}</span>
+                                      <span className="text-[8px] font-mono text-[#8899a6]">{qRes.gap}</span>
                                     </div>
                                   </div>
                                 </div>
@@ -1286,46 +1293,38 @@ export default function RaceDetail() {
                             <Link
                               key={pRes.position}
                               to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
-                              className="block relative overflow-hidden border border-white/5 bg-[#1E1E2A]"
+                              className="block relative overflow-hidden border border-white/5 bg-[#1E1E2A] group"
                               style={{ borderLeft: `3px solid ${teamColor}` }}
                             >
-                              <div className="flex items-stretch min-h-[68px]">
+                              {/* Driver image anchored bottom-right */}
+                              {(driverInfo?.imageUrlEven || driverInfo?.imageUrl) && (
+                                <div className="absolute bottom-0 right-0 w-16 h-16 pointer-events-none overflow-hidden opacity-100">
+                                  <img
+                                    src={driverInfo.imageUrlEven || driverInfo.imageUrl}
+                                    alt=""
+                                    className="w-full h-full object-cover object-top"
+                                  />
+                                </div>
+                              )}
+                              <div className="flex items-stretch min-h-[68px] relative z-10">
                                 <div className="shrink-0 flex flex-col items-center justify-center px-3 border-r border-white/5 min-w-[52px]">
                                   <span className="text-lg font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
                                     {pRes.position === 1 ? <span className="text-[#E8002D]">P1</span> : `P${pRes.position}`}
                                   </span>
                                 </div>
-                                <div className="flex-1 min-w-0 px-3 py-2.5 flex items-center justify-between gap-2">
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-11 h-11 rounded-sm overflow-hidden bg-[#111820] shrink-0">
-                                      {driverInfo?.imageUrlEven || driverInfo?.imageUrl ? (
-                                        <img
-                                          src={driverInfo.imageUrlEven || driverInfo.imageUrl}
-                                          alt={driverInfo?.familyName || "Driver"}
-                                          className="w-full h-full object-cover object-top"
-                                        />
-                                      ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-[10px] font-black text-white/20">
-                                          {driverInfo?.code || "DR"}
-                                        </div>
-                                      )}
-                                    </div>
-                                    <div className="min-w-0">
-                                      <p className="text-sm font-black uppercase text-white leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
-                                        {driverInfo?.familyName || pRes.driverId}
-                                      </p>
-                                      <div className="flex items-center gap-1 mt-0.5">
-                                        {teamInfo?.logoUrl && (
-                                          <img src={teamInfo.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />
-                                        )}
-                                        <span className="text-[10px] text-gray-400 truncate">{teamInfo?.name || "—"}</span>
-                                      </div>
-                                    </div>
+                                <div className="flex-1 min-w-0 px-3 py-2.5 flex flex-col items-start justify-center">
+                                  <div className="flex items-center gap-2">
+                                    {teamInfo?.logoUrl && (
+                                      <img src={teamInfo.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />
+                                    )}
+                                    <p className="text-sm font-black uppercase text-white leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                      {driverInfo?.familyName || pRes.driverId}
+                                    </p>
                                   </div>
-                                  <div className="shrink-0 text-right">
-                                    <p className="text-[11px] font-mono font-bold text-white">{pRes.bestLap}</p>
-                                    <p className="text-[9px] font-mono text-[#8899a6]">{pRes.gap}</p>
-                                    <p className="text-[8px] font-mono text-[#8899a6] mt-0.5">{pRes.laps} Laps</p>
+                                  <div className="flex items-center gap-3 text-center mt-2">
+                                    <span className="text-[10px] font-mono font-bold text-white">{pRes.bestLap}</span>
+                                    <span className="text-[9px] font-mono text-[#8899a6]">{pRes.gap}</span>
+                                    <span className="text-[8px] font-mono text-[#8899a6]">{pRes.laps}L</span>
                                   </div>
                                 </div>
                               </div>
@@ -1772,22 +1771,81 @@ export default function RaceDetail() {
                     <div className="border border-white/5 bg-[#1A1C23] p-4">
                       <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Previous Winners at Circuit</h3>
                       {sortedDrivers.length > 0 ? (
-                        <div className="space-y-1">
-                          {sortedDrivers.map(([did, count], i) => {
-                            const dr = allDrivers.find((d) => d.id === did);
-                            return (
-                              <div key={did} className="flex items-center justify-between py-1.5 px-2 bg-black/40 border border-white/5">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[9px] font-black text-[#8899a6]">#{i + 1}</span>
-                                  <span className="text-[10px] font-semibold text-white">
-                                    {dr ? `${dr.givenName} ${dr.familyName}` : did}
-                                  </span>
-                                </div>
-                                <span className="text-[10px] font-bold text-[#E8002D]">{count} win{count !== 1 ? "s" : ""}</span>
+                        <>
+                          <div className="space-y-2">
+                            {(showAllWinners ? sortedDrivers : sortedDrivers.slice(0, 3)).map(([did, count], idx) => {
+                              const dr = allDrivers.find((d) => d.id === did);
+                              const accentColor = "#fbbf24";
+                              return (
+                                <div key={did}>
+                                <Link
+                                  to={dr ? `/drivers/${dr.id}` : "#"}
+                                  className="group flex items-center gap-3 relative overflow-hidden"
+                                  style={{
+                                    height: "68px",
+                                    backgroundColor: "#1E1E2A",
+                                    border: "1px solid #38383F",
+                                    borderLeftWidth: "4px",
+                                    borderLeftColor: accentColor,
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    (e.currentTarget as HTMLElement).style.borderColor = accentColor;
+                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                  }}
+                                >
+                                  <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
+
+                                  <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                                    <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                      {idx + 1}
+                                    </span>
+                                  </div>
+
+                                  <div className="relative z-10 flex-1 min-w-0 pr-3">
+                                    {dr ? (
+                                      <>
+                                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: accentColor, fontFamily: "var(--font-display)" }}>
+                                          #{dr.permanentNumber} · {dr.code}
+                                        </span>
+                                        <div style={{ fontFamily: "var(--font-display)" }}>
+                                          <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                                          <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                                        </div>
+                                      </>
+                                    ) : (
+                                      <span className="text-sm text-gray-500">{did}</span>
+                                    )}
+                                  </div>
+
+                                  <div className="relative z-10 shrink-0 pr-4 text-right">
+                                    <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
+                                    <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "win" : "wins"}</span>
+                                  </div>
+
+                                  {(dr?.imageUrlEven || dr?.imageUrl) && (
+                                    <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                                      <img src={dr.imageUrlEven || dr.imageUrl} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                                    </div>
+                                  )}
+                                </Link>
                               </div>
                             );
                           })}
                         </div>
+                        {sortedDrivers.length > 3 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowAllWinners((current) => !current)}
+                            className="w-full py-2 px-3 mt-3 text-sm font-semibold text-[#E8002D] bg-white/5 border border-white/10 rounded"
+                          >
+                            {showAllWinners ? "Show fewer" : `Show all ${sortedDrivers.length}`}
+                          </button>
+                        )}
+                      </>
                       ) : (
                         <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
                       )}
@@ -1796,22 +1854,81 @@ export default function RaceDetail() {
                     <div className="border border-white/5 bg-[#1A1C23] p-4">
                       <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Previous Pole Sitters</h3>
                       {sortedPoles.length > 0 ? (
-                        <div className="space-y-1">
-                          {sortedPoles.map(([did, count], i) => {
+                        <>
+                          <div className="space-y-2">
+                            {(showAllPoles ? sortedPoles : sortedPoles.slice(0, 3)).map(([did, count], idx) => {
                             const dr = allDrivers.find((d) => d.id === did);
+                            const accentColor = "#3b82f6";
                             return (
-                              <div key={did} className="flex items-center justify-between py-1.5 px-2 bg-black/40 border border-white/5">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[9px] font-black text-[#8899a6]">#{i + 1}</span>
-                                  <span className="text-[10px] font-semibold text-white">
-                                    {dr ? `${dr.givenName} ${dr.familyName}` : did}
-                                  </span>
-                                </div>
-                                <span className="text-[10px] font-bold text-[#E8002D]">{count} pole{count !== 1 ? "s" : ""}</span>
+                              <div key={did}>
+                                <Link
+                                  to={dr ? `/drivers/${dr.id}` : "#"}
+                                  className="group flex items-center gap-3 relative overflow-hidden"
+                                  style={{
+                                    height: "68px",
+                                    backgroundColor: "#1E1E2A",
+                                    border: "1px solid #38383F",
+                                    borderLeftWidth: "4px",
+                                    borderLeftColor: accentColor,
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    (e.currentTarget as HTMLElement).style.borderColor = accentColor;
+                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                  }}
+                                >
+                                  <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
+
+                                  <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                                    <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                      {idx + 1}
+                                    </span>
+                                  </div>
+
+                                  <div className="relative z-10 flex-1 min-w-0 pr-3">
+                                    {dr ? (
+                                      <>
+                                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: accentColor, fontFamily: "var(--font-display)" }}>
+                                          #{dr.permanentNumber} · {dr.code}
+                                        </span>
+                                        <div style={{ fontFamily: "var(--font-display)" }}>
+                                          <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                                          <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                                        </div>
+                                      </>
+                                    ) : (
+                                      <span className="text-sm text-gray-500">{did}</span>
+                                    )}
+                                  </div>
+
+                                  <div className="relative z-10 shrink-0 pr-4 text-right">
+                                    <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
+                                    <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "pole" : "poles"}</span>
+                                  </div>
+
+                                  {(dr?.imageUrlEven || dr?.imageUrl) && (
+                                    <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                                      <img src={dr.imageUrlEven || dr.imageUrl} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                                    </div>
+                                  )}
+                                </Link>
                               </div>
                             );
                           })}
                         </div>
+                        {sortedPoles.length > 3 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowAllPoles((current) => !current)}
+                            className="w-full py-2 px-3 mt-3 text-sm font-semibold text-[#38bdf8] bg-white/5 border border-white/10 rounded"
+                          >
+                            {showAllPoles ? "Show fewer" : `Show all ${sortedPoles.length}`}
+                          </button>
+                        )}
+                      </>
                       ) : (
                         <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
                       )}
@@ -1822,10 +1939,11 @@ export default function RaceDetail() {
                     <div className="border border-white/5 bg-[#1A1C23] p-4">
                       <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Most Successful Drivers Here</h3>
                       {sortedDrivers.length > 0 ? (
-                        <div className="space-y-2">
-                          {sortedDrivers.slice(0, 10).map(([did, count], idx) => {
-                            const dr = allDrivers.find((d) => d.id === did);
-                            const accentColor = "#fbbf24";
+                        <>
+                          <div className="space-y-2">
+                            {(showAllSuccessfulDrivers ? sortedDrivers : sortedDrivers.slice(0, 3)).map(([did, count], idx) => {
+                              const dr = allDrivers.find((d) => d.id === did);
+                              const accentColor = "#fbbf24";
                             return (
                               <div key={did}>
                                 <Link
@@ -1886,6 +2004,16 @@ export default function RaceDetail() {
                             );
                           })}
                         </div>
+                        {sortedDrivers.length > 3 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowAllSuccessfulDrivers((current) => !current)}
+                            className="w-full py-2 px-3 mt-3 text-sm font-semibold text-[#fbbf24] bg-white/5 border border-white/10 rounded"
+                          >
+                            {showAllSuccessfulDrivers ? "Show fewer" : `Show all ${sortedDrivers.length}`}
+                          </button>
+                        )}
+                      </>
                       ) : (
                         <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
                       )}
@@ -1894,61 +2022,72 @@ export default function RaceDetail() {
                     <div className="border border-white/5 bg-[#1A1C23] p-4">
                       <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Most Successful Teams Here</h3>
                       {sortedTeams.length > 0 ? (
-                        <div className="space-y-2">
-                          {sortedTeams.slice(0, 10).map(([cid, count], idx) => {
-                            const tm = allTeams.find((t) => t.id === cid);
-                            const accentColor = tm?.colorCode || "#E8002D";
-                            return (
-                              <div key={cid}>
-                                <Link
-                                  to={`/teams/${cid}`}
-                                  className="group flex items-center gap-3 relative overflow-hidden"
-                                  style={{
-                                    height: "68px",
-                                    backgroundColor: "#1E1E2A",
-                                    border: "1px solid #38383F",
-                                    borderLeftWidth: "4px",
-                                    borderLeftColor: accentColor,
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    (e.currentTarget as HTMLElement).style.borderColor = accentColor;
-                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
-                                  }}
-                                >
-                                  <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
+                        <>
+                          <div className="space-y-2">
+                            {(showAllSuccessfulTeams ? sortedTeams : sortedTeams.slice(0, 3)).map(([cid, count], idx) => {
+                              const tm = allTeams.find((t) => t.id === cid);
+                              const accentColor = tm?.colorCode || "#E8002D";
+                              return (
+                                <div key={cid}>
+                                  <Link
+                                    to={`/teams/${cid}`}
+                                    className="group flex items-center gap-3 relative overflow-hidden"
+                                    style={{
+                                      height: "68px",
+                                      backgroundColor: "#1E1E2A",
+                                      border: "1px solid #38383F",
+                                      borderLeftWidth: "4px",
+                                      borderLeftColor: accentColor,
+                                    }}
+                                    onMouseEnter={(e) => {
+                                      (e.currentTarget as HTMLElement).style.borderColor = accentColor;
+                                      (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                    }}
+                                    onMouseLeave={(e) => {
+                                      (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                                      (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                    }}
+                                  >
+                                    <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
 
-                                  <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                                    <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
-                                      {idx + 1}
-                                    </span>
-                                  </div>
+                                    <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                                      <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                        {idx + 1}
+                                      </span>
+                                    </div>
 
-                                  <div className="relative z-10 flex-1 min-w-0 pr-3">
-                                    <div className="flex items-center gap-2">
-                                      {tm?.logoUrl ? (
-                                        <img src={tm.logoUrl} alt={tm.name} className="w-6 h-6 object-contain" />
-                                      ) : (
-                                        <div className="w-6 h-0.5" style={{ backgroundColor: accentColor }} />
-                                      )}
-                                      <div style={{ fontFamily: "var(--font-display)" }}>
-                                        <span className="text-[11px] font-semibold text-white">{tm?.name || cid}</span>
+                                    <div className="relative z-10 flex-1 min-w-0 pr-3">
+                                      <div className="flex items-center gap-2">
+                                        {tm?.logoUrl ? (
+                                          <img src={tm.logoUrl} alt={tm.name} className="w-6 h-6 object-contain" />
+                                        ) : (
+                                          <div className="w-6 h-0.5" style={{ backgroundColor: accentColor }} />
+                                        )}
+                                        <div style={{ fontFamily: "var(--font-display)" }}>
+                                          <span className="text-[11px] font-semibold text-white">{tm?.name || cid}</span>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
 
-                                  <div className="relative z-10 shrink-0 pr-4 text-right">
-                                    <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
-                                    <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "win" : "wins"}</span>
-                                  </div>
-                                </Link>
-                              </div>
-                            );
-                          })}
-                        </div>
+                                    <div className="relative z-10 shrink-0 pr-4 text-right">
+                                      <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
+                                      <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "win" : "wins"}</span>
+                                    </div>
+                                  </Link>
+                                </div>
+                              );
+                            })}
+                          </div>
+                          {sortedTeams.length > 3 && (
+                            <button
+                              type="button"
+                              onClick={() => setShowAllSuccessfulTeams((current) => !current)}
+                              className="w-full py-2 px-3 mt-3 text-sm font-semibold text-[#E8002D] bg-white/5 border border-white/10 rounded"
+                            >
+                              {showAllSuccessfulTeams ? "Show fewer" : `Show all ${sortedTeams.length}`}
+                            </button>
+                          )}
+                        </>
                       ) : (
                         <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
                       )}
