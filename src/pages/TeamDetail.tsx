@@ -17,6 +17,7 @@ export default function TeamDetail() {
   const [driverRecordTab, setDriverRecordTab] = useState<"wins" | "podiums" | "poles" | "points">("wins");
   const [selectedResultYear, setSelectedResultYear] = useState<number>(0);
   const [ageTab, setAgeTab] = useState<"oldest" | "youngest">("oldest");
+  const [totalDriverTitles, setTotalDriverTitles] = useState(0);
 
   useEffect(() => {
     async function fetchTeamData() {
@@ -35,7 +36,20 @@ export default function TeamDetail() {
         if (loadedTeam) {
           setTeam(loadedTeam);
 
-          const activeDriverIds = getConstructorDriverIds(loadedTeam.id, loadedAllResults, loadedRaces);
+          const raceSeason = new Map(loadedRaces.map((r) => [r.id, r.season]));
+          const teamSeasons = [...new Set(loadedResults.map((r) => raceSeason.get(r.raceId)).filter((s): s is number => s != null))].sort((a, b) => b - a);
+          const currentSeason = teamSeasons[0];
+          const currentSeasonDrivers = new Set<string>();
+          if (currentSeason) {
+            for (const r of loadedResults) {
+              if (raceSeason.get(r.raceId) === currentSeason) {
+                currentSeasonDrivers.add(r.driverId);
+              }
+            }
+          }
+          const activeDriverIds = currentSeasonDrivers.size > 0
+            ? [...currentSeasonDrivers]
+            : getConstructorDriverIds(loadedTeam.id, loadedAllResults, loadedRaces);
           const activeDrivers = loadedAllDrivers.filter((dr) => activeDriverIds.includes(dr.id));
           setDrivers(activeDrivers);
         }
@@ -49,6 +63,33 @@ export default function TeamDetail() {
         if (seasons.length > 0 && selectedResultYear === 0) {
           setSelectedResultYear(seasons[0]);
         }
+
+        // Driver titles won while driving for this team
+        const raceSeason = new Map(loadedRaces.map((r) => [r.id, r.season]));
+        const allYearResults = [...loadedAllResults, ...loadedSprints];
+        const driverSeasons: Record<number, Record<string, number>> = {};
+        for (const r of allYearResults) {
+          const s = raceSeason.get(r.raceId);
+          if (s == null) continue;
+          if (!driverSeasons[s]) driverSeasons[s] = {};
+          driverSeasons[s][r.driverId] = (driverSeasons[s][r.driverId] || 0) + r.points;
+        }
+        const teamDriverSeasons: Record<number, string[]> = {};
+        for (const r of loadedResults) {
+          const s = raceSeason.get(r.raceId);
+          if (s == null) continue;
+          if (!teamDriverSeasons[s]) teamDriverSeasons[s] = [];
+          if (!teamDriverSeasons[s].includes(r.driverId)) teamDriverSeasons[s].push(r.driverId);
+        }
+        let titles = 0;
+        for (const s of Object.keys(driverSeasons).map(Number)) {
+          const entries = Object.entries(driverSeasons[s]);
+          if (entries.length === 0) continue;
+          entries.sort(([, a], [, b]) => b - a);
+          const championId = entries[0][0];
+          if (teamDriverSeasons[s]?.includes(championId)) titles += 1;
+        }
+        setTotalDriverTitles(titles);
       } catch (err) {
         console.error("Error fetching team classification data:", err);
       } finally {
@@ -151,15 +192,6 @@ export default function TeamDetail() {
     );
   }
 
-  // Driver titles (total championships of all drivers who drove for this team)
-  const allTeamDriverIdSet: string[] = [];
-  for (const r of results) {
-    if (!allTeamDriverIdSet.includes(r.driverId)) allTeamDriverIdSet.push(r.driverId);
-  }
-  let totalDriverTitles = 0;
-  for (const did of allTeamDriverIdSet) {
-    totalDriverTitles += driverMap.get(did)?.championships || 0;
-  }
   const teamYearsActive = resultYears.length > 0 ? `${resultYears[resultYears.length - 1]}–Present` : "";
   const polePositions = results.filter((result) => Number(result.grid) === 1).length;
   const totalPoints = results.reduce((sum, r) => sum + r.points, 0) + teamSprintResults.reduce((sum, s) => sum + s.points, 0);
@@ -261,23 +293,6 @@ export default function TeamDetail() {
                 </h1>
                 <p className="text-sm text-[#8899a6] mt-2 font-semibold">{teamYearsActive}</p>
 
-                {/* Stats row */}
-                <div className="flex flex-wrap gap-6 mt-4">
-                  <div>
-                    <span className="text-xl md:text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{team.championships}</span>
-                    <span className="text-[10px] text-[#8899a6] ml-1.5 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Constructor Titles</span>
-                  </div>
-                  <div>
-                    <span className="text-xl md:text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{totalDriverTitles}</span>
-                    <span className="text-[10px] text-[#8899a6] ml-1.5 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Driver Titles</span>
-                  </div>
-                  <div>
-                    <span className="text-xl md:text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{team.wins}</span>
-                    <span className="text-[10px] text-[#8899a6] ml-1.5 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Wins</span>
-                  </div>
-                </div>
-
-
               </div>
             </div>
           </div>
@@ -286,14 +301,14 @@ export default function TeamDetail() {
 
       {/* === Team Snapshot === */}
       <div className="max-w-[1300px] mx-auto px-6 mt-8">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
             <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Championships</span>
             <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{team.championships}</span>
           </div>
           <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
             <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Wins</span>
-            <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{team.wins}</span>
+            <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{teamWins.length}</span>
           </div>
           <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
             <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Podiums</span>
@@ -302,6 +317,10 @@ export default function TeamDetail() {
           <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
             <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Poles</span>
             <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{polePositions}</span>
+          </div>
+          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Driver Titles</span>
+            <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{totalDriverTitles}</span>
           </div>
           <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
             <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Points</span>
@@ -471,7 +490,7 @@ export default function TeamDetail() {
               <div className="border-b border-white/5" />
               <div className="flex justify-between">
                 <span className="text-[#8899a6]">Grand Prix Wins</span>
-                <span className="font-semibold">{team.wins}</span>
+                <span className="font-semibold">{teamWins.length}</span>
               </div>
               <div className="border-b border-white/5" />
               <div className="flex justify-between">
@@ -630,20 +649,22 @@ export default function TeamDetail() {
                   <>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <Link to={`/drivers/${youngestWinners[0].driver.id}`} className="text-sm font-black text-white hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                        <Link to={`/drivers/${youngestWinners[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {youngestWinners[0].driver.familyName.toUpperCase()}
                         </Link>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{Math.floor(youngestWinners[0].age)} yrs</span>
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
-                      {youngestWinners[0].driver.imageUrl ? (
+                      {youngestWinners[0].driver.imageUrlEven ? (
+                        <img src={youngestWinners[0].driver.imageUrlEven} alt={youngestWinners[0].driver.familyName} className="w-full h-full object-cover object-top" />
+                      ) : youngestWinners[0].driver.imageUrl ? (
                         <img src={youngestWinners[0].driver.imageUrl} alt={youngestWinners[0].driver.familyName} className="w-full h-full object-cover object-top" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]" style={{ width: "40px" }}>?</div>
+                        <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
                       )}
                     </div>
                     <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
-                      <span className="font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{Math.floor(youngestWinners[0].age)} yrs</span>
                       <span className="w-px h-3 bg-white/10" />
                       <Link to={`/races/${youngestWinners[0].raceId}`} className="hover:text-white transition-colors">{youngestWinners[0].race.name}</Link>
                       <span className="text-[10px]">({youngestWinners[0].race.season})</span>
@@ -661,20 +682,22 @@ export default function TeamDetail() {
                   <>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <Link to={`/drivers/${oldestWinners[0].driver.id}`} className="text-sm font-black text-white hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                        <Link to={`/drivers/${oldestWinners[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {oldestWinners[0].driver.familyName.toUpperCase()}
                         </Link>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{Math.floor(oldestWinners[0].age)} yrs</span>
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
-                      {oldestWinners[0].driver.imageUrl ? (
+                      {oldestWinners[0].driver.imageUrlEven ? (
+                        <img src={oldestWinners[0].driver.imageUrlEven} alt={oldestWinners[0].driver.familyName} className="w-full h-full object-cover object-top" />
+                      ) : oldestWinners[0].driver.imageUrl ? (
                         <img src={oldestWinners[0].driver.imageUrl} alt={oldestWinners[0].driver.familyName} className="w-full h-full object-cover object-top" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]" style={{ width: "40px" }}>?</div>
+                        <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
                       )}
                     </div>
                     <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
-                      <span className="font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{Math.floor(oldestWinners[0].age)} yrs</span>
                       <span className="w-px h-3 bg-white/10" />
                       <Link to={`/races/${oldestWinners[0].raceId}`} className="hover:text-white transition-colors">{oldestWinners[0].race.name}</Link>
                       <span className="text-[10px]">({oldestWinners[0].race.season})</span>
@@ -692,20 +715,22 @@ export default function TeamDetail() {
                   <>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <Link to={`/drivers/${youngestPoles[0].driver.id}`} className="text-sm font-black text-white hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                        <Link to={`/drivers/${youngestPoles[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {youngestPoles[0].driver.familyName.toUpperCase()}
                         </Link>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{Math.floor(youngestPoles[0].age)} yrs</span>
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
-                      {youngestPoles[0].driver.imageUrl ? (
+                      {youngestPoles[0].driver.imageUrlEven ? (
+                        <img src={youngestPoles[0].driver.imageUrlEven} alt={youngestPoles[0].driver.familyName} className="w-full h-full object-cover object-top" />
+                      ) : youngestPoles[0].driver.imageUrl ? (
                         <img src={youngestPoles[0].driver.imageUrl} alt={youngestPoles[0].driver.familyName} className="w-full h-full object-cover object-top" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]" style={{ width: "40px" }}>?</div>
+                        <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
                       )}
                     </div>
                     <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
-                      <span className="font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{Math.floor(youngestPoles[0].age)} yrs</span>
                       <span className="w-px h-3 bg-white/10" />
                       <Link to={`/races/${youngestPoles[0].raceId}`} className="hover:text-white transition-colors">{youngestPoles[0].race.name}</Link>
                       <span className="text-[10px]">({youngestPoles[0].race.season})</span>
@@ -723,20 +748,22 @@ export default function TeamDetail() {
                   <>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <Link to={`/drivers/${oldestPoles[0].driver.id}`} className="text-sm font-black text-white hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                        <Link to={`/drivers/${oldestPoles[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {oldestPoles[0].driver.familyName.toUpperCase()}
                         </Link>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{Math.floor(oldestPoles[0].age)} yrs</span>
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
-                      {oldestPoles[0].driver.imageUrl ? (
+                      {oldestPoles[0].driver.imageUrlEven ? (
+                        <img src={oldestPoles[0].driver.imageUrlEven} alt={oldestPoles[0].driver.familyName} className="w-full h-full object-cover object-top" />
+                      ) : oldestPoles[0].driver.imageUrl ? (
                         <img src={oldestPoles[0].driver.imageUrl} alt={oldestPoles[0].driver.familyName} className="w-full h-full object-cover object-top" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]" style={{ width: "40px" }}>?</div>
+                        <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
                       )}
                     </div>
                     <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
-                      <span className="font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{Math.floor(oldestPoles[0].age)} yrs</span>
                       <span className="w-px h-3 bg-white/10" />
                       <Link to={`/races/${oldestPoles[0].raceId}`} className="hover:text-white transition-colors">{oldestPoles[0].race.name}</Link>
                       <span className="text-[10px]">({oldestPoles[0].race.season})</span>
@@ -879,35 +906,20 @@ export default function TeamDetail() {
                     const d2 = driverMap.get(data.drivers[1]);
                     return (
                       <div key={season} className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                        <div className="flex items-center flex-1">
-                          <div className="text-center w-full">
+                        <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">{season} season</span>
+                        <div className="flex items-end flex-1">
+                          <div className="min-w-0">
                             <p className="text-sm font-black text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-                              {d1?.familyName?.toUpperCase() || data.drivers[0]} <span className="text-[#8899a6]">+</span> {d2?.familyName?.toUpperCase() || data.drivers[1]}
+                              <span className="group-hover:text-[#E8002D] transition-colors">{d1?.familyName?.toUpperCase() || data.drivers[0]}</span>
+                              <span className="text-[#8899a6]"> + </span>
+                              <span className="group-hover:text-[#E8002D] transition-colors">{d2?.familyName?.toUpperCase() || data.drivers[1]}</span>
                             </p>
-                            <p className="text-[10px] text-[#8899a6]">{season} season</p>
+                            <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{data.points} pts</span>
                           </div>
                         </div>
-                        <div className="absolute bottom-0 left-0 overflow-hidden" style={{ height: "140px" }}>
-                          {d1?.imageUrl ? (
-                            <img src={d1.imageUrl} alt={d1.familyName} className="w-20 h-full object-contain object-bottom" />
-                          ) : (
-                            <div className="w-16 h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
-                          )}
-                        </div>
-                        <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "140px" }}>
-                          {d2?.imageUrl ? (
-                            <img src={d2.imageUrl} alt={d2.familyName} className="w-20 h-full object-contain object-bottom" />
-                          ) : (
-                            <div className="w-16 h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-center gap-3 text-xs text-[#8899a6] mt-3">
-                          <span className="font-black" style={{ color: team.colorCode || "#E8002D" }}>{data.points} pts</span>
+                        <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
                           {data.wins > 0 && (
-                            <>
-                              <span className="w-px h-3 bg-white/10" />
-                              <span className="text-white font-bold">{data.wins} {data.wins === 1 ? "win" : "wins"}</span>
-                            </>
+                            <span className="text-white font-bold">{data.wins} {data.wins === 1 ? "win" : "wins"}</span>
                           )}
                           {data.podiums > 0 && (
                             <>
@@ -939,18 +951,6 @@ export default function TeamDetail() {
                           <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{mostSuccessfulPairing[1].points} pts</span>
                         </div>
                       </div>
-                      <div className="absolute bottom-0 right-0 overflow-hidden flex" style={{ height: "100px" }}>
-                        {(() => {
-                          const d1 = driverMap.get(mostSuccessfulPairing[1].drivers[0]);
-                          const d2 = driverMap.get(mostSuccessfulPairing[1].drivers[1]);
-                          return (
-                            <>
-                              {d1?.imageUrl ? <img src={d1.imageUrl} alt="" className="w-14 h-full object-contain object-bottom" /> : <div className="w-10 h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>}
-                              {d2?.imageUrl ? <img src={d2.imageUrl} alt="" className="w-14 h-full object-contain object-bottom" /> : <div className="w-10 h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>}
-                            </>
-                          );
-                        })()}
-                      </div>
                       <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
                         <span>Season {mostSuccessfulPairing[0]}</span>
                       </div>
@@ -976,18 +976,6 @@ export default function TeamDetail() {
                           <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{highestWinsSeason[1].wins} {highestWinsSeason[1].wins === 1 ? "win" : "wins"}</span>
                         </div>
                       </div>
-                      <div className="absolute bottom-0 right-0 overflow-hidden flex" style={{ height: "100px" }}>
-                        {(() => {
-                          const d1 = driverMap.get(highestWinsSeason[1].drivers[0]);
-                          const d2 = driverMap.get(highestWinsSeason[1].drivers[1]);
-                          return (
-                            <>
-                              {d1?.imageUrl ? <img src={d1.imageUrl} alt="" className="w-14 h-full object-contain object-bottom" /> : <div className="w-10 h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>}
-                              {d2?.imageUrl ? <img src={d2.imageUrl} alt="" className="w-14 h-full object-contain object-bottom" /> : <div className="w-10 h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>}
-                            </>
-                          );
-                        })()}
-                      </div>
                       <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
                         <span>Season {highestWinsSeason[0]}</span>
                       </div>
@@ -1012,18 +1000,6 @@ export default function TeamDetail() {
                           </p>
                           <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{highestPodiumsSeason[1].podiums} {highestPodiumsSeason[1].podiums === 1 ? "podium" : "podiums"}</span>
                         </div>
-                      </div>
-                      <div className="absolute bottom-0 right-0 overflow-hidden flex" style={{ height: "100px" }}>
-                        {(() => {
-                          const d1 = driverMap.get(highestPodiumsSeason[1].drivers[0]);
-                          const d2 = driverMap.get(highestPodiumsSeason[1].drivers[1]);
-                          return (
-                            <>
-                              {d1?.imageUrl ? <img src={d1.imageUrl} alt="" className="w-14 h-full object-contain object-bottom" /> : <div className="w-10 h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>}
-                              {d2?.imageUrl ? <img src={d2.imageUrl} alt="" className="w-14 h-full object-contain object-bottom" /> : <div className="w-10 h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>}
-                            </>
-                          );
-                        })()}
                       </div>
                       <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
                         <span>Season {highestPodiumsSeason[0]}</span>
@@ -1090,8 +1066,10 @@ export default function TeamDetail() {
                             </div>
                           </div>
                         </div>
-                        <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "80px" }}>
-                          {dr?.imageUrl ? (
+                        <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
+                          {dr?.imageUrlEven ? (
+                            <img src={dr.imageUrlEven} alt={dr?.familyName || did} className="w-full h-full object-cover object-top" />
+                          ) : dr?.imageUrl ? (
                             <img src={dr.imageUrl} alt={dr?.familyName || did} className="w-full h-full object-cover object-top" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
