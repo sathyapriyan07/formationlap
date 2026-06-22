@@ -486,9 +486,11 @@ export default function RaceDetail() {
                 <div className="h-8 w-px bg-white/10" />
                 <div className="text-center">
                   <span className="text-[10px] text-[#8899a6] uppercase tracking-widest">Fastest Lap</span>
-                  <p className="text-xs font-black text-[#E8002D] mt-1">{computedLapRecordTime || circuit.lapRecordTime}</p>
-                  {computedLapRecordDriver && (
-                    <p className="text-[10px] text-[#8899a6] mt-0.5">{computedLapRecordDriver.givenName} {computedLapRecordDriver.familyName}</p>
+                  <p className="text-xs font-black text-[#E8002D] mt-1">{circuit.lapRecordTime || "—"}</p>
+                  {circuit.lapRecordHolder && (
+                    <p className="text-[10px] text-[#8899a6] mt-0.5">
+                      {circuit.lapRecordHolder} {circuit.lapRecordYear ? `(${circuit.lapRecordYear})` : ""}
+                    </p>
                   )}
                 </div>
               </div>
