@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
-export type ThemeType = "dark-cinema" | "technical-white";
+export type ThemeType = "dark-cinema";
 
 interface ThemeContextType {
   theme: ThemeType;
@@ -11,10 +11,7 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeType>(() => {
-    const savedTheme = localStorage.getItem("f1db-theme");
-    return (savedTheme as ThemeType) || "dark-cinema";
-  });
+  const [theme] = useState<ThemeType>("dark-cinema");
 
   useEffect(() => {
     const root = document.documentElement;
@@ -25,19 +22,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     body.classList.remove("theme-dark-cinema", "theme-technical-white");
 
     // Add current theme class
-    root.classList.add(`theme-${theme}`);
-    body.classList.add(`theme-${theme}`);
+    root.classList.add("theme-dark-cinema");
+    body.classList.add("theme-dark-cinema");
 
     // Persist
-    localStorage.setItem("f1db-theme", theme);
-  }, [theme]);
+    localStorage.setItem("f1db-theme", "dark-cinema");
+  }, []);
 
   const toggleTheme = () => {
-    setThemeState((prev) => (prev === "dark-cinema" ? "technical-white" : "dark-cinema"));
+    // No-op as the app is permanently in dark theme
   };
 
-  const setTheme = (newTheme: ThemeType) => {
-    setThemeState(newTheme);
+  const setTheme = () => {
+    // No-op as the app is permanently in dark theme
   };
 
   return (

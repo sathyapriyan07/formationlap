@@ -233,39 +233,4 @@
   border: 1px solid #38383F;
 }
 
-/* ─── Technical White Theme Overrides ──────────────────────────── */
-html.theme-technical-white,
-body.theme-technical-white {
-  background-color: #f8f8f8 !important;
-  color: #0f172a !important;
-  --color-dark-950: #f8f8f8;
-  --color-dark-900: #f4f4f4;
-  --color-dark-800: #ebebeb;
-  --color-dark-700: #d0d0d0;
-}
 
-.theme-technical-white body,
-.theme-technical-white #root {
-  background-color: #f8f8f8 !important;
-  color: #0f172a !important;
-}
-
-.theme-technical-white h1,
-.theme-technical-white h2,
-.theme-technical-white h3,
-.theme-technical-white h4,
-.theme-technical-white h5,
-.theme-technical-white h6 {
-  color: #0f172a !important;
-}
-
-.theme-technical-white .f1-card,
-.theme-technical-white .glass {
-  background: #ffffff !important;
-  border-color: #d0d0d0 !important;
-}
-
-.theme-technical-white #main-app-navbar {
-  background-color: #ffffff !important;
-  border-bottom-color: #E8002D !important;
-}
