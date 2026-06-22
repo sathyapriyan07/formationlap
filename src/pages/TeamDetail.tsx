@@ -133,8 +133,19 @@ export default function TeamDetail() {
     );
   }
 
+  // Driver titles (total championships of all drivers who drove for this team)
+  const allTeamDriverIdSet: string[] = [];
+  for (const r of results) {
+    if (!allTeamDriverIdSet.includes(r.driverId)) allTeamDriverIdSet.push(r.driverId);
+  }
+  let totalDriverTitles = 0;
+  for (const did of allTeamDriverIdSet) {
+    totalDriverTitles += driverMap.get(did)?.championships || 0;
+  }
+  const teamYearsActive = resultYears.length > 0 ? `${resultYears[resultYears.length - 1]}–Present` : "";
   const polePositions = results.filter((result) => Number(result.grid) === 1).length;
   const totalPoints = results.reduce((sum, r) => sum + r.points, 0) + teamSprintResults.reduce((sum, s) => sum + s.points, 0);
+  const teamPodiums = results.filter((r) => r.position >= 1 && r.position <= 3).length + teamSprintResults.filter((s) => s.position >= 1 && s.position <= 3).length;
 
   const recordTabs = [
     { key: "wins" as const, label: "Wins" },
@@ -187,8 +198,8 @@ export default function TeamDetail() {
 
   return (
     <div className="bg-[#14181C] min-h-screen text-white">
-      {/* === Backdrop Header === */}
-      <div className="relative h-[40vh] md:h-[45vh] overflow-hidden">
+      {/* === Hero (60vh) === */}
+      <div className="relative h-[60vh] overflow-hidden">
         {team.bannerUrl || team.imageUrl ? (
           <img
             src={team.bannerUrl || team.imageUrl}
@@ -197,65 +208,89 @@ export default function TeamDetail() {
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#14181C] via-[#14181C]/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#14181C] via-transparent to-transparent" />
-      </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#14181C] via-[#14181C]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#14181C] via-[#14181C]/30 to-transparent" />
 
-      {/* === Poster + Title (overlaps backdrop) === */}
-      <div className="max-w-[1300px] mx-auto px-6 -mt-40 relative z-10">
-        <div className="flex gap-8 items-end">
-          {/* Poster — team logo */}
-          <div className="w-36 md:w-48 shrink-0">
-            <img
-              src={team.logoUrl || team.imageUrl}
-              alt={`${team.name} logo`}
-              referrerPolicy="no-referrer"
-              className="w-full object-contain"
-            />
-          </div>
+        {/* Content */}
+        <div className="absolute inset-0 flex items-end pb-10">
+          <div className="max-w-[1300px] mx-auto px-6 w-full">
+            <div className="flex gap-8 items-end">
+              {/* Logo */}
+              <div className="w-28 md:w-36 shrink-0">
+                <img
+                  src={team.logoUrl || team.imageUrl}
+                  alt={`${team.name} logo`}
+                  referrerPolicy="no-referrer"
+                  className="w-full object-contain"
+                />
+              </div>
 
-          {/* Title + Quick Stats */}
-          <div className="pb-2 md:pb-4 min-w-0">
-            <Link
-              to="/teams"
-              className="inline-flex items-center gap-1 text-[11px] text-[#8899a6] hover:text-white transition-colors mb-2 uppercase tracking-wider"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              <ArrowLeft className="w-3 h-3" />
-              <span>Teams</span>
-            </Link>
-            <h1 className="text-2xl md:text-4xl font-bold leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-              {team.name}
-            </h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-sm text-[#8899a6]">
-              <span>{team.nationality}</span>
-              <span className="w-1 h-1 rounded-full bg-[#8899a6]" />
-              <span>P{team.position} in standings</span>
-              {(team.championships > 0 || team.wins > 0 || totalPoints > 0) && (
-                <span className="w-1 h-1 rounded-full bg-[#8899a6]" />
-              )}
-              {team.championships > 0 && <span>{team.championships} title{team.championships !== 1 ? "s" : ""}</span>}
-            </div>
-            {/* Stat chips */}
-            <div className="flex flex-wrap gap-4 mt-4">
-              <div>
-                <span className="text-xl md:text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{team.wins}</span>
-                <span className="text-[11px] text-[#8899a6] ml-1 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Wins</span>
-              </div>
-              <div>
-                <span className="text-xl md:text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{totalPoints}</span>
-                <span className="text-[11px] text-[#8899a6] ml-1 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Pts</span>
-              </div>
-              <div>
-                <span className="text-xl md:text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{polePositions}</span>
-                <span className="text-[11px] text-[#8899a6] ml-1 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Poles</span>
+              {/* Team Identity */}
+              <div className="flex-1 min-w-0 pb-1">
+                <Link
+                  to="/teams"
+                  className="inline-flex items-center gap-1 text-[10px] text-[#8899a6] hover:text-white transition-colors mb-2 uppercase tracking-wider"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  <ArrowLeft className="w-3 h-3" />
+                  <span>Teams</span>
+                </Link>
+                <p className="text-[10px] uppercase tracking-widest text-[#8899a6] font-semibold mb-1" style={{ fontFamily: "var(--font-display)" }}>
+                  Team Identity
+                </p>
+                <h1 className="text-3xl md:text-5xl lg:text-6xl font-black leading-none" style={{ fontFamily: "var(--font-display)" }}>
+                  {team.name}
+                </h1>
+                <p className="text-sm text-[#8899a6] mt-2 font-semibold">{teamYearsActive}</p>
+
+                {/* Stats row */}
+                <div className="flex flex-wrap gap-6 mt-4">
+                  <div>
+                    <span className="text-xl md:text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{team.championships}</span>
+                    <span className="text-[10px] text-[#8899a6] ml-1.5 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Constructor Titles</span>
+                  </div>
+                  <div>
+                    <span className="text-xl md:text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{totalDriverTitles}</span>
+                    <span className="text-[10px] text-[#8899a6] ml-1.5 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Driver Titles</span>
+                  </div>
+                  <div>
+                    <span className="text-xl md:text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{team.wins}</span>
+                    <span className="text-[10px] text-[#8899a6] ml-1.5 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>Wins</span>
+                  </div>
+                </div>
+
+
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* === Main Two-Column Content === */}
+      {/* === Team Snapshot === */}
+      <div className="max-w-[1300px] mx-auto px-6 mt-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Championships</span>
+            <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{team.championships}</span>
+          </div>
+          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Wins</span>
+            <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{team.wins}</span>
+          </div>
+          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Podiums</span>
+            <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{teamPodiums}</span>
+          </div>
+          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Poles</span>
+            <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{polePositions}</span>
+          </div>
+          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Points</span>
+            <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{totalPoints}</span>
+          </div>
+        </div>
+      </div>
       <div className="max-w-[1300px] mx-auto px-6 mt-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-10 pb-20">
 
         {/* === LEFT SIDEBAR === */}

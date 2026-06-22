@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, Circuit as CircuitType, RaceResult, Race, SprintResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
-import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Flag, Star, Users, Zap } from "lucide-react";
+import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Flag, Star, Users, Zap, ChevronDown, ChevronUp } from "lucide-react";
 
 export default function DriverDetail() {
   const { id } = useParams<{ id: string }>();
@@ -19,8 +19,11 @@ export default function DriverDetail() {
   const [loading, setLoading] = useState(true);
   const [teamTab, setTeamTab] = useState<"wins" | "podiums" | "poles" | "points" | "shared" | "h2h">("wins");
   const [selectedResultYear, setSelectedResultYear] = useState<number>(0);
+  const [resultFilter, setResultFilter] = useState<"career" | "season" | "team">("season");
+  const [selectedTeamId, setSelectedTeamId] = useState<string>("");
   const [bioExpanded, setBioExpanded] = useState(false);
   const [circuitTab, setCircuitTab] = useState<"wins" | "podiums" | "poles" | "favorites" | "heatmap">("wins");
+  const [showAdvancedStats, setShowAdvancedStats] = useState(false);
   const [analyticsTab, setAnalyticsTab] = useState<"winsChart" | "podiumsChart" | "champFinishes" | "teamDist">("winsChart");
 
   useEffect(() => {
@@ -72,7 +75,16 @@ export default function DriverDetail() {
   const yearVals: number[] = results.map((r) => raceSeasonMap.get(r.raceId)).filter((x): x is number => x != null);
   const resultYears = [...new Set(yearVals)].sort((a, b) => b - a);
   const yearRaceIds = new Set(races.filter((r) => r.season === selectedResultYear).map((r) => r.id));
-  const filteredResults = results.filter((r) => yearRaceIds.has(r.raceId));
+  const filteredResults = (() => {
+    if (resultFilter === "career") return results;
+    if (resultFilter === "team" && selectedTeamId) return results.filter((r) => r.constructorId === selectedTeamId);
+    return results.filter((r) => yearRaceIds.has(r.raceId));
+  })();
+
+  const driverTeams = [...new Set(results.map((r) => r.constructorId))].map((cid) => {
+    const tm = constructors.find((c) => c.id === cid);
+    return { id: cid, name: tm?.name || cid, logoUrl: tm?.logoUrl, colorCode: tm?.colorCode };
+  });
 
   // Season stats from all results + sprints
   const driverYearRace = allResults.filter((r) => yearRaceIds.has(r.raceId) && r.driverId === id);
@@ -422,81 +434,310 @@ export default function DriverDetail() {
     <div id="driver-detail-view" className="bg-[#14181C] min-h-screen text-white pt-20 pb-20">
       
       {/* Cinematic Hero Cover Section */}
-      <div className="relative w-full h-[40vh] md:h-[55vh] overflow-hidden bg-[#14181C] flex items-end">
+      <div className="relative w-full min-h-[70vh] overflow-hidden bg-[#14181C] flex items-end">
         <img
           src={driver.bannerUrl || driver.imageUrl}
           alt={`${driver.givenName} ${driver.familyName}`}
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.3] contrast-[1.05]"
+          className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.25] contrast-[1.05]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#14181C] via-[#14181C]/40 to-transparent z-10" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#14181C] to-transparent z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#14181C] via-[#14181C]/50 to-transparent z-10" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#14181C] to-transparent z-10" />
 
-        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 md:pb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div className="flex items-center space-x-6">
-            <div className="relative w-24 h-24 md:w-36 md:h-36 overflow-hidden border border-white/10 shrink-0 bg-[#1A1C23]">
-              <img
-                src={driver.imageUrl}
-                alt={driver.familyName}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
+        {/* Team color accent stripe at bottom */}
+        {team && (
+          <div className="absolute bottom-0 left-0 right-0 z-10 h-1" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
+        )}
+
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 md:pb-12">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <div className="flex items-center space-x-6">
+              <div className="relative w-24 h-24 md:w-36 md:h-36 overflow-hidden border-2 border-white/10 shrink-0 bg-[#1A1C23]">
+                <img
+                  src={driver.imageUrl}
+                  alt={driver.familyName}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              <div className="text-left">
+                <Link to="/drivers" className="inline-flex items-center space-x-1 text-[10px] text-[#8899a6] hover:text-white mb-2 uppercase tracking-widest">
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Drivers Directory</span>
+                </Link>
+                <h1 className="font-display text-2xl md:text-5xl font-extrabold text-white leading-none tracking-tight">
+                  {driver.givenName}{" "}
+                  <span className="uppercase text-white font-black block md:inline">{driver.familyName}</span>
+                </h1>
+                <p className="text-[11px] tracking-widest text-[#8899a6] uppercase mt-2.5 flex items-center gap-1.5 font-semibold">
+                  <span className="bg-[#E8002D] text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
+                  <span>{driver.code}</span>
+                  <span className="text-[#8899a6]">-</span>
+                  <span>{driver.nationality}</span>
+                </p>
+              </div>
             </div>
-            
-            <div className="text-left">
-              <Link to="/drivers" className="inline-flex items-center space-x-1 text-[10px] text-[#8899a6] hover:text-white mb-2 uppercase tracking-widest">
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Drivers Directory</span>
+
+            {team && (
+              <Link
+                to={`/teams/${team.id}`}
+                className="group flex items-center gap-3 relative overflow-hidden shrink-0"
+                style={{
+                  height: "68px",
+                  backgroundColor: "#1E1E2A",
+                  border: "1px solid #38383F",
+                  borderLeftWidth: "4px",
+                  borderLeftColor: team.colorCode || "#E8002D",
+                }}
+                onMouseEnter={(e) => {
+                  const c = team.colorCode || "#E8002D";
+                  (e.currentTarget as HTMLElement).style.borderColor = c;
+                  (e.currentTarget as HTMLElement).style.borderLeftColor = c;
+                }}
+                onMouseLeave={(e) => {
+                  const c = team.colorCode || "#E8002D";
+                  (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                  (e.currentTarget as HTMLElement).style.borderLeftColor = c;
+                }}
+              >
+                <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
+                <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                  <div className="w-8 h-8 overflow-hidden flex items-center justify-center">
+                    <img src={team.logoUrl || team.imageUrl} alt={team.name} className="w-full h-full object-contain" />
+                  </div>
+                </div>
+                <div className="relative z-10 flex-1 min-w-0 pr-3">
+                  <span className="text-[9px] text-[#8899a6] block leading-none uppercase tracking-wider">ACTIVE DRIVER FOR</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest block mt-0.5" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{team.name}</span>
+                </div>
               </Link>
-              <h1 className="font-display text-2xl md:text-5xl font-extrabold text-white leading-none tracking-tight">
-                {driver.givenName}{" "}
-                <span className="uppercase text-white font-black block md:inline">{driver.familyName}</span>
-              </h1>
-              <p className="text-[11px] tracking-widest text-[#8899a6] uppercase mt-2.5 flex items-center gap-1.5 font-semibold">
-                <span className="bg-[#E8002D] text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
-                <span>{driver.code}</span>
-                <span className="text-[#8899a6]">-</span>
-                <span>{driver.nationality}</span>
-              </p>
-            </div>
+            )}
           </div>
 
-          {team && (
-            <Link
-              to={`/teams/${team.id}`}
-              className="group flex items-center gap-3 relative overflow-hidden shrink-0"
-              style={{
-                height: "68px",
-                backgroundColor: "#1E1E2A",
-                border: "1px solid #38383F",
-                borderLeftWidth: "4px",
-                borderLeftColor: team.colorCode || "#E8002D",
-              }}
-              onMouseEnter={(e) => {
-                const c = team.colorCode || "#E8002D";
-                (e.currentTarget as HTMLElement).style.borderColor = c;
-                (e.currentTarget as HTMLElement).style.borderLeftColor = c;
-              }}
-              onMouseLeave={(e) => {
-                const c = team.colorCode || "#E8002D";
-                (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                (e.currentTarget as HTMLElement).style.borderLeftColor = c;
-              }}
-            >
-              <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
-              <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                <div className="w-8 h-8 overflow-hidden flex items-center justify-center">
-                  <img src={team.logoUrl || team.imageUrl} alt={team.name} className="w-full h-full object-contain" />
+          {/* Driver Legacy Panel */}
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Key stats */}
+            <div className="flex items-center gap-4 md:gap-6 flex-wrap">
+              <div className="text-center">
+                <p className="text-2xl md:text-3xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>{driver.championships}</p>
+                <p className="text-[9px] uppercase tracking-widest text-[#8899a6] mt-1" style={{ fontFamily: "var(--font-display)" }}>Titles</p>
+              </div>
+              <div className="text-center">
+                <p className="text-2xl md:text-3xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>{careerWins}</p>
+                <p className="text-[9px] uppercase tracking-widest text-[#8899a6] mt-1" style={{ fontFamily: "var(--font-display)" }}>Wins</p>
+              </div>
+              <div className="text-center">
+                <p className="text-2xl md:text-3xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>{careerPoles}</p>
+                <p className="text-[9px] uppercase tracking-widest text-[#8899a6] mt-1" style={{ fontFamily: "var(--font-display)" }}>Poles</p>
+              </div>
+              <div className="text-center">
+                <p className="text-2xl md:text-3xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>{careerRaces}</p>
+                <p className="text-[9px] uppercase tracking-widest text-[#8899a6] mt-1" style={{ fontFamily: "var(--font-display)" }}>Starts</p>
+              </div>
+            </div>
+
+            {/* First / Latest Win */}
+            <div className="flex items-center gap-4">
+              {firstWin && (
+                <div className="bg-black/40 border border-white/5 p-3 flex-1">
+                  <p className="text-[8px] uppercase tracking-widest text-[#8899a6] font-bold" style={{ fontFamily: "var(--font-display)" }}>First Win</p>
+                  <Link to={`/races/${firstWin.id}`} className="text-[11px] font-bold text-white hover:text-[#E8002D] transition-colors block mt-1 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                    {firstWin.name}
+                  </Link>
+                  <p className="text-[9px] text-[#8899a6] mt-0.5">{firstWin.season}</p>
                 </div>
-              </div>
-              <div className="relative z-10 flex-1 min-w-0 pr-3">
-                <span className="text-[9px] text-[#8899a6] block leading-none uppercase tracking-wider">ACTIVE DRIVER FOR</span>
-                <span className="text-[10px] font-bold uppercase tracking-widest block mt-0.5" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{team.name}</span>
-              </div>
-            </Link>
-          )}
+              )}
+              {lastWin && lastWin.id !== firstWin?.id && (
+                <div className="bg-black/40 border border-white/5 p-3 flex-1">
+                  <p className="text-[8px] uppercase tracking-widest text-[#8899a6] font-bold" style={{ fontFamily: "var(--font-display)" }}>Latest Win</p>
+                  <Link to={`/races/${lastWin.id}`} className="text-[11px] font-bold text-white hover:text-[#E8002D] transition-colors block mt-1 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                    {lastWin.name}
+                  </Link>
+                  <p className="text-[9px] text-[#8899a6] mt-0.5">{lastWin.season}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Career Timeline */}
+            {(() => {
+              const teamTimeline: { constructorId: string; seasonFrom: number; seasonTo: number }[] = [];
+              const seasonTeamMap = new Map<string, number[]>();
+              for (const r of results) {
+                const season = raceSeasonMap.get(r.raceId);
+                if (season == null) continue;
+                if (!seasonTeamMap.has(r.constructorId)) seasonTeamMap.set(r.constructorId, []);
+                seasonTeamMap.get(r.constructorId)!.push(season);
+              }
+              for (const [cid, seasons] of seasonTeamMap.entries()) {
+                const sorted = [...new Set(seasons)].sort((a, b) => a - b);
+                teamTimeline.push({ constructorId: cid, seasonFrom: sorted[0], seasonTo: sorted[sorted.length - 1] });
+              }
+              teamTimeline.sort((a, b) => a.seasonFrom - b.seasonFrom);
+
+              if (teamTimeline.length === 0) return null;
+
+              return (
+                <div className="md:col-span-1">
+                  <p className="text-[8px] uppercase tracking-widest text-[#8899a6] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Career Timeline</p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {teamTimeline.map((entry, idx) => {
+                      const tm = constructors.find((c) => c.id === entry.constructorId);
+                      const tmColor = tm?.colorCode || "#E8002D";
+                      const isCurrent = entry.seasonTo >= latestYear;
+                      return (
+                        <div key={entry.constructorId} className="flex items-center gap-1">
+                          {idx > 0 && <span className="text-[#38383F] text-[10px]">→</span>}
+                          <Link
+                            to={`/teams/${entry.constructorId}`}
+                            className="group relative flex items-center gap-1.5 px-2.5 py-1.5 border transition-colors"
+                            style={{
+                              borderColor: isCurrent ? tmColor : "#38383F",
+                              backgroundColor: isCurrent ? `${tmColor}15` : "transparent",
+                            }}
+                            onMouseEnter={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = tmColor;
+                              (e.currentTarget as HTMLElement).style.backgroundColor = `${tmColor}20`;
+                            }}
+                            onMouseLeave={(e) => {
+                              (e.currentTarget as HTMLElement).style.borderColor = isCurrent ? tmColor : "#38383F";
+                              (e.currentTarget as HTMLElement).style.backgroundColor = isCurrent ? `${tmColor}15` : "transparent";
+                            }}
+                          >
+                            {tm?.logoUrl && (
+                              <img src={tm.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />
+                            )}
+                            <span className="text-[10px] font-bold uppercase text-white" style={{ fontFamily: "var(--font-display)" }}>
+                              {tm?.name || entry.constructorId}
+                            </span>
+                            <span className="text-[8px] text-[#8899a6] ml-0.5">
+                              {entry.seasonFrom}{entry.seasonTo !== entry.seasonFrom ? `-${entry.seasonTo}` : ""}
+                            </span>
+                          </Link>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
         </div>
       </div>
+
+      {/* Career Journey */}
+      {(() => {
+        const debutSeason = resultYears.length > 0 ? resultYears[resultYears.length - 1] : 0;
+        const champSeasons = seasonFinishes.filter((f) => f.position === 1).map((f) => f.season);
+        const firstWinSeason = firstWin ? races.find((r) => r.id === firstWin.id)?.season || 0 : 0;
+
+        interface JourneyItem {
+          year: number;
+          label: string;
+          type: "debut" | "champion" | "team" | "win";
+          constructorId?: string;
+        }
+
+        const journeyMap = new Map<number, JourneyItem[]>();
+
+        if (debutSeason > 0) {
+          journeyMap.set(debutSeason, [{ year: debutSeason, label: "Debut", type: "debut" }]);
+        }
+        if (firstWinSeason > 0 && !champSeasons.includes(firstWinSeason)) {
+          const existing = journeyMap.get(firstWinSeason) || [];
+          existing.push({ year: firstWinSeason, label: "First Win", type: "win" });
+          journeyMap.set(firstWinSeason, existing);
+        }
+        for (const cs of champSeasons) {
+          const existing = journeyMap.get(cs) || [];
+          const champCount = champSeasons.indexOf(cs) + 1;
+          const ordinal = champCount === 1 ? "" : champCount === 2 ? "2nd " : champCount === 3 ? "3rd " : `${champCount}th `;
+          existing.push({ year: cs, label: `${ordinal}Title`, type: "champion" });
+          journeyMap.set(cs, existing);
+        }
+
+        const teamTimeline: { constructorId: string; seasonFrom: number; seasonTo: number }[] = [];
+        const seasonTeamMap = new Map<string, number[]>();
+        for (const r of results) {
+          const season = raceSeasonMap.get(r.raceId);
+          if (season == null) continue;
+          if (!seasonTeamMap.has(r.constructorId)) seasonTeamMap.set(r.constructorId, []);
+          seasonTeamMap.get(r.constructorId)!.push(season);
+        }
+        for (const [cid, seasons] of seasonTeamMap.entries()) {
+          const sorted = [...new Set(seasons)].sort((a, b) => a - b);
+          teamTimeline.push({ constructorId: cid, seasonFrom: sorted[0], seasonTo: sorted[sorted.length - 1] });
+        }
+        teamTimeline.sort((a, b) => a.seasonFrom - b.seasonFrom);
+
+        for (const entry of teamTimeline) {
+          const year = entry.seasonFrom;
+          const existing = journeyMap.get(year) || [];
+          if (!existing.some((e) => e.type === "team" && e.constructorId === entry.constructorId)) {
+            const tm = constructors.find((c) => c.id === entry.constructorId);
+            existing.push({ year, label: tm?.name || entry.constructorId, type: "team", constructorId: entry.constructorId });
+            journeyMap.set(year, existing);
+          }
+        }
+
+        const milestones = [...journeyMap.entries()]
+          .sort(([a], [b]) => a - b)
+          .flatMap(([, items]) => items);
+
+        if (milestones.length === 0) return null;
+
+        return (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+            <div className="border border-white/5 bg-[#1A1C23] p-5 overflow-hidden">
+              <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-5 pb-2 border-b border-white/5 flex items-center gap-2">
+                <Trophy size={14} className="text-[#E8002D]" />
+                Career Journey
+              </h3>
+              <div className="overflow-x-auto pb-2">
+                <div className="flex items-center gap-0 min-w-max">
+                  {milestones.map((m, idx) => {
+                    const isLast = idx === milestones.length - 1;
+                    const tm = m.constructorId ? constructors.find((c) => c.id === m.constructorId) : null;
+                    const tmColor = tm?.colorCode || "#E8002D";
+                    return (
+                      <div key={`${m.year}-${m.type}-${idx}`} className="flex items-center">
+                        <div className="flex flex-col items-center">
+                          <div
+                            className="w-14 h-14 rounded-full flex items-center justify-center border-2 shrink-0"
+                            style={{
+                              borderColor: m.type === "champion" ? "#E8002D" : m.type === "team" ? tmColor : m.type === "debut" ? "#8899a6" : "#FFD700",
+                              backgroundColor: m.type === "champion" ? "#E8002D20" : m.type === "team" ? `${tmColor}15` : "#1A1C23",
+                            }}
+                          >
+                            {m.type === "team" && tm?.logoUrl ? (
+                              <img src={tm.logoUrl} alt="" className="w-6 h-6 object-contain" />
+                            ) : m.type === "champion" ? (
+                              <Trophy size={16} className="text-[#E8002D]" />
+                            ) : m.type === "win" ? (
+                              <Flag size={16} className="text-[#FFD700]" />
+                            ) : (
+                              <Star size={16} className="text-[#8899a6]" />
+                            )}
+                          </div>
+                          <span className="text-[10px] font-black text-white mt-1.5 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                            {m.year}
+                          </span>
+                          <span className="text-[8px] text-[#8899a6] uppercase tracking-wider font-semibold mt-0.5 max-w-[72px] text-center leading-tight">
+                            {m.label}
+                          </span>
+                        </div>
+                        {!isLast && (
+                          <div className="w-8 h-px bg-gradient-to-r from-white/20 to-white/5 mx-1 mt-[-24px]" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
         
@@ -508,27 +749,43 @@ export default function DriverDetail() {
             <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
               Career Stats <span className="text-[10px] text-[#8899a6] font-normal normal-case">(all seasons)</span>
             </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-center">
-                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Championships</span>
-                  <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.championships}</span>
-                </div>
-                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Points</span>
-                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoints}</span>
-                </div>
-                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Wins</span>
-                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerWins}</span>
-                </div>
-                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Podiums</span>
-                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPodiums}</span>
-                </div>
-                <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Poles</span>
-                  <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoles}</span>
-                </div>
+
+            {/* Core Stats */}
+            <div className="grid grid-cols-5 gap-2 text-center mb-3">
+              <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Titles</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{driver.championships}</span>
+              </div>
+              <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Wins</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerWins}</span>
+              </div>
+              <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Podiums</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPodiums}</span>
+              </div>
+              <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Poles</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoles}</span>
+              </div>
+              <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Points</span>
+                <span className="text-lg font-black text-white mt-1.5 leading-none">{careerPoints}</span>
+              </div>
+            </div>
+
+            {/* Advanced Stats Toggle */}
+            <button
+              onClick={() => setShowAdvancedStats(!showAdvancedStats)}
+              className="w-full flex items-center justify-between px-3 py-2 bg-black/30 border border-white/5 hover:border-white/10 transition-colors text-[11px] text-[#8899a6] uppercase tracking-widest font-semibold"
+            >
+              <span>Advanced Stats</span>
+              {showAdvancedStats ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+
+            {/* Advanced Stats Content */}
+            {showAdvancedStats && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-center mt-3">
                 <div className="p-2 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
                   <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Races</span>
                   <span className="text-lg font-black text-white mt-1.5 leading-none">{careerRaces}</span>
@@ -598,6 +855,7 @@ export default function DriverDetail() {
                   </div>
                 )}
               </div>
+            )}
           </div>
 
           {/* Current Season Stats */}
@@ -1250,13 +1508,29 @@ export default function DriverDetail() {
           </div>
 
           <div className="p-5 md:p-6 border border-white/5 bg-[#1A1C23]">
-            <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4 mb-6">
               <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
                 <Clock className="w-5 h-5 text-[#E8002D]" />
-                <span>Season Historical Clasifications</span>
+                <span>Results Log</span>
               </h2>
-              <div className="flex items-center gap-3">
-                {resultYears.length > 1 && (
+              <div className="flex items-center gap-2 flex-wrap">
+                {/* Filter Buttons */}
+                {(["career", "season", "team"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    onClick={() => setResultFilter(mode)}
+                    className={`text-[9px] uppercase font-bold tracking-wider px-3 py-1.5 border transition-colors cursor-pointer ${
+                      resultFilter === mode
+                        ? "bg-[#E8002D]/10 text-[#E8002D] border-[#E8002D]/30"
+                        : "bg-black/40 text-[#8899a6] border-white/5 hover:border-white/20"
+                    }`}
+                  >
+                    {mode === "career" ? "Career" : mode === "season" ? "Season" : "Team"}
+                  </button>
+                ))}
+
+                {/* Season dropdown */}
+                {resultFilter === "season" && resultYears.length > 1 && (
                   <select
                     value={selectedResultYear}
                     onChange={(e) => setSelectedResultYear(Number(e.target.value))}
@@ -1267,9 +1541,19 @@ export default function DriverDetail() {
                     ))}
                   </select>
                 )}
-                <span className="text-[10px] uppercase bg-[#E8002D]/10 text-[#E8002D] px-2.5 py-0.5 font-bold">
-                  Telemetry Log
-                </span>
+
+                {/* Team dropdown */}
+                {resultFilter === "team" && driverTeams.length > 1 && (
+                  <select
+                    value={selectedTeamId}
+                    onChange={(e) => setSelectedTeamId(e.target.value)}
+                    className="appearance-none bg-black/60 border border-white/10 text-white text-[10px] font-bold px-2.5 py-1.5 pr-7 focus:outline-none focus:border-[#E8002D]/50 cursor-pointer"
+                  >
+                    {driverTeams.map((t) => (
+                      <option key={t.id} value={t.id}>{t.name}</option>
+                    ))}
+                  </select>
+                )}
               </div>
             </div>
 
@@ -1285,6 +1569,7 @@ export default function DriverDetail() {
                       <th className="py-3 px-3 text-center">Pts</th>
                       <th className="py-3 px-3">Fastest Lap</th>
                       <th className="py-3 px-3 text-right">Status</th>
+                      <th className="py-3 px-2 text-center w-20">Badges</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.03]">
@@ -1295,6 +1580,9 @@ export default function DriverDetail() {
                     }).map((res) => {
                       const relatedRace = races.find((r) => r.id === res.raceId);
                       const isWinner = res.position === 1;
+                      const isPodium = res.position >= 1 && res.position <= 3;
+                      const isPole = Number(res.grid) === 1;
+                      const isFastestLap = Number(res.fastestLapRank) === 1;
 
                       return (
                         <tr key={res.id} className="hover:bg-white/[0.02] transition-colors">
@@ -1319,7 +1607,7 @@ export default function DriverDetail() {
                           <td className="py-4 px-2 text-center font-bold">
                             <span className={`inline-block px-2 py-0.5 border ${
                               isWinner ? "bg-yellow-500/20 text-yellow-500 font-black border-yellow-500/10"
-                              : res.position <= 3 ? "bg-white/10 text-white font-bold border-transparent"
+                              : isPodium ? "bg-white/10 text-white font-bold border-transparent"
                               : "text-[#8899a6]"
                             }`}>
                               {res.positionText}
@@ -1333,6 +1621,32 @@ export default function DriverDetail() {
                           </td>
                           <td className="py-4 px-3 text-right text-[#8899a6] uppercase tracking-wider text-[10px]">
                             {res.status}
+                          </td>
+                          <td className="py-4 px-2 text-center">
+                            <div className="flex items-center justify-center gap-1">
+                              {isPodium && (
+                                <span
+                                  className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-black"
+                                  style={{
+                                    backgroundColor: res.position === 1 ? "#FFD700" : res.position === 2 ? "#C0C0C0" : "#CD7F32",
+                                    color: res.position === 1 ? "#000" : res.position === 2 ? "#000" : "#fff",
+                                  }}
+                                  title={res.position === 1 ? "Winner" : res.position === 2 ? "P2" : "P3"}
+                                >
+                                  {res.position === 1 ? "P1" : res.position === 2 ? "P2" : "P3"}
+                                </span>
+                              )}
+                              {isPole && (
+                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-[8px] font-black" title="Pole">
+                                  P
+                                </span>
+                              )}
+                              {isFastestLap && (
+                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#E8002D]/20 text-[#E8002D] text-[7px] font-black" title="Fastest Lap">
+                                  FL
+                                </span>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );

@@ -7,13 +7,38 @@ interface CircuitCardTopWinner {
   wins: number;
 }
 
+interface CircuitCardTopTeam {
+  name: string;
+  wins: number;
+  logoUrl?: string;
+}
+
 interface CircuitCardProps {
   circuit: Circuit;
   topWinner?: CircuitCardTopWinner;
+  topTeam?: CircuitCardTopTeam;
   className?: string;
 }
 
-export default function CircuitCard({ circuit, topWinner, className = "" }: CircuitCardProps) {
+const countryFlags: Record<string, string> = {
+  "Australia": "🇦🇺", "Austria": "🇦🇹", "Azerbaijan": "🇦🇿", "Bahrain": "🇧🇭",
+  "Belgium": "🇧🇪", "Brazil": "🇧🇷", "Canada": "🇨🇦", "China": "🇨🇳",
+  "Denmark": "🇩🇰", "Finland": "🇫🇮", "France": "🇫🇷", "Germany": "🇩🇪",
+  "Hungary": "🇭🇺", "India": "🇮🇳", "Italy": "🇮🇹", "Japan": "🇯🇵",
+  "Malaysia": "🇲🇾", "Mexico": "🇲🇽", "Monaco": "🇲🇨", "Morocco": "🇲🇦",
+  "Netherlands": "🇳🇱", "New Zealand": "🇳🇿", "Poland": "🇵🇱", "Portugal": "🇵🇹",
+  "Qatar": "🇶🇦", "Russia": "🇷🇺", "Saudi Arabia": "🇸🇦", "Singapore": "🇸🇬",
+  "South Africa": "🇿🇦", "South Korea": "🇰🇷", "Spain": "🇪🇸", "Sweden": "🇸🇪",
+  "Switzerland": "🇨🇭", "Turkey": "🇹🇷", "UAE": "🇦🇪", "UK": "🇬🇧",
+  "United Arab Emirates": "🇦🇪", "United Kingdom": "🇬🇧", "USA": "🇺🇸",
+  "United States": "🇺🇸", "Abu Dhabi": "🇦🇪", "Europe": "🇪🇺",
+};
+
+function getFlag(country: string): string {
+  return countryFlags[country] || "🏁";
+}
+
+export default function CircuitCard({ circuit, topWinner, topTeam, className = "" }: CircuitCardProps) {
   return (
     <Link
       to={`/circuits/${circuit.id}`}
@@ -36,9 +61,9 @@ export default function CircuitCard({ circuit, topWinner, className = "" }: Circ
           style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 60%)" }}
         />
 
-        {/* Country badge top-right */}
+        {/* Country with flag */}
         <div
-          className="absolute top-3 right-3 text-[9px] font-black uppercase tracking-widest px-2 py-0.5"
+          className="absolute top-3 right-3 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 flex items-center gap-1"
           style={{
             fontFamily: "var(--font-display)",
             backgroundColor: "rgba(0,0,0,0.75)",
@@ -47,7 +72,8 @@ export default function CircuitCard({ circuit, topWinner, className = "" }: Circ
             borderRadius: 0,
           }}
         >
-          {circuit.country}
+          <span style={{ fontSize: "12px" }}>{getFlag(circuit.country)}</span>
+          <span>{circuit.country}</span>
         </div>
 
         {/* Location overlay */}
@@ -106,13 +132,13 @@ export default function CircuitCard({ circuit, topWinner, className = "" }: Circ
           </div>
         </div>
 
-        {/* Track record — most wins */}
+        {/* Most Successful Driver */}
         <div className="mt-3">
           <p
             className="text-[9px] uppercase tracking-widest font-bold mb-1"
             style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
           >
-            Most Wins
+            Most Successful Driver
           </p>
           <div className="flex items-center justify-between">
             <span className="text-[11px] truncate max-w-[140px]" style={{ color: "#C4C4C4" }}>
@@ -123,6 +149,32 @@ export default function CircuitCard({ circuit, topWinner, className = "" }: Circ
               style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
             >
               {topWinner ? `${topWinner.wins} ${topWinner.wins === 1 ? "win" : "wins"}` : "\u2014"}
+            </span>
+          </div>
+        </div>
+
+        {/* Most Successful Team */}
+        <div className="mt-2">
+          <p
+            className="text-[9px] uppercase tracking-widest font-bold mb-1"
+            style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+          >
+            Most Successful Team
+          </p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 truncate max-w-[140px]">
+              {topTeam?.logoUrl && (
+                <img src={topTeam.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />
+              )}
+              <span className="text-[11px] truncate" style={{ color: "#C4C4C4" }}>
+                {topTeam ? topTeam.name : "\u2014"}
+              </span>
+            </div>
+            <span
+              className="text-[12px] font-black tabular-nums shrink-0"
+              style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
+            >
+              {topTeam ? `${topTeam.wins} ${topTeam.wins === 1 ? "win" : "wins"}` : "\u2014"}
             </span>
           </div>
         </div>

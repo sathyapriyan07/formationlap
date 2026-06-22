@@ -188,197 +188,433 @@ export default function Home() {
     if (top) circuitTopWinners[circuitId] = { driverId: top[0], wins: top[1] };
   }
 
+  const circuitTopConstructors: Record<string, { constructorId: string; wins: number }> = {};
+  const circuitConstructorWinsCount: Record<string, Record<string, number>> = {};
+  for (const race of races) {
+    const circuitId = race.circuitId;
+    if (!circuitConstructorWinsCount[circuitId]) circuitConstructorWinsCount[circuitId] = {};
+    const raceResults = allResults.filter(r => r.raceId === race.id && r.position === 1);
+    for (const res of raceResults) {
+      circuitConstructorWinsCount[circuitId][res.constructorId] = (circuitConstructorWinsCount[circuitId][res.constructorId] || 0) + 1;
+    }
+  }
+  for (const [circuitId, teamWins] of Object.entries(circuitConstructorWinsCount)) {
+    const top = Object.entries(teamWins).sort(([, a], [, b]) => b - a)[0];
+    if (top) circuitTopConstructors[circuitId] = { constructorId: top[0], wins: top[1] };
+  }
+
   return (
     <PageTransition>
       <div id="home-view" className="pt-14" style={{ backgroundColor: "#14181C" }}>
-        {/* Hero / Countdown */}
-        {upcomingRace && (
-          <div className="relative overflow-hidden border-b border-white/5" style={{ backgroundColor: "#0E1215" }}>
-            <div className="absolute inset-0 opacity-[0.03]" style={{ background: "linear-gradient(135deg, #E8002D 0%, transparent 50%, #E8002D 100%)" }} />
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 text-center">
-              <p className="text-[10px] uppercase tracking-widest font-bold mb-2" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
-                {upcomingRace.status === "upcoming" ? "Next Race" : "Latest Race"}
-              </p>
-              <h1 className="text-2xl md:text-4xl font-black uppercase text-white mb-1" style={{ fontFamily: "var(--font-display)" }}>
-                {upcomingRace.name.replace("Grand Prix", "GP")}
-              </h1>
-              <p className="text-[11px] uppercase tracking-wider mb-6" style={{ color: "#8899a6" }}>
-                {upcomingRace.circuitId.replace(/-/g, " ")} &middot; {upcomingRace.date}
-              </p>
-              {upcomingRace.status === "upcoming" && (
-                <div className="flex justify-center gap-4 md:gap-8">
-                  {[
-                    { label: "Days", value: countdown.days },
-                    { label: "Hours", value: countdown.hours },
-                    { label: "Minutes", value: countdown.minutes },
-                    { label: "Seconds", value: countdown.seconds },
-                  ].map((unit) => (
-                    <div key={unit.label} className="text-center">
-                      <div className="text-3xl md:text-5xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>
-                        {String(unit.value).padStart(2, "0")}
-                      </div>
-                      <div className="text-[9px] uppercase tracking-widest mt-1.5" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
-                        {unit.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+        {/* Race Centre Hero */}
+        {upcomingRace && (() => {
+          const circuit = circuits.find((c) => c.id === upcomingRace.circuitId);
+          const raceDate = new Date(upcomingRace.date + "T" + (upcomingRace.time || "00:00:00Z"));
+          const formattedDate = raceDate.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+          return (
+            <div className="relative overflow-hidden border-b border-white/5" style={{ minHeight: "70vh", backgroundColor: "#0E1215" }}>
+              {/* Circuit background image */}
+              {circuit?.imageUrl && (
+                <img
+                  src={circuit.imageUrl}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover"
+                  style={{ filter: "brightness(0.3) saturate(0.4)" }}
+                />
               )}
-            </div>
-          </div>
-        )}
+              {/* Dark gradient overlay */}
+              <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(14,18,21,0.6) 0%, rgba(14,18,21,0.9) 50%, #14181C 100%)" }} />
+              {/* Team color accents */}
+              <div className="absolute inset-0 opacity-[0.04]" style={{ background: "linear-gradient(135deg, #E8002D 0%, transparent 40%, transparent 60%, #E8002D 100%)" }} />
+              <div className="absolute top-0 left-0 right-0 h-1" style={{ background: "linear-gradient(90deg, transparent 0%, #E8002D 50%, transparent 100%)" }} />
 
-        {/* Standings strips */}
+              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center text-center" style={{ minHeight: "70vh" }}>
+                <p className="text-[10px] uppercase tracking-widest font-bold mb-4" style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}>
+                  {upcomingRace.status === "upcoming" ? "Next Grand Prix" : "Latest Race"}
+                </p>
+
+                <h1 className="text-3xl md:text-5xl lg:text-6xl font-black uppercase text-white leading-none mb-3" style={{ fontFamily: "var(--font-display)" }}>
+                  {upcomingRace.name}
+                </h1>
+
+                <p className="text-sm md:text-base uppercase tracking-wider mb-1" style={{ color: "#8899a6" }}>
+                  {circuit?.name || upcomingRace.circuitId.replace(/-/g, " ")}
+                </p>
+                <p className="text-sm font-bold mb-8" style={{ color: "#C4C4C4" }}>
+                  {formattedDate}
+                </p>
+
+                {/* Countdown */}
+                {upcomingRace.status === "upcoming" && (
+                  <div className="flex justify-center gap-4 md:gap-8 mb-10">
+                    {[
+                      { label: "Days", value: countdown.days },
+                      { label: "Hours", value: countdown.hours },
+                      { label: "Minutes", value: countdown.minutes },
+                      { label: "Seconds", value: countdown.seconds },
+                    ].map((unit) => (
+                      <div key={unit.label} className="text-center">
+                        <div className="text-3xl md:text-5xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>
+                          {String(unit.value).padStart(2, "0")}
+                        </div>
+                        <div className="text-[9px] uppercase tracking-widest mt-1.5" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
+                          {unit.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Action buttons */}
+                <div className="flex items-center gap-4">
+                  <RouterLink
+                    to={`/races/${upcomingRace.id}`}
+                    className="inline-flex items-center gap-2 px-6 py-3 text-[11px] font-black uppercase tracking-widest transition-all"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      backgroundColor: "#E8002D",
+                      color: "#ffffff",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.backgroundColor = "#CC0028";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.backgroundColor = "#E8002D";
+                    }}
+                  >
+                    Race Centre
+                  </RouterLink>
+                  <RouterLink
+                    to="/standings"
+                    className="inline-flex items-center gap-2 px-6 py-3 text-[11px] font-black uppercase tracking-widest transition-all border"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      borderColor: "#38383F",
+                      color: "#C4C4C4",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "#E8002D";
+                      (e.currentTarget as HTMLElement).style.color = "#ffffff";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                      (e.currentTarget as HTMLElement).style.color = "#C4C4C4";
+                    }}
+                  >
+                    Standings
+                  </RouterLink>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Championship Battle */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Driver Standings */}
+          <div className="flex items-end justify-between mb-6">
             <div>
-              <SectionHeading
-                eyebrow="Formula 1"
-                title={`${latestYear} Driver Standings`}
-                actionLabel="Full Standings"
-                actionHref="/standings"
-              />
-              <div className="border-b border-white/5 my-4" />
-              <div className="space-y-2">
-                {topDrivers.map(([driverId, pts], i) => {
+              <p className="text-[10px] uppercase tracking-widest font-bold mb-1.5" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
+                Formula 1
+              </p>
+              <h2 className="text-xl md:text-2xl font-bold uppercase text-white tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+                Championship Battle
+              </h2>
+            </div>
+            <RouterLink
+              to="/standings"
+              className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest transition-colors"
+              style={{ fontFamily: "var(--font-display)", color: "#8899a6" }}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#E8002D")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#8899a6")}
+            >
+              Full Standings
+              <ChevronRight className="w-3.5 h-3.5" />
+            </RouterLink>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Drivers */}
+            <div className="border border-white/5 bg-[#1A1C23] overflow-hidden">
+              <div className="px-5 py-3 border-b border-white/5">
+                <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>Drivers</p>
+              </div>
+              {/* Top 3 podium cards */}
+              <div className="grid grid-cols-3 gap-px bg-white/5">
+                {[1, 0, 2].map((idx) => {
+                  const entry = topDrivers[idx];
+                  if (!entry) return null;
+                  const [driverId, pts] = entry;
                   const driver = drivers.find((d) => d.id === driverId);
                   const teamId = driver ? getDriverConstructorId(driver.id, allResults, races) : null;
                   const team = teamId ? constructors.find((c) => c.id === teamId) : null;
-                  const teamColor = team?.colorCode || "#E8002D";
+                  const pos = idx + 1;
+                  const posColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
                   return (
-                    <motion.div
+                    <RouterLink
                       key={driverId}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.2, delay: i * 0.03 }}
+                      to={`/drivers/${driverId}`}
+                      className="group relative overflow-hidden border-0 min-h-[160px]"
+                      style={{ backgroundColor: "#111820" }}
                     >
-                      <RouterLink
-                        to={`/drivers/${driverId}`}
-                        className="group flex items-center gap-3 relative overflow-hidden"
-                        style={{
-                          height: "68px",
-                          backgroundColor: "#1E1E2A",
-                          border: "1px solid #38383F",
-                          borderLeftWidth: "4px",
-                          borderLeftColor: teamColor,
-                        }}
-                        onMouseEnter={(e) => {
-                          (e.currentTarget as HTMLElement).style.borderColor = teamColor;
-                          (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
-                        }}
-                        onMouseLeave={(e) => {
-                          (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                          (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
-                        }}
-                      >
-                        <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
-                        <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                          <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{i + 1}</span>
-                        </div>
-                        {team?.logoUrl && (
-                          <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
-                            <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
-                          </div>
-                        )}
-                        <div className="relative z-10 flex-1 min-w-0 pr-3">
-                          <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
-                            {team?.name || "\u2014"}
-                          </span>
-                          <div style={{ fontFamily: "var(--font-display)" }}>
-                            <span className="text-[11px] font-semibold text-white">{driver?.givenName} </span>
-                            <span className="text-[13px] font-black uppercase text-white leading-tight">{driver?.familyName || driverId}</span>
-                          </div>
-                        </div>
-                        <div className="relative z-10 shrink-0 pr-4 text-right">
-                          <span className="text-sm font-black tabular-nums text-white" style={{ fontFamily: "var(--font-display)" }}>{pts}</span>
-                          <span className="text-[9px] font-normal ml-0.5" style={{ color: "#8899a6" }}>pts</span>
-                        </div>
-                      </RouterLink>
-                    </motion.div>
+                      {driver?.imageUrl && (
+                        <img src={driver.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105" style={{ filter: "brightness(0.5)" }} />
+                      )}
+                      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 20%, transparent 60%)" }} />
+                      <div className="absolute top-2 left-2 text-lg font-black leading-none" style={{ color: posColors[idx], fontFamily: "var(--font-display)" }}>P{pos}</div>
+                      <div className="absolute bottom-0 left-0 right-0 p-3">
+                        {team?.logoUrl && <img src={team.logoUrl} alt="" className="h-4 mb-1 object-contain object-left" />}
+                        <p className="text-sm font-black uppercase text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{driver?.familyName || driverId}</p>
+                        <p className="text-[11px] font-mono text-[#8899a6] mt-0.5">{pts} pts</p>
+                      </div>
+                    </RouterLink>
                   );
                 })}
-                {topDrivers.length === 0 && (
-                  <p className="text-[12px] py-8 text-center" style={{ color: "#8899a6" }}>
-                    No standings data available.
-                  </p>
-                )}
+              </div>
+              {/* P4-P10 compact list */}
+              <div className="divide-y divide-white/[0.03]">
+                {topDrivers.slice(3).map(([driverId, pts], i) => {
+                  const driver = drivers.find((d) => d.id === driverId);
+                  const teamId = driver ? getDriverConstructorId(driver.id, allResults, races) : null;
+                  const team = teamId ? constructors.find((c) => c.id === teamId) : null;
+                  const pos = i + 4;
+                  return (
+                    <RouterLink
+                      key={driverId}
+                      to={`/drivers/${driverId}`}
+                      className="flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-white/[0.02] group"
+                    >
+                      <span className="text-[11px] font-black tabular-nums w-5 shrink-0 text-center" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>{pos}</span>
+                      {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
+                      <span className="text-[12px] font-bold uppercase text-white truncate flex-1 min-w-0 group-hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                        {driver?.familyName || driverId}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#8899a6] shrink-0">{pts}</span>
+                    </RouterLink>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Constructor Standings */}
-            <div>
-              <SectionHeading
-                eyebrow="Formula 1"
-                title={`${latestYear} Constructor Standings`}
-                actionLabel="Full Standings"
-                actionHref="/standings"
-              />
-              <div className="border-b border-white/5 my-4" />
-              <div className="space-y-2">
-                {topConstructors.map(([constructorId, pts], i) => {
+            {/* Constructors */}
+            <div className="border border-white/5 bg-[#1A1C23] overflow-hidden">
+              <div className="px-5 py-3 border-b border-white/5">
+                <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>Constructors</p>
+              </div>
+              {/* Top 3 podium cards */}
+              <div className="grid grid-cols-3 gap-px bg-white/5">
+                {[1, 0, 2].map((idx) => {
+                  const entry = topConstructors[idx];
+                  if (!entry) return null;
+                  const [constructorId, pts] = entry;
                   const team = constructors.find((c) => c.id === constructorId);
-                  const teamColor = team?.colorCode || "#E8002D";
+                  const pos = idx + 1;
+                  const posColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
                   return (
-                    <motion.div
+                    <RouterLink
                       key={constructorId}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.2, delay: i * 0.03 }}
+                      to={`/teams/${constructorId}`}
+                      className="group relative overflow-hidden border-0 flex flex-col items-center justify-end min-h-[160px]"
+                      style={{ backgroundColor: "#111820" }}
                     >
-                      <RouterLink
-                        to={`/teams/${constructorId}`}
-                        className="group flex items-center gap-3 relative overflow-hidden"
-                        style={{
-                          height: "68px",
-                          backgroundColor: "#1E1E2A",
-                          border: "1px solid #38383F",
-                          borderLeftWidth: "4px",
-                          borderLeftColor: teamColor,
-                        }}
-                        onMouseEnter={(e) => {
-                          (e.currentTarget as HTMLElement).style.borderColor = teamColor;
-                          (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
-                        }}
-                        onMouseLeave={(e) => {
-                          (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                          (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
-                        }}
-                      >
-                        <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
-                        <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                          <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{i + 1}</span>
-                        </div>
-                        {team?.logoUrl && (
-                          <div className="relative z-10 shrink-0 w-8 h-8 flex items-center justify-center">
-                            <img src={team.logoUrl} alt={team.name} className="w-7 h-7 object-contain" />
-                          </div>
-                        )}
-                        <div className="relative z-10 flex-1 min-w-0 pr-3">
-                          <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
-                            {team?.nationality || "\u2014"}
-                          </span>
-                          <div style={{ fontFamily: "var(--font-display)" }}>
-                            <span className="text-[13px] font-black uppercase text-white leading-tight">{team?.name || constructorId}</span>
-                          </div>
-                        </div>
-                        <div className="relative z-10 shrink-0 pr-4 text-right">
-                          <span className="text-sm font-black tabular-nums text-white" style={{ fontFamily: "var(--font-display)" }}>{pts}</span>
-                          <span className="text-[9px] font-normal ml-0.5" style={{ color: "#8899a6" }}>pts</span>
-                        </div>
-                      </RouterLink>
-                    </motion.div>
+                      {team?.imageUrl && (
+                        <img src={team.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" style={{ filter: "brightness(0.4)" }} />
+                      )}
+                      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 20%, transparent 60%)" }} />
+                      <div className="absolute top-2 left-2 text-lg font-black leading-none" style={{ color: posColors[idx], fontFamily: "var(--font-display)" }}>P{pos}</div>
+                      <div className="relative z-10 p-3 text-center">
+                        {team?.logoUrl && <img src={team.logoUrl} alt="" className="h-6 mx-auto mb-1 object-contain" />}
+                        <p className="text-sm font-black uppercase text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{team?.name || constructorId}</p>
+                        <p className="text-[11px] font-mono text-[#8899a6] mt-0.5">{pts} pts</p>
+                      </div>
+                    </RouterLink>
                   );
                 })}
-                {topConstructors.length === 0 && (
-                  <p className="text-[12px] py-8 text-center" style={{ color: "#8899a6" }}>
-                    No standings data available.
-                  </p>
-                )}
+              </div>
+              {/* P4-P10 compact list */}
+              <div className="divide-y divide-white/[0.03]">
+                {topConstructors.slice(3).map(([constructorId, pts], i) => {
+                  const team = constructors.find((c) => c.id === constructorId);
+                  const pos = i + 4;
+                  return (
+                    <RouterLink
+                      key={constructorId}
+                      to={`/teams/${constructorId}`}
+                      className="flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-white/[0.02] group"
+                    >
+                      <span className="text-[11px] font-black tabular-nums w-5 shrink-0 text-center" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>{pos}</span>
+                      {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
+                      <span className="text-[12px] font-bold uppercase text-white truncate flex-1 min-w-0 group-hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                        {team?.name || constructorId}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#8899a6] shrink-0">{pts}</span>
+                    </RouterLink>
+                  );
+                })}
               </div>
             </div>
           </div>
         </div>
+
+        {/* Latest Race Results */}
+        {(() => {
+          const completed = races.filter((r) => r.status === "completed" && r.season === latestYear).sort((a, b) => b.round - a.round);
+          const latestRace = completed[0];
+          if (!latestRace) return null;
+          const raceResults = allResults.filter((r) => r.raceId === latestRace.id).sort((a, b) => a.position - b.position);
+          const winner = raceResults.find((r) => r.position === 1);
+          const winnerDriver = winner ? drivers.find((d) => d.id === winner.driverId) : null;
+          const winnerTeam = winner ? constructors.find((c) => c.id === winner.constructorId) : null;
+          const podium = raceResults.filter((r) => r.position >= 2 && r.position <= 3);
+          const fastestLapResult = raceResults.find((r) => r.fastestLapRank === 1);
+          const fastestLapDriver = fastestLapResult ? drivers.find((d) => d.id === fastestLapResult.driverId) : null;
+          const fastestLapTeam = fastestLapResult ? constructors.find((c) => c.id === fastestLapResult.constructorId) : null;
+          const circuit = circuits.find((c) => c.id === latestRace.circuitId);
+          const raceDate = new Date(latestRace.date);
+          const formattedDate = raceDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+          return (
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+              <div className="flex items-end justify-between mb-6">
+                <div>
+                  <p className="text-[10px] uppercase tracking-widest font-bold mb-1.5" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
+                    Formula 1
+                  </p>
+                  <h2 className="text-xl md:text-2xl font-bold uppercase text-white tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+                    Latest Race Results
+                  </h2>
+                </div>
+                <RouterLink
+                  to={`/races/${latestRace.id}`}
+                  className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest transition-colors"
+                  style={{ fontFamily: "var(--font-display)", color: "#8899a6" }}
+                  onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#E8002D")}
+                  onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#8899a6")}
+                >
+                  Race Centre
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </RouterLink>
+              </div>
+
+              <div className="border border-white/5 bg-[#1A1C23] overflow-hidden">
+                {/* Header */}
+                <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <p className="text-sm font-black uppercase text-white" style={{ fontFamily: "var(--font-display)" }}>
+                      {latestRace.name}
+                    </p>
+                    <p className="text-[10px] text-[#8899a6] mt-0.5">
+                      {circuit?.name || latestRace.circuitId.replace(/-/g, " ")} &middot; {formattedDate}
+                    </p>
+                  </div>
+                  <span className="text-[9px] font-mono text-[#8899a6]">R{latestRace.round}</span>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-white/5">
+                  {/* Winner panel */}
+                  <div className="bg-[#1E1E2A] p-5 flex flex-col justify-center">
+                    <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6] mb-3" style={{ fontFamily: "var(--font-display)" }}>
+                      Winner
+                    </p>
+                    <div className="flex items-center gap-4">
+                      <div className="shrink-0 w-14 h-14 overflow-hidden bg-[#111820]">
+                        {winnerDriver?.imageUrl ? (
+                          <img src={winnerDriver.imageUrl} alt="" className="w-full h-full object-cover object-top" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-lg font-black text-white/20">{winnerDriver?.code}</div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          {winnerTeam?.logoUrl && (
+                            <img src={winnerTeam.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />
+                          )}
+                          <span className="text-[9px] font-bold uppercase tracking-widest truncate" style={{ color: winnerTeam?.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                            {winnerTeam?.name || "—"}
+                          </span>
+                        </div>
+                        <p className="text-lg font-black uppercase text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                          {winnerDriver?.familyName || winner?.driverId || "—"}
+                        </p>
+                        <p className="text-[10px] font-mono text-[#8899a6] mt-0.5">
+                          {winner?.time || winner?.status || "—"}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-center">
+                        <p className="text-2xl font-black text-[#fbbf24]" style={{ fontFamily: "var(--font-display)" }}>P1</p>
+                        <p className="text-[9px] font-mono text-[#8899a6]">+{winner?.points || 0} pts</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Podium + Fastest Lap grid */}
+                  <div className="grid grid-cols-2 gap-px bg-white/5">
+                    {/* Podium */}
+                    <div className="bg-[#1E1E2A] p-4">
+                      <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6] mb-3" style={{ fontFamily: "var(--font-display)" }}>
+                        Podium
+                      </p>
+                      <div className="space-y-2.5">
+                        {podium.length > 0 ? podium.map((pRes) => {
+                          const pDriver = drivers.find((d) => d.id === pRes.driverId);
+                          const pTeam = constructors.find((c) => c.id === pRes.constructorId);
+                          const posLabel = pRes.position === 2 ? "P2" : "P3";
+                          const posColor = pRes.position === 2 ? "#C4C4C4" : "#cd7f32";
+                          return (
+                            <RouterLink key={pRes.id} to={`/drivers/${pRes.driverId}`} className="flex items-center gap-2 group">
+                              <span className="text-[10px] font-black tabular-nums shrink-0" style={{ color: posColor, fontFamily: "var(--font-display)" }}>{posLabel}</span>
+                              {pTeam?.logoUrl && <img src={pTeam.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
+                              <span className="text-[11px] font-bold uppercase text-white truncate group-hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                {pDriver?.familyName || pRes.driverId}
+                              </span>
+                              <span className="text-[9px] font-mono text-[#8899a6] ml-auto shrink-0">+{pRes.points}</span>
+                            </RouterLink>
+                          );
+                        }) : (
+                          <p className="text-[10px] text-[#8899a6]">No podium data</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Fastest Lap */}
+                    <div className="bg-[#1E1E2A] p-4 flex flex-col justify-center">
+                      <p className="text-[8px] font-bold uppercase tracking-widest text-[#8899a6] mb-3" style={{ fontFamily: "var(--font-display)" }}>
+                        Fastest Lap
+                      </p>
+                      {fastestLapResult ? (
+                        <div className="flex items-center gap-3">
+                          <div className="shrink-0 w-10 h-10 overflow-hidden bg-[#111820]">
+                            {fastestLapDriver?.imageUrl ? (
+                              <img src={fastestLapDriver.imageUrl} alt="" className="w-full h-full object-cover object-top" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-xs font-black text-white/20">{fastestLapDriver?.code}</div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              {fastestLapTeam?.logoUrl && (
+                                <img src={fastestLapTeam.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />
+                              )}
+                              <span className="text-[9px] font-bold uppercase tracking-widest truncate" style={{ color: fastestLapTeam?.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                                {fastestLapTeam?.name || "—"}
+                              </span>
+                            </div>
+                            <p className="text-sm font-black uppercase text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                              {fastestLapDriver?.familyName || fastestLapResult.driverId}
+                            </p>
+                            <p className="text-[10px] font-mono text-[#E8002D] font-bold mt-0.5">
+                              {fastestLapResult.fastestLapTime || "—"}
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-[10px] text-[#8899a6]">N/A</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Content rails */}
         <ContentRail
@@ -415,18 +651,201 @@ export default function Home() {
 
         <div className="border-b border-white/5" />
 
-        <ContentRail
-          eyebrow="Race Calendar"
-          title="Grand Prix Schedule"
-          subtitle="Official Formula 1 race calendar"
-        >
-          {races.filter((rc) => rc.season === latestYear).sort((a, b) => a.round - b.round).map((rc) => {
-            const circuit = circuits.find((ci) => ci.id === rc.circuitId);
-            return <RaceCard key={rc.id} race={rc} circuit={circuit} podium={racePodiums[rc.id]} />;
-          })}
-        </ContentRail>
+        {/* Upcoming Races */}
+        {races.filter((rc) => rc.season === latestYear && rc.status === "upcoming").length > 0 && (
+          <>
+            <ContentRail
+              eyebrow="Race Calendar"
+              title="Upcoming Races"
+              subtitle="Next Grands Prix on the calendar"
+            >
+              {races.filter((rc) => rc.season === latestYear && rc.status === "upcoming").sort((a, b) => a.round - b.round).map((rc) => {
+                const circuit = circuits.find((ci) => ci.id === rc.circuitId);
+                return <RaceCard key={rc.id} race={rc} circuit={circuit} podium={racePodiums[rc.id]} />;
+              })}
+            </ContentRail>
+            <div className="border-b border-white/5" />
+          </>
+        )}
 
-        <div className="border-b border-white/5" />
+        {/* Completed Races */}
+        {races.filter((rc) => rc.season === latestYear && rc.status === "completed").length > 0 && (
+          <>
+            <ContentRail
+              eyebrow="Race Calendar"
+              title="Completed Races"
+              subtitle="Season so far"
+            >
+              {races.filter((rc) => rc.season === latestYear && rc.status === "completed").sort((a, b) => b.round - a.round).map((rc) => {
+                const circuit = circuits.find((ci) => ci.id === rc.circuitId);
+                return <RaceCard key={rc.id} race={rc} circuit={circuit} podium={racePodiums[rc.id]} />;
+              })}
+            </ContentRail>
+            <div className="border-b border-white/5" />
+          </>
+        )}
+
+        {/* Season Statistics */}
+        {(() => {
+          const seasonRaceIds = new Set(races.filter((r) => r.season === latestYear).map((r) => r.id));
+          const seasonResults = allResults.filter((r) => seasonRaceIds.has(r.raceId));
+
+          const wins: Record<string, number> = {};
+          const poles: Record<string, number> = {};
+          const podiums: Record<string, number> = {};
+          const fastestLaps: Record<string, number> = {};
+
+          for (const r of seasonResults) {
+            if (r.position === 1) wins[r.driverId] = (wins[r.driverId] || 0) + 1;
+            if (r.grid === 1) poles[r.driverId] = (poles[r.driverId] || 0) + 1;
+            if (r.position >= 1 && r.position <= 3) podiums[r.driverId] = (podiums[r.driverId] || 0) + 1;
+            if (r.fastestLapRank === 1) fastestLaps[r.driverId] = (fastestLaps[r.driverId] || 0) + 1;
+          }
+
+          const topWins = Object.entries(wins).sort(([, a], [, b]) => b - a)[0];
+          const topPoles = Object.entries(poles).sort(([, a], [, b]) => b - a)[0];
+          const topPodiums = Object.entries(podiums).sort(([, a], [, b]) => b - a)[0];
+          const topFastestLaps = Object.entries(fastestLaps).sort(([, a], [, b]) => b - a)[0];
+
+          const statEntries = [
+            { label: "Most Wins", entry: topWins, icon: "🏆" },
+            { label: "Most Poles", entry: topPoles, icon: "⚡" },
+            { label: "Most Podiums", entry: topPodiums, icon: "🥇" },
+            { label: "Most Fastest Laps", entry: topFastestLaps, icon: "⏱" },
+          ];
+
+          return (
+            <ContentRail
+              eyebrow="Formula 1"
+              title={`${latestYear} Season Statistics`}
+              subtitle="Season leaders across key metrics"
+            >
+              {statEntries.map((stat) => {
+                const [driverId, count] = stat.entry || ["—", 0];
+                const driver = drivers.find((d) => d.id === driverId);
+                const teamId = driver ? getDriverConstructorId(driver.id, allResults, races) : null;
+                const team = teamId ? constructors.find((c) => c.id === teamId) : null;
+                return (
+                  <div
+                    key={stat.label}
+                    className="content-rail-item flex-none w-56 group block overflow-hidden border border-white/5 bg-[#1E1E2A] p-5"
+                  >
+                    <p className="text-[9px] font-black uppercase tracking-widest text-[#8899a6] mb-3" style={{ fontFamily: "var(--font-display)" }}>
+                      {stat.icon} {stat.label}
+                    </p>
+                    {driver ? (
+                      <>
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="shrink-0 w-10 h-10 overflow-hidden bg-[#111820]">
+                            {driver.imageUrl ? (
+                              <img src={driver.imageUrl} alt="" className="w-full h-full object-cover object-top" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-sm font-black text-white/20">{driver.code}</div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            {team?.logoUrl && <img src={team.logoUrl} alt="" className="h-4 mb-0.5 object-contain object-left" />}
+                            <p className="text-sm font-black uppercase text-white leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
+                              {driver.familyName}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-2xl font-black tabular-nums text-white" style={{ fontFamily: "var(--font-display)" }}>
+                          {count}
+                        </p>
+                        <p className="text-[9px] text-[#8899a6] mt-0.5">{count === 1 ? stat.label.replace("Most ", "").slice(0, -1) : stat.label.replace("Most ", "")}</p>
+                      </>
+                    ) : (
+                      <p className="text-sm text-[#8899a6]">No data</p>
+                    )}
+                  </div>
+                );
+              })}
+            </ContentRail>
+          );
+        })()}
+
+        {/* On This Day In F1 */}
+        {(() => {
+          const today = new Date();
+          const todayMMDD = `${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+          const historicRaces = races
+            .filter((r) => {
+              const dateParts = r.date.split("-");
+              return `${dateParts[1]}-${dateParts[2]}` === todayMMDD;
+            })
+            .sort((a, b) => b.season - a.season);
+
+          if (historicRaces.length === 0) return null;
+
+          return (
+            <ContentRail
+              eyebrow="History"
+              title="On This Day In F1"
+              subtitle={`${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" })} through the years`}
+            >
+              {historicRaces.map((race) => {
+                const winner = allResults.find((r) => r.raceId === race.id && r.position === 1);
+                const winnerDriver = winner ? drivers.find((d) => d.id === winner.driverId) : null;
+                const winnerTeam = winner ? constructors.find((c) => c.id === winner.constructorId) : null;
+                const circuit = circuits.find((c) => c.id === race.circuitId);
+                const raceYear = race.date.split("-")[0];
+                const formattedDate = new Date(race.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+                return (
+                  <div
+                    key={race.id}
+                    className="content-rail-item flex-none w-64 md:w-72 group block overflow-hidden border transition-colors duration-150"
+                    style={{ borderColor: "#38383F", borderRadius: 0, backgroundColor: "#1E1E2A" }}
+                  >
+                    <div className="relative h-32 overflow-hidden" style={{ backgroundColor: "#000" }}>
+                      {circuit?.imageUrl ? (
+                        <img src={circuit.imageUrl} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ filter: "brightness(0.4) sepia(0.3)" }} />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-4xl font-black text-white/10">🏁</div>
+                      )}
+                      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 15%, transparent 60%)" }} />
+                      <div className="absolute top-3 left-3">
+                        <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5" style={{ fontFamily: "var(--font-display)", backgroundColor: "#E8002D", color: "#fff", borderRadius: 0 }}>
+                          {raceYear}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}>
+                        {formattedDate}
+                      </p>
+                      <p className="text-sm font-black uppercase text-white leading-tight mb-2" style={{ fontFamily: "var(--font-display)" }}>
+                        {race.name}
+                      </p>
+                      {winnerDriver && (
+                        <div className="flex items-center gap-2 mt-2 pt-2" style={{ borderTop: "1px solid #38383F" }}>
+                          <div className="shrink-0 w-8 h-8 overflow-hidden bg-[#111820]">
+                            {winnerDriver.imageUrl ? (
+                              <img src={winnerDriver.imageUrl} alt="" className="w-full h-full object-cover object-top" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-[9px] font-black text-white/20">{winnerDriver.code}</div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1">
+                              {winnerTeam?.logoUrl && <img src={winnerTeam.logoUrl} alt="" className="w-3 h-3 object-contain" />}
+                              <span className="text-[8px] font-bold uppercase tracking-widest truncate" style={{ color: winnerTeam?.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                                {winnerTeam?.name || "—"}
+                              </span>
+                            </div>
+                            <p className="text-[11px] font-bold uppercase text-white truncate group-hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                              {winnerDriver.familyName} Wins
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </ContentRail>
+          );
+        })()}
 
         <ContentRail
           eyebrow="Tracks"
@@ -436,8 +855,10 @@ export default function Home() {
           {circuits.map((circ) => {
             const topWinner = circuitTopWinners[circ.id];
             const topWinnerDriver = topWinner ? drivers.find(d => d.id === topWinner.driverId) : null;
+            const topTeam = circuitTopConstructors[circ.id];
+            const topTeamInfo = topTeam ? constructors.find(c => c.id === topTeam.constructorId) : null;
             return (
-              <CircuitCard key={circ.id} circuit={circ} topWinner={topWinnerDriver ? { name: `${topWinnerDriver.givenName} ${topWinnerDriver.familyName}`, wins: topWinner.wins } : undefined} />
+              <CircuitCard key={circ.id} circuit={circ} topWinner={topWinnerDriver ? { name: `${topWinnerDriver.givenName} ${topWinnerDriver.familyName}`, wins: topWinner.wins } : undefined} topTeam={topTeamInfo ? { name: topTeamInfo.name, wins: topTeam.wins, logoUrl: topTeamInfo.logoUrl } : undefined} />
             );
           })}
         </ContentRail>
