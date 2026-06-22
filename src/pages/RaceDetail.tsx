@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop } from "../types";
-import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, Wrench } from "lucide-react";
+import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop, SprintResult } from "../types";
+import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, Wrench, BarChart3, BookOpen, Trophy } from "lucide-react";
 import StartingGridContainer from "../components/StartingGridContainer";
 
 function RacePodium({
@@ -148,7 +148,10 @@ export default function RaceDetail() {
   const [allTeams, setAllTeams] = useState<Constructor[]>([]);
   const [pitStops, setPitStops] = useState<PitStop[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"race" | "grid" | "qualifying" | "practice" | "schedule" | "pitstops">("race");
+  const [allResults, setAllResults] = useState<RaceResult[]>([]);
+  const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
+  const [allRaces, setAllRaces] = useState<Race[]>([]);
+  const [activeTab, setActiveTab] = useState<"race" | "grid" | "qualifying" | "practice" | "schedule" | "pitstops" | "championship" | "history" | "records">("race");
   const [activePracticeSession, setActivePracticeSession] = useState<"FP1" | "FP2" | "FP3">("FP1");
 
   useEffect(() => {
@@ -156,13 +159,16 @@ export default function RaceDetail() {
       if (!id) return;
       try {
         setLoading(true);
-        const [loadedRace, loadedResults, loadedQualifying, loadedDrivers, loadedTeams, loadedCircuits] = await Promise.all([
+        const [loadedRace, loadedResults, loadedQualifying, loadedDrivers, loadedTeams, loadedCircuits, loadedAllResults, loadedSprints, loadedRaces] = await Promise.all([
           db.getRace(id),
           db.getRaceResults(id),
           db.getRaceQualifying(id),
           db.getDrivers(),
           db.getConstructors(),
-          db.getCircuits()
+          db.getCircuits(),
+          db.getResults(),
+          db.getSprintResults(),
+          db.getRaces(),
         ]);
 
         if (loadedRace) {
@@ -173,6 +179,9 @@ export default function RaceDetail() {
           setQualifyingResults(loadedQualifying);
           setAllDrivers(loadedDrivers);
           setAllTeams(loadedTeams);
+          setAllResults(loadedAllResults);
+          setSprintResults(loadedSprints);
+          setAllRaces(loadedRaces);
 
           const loadedPitStops = await db.getRacePitStops(id);
           setPitStops(loadedPitStops);
@@ -448,7 +457,7 @@ export default function RaceDetail() {
         <FastestLapCard results={results} allDrivers={allDrivers} allTeams={allTeams} />
 
         {/* Tab Selection */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 border border-white/5 mb-8">
+        <div className="grid grid-cols-3 sm:grid-cols-9 border border-white/5 mb-8">
           {([
             { key: "race",      icon: Award,      label: "Race Results" },
             { key: "grid",      icon: Layers,     label: "Starting Grid" },
@@ -456,6 +465,9 @@ export default function RaceDetail() {
             { key: "practice",  icon: TrendingUp, label: "Practices" },
             { key: "pitstops",  icon: Wrench,     label: "Pit Stops" },
             { key: "schedule",  icon: Clock,      label: "Session Plan" },
+            { key: "championship", icon: BarChart3, label: "Championship" },
+            { key: "history",   icon: BookOpen,   label: "History" },
+            { key: "records",   icon: Trophy,     label: "Records" },
           ] as const).map(({ key, icon: Icon, label }) => (
             <button
               key={key}
@@ -984,73 +996,836 @@ export default function RaceDetail() {
 
                   <div className="flex items-center justify-between p-4 border-b border-white/5 bg-black/35">
                     <div>
-                      <span className="text-[10px] text-[#E8002D] uppercase tracking-wider font-bold">Saturday Morning</span>
+                      <span className="text-[10px] text-[#E8002D] uppercase tracking-wider font-bold">Saturday Session 1</span>
                       <h4 className="text-sm font-semibold text-white mt-1">Free Practice 3 (FP3)</h4>
                     </div>
                     <span className="text-[#8899a6] text-xs">
-                      {race.schedule?.fp3 ? new Date(race.schedule.fp3).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "11:00 AM UTC"}
+                      {race.schedule?.fp3 ? new Date(race.schedule.fp3).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "12:00 PM UTC"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between p-4 border-b border-white/5 bg-black/35">
                     <div>
-                      <span className="text-[10px] text-[#E8002D] uppercase tracking-wider font-bold">Saturday Afternoon</span>
-                      <h4 className="text-sm font-semibold text-white mt-1">Official GP Qualifying Session</h4>
+                      <span className="text-[10px] text-[#E8002D] uppercase tracking-wider font-bold">Saturday Session 2</span>
+                      <h4 className="text-sm font-semibold text-white mt-1">Qualifying</h4>
                     </div>
-                    <span className="text-[#8899a6] text-xs font-bold text-[#E8002D]">
-                      {race.schedule?.qualifying ? new Date(race.schedule.qualifying).toLocaleString("en-US", { hour: "numeric", minute: "2-digit" }) : "3:30 PM UTC"}
+                    <span className="text-[#8899a6] text-xs">
+                      {race.schedule?.qualifying ? new Date(race.schedule.qualifying).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "3:00 PM UTC"}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between p-4 border border-[#E8002D]/20 bg-[#E8002D]/5">
+                  {race.schedule?.sprint && (
+                    <div className="flex items-center justify-between p-4 border-b border-white/5 bg-black/35">
+                      <div>
+                        <span className="text-[10px] text-[#E8002D] uppercase tracking-wider font-bold">Saturday Session 3</span>
+                        <h4 className="text-sm font-semibold text-white mt-1">Sprint</h4>
+                      </div>
+                      <span className="text-[#8899a6] text-xs">
+                        {new Date(race.schedule.sprint).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between p-4 bg-black/35">
                     <div>
-                      <span className="text-[10px] text-[#E8002D] uppercase tracking-wider font-black">Main Grand Prix Event</span>
-                      <h4 className="text-sm font-extrabold text-white mt-1">Official F1 GP Race Run</h4>
+                      <span className="text-[10px] text-[#E8002D] uppercase tracking-wider font-bold">Sunday</span>
+                      <h4 className="text-sm font-semibold text-white mt-1">Race</h4>
                     </div>
-                    <span className="text-white text-xs font-black">
-                      {new Date(race.date + "T" + race.time).toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" })}
+                    <span className="text-[#8899a6] text-xs">
+                      {race.schedule?.race ? new Date(race.schedule.race).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "3:00 PM UTC"}
                     </span>
                   </div>
                 </div>
               </div>
             )}
 
-          </div>
+            {activeTab === "championship" && race && (() => {
+              const seasonRaces = allRaces.filter((r) => r.season === race.season).sort((a, b) => a.round - b.round);
+              const currentRound = race.round;
+              const beforeRaceIds = new Set<string>(seasonRaces.filter((r) => r.round < currentRound).map((r) => r.id));
+              const afterRaceIds = new Set<string>(seasonRaces.filter((r) => r.round <= currentRound).map((r) => r.id));
 
-          {/* Right Sidebar Details */}
-          <div className="lg:col-span-4 space-y-6">
-            
-            {/* Associated Circuit Overview */}
-            {circuit && (
-              <div className="border border-white/5 bg-[#1A1C23] p-5">
-                <div className="relative h-44 overflow-hidden bg-black/50 mb-4">
-                  <img src={circuit.imageUrl} alt={circuit.name} className="w-full h-full object-cover grayscale brightness-50" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A1C23] via-[#1A1C23]/40 to-transparent" />
-                  <div className="absolute bottom-3 left-3 flex items-center space-x-1.5 text-[10px] uppercase text-white/90 bg-black/60 px-2.5 py-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#E8002D]" />
-                    <span>{circuit.country}</span>
+              const computeStandings = (raceIds: Set<string>) => {
+                const driverPts: Record<string, number> = {};
+                const constructorPts: Record<string, number> = {};
+                for (const r of allResults) {
+                  if (!raceIds.has(r.raceId)) continue;
+                  driverPts[r.driverId] = (driverPts[r.driverId] || 0) + r.points;
+                  constructorPts[r.constructorId] = (constructorPts[r.constructorId] || 0) + r.points;
+                }
+                for (const s of sprintResults) {
+                  if (!raceIds.has(s.raceId)) continue;
+                  driverPts[s.driverId] = (driverPts[s.driverId] || 0) + s.points;
+                  constructorPts[s.constructorId] = (constructorPts[s.constructorId] || 0) + s.points;
+                }
+                return {
+                  drivers: Object.entries(driverPts).sort(([, a], [, b]) => b - a),
+                  constructors: Object.entries(constructorPts).sort(([, a], [, b]) => b - a),
+                };
+              };
+
+              const before = computeStandings(beforeRaceIds);
+              const after = computeStandings(afterRaceIds);
+
+              const beforeDriverMap = new Map(before.drivers);
+              const beforeConstructorMap = new Map(before.constructors);
+
+              const driverGainers = after.drivers.map(([id, pts]) => {
+                const beforePts = beforeDriverMap.get(id) || 0;
+                return { id, before: beforePts, after: pts, gained: pts - beforePts };
+              }).filter((d) => d.gained > 0).sort((a, b) => b.gained - a.gained).slice(0, 5);
+
+              const constructorGainers = after.constructors.map(([id, pts]) => {
+                const beforePts = beforeConstructorMap.get(id) || 0;
+                return { id, before: beforePts, after: pts, gained: pts - beforePts };
+              }).filter((c) => c.gained > 0).sort((a, b) => b.gained - a.gained).slice(0, 5);
+
+              const beforeLeader = before.drivers[0];
+              const afterLeader = after.drivers[0];
+              const leaderChanged = beforeLeader?.[0] !== afterLeader?.[0];
+
+              return (
+                <div className="space-y-6">
+                  <h2 className="font-display font-semibold text-lg uppercase text-white flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-[#E8002D]" />
+                    <span>Championship Impact</span>
+                  </h2>
+
+                  {/* Driver Standings Before vs After */}
+                  <div className="border border-white/5 bg-[#1A1C23] p-4">
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Driver Standings Before vs After</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="text-[#8899a6] uppercase tracking-wider border-b border-white/5">
+                            <th className="py-2 px-2 text-left">#</th>
+                            <th className="py-2 px-2 text-left">Driver</th>
+                            <th className="py-2 px-2 text-right">Before</th>
+                            <th className="py-2 px-2 text-right">After</th>
+                            <th className="py-2 px-2 text-right">+/-</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.03]">
+                          {after.drivers.slice(0, 10).map(([did, pts], idx) => {
+                            const dr = allDrivers.find((d) => d.id === did);
+                            const beforePts = beforeDriverMap.get(did) || 0;
+                            const diff = pts - beforePts;
+                            return (
+                              <tr key={did} className="hover:bg-white/[0.02]">
+                                <td className="py-2 px-2 font-bold text-white">{idx + 1}</td>
+                                <td className="py-2 px-2">
+                                  <Link to={`/drivers/${did}`} className="text-white hover:text-[#E8002D] transition-colors font-semibold">{dr?.familyName || did}</Link>
+                                </td>
+                                <td className="py-2 px-2 text-right text-[#8899a6]">{Math.round(beforePts * 10) / 10}</td>
+                                <td className="py-2 px-2 text-right text-white font-bold">{Math.round(pts * 10) / 10}</td>
+                                <td className="py-2 px-2 text-right font-bold" style={{ color: diff > 0 ? "#00E800" : diff < 0 ? "#E8002D" : "#8899a6" }}>
+                                  {diff > 0 ? `+${diff}` : diff === 0 ? "=" : diff}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Constructor Standings Before vs After */}
+                  <div className="border border-white/5 bg-[#1A1C23] p-4">
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Constructor Standings Before vs After</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="text-[#8899a6] uppercase tracking-wider border-b border-white/5">
+                            <th className="py-2 px-2 text-left">#</th>
+                            <th className="py-2 px-2 text-left">Team</th>
+                            <th className="py-2 px-2 text-right">Before</th>
+                            <th className="py-2 px-2 text-right">After</th>
+                            <th className="py-2 px-2 text-right">+/-</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.03]">
+                          {after.constructors.map(([cid, pts], idx) => {
+                            const tm = allTeams.find((t) => t.id === cid);
+                            const beforePts = beforeConstructorMap.get(cid) || 0;
+                            const diff = pts - beforePts;
+                            return (
+                              <tr key={cid} className="hover:bg-white/[0.02]">
+                                <td className="py-2 px-2 font-bold text-white">{idx + 1}</td>
+                                <td className="py-2 px-2">
+                                  <Link to={`/teams/${cid}`} className="text-white hover:text-[#E8002D] transition-colors font-semibold">{tm?.name || cid}</Link>
+                                </td>
+                                <td className="py-2 px-2 text-right text-[#8899a6]">{Math.round(beforePts * 10) / 10}</td>
+                                <td className="py-2 px-2 text-right text-white font-bold">{Math.round(pts * 10) / 10}</td>
+                                <td className="py-2 px-2 text-right font-bold" style={{ color: diff > 0 ? "#00E800" : diff < 0 ? "#E8002D" : "#8899a6" }}>
+                                  {diff > 0 ? `+${diff}` : diff === 0 ? "=" : diff}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Biggest Points Gainers */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Biggest Driver Points Gainers</h3>
+                      <div className="space-y-2">
+                        {driverGainers.map((d, i) => {
+                          const dr = allDrivers.find((x) => x.id === d.id);
+                          return (
+                            <div key={d.id} className="flex items-center justify-between py-1.5 px-2 bg-black/40 border border-white/5">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[9px] font-black text-[#8899a6]">#{i + 1}</span>
+                                <span className="text-[10px] font-semibold text-white">{dr?.familyName || d.id}</span>
+                              </div>
+                              <span className="text-[10px] font-bold text-[#00E800]">+{d.gained}</span>
+                            </div>
+                          );
+                        })}
+                        {driverGainers.length === 0 && <p className="text-[#8899a6] text-xs text-center py-4">No points gained in this race.</p>}
+                      </div>
+                    </div>
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Biggest Team Points Gainers</h3>
+                      <div className="space-y-2">
+                        {constructorGainers.map((c, i) => {
+                          const tm = allTeams.find((x) => x.id === c.id);
+                          return (
+                            <div key={c.id} className="flex items-center justify-between py-1.5 px-2 bg-black/40 border border-white/5">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[9px] font-black text-[#8899a6]">#{i + 1}</span>
+                                <span className="text-[10px] font-semibold text-white">{tm?.name || c.id}</span>
+                              </div>
+                              <span className="text-[10px] font-bold text-[#00E800]">+{c.gained}</span>
+                            </div>
+                          );
+                        })}
+                        {constructorGainers.length === 0 && <p className="text-[#8899a6] text-xs text-center py-4">No points gained in this race.</p>}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Championship Leader Changes */}
+                  <div className="border border-white/5 bg-[#1A1C23] p-4">
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Championship Leader Changes</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="p-3 bg-black/40 border border-white/5">
+                        <span className="text-[8px] text-[#8899a6] uppercase tracking-widest">Before Race</span>
+                        {beforeLeader ? (
+                          <div className="mt-1">
+                            <span className="text-sm font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
+                              {allDrivers.find((d) => d.id === beforeLeader[0])?.familyName || beforeLeader[0]}
+                            </span>
+                            <span className="text-[10px] text-[#8899a6] ml-2">{Math.round(beforeLeader[1] * 10) / 10} pts</span>
+                          </div>
+                        ) : <span className="text-[10px] text-[#8899a6]">--</span>}
+                      </div>
+                      <div className="p-3 bg-black/40 border border-white/5">
+                        <span className="text-[8px] text-[#8899a6] uppercase tracking-widest">After Race</span>
+                        {afterLeader ? (
+                          <div className="mt-1">
+                            <span className="text-sm font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
+                              {allDrivers.find((d) => d.id === afterLeader[0])?.familyName || afterLeader[0]}
+                            </span>
+                            <span className="text-[10px] text-[#8899a6] ml-2">{Math.round(afterLeader[1] * 10) / 10} pts</span>
+                          </div>
+                        ) : <span className="text-[10px] text-[#8899a6]">--</span>}
+                      </div>
+                    </div>
+                    {leaderChanged && afterLeader && beforeLeader && (
+                      <div className="mt-3 p-2 bg-[#E8002D]/10 border border-[#E8002D]/20 text-center">
+                        <span className="text-[10px] font-bold text-[#E8002D] uppercase tracking-widest">
+                          Leadership Change! {allDrivers.find((d) => d.id === beforeLeader[0])?.familyName || beforeLeader[0]} replaced by {allDrivers.find((d) => d.id === afterLeader[0])?.familyName || afterLeader[0]}
+                        </span>
+                      </div>
+                    )}
+                    {!leaderChanged && afterLeader && (
+                      <div className="mt-3 p-2 bg-black/40 border border-white/5 text-center">
+                        <span className="text-[10px] text-[#8899a6] uppercase tracking-widest">No change in championship leadership.</span>
+                      </div>
+                    )}
                   </div>
                 </div>
+              );
+            })()}
 
-                <h3 className="font-display font-semibold text-base text-white mb-2">{circuit.name}</h3>
-                <p className="text-[#8899a6] text-xs font-light tracking-wide leading-relaxed mb-4">{circuit.biography}</p>
+            {activeTab === "history" && circuit && (() => {
+              const circuitRaces = allRaces
+                .filter((r) => r.circuitId === circuit.id)
+                .sort((a, b) => b.season - a.season || b.round - a.round);
 
-                <div className="space-y-2 border-t border-white/5 pt-4 text-xs text-[#8899a6]">
-                  <div className="flex justify-between py-1">
-                    <span>Elevation locality:</span>
-                    <span className="font-semibold text-white">{circuit.locality}</span>
+              const circuitRaceIds = new Set<string>(circuitRaces.map((r) => r.id));
+              const circuitResults = allResults.filter((r) => circuitRaceIds.has(r.raceId));
+
+              const last10Winners = circuitRaces.slice(0, 10).map((race) => {
+                const winner = circuitResults.find((r) => r.raceId === race.id && r.position === 1);
+                const driver = winner ? allDrivers.find((d) => d.id === winner.driverId) : null;
+                const team = winner ? allTeams.find((t) => t.id === winner.constructorId) : null;
+                return { race, winner, driver, team };
+              }).filter((x) => x.winner);
+
+              const winsByDriver: Record<string, number> = {};
+              circuitResults.filter((r) => r.position === 1).forEach((w) => {
+                winsByDriver[w.driverId] = (winsByDriver[w.driverId] || 0) + 1;
+              });
+              const sortedDrivers = Object.entries(winsByDriver).sort(([, a], [, b]) => b - a);
+
+              const polesByDriver: Record<string, number> = {};
+              circuitResults.filter((r) => r.grid === 1).forEach((p) => {
+                polesByDriver[p.driverId] = (polesByDriver[p.driverId] || 0) + 1;
+              });
+              const sortedPoles = Object.entries(polesByDriver).sort(([, a], [, b]) => b - a);
+
+              const winsByTeam: Record<string, number> = {};
+              circuitResults.filter((r) => r.position === 1).forEach((w) => {
+                winsByTeam[w.constructorId] = (winsByTeam[w.constructorId] || 0) + 1;
+              });
+              const sortedTeams = Object.entries(winsByTeam).sort(([, a], [, b]) => b - a);
+
+              return (
+                <div className="space-y-6">
+                  <h2 className="font-display font-semibold text-lg uppercase text-white flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-[#E8002D]" />
+                    <span>Historical Context at {circuit.name}</span>
+                  </h2>
+
+                  <div className="border border-white/5 bg-[#1A1C23] p-4">
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Last 10 Winners</h3>
+                    {last10Winners.length > 0 ? (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="text-[#8899a6] uppercase tracking-wider border-b border-white/5">
+                              <th className="py-2 px-2 text-left">Year</th>
+                              <th className="py-2 px-2 text-left">Race</th>
+                              <th className="py-2 px-2 text-left">Winner</th>
+                              <th className="py-2 px-2 text-right">Time</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-white/[0.03]">
+                            {last10Winners.map(({ race, winner, driver, team }) => (
+                              <tr key={race.id} className="hover:bg-white/[0.02]">
+                                <td className="py-2 px-2 text-[#8899a6]">{race.season}</td>
+                                <td className="py-2 px-2">
+                                  <span className="text-white font-semibold">{race.name}</span>
+                                </td>
+                                <td className="py-2 px-2">
+                                  {driver ? (
+                                    <Link to={`/drivers/${driver.id}`} className="text-white hover:text-[#E8002D] transition-colors font-semibold flex items-center gap-1.5">
+                                      {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-4 h-4 object-contain" />}
+                                      {driver.code}
+                                    </Link>
+                                  ) : (
+                                    <span className="text-[#8899a6]">{winner?.driverId}</span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-2 text-right font-mono text-[#8899a6]">{winner?.time || "-"}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <p className="text-[#8899a6] text-xs text-center py-4">No historical winner data available for this circuit.</p>
+                    )}
                   </div>
-                  <div className="flex justify-between py-1">
-                    <span>Circuit configuration Corners:</span>
-                    <span className="font-semibold text-white">{circuit.turns} bends</span>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Previous Winners at Circuit</h3>
+                      {sortedDrivers.length > 0 ? (
+                        <div className="space-y-1">
+                          {sortedDrivers.map(([did, count], i) => {
+                            const dr = allDrivers.find((d) => d.id === did);
+                            return (
+                              <div key={did} className="flex items-center justify-between py-1.5 px-2 bg-black/40 border border-white/5">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[9px] font-black text-[#8899a6]">#{i + 1}</span>
+                                  <span className="text-[10px] font-semibold text-white">
+                                    {dr ? `${dr.givenName} ${dr.familyName}` : did}
+                                  </span>
+                                </div>
+                                <span className="text-[10px] font-bold text-[#E8002D]">{count} win{count !== 1 ? "s" : ""}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
+                      )}
+                    </div>
+
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Previous Pole Sitters</h3>
+                      {sortedPoles.length > 0 ? (
+                        <div className="space-y-1">
+                          {sortedPoles.map(([did, count], i) => {
+                            const dr = allDrivers.find((d) => d.id === did);
+                            return (
+                              <div key={did} className="flex items-center justify-between py-1.5 px-2 bg-black/40 border border-white/5">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[9px] font-black text-[#8899a6]">#{i + 1}</span>
+                                  <span className="text-[10px] font-semibold text-white">
+                                    {dr ? `${dr.givenName} ${dr.familyName}` : did}
+                                  </span>
+                                </div>
+                                <span className="text-[10px] font-bold text-[#E8002D]">{count} pole{count !== 1 ? "s" : ""}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex justify-between py-1">
-                    <span>Official Length:</span>
-                    <span className="font-semibold text-white">{circuit.lengthKm} KM</span>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Most Successful Drivers Here</h3>
+                      {sortedDrivers.length > 0 ? (
+                        <div className="space-y-2">
+                          {sortedDrivers.slice(0, 10).map(([did, count], idx) => {
+                            const dr = allDrivers.find((d) => d.id === did);
+                            const accentColor = "#fbbf24";
+                            return (
+                              <div key={did}>
+                                <Link
+                                  to={`/drivers/${did}`}
+                                  className="group flex items-center gap-3 relative overflow-hidden"
+                                  style={{
+                                    height: "68px",
+                                    backgroundColor: "#1E1E2A",
+                                    border: "1px solid #38383F",
+                                    borderLeftWidth: "4px",
+                                    borderLeftColor: accentColor,
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    (e.currentTarget as HTMLElement).style.borderColor = accentColor;
+                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                  }}
+                                >
+                                  <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
+
+                                  <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                                    <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                      {idx + 1}
+                                    </span>
+                                  </div>
+
+                                  <div className="relative z-10 flex-1 min-w-0 pr-3">
+                                    {dr ? (
+                                      <>
+                                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: accentColor, fontFamily: "var(--font-display)" }}>
+                                          #{dr.permanentNumber} &middot; {dr.code}
+                                        </span>
+                                        <div style={{ fontFamily: "var(--font-display)" }}>
+                                          <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
+                                          <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                                        </div>
+                                      </>
+                                    ) : (
+                                      <span className="text-sm text-gray-500">{did}</span>
+                                    )}
+                                  </div>
+
+                                  <div className="relative z-10 shrink-0 pr-4 text-right">
+                                    <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
+                                    <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "win" : "wins"}</span>
+                                  </div>
+
+                                  {dr?.imageUrlEven && (
+                                    <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
+                                      <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                                    </div>
+                                  )}
+                                </Link>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
+                      )}
+                    </div>
+
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Most Successful Teams Here</h3>
+                      {sortedTeams.length > 0 ? (
+                        <div className="space-y-2">
+                          {sortedTeams.slice(0, 10).map(([cid, count], idx) => {
+                            const tm = allTeams.find((t) => t.id === cid);
+                            const accentColor = tm?.colorCode || "#E8002D";
+                            return (
+                              <div key={cid}>
+                                <Link
+                                  to={`/teams/${cid}`}
+                                  className="group flex items-center gap-3 relative overflow-hidden"
+                                  style={{
+                                    height: "68px",
+                                    backgroundColor: "#1E1E2A",
+                                    border: "1px solid #38383F",
+                                    borderLeftWidth: "4px",
+                                    borderLeftColor: accentColor,
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    (e.currentTarget as HTMLElement).style.borderColor = accentColor;
+                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
+                                  }}
+                                >
+                                  <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
+
+                                  <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
+                                    <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                      {idx + 1}
+                                    </span>
+                                  </div>
+
+                                  <div className="relative z-10 flex-1 min-w-0 pr-3">
+                                    <div className="flex items-center gap-2">
+                                      {tm?.logoUrl ? (
+                                        <img src={tm.logoUrl} alt={tm.name} className="w-6 h-6 object-contain" />
+                                      ) : (
+                                        <div className="w-6 h-0.5" style={{ backgroundColor: accentColor }} />
+                                      )}
+                                      <div style={{ fontFamily: "var(--font-display)" }}>
+                                        <span className="text-[11px] font-semibold text-white">{tm?.name || cid}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="relative z-10 shrink-0 pr-4 text-right">
+                                    <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
+                                    <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "win" : "wins"}</span>
+                                  </div>
+                                </Link>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
+
+            {activeTab === "records" && race && results.length > 0 && (() => {
+              const raceDate = new Date(race.date);
+
+              const beforeThisRace = (driverId?: string, constructorId?: string) => {
+                return allResults.filter((r) => {
+                  if (driverId && r.driverId !== driverId) return false;
+                  if (constructorId && r.constructorId !== constructorId) return false;
+                  const raceRef = allRaces.find((race) => race.id === r.raceId);
+                  if (!raceRef) return false;
+                  return raceRef.season < race.season || (raceRef.season === race.season && raceRef.round < race.round);
+                });
+              };
+
+              const throughThisRace = (driverId?: string, constructorId?: string) => {
+                return allResults.filter((r) => {
+                  if (driverId && r.driverId !== driverId) return false;
+                  if (constructorId && r.constructorId !== constructorId) return false;
+                  const raceRef = allRaces.find((race) => race.id === r.raceId);
+                  if (!raceRef) return false;
+                  return raceRef.season < race.season || (raceRef.season === race.season && raceRef.round <= race.round);
+                });
+              };
+
+              const driverMilestones: Array<{ driverId: string; text: string; type: string }> = [];
+
+              for (const res of results) {
+                const driverInfo = allDrivers.find((d) => d.id === res.driverId);
+                if (!driverInfo) continue;
+
+                const before = beforeThisRace(res.driverId);
+                const through = throughThisRace(res.driverId);
+
+                const winsBefore = before.filter((r) => r.position === 1).length;
+                const winsThrough = through.filter((r) => r.position === 1).length;
+                const podiumsBefore = before.filter((r) => r.position <= 3).length;
+                const podiumsThrough = through.filter((r) => r.position <= 3).length;
+                const pointsBefore = before.filter((r) => r.points > 0).length;
+                const pointsThrough = through.filter((r) => r.points > 0).length;
+
+                if (res.position === 1) {
+                  if (winsBefore === 0) {
+                    driverMilestones.push({ driverId: res.driverId, text: `${driverInfo.familyName} scores maiden F1 win!`, type: "first" });
+                  }
+                  [5, 10, 25, 50, 100, 200].forEach((m) => {
+                    if (winsBefore < m && winsThrough >= m) {
+                      driverMilestones.push({ driverId: res.driverId, text: `${driverInfo.familyName} reaches ${m} career wins!`, type: "milestone" });
+                    }
+                  });
+                }
+
+                if (res.position <= 3) {
+                  if (podiumsBefore === 0) {
+                    driverMilestones.push({ driverId: res.driverId, text: `${driverInfo.familyName} scores first career podium!`, type: "first" });
+                  }
+                  [10, 25, 50, 100, 200].forEach((m) => {
+                    if (podiumsBefore < m && podiumsThrough >= m) {
+                      driverMilestones.push({ driverId: res.driverId, text: `${driverInfo.familyName} reaches ${m} career podiums!`, type: "milestone" });
+                    }
+                  });
+                }
+
+                if (res.points > 0 && pointsBefore === 0) {
+                  driverMilestones.push({ driverId: res.driverId, text: `${driverInfo.familyName} scores first career points!`, type: "first" });
+                }
+              }
+
+              const teamMilestones: Array<{ teamId: string; text: string }> = [];
+
+              for (const res of results) {
+                if (res.position !== 1) continue;
+                const teamInfo = allTeams.find((t) => t.id === res.constructorId);
+                if (!teamInfo) continue;
+
+                const before = beforeThisRace(undefined, res.constructorId);
+                const through = throughThisRace(undefined, res.constructorId);
+
+                const winsBefore = before.filter((r) => r.position === 1).length;
+                const winsThrough = through.filter((r) => r.position === 1).length;
+
+                if (winsBefore === 0) {
+                  teamMilestones.push({ teamId: res.constructorId, text: `${teamInfo.name} score maiden win!` });
+                }
+                [10, 25, 50, 100, 200].forEach((m) => {
+                  if (winsBefore < m && winsThrough >= m) {
+                    teamMilestones.push({ teamId: res.constructorId, text: `${teamInfo.name} reach ${m} wins!` });
+                  }
+                });
+              }
+
+              const circuitRecords: Array<{ text: string }> = [];
+              const fastestLapResult = results.find((r) => r.fastestLapRank === 1);
+              if (fastestLapResult?.fastestLapTime && circuit?.lapRecordTime) {
+                const newTime = parseTimeToSeconds(fastestLapResult.fastestLapTime);
+                const oldTime = parseTimeToSeconds(circuit.lapRecordTime);
+                if (newTime < oldTime) {
+                  const driver = allDrivers.find((d) => d.id === fastestLapResult.driverId);
+                  circuitRecords.push({
+                    text: `New lap record: ${fastestLapResult.fastestLapTime} by ${driver?.familyName || fastestLapResult.driverId} (previous: ${circuit.lapRecordTime})`
+                  });
+                }
+              }
+
+              const ageRecords: Array<{ text: string }> = [];
+
+              let globalYoungestWinAge = Infinity;
+              let globalYoungestWinDriver = "";
+              let globalOldestWinAge = 0;
+              let globalOldestWinDriver = "";
+              for (const w of allResults) {
+                if (w.position !== 1) continue;
+                const wDriver = allDrivers.find((d) => d.id === w.driverId);
+                const wRace = allRaces.find((r) => r.id === w.raceId);
+                if (!wDriver?.dateOfBirth || !wRace) continue;
+                const wAge = (new Date(wRace.date).getTime() - new Date(wDriver.dateOfBirth).getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+                if (wAge < globalYoungestWinAge) { globalYoungestWinAge = wAge; globalYoungestWinDriver = w.driverId; }
+                if (wAge > globalOldestWinAge) { globalOldestWinAge = wAge; globalOldestWinDriver = w.driverId; }
+              }
+
+              for (const res of results.filter((r) => r.position <= 3)) {
+                const driver = allDrivers.find((d) => d.id === res.driverId);
+                if (!driver?.dateOfBirth) continue;
+                const ageAtRace = (raceDate.getTime() - new Date(driver.dateOfBirth).getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+
+                if (res.position === 1) {
+                  if (ageAtRace <= globalYoungestWinAge + 0.01) {
+                    ageRecords.push({ text: `${driver.familyName} becomes youngest F1 winner at ${Math.floor(ageAtRace)}y ${Math.floor((ageAtRace % 1) * 12)}m!` });
+                  }
+                  if (ageAtRace >= globalOldestWinAge - 0.01) {
+                    ageRecords.push({ text: `${driver.familyName} becomes oldest F1 winner at ${Math.floor(ageAtRace)}y ${Math.floor((ageAtRace % 1) * 12)}m!` });
+                  }
+                }
+              }
+
+              const streaks: Array<{ text: string }> = [];
+              const previousRaces = allRaces
+                .filter((r) => r.season < race.season || (r.season === race.season && r.round < race.round))
+                .sort((a, b) => b.season - a.season || b.round - a.round);
+              const prevRace = previousRaces[0];
+
+              if (prevRace) {
+                const winner = results.find((r) => r.position === 1);
+                if (winner) {
+                  const prevWinner = allResults.find((r) => r.raceId === prevRace.id && r.position === 1);
+                  if (prevWinner?.driverId === winner.driverId) {
+                    let streak = 1;
+                    let checkRound = prevRace.round;
+                    let checkSeason = prevRace.season;
+                    while (checkRound > 0) {
+                      const prev = allRaces.find((r) => r.season === checkSeason && r.round === checkRound);
+                      if (!prev) { checkSeason--; const lastRound = Math.max(...allRaces.filter((r) => r.season === checkSeason).map((r) => r.round)); checkRound = lastRound || 0; if (checkSeason < 0) break; continue; }
+                      const prevWin = allResults.find((r) => r.raceId === prev.id && r.position === 1);
+                      if (prevWin?.driverId === winner.driverId) { streak++; checkRound--; }
+                      else break;
+                    }
+                    const driver = allDrivers.find((d) => d.id === winner.driverId);
+                    streaks.push({ text: `${driver?.familyName || winner.driverId} on a ${streak}-race winning streak!` });
+                  }
+                }
+
+                for (const res of results.filter((r) => r.position <= 3)) {
+                  const driver = allDrivers.find((d) => d.id === res.driverId);
+                  if (!driver) continue;
+                  let streak = 1;
+                  let checkRound = prevRace.round;
+                  let checkSeason = prevRace.season;
+                  while (checkRound > 0) {
+                    const prev = allRaces.find((r) => r.season === checkSeason && r.round === checkRound);
+                    if (!prev) { checkSeason--; const lastRound = Math.max(...allRaces.filter((r) => r.season === checkSeason).map((r) => r.round)); checkRound = lastRound || 0; if (checkSeason < 0) break; continue; }
+                    const prevPodium = allResults.find((r) => r.raceId === prev.id && r.driverId === res.driverId && r.position <= 3);
+                    if (prevPodium) { streak++; checkRound--; }
+                    else break;
+                  }
+                  if (streak >= 3) {
+                    streaks.push({ text: `${driver.familyName} extends podium streak to ${streak} races!` });
+                  }
+                }
+              }
+
+              const hasAnyRecords = driverMilestones.length > 0 || teamMilestones.length > 0 || circuitRecords.length > 0 || ageRecords.length > 0 || streaks.length > 0;
+
+              return (
+                <div className="space-y-6">
+                  <h2 className="font-display font-semibold text-lg uppercase text-white flex items-center gap-2">
+                    <Trophy className="w-5 h-5 text-[#E8002D]" />
+                    <span>Records &amp; Milestones</span>
+                  </h2>
+
+                  {!hasAnyRecords && (
+                    <div className="border border-white/5 bg-[#1A1C23] p-8 text-center">
+                      <Trophy className="w-10 h-10 text-gray-600 mx-auto mb-3" />
+                      <p className="text-[#8899a6] font-medium">No records were set in this Grand Prix.</p>
+                      <p className="text-[#8899a6] text-xs mt-1">No milestones, records, or notable streaks to display.</p>
+                    </div>
+                  )}
+
+                  {driverMilestones.length > 0 && (
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3 flex items-center gap-2">
+                        <Award className="w-3.5 h-3.5 text-[#E8002D]" />
+                        Driver Milestones Achieved
+                      </h3>
+                      <div className="space-y-2">
+                        {driverMilestones.map((m, i) => {
+                          const dr = allDrivers.find((d) => d.id === m.driverId);
+                          const teamOfDriver = dr ? allTeams.find((t) => {
+                            const driverResult = results.find((r) => r.driverId === dr.id);
+                            return driverResult?.constructorId === t.id;
+                          }) : null;
+                          return (
+                            <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
+                              {teamOfDriver?.logoUrl && <img src={teamOfDriver.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                              <div className="flex-1 min-w-0">
+                                <Link to={`/drivers/${m.driverId}`} className="text-[11px] font-semibold text-white hover:text-[#E8002D] transition-colors">
+                                  {dr?.familyName || m.driverId}
+                                </Link>
+                                <span className="text-[11px] text-white ml-1">{m.text.replace(dr?.familyName || m.driverId, "")}</span>
+                              </div>
+                              <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-sm ${
+                                m.type === "first" ? "bg-[#E8002D]/20 text-[#E8002D]" : "bg-[#fbbf24]/20 text-[#fbbf24]"
+                              }`}>
+                                {m.type === "first" ? "FIRST" : "MILESTONE"}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {teamMilestones.length > 0 && (
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3 flex items-center gap-2">
+                        <Layers className="w-3.5 h-3.5 text-[#E8002D]" />
+                        Team Milestones Achieved
+                      </h3>
+                      <div className="space-y-2">
+                        {teamMilestones.map((m, i) => {
+                          const tm = allTeams.find((t) => t.id === m.teamId);
+                          return (
+                            <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
+                              {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                              <div className="flex-1 min-w-0">
+                                <span className="text-[11px] text-white">{m.text}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {circuitRecords.length > 0 && (
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3 flex items-center gap-2">
+                        <Zap className="w-3.5 h-3.5 text-[#E8002D]" />
+                        Circuit Record Broken
+                      </h3>
+                      <div className="space-y-2">
+                        {circuitRecords.map((r, i) => (
+                          <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
+                            <Zap className="w-4 h-4 text-[#E8002D] shrink-0" />
+                            <span className="text-[11px] text-white">{r.text}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {ageRecords.length > 0 && (
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3 flex items-center gap-2">
+                        <Activity className="w-3.5 h-3.5 text-[#E8002D]" />
+                        Youngest / Oldest Records Affected
+                      </h3>
+                      <div className="space-y-2">
+                        {ageRecords.map((r, i) => (
+                          <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
+                            <Activity className="w-4 h-4 text-[#E8002D] shrink-0" />
+                            <span className="text-[11px] text-white">{r.text}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {streaks.length > 0 && (
+                    <div className="border border-white/5 bg-[#1A1C23] p-4">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3 flex items-center gap-2">
+                        <TrendingUp className="w-3.5 h-3.5 text-[#E8002D]" />
+                        Consecutive Streaks Extended / Broken
+                      </h3>
+                      <div className="space-y-2">
+                        {streaks.map((r, i) => (
+                          <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
+                            <TrendingUp className="w-4 h-4 text-[#E8002D] shrink-0" />
+                            <span className="text-[11px] text-white">{r.text}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
           </div>
 

@@ -2,17 +2,18 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Circuit, Race, RaceResult, Driver, Constructor } from "../types";
-import { Compass, Zap, MapPin, Award, Calendar, RefreshCw, AlertTriangle, ArrowLeft, Trophy, Layers, Flag } from "lucide-react";
+import { Compass, Zap, MapPin, Award, Calendar, RefreshCw, AlertTriangle, ArrowLeft, Trophy, Layers, Flag, BarChart3, Users, Building2, Medal } from "lucide-react";
 
 export default function CircuitDetail() {
   const { id } = useParams<{ id: string }>();
   const [circuit, setCircuit] = useState<Circuit | null>(null);
   const [races, setRaces] = useState<Race[]>([]);
   const [results, setResults] = useState<RaceResult[]>([]);
+  const [allResults, setAllResults] = useState<RaceResult[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [constructors, setConstructors] = useState<Constructor[]>([]);
   const [loading, setLoading] = useState(true);
-  const [recordTab, setRecordTab] = useState<"wins" | "podiums" | "poles">("wins");
+  const [recordTab, setRecordTab] = useState<"wins" | "podiums" | "poles" | "analytics" | "specialists" | "teams" | "master" | "prestige">("wins");
 
   useEffect(() => {
     async function loadCircuitData() {
@@ -33,6 +34,7 @@ export default function CircuitDetail() {
         const circuitRaceIds = circuitRaces.map((r) => r.id);
         setRaces(circuitRaces);
         setResults(loadedResults.filter((r) => circuitRaceIds.includes(r.raceId)));
+        setAllResults(loadedResults);
         setDrivers(loadedDrivers);
         setConstructors(loadedConstructors);
       } catch (err) {
@@ -118,6 +120,315 @@ export default function CircuitDetail() {
       }
     }
   }
+
+  // --- Circuit Analytics ---
+  const completedRaces = races.filter((r) => r.status === "completed");
+
+  const avgWinningGrid = (() => {
+    const grids = completedRaces.map((r) => {
+      const winner = results.find((res) => res.raceId === r.id && res.position === 1);
+      return winner?.grid ?? null;
+    }).filter((g): g is number => g !== null && g > 0);
+    if (grids.length === 0) return null;
+    return grids.reduce((a, b) => a + b, 0) / grids.length;
+  })();
+
+  const poleToWinConversion = (() => {
+    const racesWithGrid = completedRaces.filter((r) => results.some((res) => res.raceId === r.id && res.grid === 1));
+    const poleWon = racesWithGrid.filter((r) => {
+      const winner = results.find((res) => res.raceId === r.id && res.position === 1);
+      const poleSitter = results.find((res) => res.raceId === r.id && res.grid === 1);
+      return winner && poleSitter && winner.driverId === poleSitter.driverId;
+    });
+    if (racesWithGrid.length === 0) return null;
+    return (poleWon.length / racesWithGrid.length) * 100;
+  })();
+
+  const avgDNFs = (() => {
+    const dnfCounts = completedRaces.map((r) =>
+      results.filter((res) => res.raceId === r.id && res.position === 999).length
+    );
+    if (dnfCounts.length === 0) return null;
+    return dnfCounts.reduce((a, b) => a + b, 0) / dnfCounts.length;
+  })();
+
+  const avgWinnerMargin = (() => {
+    const margins = completedRaces.map((r) => {
+      const p1 = results.find((res) => res.raceId === r.id && res.position === 1);
+      const p2 = results.find((res) => res.raceId === r.id && res.position === 2);
+      if (!p1?.time || !p2?.time) return null;
+      if (p2.time.startsWith("+")) {
+        const gap = parseFloat(p2.time.replace(/[^0-9.]/g, ""));
+        return Number.isFinite(gap) ? gap : null;
+      }
+      const timeToSec = (t: string) => {
+        const parts = t.split(":");
+        if (parts.length === 3) return parseFloat(parts[0]) * 3600 + parseFloat(parts[1]) * 60 + parseFloat(parts[2]);
+        if (parts.length === 2) return parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
+        return parseFloat(t);
+      };
+      const diff = timeToSec(p2.time) - timeToSec(p1.time);
+      return Number.isFinite(diff) && diff > 0 ? diff : null;
+    }).filter((m): m is number => m !== null);
+    if (margins.length === 0) return null;
+    return margins.reduce((a, b) => a + b, 0) / margins.length;
+  })();
+
+  const mostCommonTeam = topTeamWins.length > 0 ? topTeamWins[0] : null;
+  const mostCommonDriver = topWinners.length > 0 ? topWinners[0] : null;
+
+  // --- Driver Specialists ---
+  const bestQualifiers = (() => {
+    const gridData: Record<string, { sum: number; count: number }> = {};
+    for (const r of completedRaces) {
+      for (const res of results.filter((res) => res.raceId === r.id && Number(res.grid) > 0)) {
+        if (!gridData[res.driverId]) gridData[res.driverId] = { sum: 0, count: 0 };
+        gridData[res.driverId].sum += Number(res.grid);
+        gridData[res.driverId].count++;
+      }
+    }
+    return Object.entries(gridData)
+      .filter(([, v]) => v.count >= 3)
+      .map(([driverId, v]) => ({ driverId, avgGrid: v.sum / v.count }))
+      .sort((a, b) => a.avgGrid - b.avgGrid);
+  })();
+
+  const podiumConversion = (() => {
+    const data: Record<string, { wins: number; podiums: number }> = {};
+    for (const r of completedRaces) {
+      for (const res of results.filter((res) => res.raceId === r.id && res.position >= 1 && res.position <= 3)) {
+        if (!data[res.driverId]) data[res.driverId] = { wins: 0, podiums: 0 };
+        data[res.driverId].podiums++;
+        if (res.position === 1) data[res.driverId].wins++;
+      }
+    }
+    return Object.entries(data)
+      .filter(([, v]) => v.wins >= 1)
+      .map(([d, v]) => ({ driverId: d, conversion: v.podiums / v.wins }))
+      .sort((a, b) => b.conversion - a.conversion);
+  })();
+
+  const mostConsecutiveWins = (() => {
+    if (winnersTimeline.length === 0) return null;
+    let maxStreak = 1;
+    let currentStreak = 1;
+    let bestDriver = winnersTimeline[0].winner!.driverId;
+    let currentDriver = winnersTimeline[0].winner!.driverId;
+    for (let i = 1; i < winnersTimeline.length; i++) {
+      if (winnersTimeline[i].winner!.driverId === currentDriver) {
+        currentStreak++;
+      } else {
+        currentDriver = winnersTimeline[i].winner!.driverId;
+        currentStreak = 1;
+      }
+      if (currentStreak > maxStreak) {
+        maxStreak = currentStreak;
+        bestDriver = currentDriver;
+      }
+    }
+    return { driverId: bestDriver, streak: maxStreak };
+  })();
+
+  const polesTimeline = completedRaces
+    .map((r) => {
+      const poleSitter = results.find((res) => res.raceId === r.id && Number(res.grid) === 1);
+      return { race: r, poleSitter };
+    })
+    .filter((x) => x.poleSitter)
+    .sort((a, b) => a.race.season - b.race.season || a.race.round - b.race.round);
+
+  const mostConsecutivePoles = (() => {
+    if (polesTimeline.length === 0) return null;
+    let maxStreak = 1;
+    let currentStreak = 1;
+    let bestDriver = polesTimeline[0].poleSitter!.driverId;
+    let currentDriver = polesTimeline[0].poleSitter!.driverId;
+    for (let i = 1; i < polesTimeline.length; i++) {
+      if (polesTimeline[i].poleSitter!.driverId === currentDriver) {
+        currentStreak++;
+      } else {
+        currentDriver = polesTimeline[i].poleSitter!.driverId;
+        currentStreak = 1;
+      }
+      if (currentStreak > maxStreak) {
+        maxStreak = currentStreak;
+        bestDriver = currentDriver;
+      }
+    }
+    return { driverId: bestDriver, streak: maxStreak };
+  })();
+
+  const podiumDriversPerRace: { raceId: string; drivers: string[] }[] = completedRaces
+    .sort((a, b) => a.season - b.season || a.round - b.round)
+    .map((r) => {
+      const finishers = results
+        .filter((res) => res.raceId === r.id && res.position >= 1 && res.position <= 3)
+        .map((res) => res.driverId);
+      return { raceId: r.id, drivers: finishers };
+    });
+
+  const mostConsecutivePodiums = (() => {
+    const allDrivers = [...new Set(podiumDriversPerRace.flatMap((p) => p.drivers))];
+    let maxStreak = 0;
+    let bestDriver: string | null = null;
+    for (const driverId of allDrivers) {
+      let current = 0;
+      let best = 0;
+      for (const p of podiumDriversPerRace) {
+        if (p.drivers.includes(driverId)) {
+          current++;
+          if (current > best) best = current;
+        } else {
+          current = 0;
+        }
+      }
+      if (best > maxStreak) {
+        maxStreak = best;
+        bestDriver = driverId;
+      }
+    }
+    if (!bestDriver || maxStreak < 2) return null;
+    return { driverId: bestDriver, streak: maxStreak };
+  })();
+
+  // --- Team Specialists ---
+  const teamDominance = topTeamWins
+    .map(([constructorId, wins]) => {
+      const totalRaces = completedRaces.length;
+      const teamRaces = results.filter(
+        (r) => r.constructorId === constructorId && completedRaces.some((cr) => cr.id === r.raceId)
+      );
+      const uniqueRaces = new Set(teamRaces.map((r) => r.raceId)).size;
+      return {
+        constructorId,
+        wins,
+        races: uniqueRaces,
+        winPct: totalRaces > 0 ? (wins / totalRaces) * 100 : 0,
+      };
+    })
+    .sort((a, b) => b.wins - a.wins);
+
+  const mostConsecutiveTeamWins = (() => {
+    const teamTimeline = winnersTimeline.map((x) => x.winner!.constructorId);
+    if (teamTimeline.length === 0) return null;
+    let maxStreak = 1;
+    let currentStreak = 1;
+    let bestTeam = teamTimeline[0];
+    for (let i = 1; i < teamTimeline.length; i++) {
+      if (teamTimeline[i] === teamTimeline[i - 1]) {
+        currentStreak++;
+      } else {
+        currentStreak = 1;
+      }
+      if (currentStreak > maxStreak) {
+        maxStreak = currentStreak;
+        bestTeam = teamTimeline[i];
+      }
+    }
+    return { constructorId: bestTeam, streak: maxStreak };
+  })();
+
+  const mostConsecutiveTeamPoles = (() => {
+    const teamPoleTimeline = polesTimeline.map((x) => x.poleSitter!.constructorId);
+    if (teamPoleTimeline.length === 0) return null;
+    let maxStreak = 1;
+    let currentStreak = 1;
+    let bestTeam = teamPoleTimeline[0];
+    for (let i = 1; i < teamPoleTimeline.length; i++) {
+      if (teamPoleTimeline[i] === teamPoleTimeline[i - 1]) {
+        currentStreak++;
+      } else {
+        currentStreak = 1;
+      }
+      if (currentStreak > maxStreak) {
+        maxStreak = currentStreak;
+        bestTeam = teamPoleTimeline[i];
+      }
+    }
+    return { constructorId: bestTeam, streak: maxStreak };
+  })();
+
+  const teamEraBreakdown = (() => {
+    const eras: Record<string, Record<string, number>> = {};
+    for (const { race, winner } of winnersTimeline) {
+      const decade = `${Math.floor(race.season / 10) * 10}s`;
+      if (!eras[decade]) eras[decade] = {};
+      const teamId = winner!.constructorId;
+      eras[decade][teamId] = (eras[decade][teamId] || 0) + 1;
+    }
+    return Object.entries(eras)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([decade, teams]) => ({
+        decade,
+        teams: Object.entries(teams)
+          .sort(([, a], [, b]) => b - a)
+          .map(([constructorId, wins]) => ({ constructorId, wins })),
+      }));
+  })();
+
+  // --- Circuit Master Rankings ---
+  const masterRankings = (() => {
+    const stats: Record<string, { wins: number; podiums: number; poles: number; points: number; races: number; fl: number }> = {};
+    for (const r of completedRaces) {
+      for (const res of results.filter((res) => res.raceId === r.id)) {
+        if (!stats[res.driverId]) stats[res.driverId] = { wins: 0, podiums: 0, poles: 0, points: 0, races: 0, fl: 0 };
+        stats[res.driverId].races++;
+        stats[res.driverId].points += res.points || 0;
+        if (res.position === 1) stats[res.driverId].wins++;
+        if (res.position >= 1 && res.position <= 3) stats[res.driverId].podiums++;
+        if (Number(res.grid) === 1) stats[res.driverId].poles++;
+        if (res.fastestLapRank === 1) stats[res.driverId].fl++;
+      }
+    }
+    return Object.entries(stats)
+      .map(([driverId, s]) => ({
+        driverId,
+        score: s.wins * 15 + (s.podiums - s.wins) * 5 + s.poles * 3 + s.points * 0.05 + s.races * 2 + s.fl * 2,
+        ...s,
+      }))
+      .sort((a, b) => b.score - a.score);
+  })();
+
+  // --- Circuit Prestige Score ---
+  const yearsOnCalendar = (() => {
+    const seasons = new Set(races.map((r) => r.season));
+    return seasons.size;
+  })();
+
+  const championsHere = (() => {
+    const seasonChampions: Record<number, string> = {};
+    const seasonRaces = new Map<number, Race[]>();
+    for (const r of allResults) {
+      const race = races.find((rc) => rc.id === r.raceId);
+      if (!race) continue;
+      if (!seasonRaces.has(race.season)) seasonRaces.set(race.season, []);
+    }
+    for (const [season] of seasonRaces) {
+      const seasonResults = allResults.filter((r) => {
+        const race = races.find((rc) => rc.id === r.raceId);
+        return race && race.season === season;
+      });
+      const driverPoints: Record<string, number> = {};
+      for (const r of seasonResults) {
+        driverPoints[r.driverId] = (driverPoints[r.driverId] || 0) + (r.points || 0);
+      }
+      const top = Object.entries(driverPoints).sort(([, a], [, b]) => b - a);
+      if (top.length > 0) seasonChampions[season] = top[0][0];
+    }
+    let count = 0;
+    for (const r of completedRaces) {
+      const winner = results.find((res) => res.raceId === r.id && res.position === 1);
+      if (winner && seasonChampions[r.season] === winner.driverId) {
+        count++;
+      }
+    }
+    return count;
+  })();
+
+  const seasonSet = new Set<number>();
+  for (const r of races) seasonSet.add(r.season);
+  const circuitSeasons: number[] = [...seasonSet].sort((a, b) => a - b);
+  const prestigeScore = yearsOnCalendar * 5 + championsHere * 25;
 
   if (loading) {
     return (
@@ -232,8 +543,9 @@ export default function CircuitDetail() {
                 </>
               ) : (
                 <p className="text-[#8899a6] text-[10px] py-2">No fastest lap data recorded for this circuit.</p>
-              )}
-            </div>
+            )}
+
+          </div>
           </div>
 
           {/* Most Successful Driver */}
@@ -284,10 +596,11 @@ export default function CircuitDetail() {
                       </>
                     ) : (
                       <span className="text-sm text-gray-500">{driverId}</span>
-                    )}
+            )}
+
                   </div>
 
-                  <div className="relative z-10 shrink-0 pr-4 text-right">
+                    <div className="relative z-10 shrink-0 pr-4 text-right">
                     <span className="font-display font-black text-sm" style={{ color: accentColor }}>{wins}</span>
                     <span className="text-[9px] text-[#8899a6] ml-1">{wins === 1 ? "win" : "wins"}</span>
                   </div>
@@ -428,7 +741,7 @@ export default function CircuitDetail() {
             </h3>
 
             {/* Tab switcher - flat underline */}
-            <div className="flex border-b border-white/10 mb-5">
+            <div className="grid grid-cols-3 sm:grid-cols-8 border-b border-white/10 mb-5">
               <button
                 onClick={() => setRecordTab("wins")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
@@ -455,6 +768,51 @@ export default function CircuitDetail() {
               >
                 <Flag className="w-3.5 h-3.5" />
                 <span>Most Poles</span>
+              </button>
+              <button
+                onClick={() => setRecordTab("analytics")}
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  recordTab === "analytics" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                }`}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Analytics</span>
+              </button>
+              <button
+                onClick={() => setRecordTab("specialists")}
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  recordTab === "specialists" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Driver Specialists</span>
+              </button>
+              <button
+                onClick={() => setRecordTab("teams")}
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  recordTab === "teams" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                }`}
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Team Specialists</span>
+              </button>
+              <button
+                onClick={() => setRecordTab("master")}
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  recordTab === "master" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                }`}
+              >
+                <Medal className="w-3.5 h-3.5" />
+                <span>Master Rank</span>
+              </button>
+              <button
+                onClick={() => setRecordTab("prestige")}
+                className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
+                  recordTab === "prestige" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                }`}
+              >
+                <Award className="w-3.5 h-3.5" />
+                <span>Prestige</span>
               </button>
             </div>
 
@@ -685,9 +1043,402 @@ export default function CircuitDetail() {
                 )}
               </div>
             )}
-          </div>
 
-          {/* Grands Prix Hosted */}
+            {/* Analytics */}
+            {recordTab === "analytics" && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Avg Winning Grid</p>
+                    <p className="text-2xl font-black text-white font-display">
+                      {avgWinningGrid !== null ? `P${avgWinningGrid.toFixed(1)}` : "N/A"}
+                    </p>
+                    <p className="text-[9px] text-[#8899a6] mt-1">Average grid position of race winners</p>
+                  </div>
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Pole → Win</p>
+                    <p className="text-2xl font-black text-white font-display">
+                      {poleToWinConversion !== null ? `${poleToWinConversion.toFixed(1)}%` : "N/A"}
+                    </p>
+                    <p className="text-[9px] text-[#8899a6] mt-1">Pole-sitter wins the race</p>
+                  </div>
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Winning Team</p>
+                    <p className="text-lg font-black text-white font-display">
+                      {mostCommonTeam
+                        ? (constructorMap.get(mostCommonTeam[0])?.name ?? mostCommonTeam[0])
+                        : "N/A"}
+                    </p>
+                    <p className="text-[9px] text-[#8899a6] mt-1">
+                      {mostCommonTeam ? `${mostCommonTeam[1]} win${mostCommonTeam[1] !== 1 ? "s" : ""}` : "—"}
+                    </p>
+                  </div>
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Winning Driver</p>
+                    <p className="text-lg font-black text-white font-display">
+                      {mostCommonDriver
+                        ? (driverMap.get(mostCommonDriver[0])?.familyName ?? mostCommonDriver[0])
+                        : "N/A"}
+                    </p>
+                    <p className="text-[9px] text-[#8899a6] mt-1">
+                      {mostCommonDriver ? `${mostCommonDriver[1]} win${mostCommonDriver[1] !== 1 ? "s" : ""}` : "—"}
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Avg DNFs</p>
+                    <p className="text-2xl font-black text-white font-display">
+                      {avgDNFs !== null ? avgDNFs.toFixed(1) : "N/A"}
+                    </p>
+                    <p className="text-[9px] text-[#8899a6] mt-1">Average retirements per race</p>
+                  </div>
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Avg Winner Margin</p>
+                    <p className="text-2xl font-black text-white font-display">
+                      {avgWinnerMargin !== null ? `${avgWinnerMargin.toFixed(1)}s` : "N/A"}
+                    </p>
+                    <p className="text-[9px] text-[#8899a6] mt-1">Average winning gap to P2</p>
+                  </div>
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Avg Safety Cars</p>
+                    <p className="text-2xl font-black text-white font-display">N/A</p>
+                    <p className="text-[9px] text-[#8899a6] mt-1">Data not tracked historically</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Driver Specialists */}
+            {recordTab === "specialists" && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Best Qualifiers</h4>
+                    {bestQualifiers.length > 0 ? (
+                      <div className="space-y-2">
+                        {bestQualifiers.slice(0, 5).map((item, idx) => {
+                          const dr = driverMap.get(item.driverId);
+                          const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#8899a6]";
+                          return (
+                            <Link key={item.driverId} to={`/drivers/${item.driverId}`} className="flex items-center gap-2 p-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group">
+                              <span className={`text-xs font-black w-5 text-center ${medal}`}>{idx + 1}</span>
+                              <span className="text-xs text-white font-semibold truncate flex-1">{dr ? `${dr.givenName} ${dr.familyName}` : item.driverId}</span>
+                              <span className="text-[10px] font-bold text-[#E8002D]">P{item.avgGrid.toFixed(1)}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[#8899a6] text-xs">Insufficient data</p>
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Best Podium Conversion</h4>
+                    {podiumConversion.length > 0 ? (
+                      <div className="space-y-2">
+                        {podiumConversion.slice(0, 5).map((item, idx) => {
+                          const dr = driverMap.get(item.driverId);
+                          const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#8899a6]";
+                          return (
+                            <Link key={item.driverId} to={`/drivers/${item.driverId}`} className="flex items-center gap-2 p-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group">
+                              <span className={`text-xs font-black w-5 text-center ${medal}`}>{idx + 1}</span>
+                              <span className="text-xs text-white font-semibold truncate flex-1">{dr ? `${dr.givenName} ${dr.familyName}` : item.driverId}</span>
+                              <span className="text-[10px] font-bold text-[#E8002D]">{item.conversion.toFixed(1)}x</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[#8899a6] text-xs">Insufficient data</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Wins</p>
+                    {mostConsecutiveWins ? (() => {
+                      const dr = driverMap.get(mostConsecutiveWins.driverId);
+                      return (
+                        <>
+                          <p className="text-2xl font-black text-white font-display">{mostConsecutiveWins.streak}</p>
+                          <p className="text-[10px] text-white font-semibold truncate">{dr ? `${dr.givenName} ${dr.familyName}` : mostConsecutiveWins.driverId}</p>
+                        </>
+                      );
+                    })() : (
+                      <p className="text-lg font-black text-white font-display">—</p>
+                    )}
+                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive race wins</p>
+                  </div>
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Poles</p>
+                    {mostConsecutivePoles ? (() => {
+                      const dr = driverMap.get(mostConsecutivePoles.driverId);
+                      return (
+                        <>
+                          <p className="text-2xl font-black text-white font-display">{mostConsecutivePoles.streak}</p>
+                          <p className="text-[10px] text-white font-semibold truncate">{dr ? `${dr.givenName} ${dr.familyName}` : mostConsecutivePoles.driverId}</p>
+                        </>
+                      );
+                    })() : (
+                      <p className="text-lg font-black text-white font-display">—</p>
+                    )}
+                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive pole positions</p>
+                  </div>
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Podiums</p>
+                    {mostConsecutivePodiums ? (() => {
+                      const dr = driverMap.get(mostConsecutivePodiums.driverId);
+                      return (
+                        <>
+                          <p className="text-2xl font-black text-white font-display">{mostConsecutivePodiums.streak}</p>
+                          <p className="text-[10px] text-white font-semibold truncate">{dr ? `${dr.givenName} ${dr.familyName}` : mostConsecutivePodiums.driverId}</p>
+                        </>
+                      );
+                    })() : (
+                      <p className="text-lg font-black text-white font-display">—</p>
+                    )}
+                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive podium finishes</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Team Specialists */}
+            {recordTab === "teams" && (
+              <div className="space-y-6">
+                <div>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Team Dominance Ranking</h4>
+                  {teamDominance.length > 0 ? (
+                    <div className="space-y-2">
+                      {teamDominance.slice(0, 8).map((item, idx) => {
+                        const cons = constructorMap.get(item.constructorId);
+                        const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#8899a6]";
+                        return (
+                          <Link key={item.constructorId} to={`/teams/${item.constructorId}`} className="flex items-center gap-3 p-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group">
+                            <span className={`text-xs font-black w-5 text-center shrink-0 ${medal}`}>{idx + 1}</span>
+                            {cons?.logoUrl && <img src={cons.logoUrl} alt={cons.name} className="w-5 h-5 object-contain shrink-0" />}
+                            <span className="text-xs text-white font-semibold truncate flex-1">{cons?.name || item.constructorId}</span>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span className="text-[10px] text-white font-bold">{item.wins} {item.wins === 1 ? "win" : "wins"}</span>
+                              <span className="text-[9px] text-[#8899a6]">{item.winPct.toFixed(0)}%</span>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-[#8899a6] text-xs">No team data available</p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Team Wins</p>
+                    {mostConsecutiveTeamWins ? (() => {
+                      const cons = constructorMap.get(mostConsecutiveTeamWins.constructorId);
+                      return (
+                        <>
+                          <p className="text-2xl font-black text-white font-display">{mostConsecutiveTeamWins.streak}</p>
+                          <p className="text-[10px] text-white font-semibold truncate">{cons?.name || mostConsecutiveTeamWins.constructorId}</p>
+                        </>
+                      );
+                    })() : (
+                      <p className="text-lg font-black text-white font-display">—</p>
+                    )}
+                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive race wins by a constructor</p>
+                  </div>
+                  <div className="p-4 border border-white/5 bg-[#14181C]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Team Poles</p>
+                    {mostConsecutiveTeamPoles ? (() => {
+                      const cons = constructorMap.get(mostConsecutiveTeamPoles.constructorId);
+                      return (
+                        <>
+                          <p className="text-2xl font-black text-white font-display">{mostConsecutiveTeamPoles.streak}</p>
+                          <p className="text-[10px] text-white font-semibold truncate">{cons?.name || mostConsecutiveTeamPoles.constructorId}</p>
+                        </>
+                      );
+                    })() : (
+                      <p className="text-lg font-black text-white font-display">—</p>
+                    )}
+                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive poles by a constructor</p>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Team Era Breakdown</h4>
+                  {teamEraBreakdown.length > 0 ? (
+                    <div className="space-y-3">
+                      {teamEraBreakdown.map((era) => (
+                        <div key={era.decade}>
+                          <p className="text-[11px] font-bold text-white font-display mb-2">{era.decade}</p>
+                          <div className="space-y-1.5">
+                            {era.teams.map((t) => {
+                              const cons = constructorMap.get(t.constructorId);
+                              return (
+                                <Link key={t.constructorId} to={`/teams/${t.constructorId}`} className="flex items-center gap-2 p-2 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group">
+                                  {cons?.logoUrl && <img src={cons.logoUrl} alt={cons.name} className="w-4 h-4 object-contain shrink-0" />}
+                                  <span className="text-[10px] text-white font-semibold truncate flex-1">{cons?.name || t.constructorId}</span>
+                                  <span className="text-[10px] font-bold text-[#E8002D]">{t.wins} {t.wins === 1 ? "win" : "wins"}</span>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[#8899a6] text-xs">No era data available</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Master Rankings */}
+            {recordTab === "master" && (
+              <div>
+                {masterRankings.length > 0 ? (
+                  <div className="space-y-2">
+                    {masterRankings.slice(0, 20).map((item, idx) => {
+                      const dr = driverMap.get(item.driverId);
+                      const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#8899a6]";
+                      return (
+                        <Link
+                          key={item.driverId}
+                          to={`/drivers/${item.driverId}`}
+                          className="group flex items-center gap-3 relative overflow-hidden"
+                          style={{
+                            height: "60px",
+                            backgroundColor: "#1E1E2A",
+                            border: "1px solid #38383F",
+                            borderLeftWidth: "4px",
+                            borderLeftColor: idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#38383F",
+                          }}
+                          onMouseEnter={(e) => {
+                            const c = idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#E8002D";
+                            (e.currentTarget as HTMLElement).style.borderColor = c;
+                            (e.currentTarget as HTMLElement).style.borderLeftColor = c;
+                          }}
+                          onMouseLeave={(e) => {
+                            (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                            (e.currentTarget as HTMLElement).style.borderLeftColor = idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#38383F";
+                          }}
+                        >
+                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#E8002D" }} />
+                          <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "44px" }}>
+                            <span className={`text-base font-black tabular-nums ${medal}`} style={{ fontFamily: "var(--font-display)" }}>
+                              {idx + 1}
+                            </span>
+                          </div>
+                          <div className="relative z-10 flex-1 min-w-0 pr-3">
+                            {dr ? (
+                              <>
+                                <span className="text-[8px] font-bold uppercase tracking-widest block" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
+                                  #{dr.permanentNumber} &middot; {dr.code}
+                                </span>
+                                <div style={{ fontFamily: "var(--font-display)" }}>
+                                  <span className="text-[10px] font-semibold text-white">{dr.givenName} </span>
+                                  <span className="text-[12px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
+                                </div>
+                              </>
+                            ) : (
+                              <span className="text-xs text-gray-500">{item.driverId}</span>
+                            )}
+                          </div>
+                          <div className="relative z-10 flex items-center gap-3 shrink-0 pr-4">
+                            <div className="text-right">
+                              <span className="font-display font-black text-sm text-white">{item.wins}</span>
+                              <span className="text-[8px] text-[#8899a6] ml-1">W</span>
+                            </div>
+                            <div className="text-right">
+                              <span className="font-display font-black text-sm text-white">{item.podiums}</span>
+                              <span className="text-[8px] text-[#8899a6] ml-1">P</span>
+                            </div>
+                            <div className="text-right">
+                              <span className="font-display font-black text-sm" style={{ color: "#E8002D" }}>{Math.round(item.score)}</span>
+                              <span className="text-[8px] text-[#8899a6] ml-1">PTS</span>
+                            </div>
+                          </div>
+                          {dr?.imageUrlEven && (
+                            <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "42px", height: "60px" }}>
+                              <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
+                            </div>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[#8899a6] text-xs text-center py-6">No ranking data available.</p>
+                )}
+              </div>
+            )}
+
+            {/* Prestige Score */}
+            {recordTab === "prestige" && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-5 border border-white/5 bg-[#14181C] text-center">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-2">Years on Calendar</p>
+                    <p className="text-4xl font-black text-white font-display">{yearsOnCalendar}</p>
+                    <p className="text-[9px] text-[#8899a6] mt-2">
+                      Seasons hosted since {Math.min(...races.map((r) => r.season))}
+                    </p>
+                  </div>
+                  <div className="p-5 border border-white/5 bg-[#14181C] text-center">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-2">Champions Won Here</p>
+                    <p className="text-4xl font-black text-white font-display">{championsHere}</p>
+                    <p className="text-[9px] text-[#8899a6] mt-2">
+                      Race won by the eventual WDC winner
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-5 border border-white/5 bg-[#14181C] text-center">
+                  <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-2">Circuit Prestige Score</p>
+                  <p className="text-5xl font-black text-[#E8002D] font-display">{prestigeScore}</p>
+                  <p className="text-[9px] text-[#8899a6] mt-2">
+                    {yearsOnCalendar} seasons × 5 + {championsHere} champion wins × 25
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Seasons on Calendar</h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {circuitSeasons.map((season) => {
+                      const isChampionYear = (() => {
+                        const race = races.find((r) => r.season === season && r.status === "completed");
+                        if (!race) return false;
+                        const winner = results.find((res) => res.raceId === race.id && res.position === 1);
+                        if (!winner) return false;
+                        const allSeasonResults = allResults.filter((r) => {
+                          const rc = races.find((x) => x.id === r.raceId);
+                          return rc && rc.season === season;
+                        });
+                        const points: Record<string, number> = {};
+                        for (const r of allSeasonResults) points[r.driverId] = (points[r.driverId] || 0) + (r.points || 0);
+                        const champ = Object.entries(points).sort(([, a], [, b]) => b - a);
+                        return champ.length > 0 && champ[0][0] === winner.driverId;
+                      })();
+                      return (
+                        <span
+                          key={season}
+                          className={`px-2.5 py-1 text-[10px] font-bold border ${
+                            isChampionYear
+                              ? "bg-[#E8002D]/10 text-[#E8002D] border-[#E8002D]/30"
+                              : "bg-black/30 text-[#8899a6] border-white/5"
+                          }`}
+                        >
+                          {season}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
           <div className="p-6 border border-white/5 bg-[#1A1C23]">
             <h3 className="font-display font-medium text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
               Grands Prix Hosted
