@@ -448,7 +448,7 @@ export default function RaceDetail() {
         <FastestLapCard results={results} allDrivers={allDrivers} allTeams={allTeams} />
 
         {/* Tab Selection */}
-        <div className="grid grid-cols-6 border border-white/5 mb-8">
+        <div className="grid grid-cols-3 sm:grid-cols-6 border border-white/5 mb-8">
           {([
             { key: "race",      icon: Award,      label: "Race Results" },
             { key: "grid",      icon: Layers,     label: "Starting Grid" },

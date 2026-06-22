@@ -75,18 +75,8 @@ export default function GridDriverBar({
           style={{ backgroundColor: teamColor }}
         />
 
-        {/* Position */}
-        <div
-          className="relative z-10 shrink-0 flex items-center justify-center"
-          style={{ width: "32px" }}
-        >
-          <span
-            className="text-xs font-black text-white tabular-nums"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {position}
-          </span>
-        </div>
+        {/* Spacer */}
+        <div className="relative z-10 shrink-0" style={{ width: "16px" }} />
 
         {/* Team logo */}
         {team?.logoUrl && (

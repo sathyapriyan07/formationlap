@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Constructor, Driver, RaceResult, Race, SprintResult } from "../types";
 import { getConstructorDriverIds } from "../lib/teamLinks";
-import { RefreshCw, AlertTriangle, ArrowLeft, Calendar, Trophy } from "lucide-react";
+import { RefreshCw, AlertTriangle, ArrowLeft, Calendar, Trophy, Users } from "lucide-react";
 
 export default function TeamDetail() {
   const { id } = useParams<{ id: string }>();
@@ -150,83 +150,40 @@ export default function TeamDetail() {
     points: pointsRanking,
   };
 
-  // --- Team Analytics ---
-  const allRaceIds = new Set(results.map(r => r.raceId));
-  const totalRacesEntered = allRaceIds.size;
-  const totalWins = results.filter(r => r.position === 1).length;
-  const teamDominanceIndex = totalRacesEntered > 0 ? (totalWins / totalRacesEntered) * 100 : 0;
-
-  const driverPoints: Record<string, number> = {};
-  for (const r of results) {
-    driverPoints[r.driverId] = (driverPoints[r.driverId] || 0) + r.points;
-  }
-  for (const s of teamSprintResults) {
-    driverPoints[s.driverId] = (driverPoints[s.driverId] || 0) + s.points;
-  }
-  const sortedDriversByPoints = Object.entries(driverPoints).sort(([, a], [, b]) => b - a);
-  const topDriverPoints = sortedDriversByPoints.length > 0 ? sortedDriversByPoints[0][1] : 0;
-  const topDriverContribution = totalPoints > 0 ? (topDriverPoints / totalPoints) * 100 : 0;
-  const top3DriverPoints = sortedDriversByPoints.slice(0, 3).reduce((sum, [, pts]) => sum + pts, 0);
-  const top3DriverContribution = totalPoints > 0 ? (top3DriverPoints / totalPoints) * 100 : 0;
-
-  const seasonPoints: Record<number, { points: number; driverPoints: Record<string, number>; wins: number }> = {};
+  // Team pairings data
+  const pairingData: Record<string, { drivers: string[]; points: number; wins: number; podiums: number }> = {};
   for (const r of results) {
     const season = raceSeasonMap.get(r.raceId);
     if (season === undefined) continue;
-    if (!seasonPoints[season]) seasonPoints[season] = { points: 0, driverPoints: {}, wins: 0 };
-    seasonPoints[season].points += r.points;
-    seasonPoints[season].wins += r.position === 1 ? 1 : 0;
-    seasonPoints[season].driverPoints[r.driverId] = (seasonPoints[season].driverPoints[r.driverId] || 0) + r.points;
+    const key = `${season}`;
+    if (!pairingData[key]) pairingData[key] = { drivers: [], points: 0, wins: 0, podiums: 0 };
+    if (!pairingData[key].drivers.includes(r.driverId)) pairingData[key].drivers.push(r.driverId);
+    pairingData[key].points += r.points;
+    if (r.position === 1) pairingData[key].wins += 1;
+    if (r.position >= 1 && r.position <= 3) pairingData[key].podiums += 1;
   }
   for (const s of teamSprintResults) {
     const race = races.find(r => r.id === s.raceId);
     if (!race) continue;
-    const season = race.season;
-    if (!seasonPoints[season]) seasonPoints[season] = { points: 0, driverPoints: {}, wins: 0 };
-    seasonPoints[season].points += s.points;
-    seasonPoints[season].driverPoints[s.driverId] = (seasonPoints[season].driverPoints[s.driverId] || 0) + s.points;
+    const key = `${race.season}`;
+    if (!pairingData[key]) pairingData[key] = { drivers: [], points: 0, wins: 0, podiums: 0 };
+    if (!pairingData[key].drivers.includes(s.driverId)) pairingData[key].drivers.push(s.driverId);
+    pairingData[key].points += s.points;
   }
+  const pairingEntries = Object.entries(pairingData).sort(([, a], [, b]) => b.points - a.points);
+  const mostSuccessfulPairing = pairingEntries.length > 0 ? pairingEntries[0] : null;
+  const highestPointsSeason = pairingEntries.length > 0 ? pairingEntries[0] : null;
+  const highestWinsSeason = [...pairingEntries].sort(([, a], [, b]) => b.wins - a.wins)[0] || null;
+  const highestPodiumsSeason = [...pairingEntries].sort(([, a], [, b]) => b.podiums - a.podiums)[0] || null;
 
-  const sortedSeasons = Object.entries(seasonPoints).sort(([, a], [, b]) => b.points - a.points);
-  const bestSeasonEntry = sortedSeasons.length > 0 ? { season: Number(sortedSeasons[0][0]), points: sortedSeasons[0][1].points, wins: sortedSeasons[0][1].wins } : null;
+  const getPairingLabel = (drivers: string[]) => drivers.map((did) => driverMap.get(did)).filter(Boolean).map((d) => `${d!.givenName} ${d!.familyName}`).join(" & ") || drivers.join(", ");
+  const getGreatestPairings = () => pairingEntries.filter(([, data]) => data.drivers.length >= 2).slice(0, 5);
 
-  let bestPairing: { season: number; driver1Name: string; driver2Name: string; points: number } | null = null;
-  for (const [seasonStr, data] of Object.entries(seasonPoints)) {
-    const season = Number(seasonStr);
-    const sorted = Object.entries(data.driverPoints).sort(([, a], [, b]) => b - a);
-    if (sorted.length >= 2) {
-      const combined = sorted[0][1] + sorted[1][1];
-      if (!bestPairing || combined > bestPairing.points) {
-        const d1 = driverMap.get(sorted[0][0]);
-        const d2 = driverMap.get(sorted[1][0]);
-        bestPairing = {
-          season,
-          driver1Name: d1 ? `${d1.givenName} ${d1.familyName}` : sorted[0][0],
-          driver2Name: d2 ? `${d2.givenName} ${d2.familyName}` : sorted[1][0],
-          points: combined,
-        };
-      }
-    }
-  }
-
-  const decadeData: Record<string, { points: number; wins: number }> = {};
-  for (const r of results) {
-    const season = raceSeasonMap.get(r.raceId);
-    if (season === undefined) continue;
-    const decade = `${Math.floor(season / 10) * 10}s`;
-    if (!decadeData[decade]) decadeData[decade] = { points: 0, wins: 0 };
-    decadeData[decade].points += r.points;
-    if (r.position === 1) decadeData[decade].wins += 1;
-  }
-  for (const s of teamSprintResults) {
-    const race = races.find(r => r.id === s.raceId);
-    if (!race) continue;
-    const decade = `${Math.floor(race.season / 10) * 10}s`;
-    if (!decadeData[decade]) decadeData[decade] = { points: 0, wins: 0 };
-    decadeData[decade].points += s.points;
-  }
-  const bestDecadeEntry = Object.entries(decadeData).sort(([, a], [, b]) => b.points - a.points)[0] || null;
-  const mostSuccessfulEra = bestDecadeEntry ? { label: bestDecadeEntry[0], wins: bestDecadeEntry[1].wins, points: bestDecadeEntry[1].points } : null;
+  // Greatest & Hall of Fame drivers
+  const greatestDrivers = Object.entries(driverStats).sort(([, a], [, b]) => b.points - a.points).slice(0, 5);
+  const hofDrivers = Object.entries(driverStats)
+    .filter(([did]) => (driverMap.get(did)?.championships || 0) > 0)
+    .sort(([, a], [, b]) => b.points - a.points);
 
   return (
     <div className="bg-[#14181C] min-h-screen text-white">
@@ -674,245 +631,135 @@ export default function TeamDetail() {
             </div>
           </section>
 
-          {/* === Team Analytics === */}
+          {/* === Team Pairings === */}
+          <section className="border border-white/5 bg-[#1A1C23] p-6">
+            <h2 className="text-base font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
+              <Users className="w-4 h-4 text-[#8899a6]" />
+              Team Pairings
+            </h2>
+            {pairingEntries.filter(([, data]) => data.drivers.length >= 2).length > 0 ? (
+              <>
+                {/* Greatest Driver Pairings (top 5) */}
+                <div className="mb-5">
+                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-bold mb-2 block">Greatest Driver Pairings</span>
+                  <div className="space-y-2">
+                    {getGreatestPairings().map(([season, data]) => (
+                      <div key={season} className="flex items-center gap-3 relative overflow-hidden py-2 px-3" style={{ backgroundColor: "#1E1E2A", border: "1px solid #38383F", borderLeft: "4px solid #E8002D" }}>
+                        <div className="flex-1 min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-widest block text-white" style={{ fontFamily: "var(--font-display)" }}>{getPairingLabel(data.drivers)}</span>
+                          <span className="text-[9px] text-[#8899a6]">{season} season</span>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className="font-display font-black text-sm text-white">{data.points}</span>
+                          <span className="text-[9px] text-[#8899a6] ml-1">pts</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Most Successful Pairing */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                  <div className="p-3 bg-black/40 border border-white/5 flex flex-col">
+                    <span className="text-[8px] text-[#8899a6] uppercase tracking-widest leading-none mb-1">Most Successful Pairing</span>
+                    {mostSuccessfulPairing ? (
+                      <>
+                        <span className="text-[10px] font-bold text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{getPairingLabel(mostSuccessfulPairing[1].drivers)}</span>
+                        <span className="text-[9px] text-[#E8002D] font-bold mt-1">{mostSuccessfulPairing[1].points} pts · {mostSuccessfulPairing[0]}</span>
+                      </>
+                    ) : (
+                      <span className="text-[10px] text-[#8899a6]">--</span>
+                    )}
+                  </div>
+
+                  <div className="p-3 bg-black/40 border border-white/5 flex flex-col">
+                    <span className="text-[8px] text-[#8899a6] uppercase tracking-widest leading-none mb-1">Highest Combined Wins</span>
+                    {highestWinsSeason ? (
+                      <>
+                        <span className="text-[10px] font-bold text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{getPairingLabel(highestWinsSeason[1].drivers)}</span>
+                        <span className="text-[9px] text-[#E8002D] font-bold mt-1">{highestWinsSeason[1].wins} wins · {highestWinsSeason[0]}</span>
+                      </>
+                    ) : (
+                      <span className="text-[10px] text-[#8899a6]">--</span>
+                    )}
+                  </div>
+
+                  <div className="p-3 bg-black/40 border border-white/5 flex flex-col">
+                    <span className="text-[8px] text-[#8899a6] uppercase tracking-widest leading-none mb-1">Highest Combined Podiums</span>
+                    {highestPodiumsSeason ? (
+                      <>
+                        <span className="text-[10px] font-bold text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{getPairingLabel(highestPodiumsSeason[1].drivers)}</span>
+                        <span className="text-[9px] text-[#E8002D] font-bold mt-1">{highestPodiumsSeason[1].podiums} podiums · {highestPodiumsSeason[0]}</span>
+                      </>
+                    ) : (
+                      <span className="text-[10px] text-[#8899a6]">--</span>
+                    )}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <p className="text-[#8899a6] text-xs text-center py-6">No pairing data available for this team.</p>
+            )}
+          </section>
+
+          {/* === Greatest & Hall of Fame === */}
           <section className="border border-white/5 bg-[#1A1C23] p-6">
             <h2 className="text-base font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
               <Trophy className="w-4 h-4 text-[#8899a6]" />
-              Team Analytics
+              Greatest & Hall of Fame
             </h2>
-            <div className="space-y-2">
-              {/* Team Dominance Index */}
-              <div
-                className="group flex items-center gap-3 relative overflow-hidden"
-                style={{
-                  height: "68px",
-                  backgroundColor: "#1E1E2A",
-                  border: "1px solid #38383F",
-                  borderLeftWidth: "4px",
-                  borderLeftColor: team.colorCode || "#E8002D",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-              >
-                <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
-                <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                  <Trophy className="w-5 h-5 text-[#E8002D]" />
-                </div>
-                <div className="relative z-10 flex-1 min-w-0 pr-3">
-                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
-                    Team Dominance Index
-                  </span>
-                  <div style={{ fontFamily: "var(--font-display)" }}>
-                    <span className="text-[11px] text-[#8899a6]">{totalWins} win{totalWins !== 1 ? "s" : ""} in {totalRacesEntered} race{totalRacesEntered !== 1 ? "s" : ""}</span>
-                  </div>
-                </div>
-                <div className="relative z-10 shrink-0 pr-4 text-right">
-                  <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{teamDominanceIndex.toFixed(1)}%</span>
-                </div>
-              </div>
-
-              {/* Top Driver Contribution */}
-              <div
-                className="group flex items-center gap-3 relative overflow-hidden"
-                style={{
-                  height: "68px",
-                  backgroundColor: "#1E1E2A",
-                  border: "1px solid #38383F",
-                  borderLeftWidth: "4px",
-                  borderLeftColor: team.colorCode || "#E8002D",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-              >
-                <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
-                <div className="relative z-10 flex-1 min-w-0 pl-4 pr-3">
-                  {(() => {
-                    const topDriver = sortedDriversByPoints[0] ? driverMap.get(sortedDriversByPoints[0][0]) : null;
-                    return (
-                      <>
-                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
-                          Top Driver Contribution
-                        </span>
-                        <div style={{ fontFamily: "var(--font-display)" }}>
-                          <span className="text-[11px] font-semibold text-white">{topDriver?.givenName || "—"} </span>
-                          <span className="text-[13px] font-black uppercase text-white leading-tight">{topDriver?.familyName || ""}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {/* Greatest Drivers */}
+              <div>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-bold mb-2 block">Greatest Drivers for Team</span>
+                <div className="space-y-2">
+                  {greatestDrivers.length > 0 ? (
+                    greatestDrivers.map(([did, stats], idx) => {
+                      const dr = driverMap.get(did);
+                      return (
+                        <div key={did} className="flex items-center gap-2 relative overflow-hidden py-2 px-3" style={{ backgroundColor: "#1E1E2A", border: "1px solid #38383F", borderLeft: "4px solid", borderLeftColor: idx === 0 ? "#E8002D" : "#38383F" }}>
+                          <span className="text-[9px] font-black text-[#8899a6] w-4 shrink-0">#{idx + 1}</span>
+                          <div className="flex-1 min-w-0">
+                            <span className="text-[10px] font-bold uppercase tracking-widest block text-white" style={{ fontFamily: "var(--font-display)" }}>
+                              {dr?.familyName || did}
+                            </span>
+                            <span className="text-[8px] text-[#8899a6]">{stats.wins} wins · {stats.podiums} podiums · {stats.poles} poles</span>
+                          </div>
+                          <span className="font-display font-black text-sm text-white">{stats.points}</span>
+                          <span className="text-[8px] text-[#8899a6] ml-0.5">pts</span>
                         </div>
-                      </>
-                    );
-                  })()}
-                </div>
-                <div className="relative z-10 shrink-0 pr-4 text-right">
-                  <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{topDriverContribution.toFixed(1)}%</span>
-                  <span className="text-[9px] text-[#8899a6] ml-1">{topDriverPoints} pts</span>
-                </div>
-                {(() => {
-                  const topDriver = sortedDriversByPoints[0] ? driverMap.get(sortedDriversByPoints[0][0]) : null;
-                  return topDriver?.imageUrlEven ? (
-                    <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
-                      <img src={topDriver.imageUrlEven} alt={topDriver.familyName} className="w-full h-full object-cover object-top" />
-                    </div>
-                  ) : null;
-                })()}
-              </div>
-
-              {/* Points Distribution */}
-              <div
-                className="group flex items-center gap-3 relative overflow-hidden"
-                style={{
-                  height: "68px",
-                  backgroundColor: "#1E1E2A",
-                  border: "1px solid #38383F",
-                  borderLeftWidth: "4px",
-                  borderLeftColor: team.colorCode || "#E8002D",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-              >
-                <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
-                <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                  <Trophy className="w-5 h-5 text-[#8899a6]" />
-                </div>
-                <div className="relative z-10 flex-1 min-w-0 pr-3">
-                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
-                    Points Distribution
-                  </span>
-                  <div style={{ fontFamily: "var(--font-display)" }}>
-                    <span className="text-[11px] text-[#8899a6]">Top 3 drivers share of {totalPoints} pts</span>
-                  </div>
-                </div>
-                <div className="relative z-10 shrink-0 pr-4 text-right">
-                  <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{top3DriverContribution.toFixed(1)}%</span>
-                </div>
-              </div>
-
-              {/* Best Driver Pairing */}
-              <div
-                className="group flex items-center gap-3 relative overflow-hidden"
-                style={{
-                  height: "68px",
-                  backgroundColor: "#1E1E2A",
-                  border: "1px solid #38383F",
-                  borderLeftWidth: "4px",
-                  borderLeftColor: team.colorCode || "#E8002D",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-              >
-                <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
-                <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                  <Trophy className="w-5 h-5 text-[#8899a6]" />
-                </div>
-                <div className="relative z-10 flex-1 min-w-0 pr-3">
-                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
-                    Best Driver Pairing
-                  </span>
-                  <div style={{ fontFamily: "var(--font-display)" }}>
-                    <span className="text-[11px] font-semibold text-white">{bestPairing ? `${bestPairing.driver1Name} & ${bestPairing.driver2Name}` : "—"}</span>
-                  </div>
-                  {bestPairing && (
-                    <span className="text-[9px] text-[#8899a6]">{bestPairing.season} season</span>
+                      );
+                    })
+                  ) : (
+                    <p className="text-[#8899a6] text-xs text-center py-4">No data available.</p>
                   )}
                 </div>
-                <div className="relative z-10 shrink-0 pr-4 text-right">
-                  <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{bestPairing ? `${bestPairing.points} pts` : "—"}</span>
-                </div>
               </div>
 
-              {/* Best Season Ever */}
-              <div
-                className="group flex items-center gap-3 relative overflow-hidden"
-                style={{
-                  height: "68px",
-                  backgroundColor: "#1E1E2A",
-                  border: "1px solid #38383F",
-                  borderLeftWidth: "4px",
-                  borderLeftColor: team.colorCode || "#E8002D",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-              >
-                <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
-                <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                  <Trophy className="w-5 h-5 text-yellow-500" />
-                </div>
-                <div className="relative z-10 flex-1 min-w-0 pr-3">
-                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
-                    Best Season Ever
-                  </span>
-                  <div style={{ fontFamily: "var(--font-display)" }}>
-                    <span className="text-[11px] font-semibold text-white">{bestSeasonEntry ? bestSeasonEntry.season : "—"}</span>
-                  </div>
-                </div>
-                <div className="relative z-10 shrink-0 pr-4 text-right">
-                  <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{bestSeasonEntry ? `${bestSeasonEntry.points} pts` : "—"}</span>
-                  <span className="text-[9px] text-[#8899a6] ml-1">{bestSeasonEntry ? `${bestSeasonEntry.wins} win${bestSeasonEntry.wins !== 1 ? "s" : ""}` : ""}</span>
-                </div>
-              </div>
-
-              {/* Most Successful Era */}
-              <div
-                className="group flex items-center gap-3 relative overflow-hidden"
-                style={{
-                  height: "68px",
-                  backgroundColor: "#1E1E2A",
-                  border: "1px solid #38383F",
-                  borderLeftWidth: "4px",
-                  borderLeftColor: team.colorCode || "#E8002D",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
-                }}
-              >
-                <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
-                <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                  <Trophy className="w-5 h-5 text-[#8899a6]" />
-                </div>
-                <div className="relative z-10 flex-1 min-w-0 pr-3">
-                  <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
-                    Most Successful Era
-                  </span>
-                  <div style={{ fontFamily: "var(--font-display)" }}>
-                    <span className="text-[13px] font-black uppercase text-white leading-tight">{mostSuccessfulEra ? mostSuccessfulEra.label : "—"}</span>
-                  </div>
-                </div>
-                <div className="relative z-10 shrink-0 pr-4 text-right">
-                  <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{mostSuccessfulEra ? `${mostSuccessfulEra.points} pts` : "—"}</span>
-                  <span className="text-[9px] text-[#8899a6] ml-1">{mostSuccessfulEra ? `${mostSuccessfulEra.wins} win${mostSuccessfulEra.wins !== 1 ? "s" : ""}` : ""}</span>
+              {/* Hall of Fame */}
+              <div>
+                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-bold mb-2 block">Hall of Fame Drivers</span>
+                <div className="space-y-2">
+                  {hofDrivers.length > 0 ? (
+                    hofDrivers.map(([did, stats]) => {
+                      const dr = driverMap.get(did);
+                      const titles = dr?.championships || 0;
+                      return (
+                        <div key={did} className="flex items-center gap-2 relative overflow-hidden py-2 px-3" style={{ backgroundColor: "#1E1E2A", border: "1px solid #38383F", borderLeft: "4px solid #E8C800" }}>
+                          <div className="flex-1 min-w-0">
+                            <span className="text-[10px] font-bold uppercase tracking-widest block text-white" style={{ fontFamily: "var(--font-display)" }}>
+                              {dr?.familyName || did}
+                            </span>
+                            <span className="text-[8px] text-[#8899a6]">{titles} title{titles !== 1 ? "s" : ""} · {stats.wins} wins</span>
+                          </div>
+                          <span className="font-display font-black text-sm text-[#E8C800]">{stats.points}</span>
+                          <span className="text-[8px] text-[#8899a6] ml-0.5">pts</span>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="text-[#8899a6] text-xs text-center py-4">No championship-winning drivers for this team.</p>
+                  )}
                 </div>
               </div>
             </div>
