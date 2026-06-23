@@ -2167,18 +2167,30 @@ export default function DriverDetail() {
 
           {/* Hall of Fame */}
           {(() => {
-            if (!driver || allDrivers.length === 0) return null;
-            const totalDrivers = allDrivers.length;
+            const careerWins = results.filter((r) => r.position === 1).length;
+            const careerPodiums = results.filter((r) => r.position >= 1 && r.position <= 3).length;
+            const careerPoles = results.filter((r) => Number(r.grid) === 1).length;
+            const careerPoints = results.reduce((s, r) => s + r.points, 0);
+            const allStats = new Map<string, { wins: number; podiums: number; poles: number; points: number }>();
+            for (const r of allResults) {
+              if (!allStats.has(r.driverId)) allStats.set(r.driverId, { wins: 0, podiums: 0, poles: 0, points: 0 });
+              const s = allStats.get(r.driverId)!;
+              if (r.position === 1) s.wins++;
+              if (r.position >= 1 && r.position <= 3) s.podiums++;
+              if (Number(r.grid) === 1) s.poles++;
+              s.points += r.points;
+            }
+            const totalDrivers = allStats.size;
             const rankIn = (field: "wins" | "podiums" | "poles" | "points") => {
-              const sorted = [...allDrivers].sort((a, b) => (b[field] || 0) - (a[field] || 0));
-              const idx = sorted.findIndex((d) => d.id === driver.id);
+              const sorted = [...allStats.entries()].sort(([, a], [, b]) => b[field] - a[field]);
+              const idx = sorted.findIndex(([did]) => did === id);
               return idx + 1;
             };
             const ranks = [
-              { label: "Wins", rank: rankIn("wins"), value: driver.wins, color: "#22C55E" },
-              { label: "Podiums", rank: rankIn("podiums"), value: driver.podiums, color: "#3B82F6" },
-              { label: "Poles", rank: rankIn("poles"), value: driver.poles || 0, color: "#FFD700" },
-              { label: "Points", rank: rankIn("points"), value: Math.round(driver.points), color: "#A855F7" },
+              { label: "Wins", rank: rankIn("wins"), value: careerWins, color: "#22C55E" },
+              { label: "Podiums", rank: rankIn("podiums"), value: careerPodiums, color: "#3B82F6" },
+              { label: "Poles", rank: rankIn("poles"), value: careerPoles, color: "#FFD700" },
+              { label: "Points", rank: rankIn("points"), value: Math.round(careerPoints), color: "#A855F7" },
             ];
             return (
               <div className="p-5 md:p-6 border border-white/5 bg-[#111111]">
