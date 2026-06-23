@@ -18,6 +18,7 @@ export default function TeamDetail() {
   const [selectedResultYear, setSelectedResultYear] = useState<number>(0);
   const [ageTab, setAgeTab] = useState<"oldest" | "youngest">("oldest");
   const [totalDriverTitles, setTotalDriverTitles] = useState(0);
+  const [selectedSeason, setSelectedSeason] = useState<number>(0);
 
   useEffect(() => {
     async function fetchTeamData() {
@@ -62,6 +63,7 @@ export default function TeamDetail() {
         const seasons = [...new Set(loadedRaces.filter((r) => loadedResults.some((res) => res.raceId === r.id)).map((r) => r.season))].sort((a, b) => b - a);
         if (seasons.length > 0 && selectedResultYear === 0) {
           setSelectedResultYear(seasons[0]);
+          setSelectedSeason(seasons[0]);
         }
 
         // Driver titles won while driving for this team
@@ -167,6 +169,7 @@ export default function TeamDetail() {
   const youngestPoles = [...polesWithAge].sort((a, b) => a.age - b.age).slice(0, 5);
   const yearRaceIds = new Set(races.filter((r) => r.season === selectedResultYear).map((r) => r.id));
   const filteredResults = results.filter((r) => yearRaceIds.has(r.raceId));
+  const filteredSprintResults = teamSprintResults.filter((s) => yearRaceIds.has(s.raceId));
 
   if (loading) {
     return (
@@ -245,6 +248,43 @@ export default function TeamDetail() {
   const hofDrivers = Object.entries(driverStats)
     .filter(([did]) => (driverMap.get(did)?.championships || 0) > 0)
     .sort(([, a], [, b]) => b.points - a.points);
+
+  // Season performance data
+  const seasonPerfData: Record<number, {
+    points: number;
+    wins: number;
+    poles: number;
+    podiums: number;
+    dnfs: number;
+    dnss: number;
+    driverWins: Record<string, number>;
+    driverPoles: Record<string, number>;
+    driverPodiums: Record<string, number>;
+    driverDNFs: Record<string, number>;
+  }> = {};
+  for (const r of results) {
+    const season = raceSeasonMap.get(r.raceId);
+    if (season === undefined) continue;
+    if (!seasonPerfData[season]) seasonPerfData[season] = { points: 0, wins: 0, poles: 0, podiums: 0, dnfs: 0, dnss: 0, driverWins: {}, driverPoles: {}, driverPodiums: {}, driverDNFs: {} };
+    const s = seasonPerfData[season];
+    s.points += r.points;
+    if (r.position === 1) { s.wins += 1; s.driverWins[r.driverId] = (s.driverWins[r.driverId] || 0) + 1; }
+    if (Number(r.grid) === 1) { s.poles += 1; s.driverPoles[r.driverId] = (s.driverPoles[r.driverId] || 0) + 1; }
+    if (r.position >= 1 && r.position <= 3) { s.podiums += 1; s.driverPodiums[r.driverId] = (s.driverPodiums[r.driverId] || 0) + 1; }
+    if (r.position === 999 || r.positionText === "DNF" || r.positionText === "R") { s.dnfs += 1; s.driverDNFs[r.driverId] = (s.driverDNFs[r.driverId] || 0) + 1; }
+    if (r.positionText === "DNS") s.dnss += 1;
+  }
+  for (const s of sprintResults) {
+    const race = races.find(r => r.id === s.raceId);
+    if (!race) continue;
+    const season = race.season;
+    if (!seasonPerfData[season]) seasonPerfData[season] = { points: 0, wins: 0, poles: 0, podiums: 0, dnfs: 0, dnss: 0, driverWins: {}, driverPoles: {}, driverPodiums: {}, driverDNFs: {} };
+    if (s.position === 1) { seasonPerfData[season].wins += 1; }
+    if (s.position >= 1 && s.position <= 3) { seasonPerfData[season].podiums += 1; }
+    seasonPerfData[season].points += s.points;
+  }
+  const seasonPerfEntries = Object.entries(seasonPerfData).sort(([a], [b]) => Number(b) - Number(a));
+  const currentSeasonPerf = selectedSeason ? seasonPerfData[selectedSeason] : null;
 
   return (
     <div className="bg-[#14181C] min-h-screen text-white">
@@ -1085,6 +1125,83 @@ export default function TeamDetail() {
             })()}
           </section>
 
+          {/* === Season Performance === */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base font-bold uppercase tracking-wider flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
+                <Zap className="w-4 h-4 text-[#8899a6]" />
+                Season Performance
+              </h2>
+              {seasonPerfEntries.length > 1 && (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Season:</span>
+                  <select
+                    value={selectedSeason}
+                    onChange={(e) => setSelectedSeason(Number(e.target.value))}
+                    className="bg-[#1A1C23] border border-white/5 text-white text-xs px-2.5 py-1.5 focus:outline-none focus:border-[#E8002D] cursor-pointer appearance-none"
+                  >
+                    {seasonPerfEntries.map(([s]) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {currentSeasonPerf ? (
+              <div className="space-y-6">
+                {/* Season summary table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <tbody>
+                      {[
+                        ["Points", currentSeasonPerf.points],
+                        ["Wins", currentSeasonPerf.wins],
+                        ["Poles", currentSeasonPerf.poles],
+                        ["Podiums", currentSeasonPerf.podiums],
+                        ["DNFs", currentSeasonPerf.dnfs],
+                        ["DNS", currentSeasonPerf.dnss],
+                      ].map(([label, value]) => (
+                        <tr key={label as string} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+                          <td className="py-2.5 px-3 text-[11px] text-[#8899a6] uppercase tracking-wider font-semibold">{label as string}</td>
+                          <td className="py-2.5 px-3 text-right text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Driver leaders */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    { label: "Most Wins", data: currentSeasonPerf.driverWins, color: "#FFD700" },
+                    { label: "Most Poles", data: currentSeasonPerf.driverPoles, color: "#E8002D" },
+                    { label: "Most Podiums", data: currentSeasonPerf.driverPodiums, color: "#00FF87" },
+                    { label: "Most DNFs", data: currentSeasonPerf.driverDNFs, color: "#FF4444" },
+                  ].map(({ label, data, color }) => {
+                    const entries = Object.entries(data).sort(([, a], [, b]) => b - a);
+                    if (entries.length === 0) return null;
+                    const [topDriverId, topCount] = entries[0];
+                    const dr = driverMap.get(topDriverId);
+                    return (
+                      <div key={label} className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col">
+                        <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">{label}</span>
+                        <Link to={`/drivers/${topDriverId}`} className="flex items-center gap-2 group">
+                          <span className="text-lg font-black" style={{ color, fontFamily: "var(--font-display)" }}>{topCount}</span>
+                          <span className="text-[12px] font-bold uppercase text-white group-hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                            {dr?.familyName || topDriverId}
+                          </span>
+                        </Link>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <p className="text-[#8899a6] text-xs text-center py-6">No season data available.</p>
+            )}
+          </section>
+
           {/* === Race Results (Diary / Journal) === */}
           <section>
             <div className="flex items-center justify-between mb-4">
@@ -1108,25 +1225,35 @@ export default function TeamDetail() {
               )}
             </div>
 
-            {filteredResults.length > 0 ? (
+            {filteredResults.length > 0 || filteredSprintResults.length > 0 ? (
               <div className="space-y-2">
-                {[...filteredResults]
-                  .sort((a, b) => {
+                {(() => {
+                  const allEntries: ({ type: "race" } & RaceResult)[] = filteredResults.map((r) => ({ ...r, type: "race" as const }));
+                  const sprintEntries: ({ type: "sprint" } & SprintResult)[] = filteredSprintResults.map((s) => ({ ...s, type: "sprint" as const }));
+                  const merged = [...allEntries, ...sprintEntries].sort((a, b) => {
                     const ra = races.find((r) => r.id === a.raceId);
                     const rb = races.find((r) => r.id === b.raceId);
-                    return (ra?.round || 0) - (rb?.round || 0);
-                  })
-                  .map((res) => {
+                    if ((ra?.round || 0) !== (rb?.round || 0)) return (ra?.round || 0) - (rb?.round || 0);
+                    return a.type === "sprint" ? 1 : -1;
+                  });
+                  return merged.map((res) => {
                     const relatedRace = races.find((r) => r.id === res.raceId);
+                    const isSprint = res.type === "sprint";
                     return (
                       <div
                         key={res.id}
-                        className="flex items-center gap-4 px-3 py-2.5 hover:bg-white/[0.03] transition-colors border-b border-white/5 last:border-b-0"
+                        className={`flex items-center gap-4 px-3 py-2.5 hover:bg-white/[0.03] transition-colors border-b border-white/5 last:border-b-0 ${isSprint ? "bg-white/[0.01]" : ""}`}
                       >
                         {/* Round badge */}
                         <div className="w-10 shrink-0 text-center">
                           <span className="text-xs text-[#8899a6] font-mono">R{relatedRace?.round || "?"}</span>
                         </div>
+                        {/* Sprint tag */}
+                        {isSprint && (
+                          <div className="w-12 shrink-0">
+                            <span className="text-[9px] font-bold uppercase tracking-widest text-[#A855F7] bg-[#A855F7]/10 px-1.5 py-0.5">Sprint</span>
+                          </div>
+                        )}
                         {/* Race name + driver */}
                         <div className="flex-1 min-w-0">
                           {relatedRace ? (
@@ -1170,7 +1297,7 @@ export default function TeamDetail() {
                         </div>
                         {/* Points */}
                         <div className="w-12 shrink-0 text-right">
-                          <span className="text-xs font-semibold text-[#E8002D]">+{res.points}</span>
+                          <span className={`text-xs font-semibold ${isSprint ? "text-[#A855F7]" : "text-[#E8002D]"}`}>+{res.points}</span>
                         </div>
                         {/* Status */}
                         {res.status && res.status !== "Finished" && (
@@ -1180,7 +1307,8 @@ export default function TeamDetail() {
                         )}
                       </div>
                     );
-                  })}
+                  });
+                })()}
               </div>
             ) : (
               <div className="text-center py-12">
