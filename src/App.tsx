@@ -14,6 +14,8 @@ import Circuits from "./pages/Circuits";
 import CircuitDetail from "./pages/CircuitDetail";
 import Search from "./pages/Search";
 import Standings from "./pages/Standings";
+import DriverMarket from "./pages/DriverMarket";
+import HallOfFame from "./pages/HallOfFame";
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminImport from "./pages/AdminImport";
@@ -49,6 +51,8 @@ function AnimatedRoutes() {
         <Route path="/circuits/:id" element={<CircuitDetail />} />
         <Route path="/search" element={<Search />} />
         <Route path="/standings" element={<Standings />} />
+        <Route path="/market" element={<DriverMarket />} />
+        <Route path="/hall-of-fame" element={<HallOfFame />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
         <Route path="/admin/import" element={<ProtectedRoute><AdminImport /></ProtectedRoute>} />

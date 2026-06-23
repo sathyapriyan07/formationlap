@@ -11,6 +11,8 @@ const NAV_LINKS = [
   { name: "Teams", path: "/teams" },
   { name: "Circuits", path: "/circuits" },
   { name: "Standings", path: "/standings" },
+  { name: "Market", path: "/market" },
+  { name: "Hall of Fame", path: "/hall-of-fame" },
 ];
 
 export default function Navbar() {
