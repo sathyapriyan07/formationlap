@@ -1,31 +1,13 @@
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { db } from "../lib/db";
-import { Driver, Constructor, Race, RaceResult, SprintResult } from "../types";
-import { Trophy, Award, Users, Zap, Flag, Star, RefreshCw, Crown } from "lucide-react";
+import { useData } from "../context/DataContext";
+import { RaceResult } from "../types";
+import { Trophy, Award, Users, Zap, Flag, Crown } from "lucide-react";
 import LoadingBar from "../components/LoadingBar";
 import PageTransition from "../components/PageTransition";
 
 export default function HallOfFame() {
-  const [drivers, setDrivers] = useState<Driver[]>([]);
-  const [constructors, setConstructors] = useState<Constructor[]>([]);
-  const [races, setRaces] = useState<Race[]>([]);
-  const [results, setResults] = useState<RaceResult[]>([]);
-  const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        setLoading(true);
-        const [d, c, r, res, spr] = await Promise.all([
-          db.getDrivers(), db.getConstructors(), db.getRaces(), db.getResults(), db.getSprintResults(),
-        ]);
-        setDrivers(d); setConstructors(c); setRaces(r); setResults(res); setSprintResults(spr);
-      } catch (err) { console.error(err); } finally { setLoading(false); }
-    }
-    load();
-  }, []);
+  const { drivers, constructors, races, results, sprintResults, loading } = useData();
 
   const driverMap = useMemo(() => new Map(drivers.map((d) => [d.id, d])), [drivers]);
   const constructorMap = useMemo(() => new Map(constructors.map((c) => [c.id, c])), [constructors]);

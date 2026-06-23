@@ -1,35 +1,16 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { db } from "../lib/db";
-import { Driver, Constructor, RaceResult, Race, SprintResult } from "../types";
-import { RefreshCw, Users, ArrowRightLeft, Award, TrendingUp, Target, Zap, Trophy, UserMinus, UserPlus, GitCompare } from "lucide-react";
+import { useData } from "../context/DataContext";
+import { Users, ArrowRightLeft, UserMinus, UserPlus, GitCompare, Trophy } from "lucide-react";
 import LoadingBar from "../components/LoadingBar";
 import PageTransition from "../components/PageTransition";
 
 export default function DriverMarket() {
-  const [drivers, setDrivers] = useState<Driver[]>([]);
-  const [constructors, setConstructors] = useState<Constructor[]>([]);
-  const [races, setRaces] = useState<Race[]>([]);
-  const [results, setResults] = useState<RaceResult[]>([]);
-  const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { drivers, constructors, races, results, sprintResults, loading: dataLoading } = useData();
   const [tab, setTab] = useState<"market" | "compare">("market");
   const [selectedYear, setSelectedYear] = useState<number>(0);
   const [driver1Id, setDriver1Id] = useState<string>("");
   const [driver2Id, setDriver2Id] = useState<string>("");
-
-  useEffect(() => {
-    async function load() {
-      try {
-        setLoading(true);
-        const [d, c, r, res, spr] = await Promise.all([
-          db.getDrivers(), db.getConstructors(), db.getRaces(), db.getResults(), db.getSprintResults(),
-        ]);
-        setDrivers(d); setConstructors(c); setRaces(r); setResults(res); setSprintResults(spr);
-      } catch (err) { console.error(err); } finally { setLoading(false); }
-    }
-    load();
-  }, []);
 
   const years = useMemo(() => {
     const s = new Set<number>();
@@ -142,7 +123,7 @@ export default function DriverMarket() {
     return { d1, d2, s1: statsFor(driver1Id), s2: statsFor(driver2Id) };
   }, [driver1Id, driver2Id, results, sprintResults, drivers]);
 
-  if (loading) {
+  if (dataLoading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
         <LoadingBar />

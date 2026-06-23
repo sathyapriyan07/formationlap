@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useLocation } from "react
 import { AnimatePresence } from "motion/react";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { DataProvider } from "./context/DataContext";
 import { useAuth } from "./context/AuthContext";
 import Home from "./pages/Home";
 import Races from "./pages/Races";
@@ -141,7 +142,9 @@ function AppLayout() {
 export default function App() {
   return (
     <Router>
-      <AppLayout />
+      <DataProvider>
+        <AppLayout />
+      </DataProvider>
     </Router>
   );
 }
