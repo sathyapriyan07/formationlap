@@ -12,26 +12,26 @@ interface DriverCardProps {
 
 export default function DriverCard({
   driver,
-  teamColor = "#E8002D",
+  teamColor = "#E10600",
   teamName = "—",
   teamLogo,
   active = true,
   className = "",
 }: DriverCardProps) {
-  const color = teamColor || "#E8002D";
+  const color = teamColor || "#E10600";
 
   return (
     <Link
       to={`/drivers/${driver.id}`}
       className={`content-rail-item flex-none w-60 md:w-64 group block relative overflow-hidden border transition-colors duration-150 ${className}`}
       style={{
-        borderColor: "#38383F",
+        borderColor: "#1C1C1C",
         borderRadius: 0,
-        backgroundColor: "#1E1E2A",
+        backgroundColor: "#111111",
         opacity: active ? 1 : 0.5,
       }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E8002D")}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#38383F")}
+      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E10600")}
+      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C")}
     >
       {/* Team color left border (timing strip) */}
       <div
@@ -61,8 +61,8 @@ export default function DriverCard({
               style={{
                 fontFamily: "var(--font-display)",
                 backgroundColor: "rgba(0,0,0,0.7)",
-                color: "#8899a6",
-                border: "1px solid #38383F",
+                color: "#A1A1AA",
+                border: "1px solid #1C1C1C",
               }}
             >
               Non-Active
@@ -79,7 +79,7 @@ export default function DriverCard({
         ) : (
           <p
             className="text-[10px] font-bold uppercase tracking-widest mb-1"
-            style={{ fontFamily: "var(--font-display)", color: "#E8002D" }}
+            style={{ fontFamily: "var(--font-display)", color: "#E10600" }}
           >
             {teamName}
           </p>
@@ -94,7 +94,7 @@ export default function DriverCard({
         {/* Stats row */}
         <div
           className="mt-3 pt-3 grid grid-cols-3 gap-1 text-center"
-          style={{ borderTop: "1px solid #38383F" }}
+          style={{ borderTop: "1px solid #1C1C1C" }}
         >
           {[
             { label: "Pts", value: driver.points },
@@ -104,7 +104,7 @@ export default function DriverCard({
             <div key={label}>
               <p
                 className="text-[9px] uppercase tracking-wider"
-                style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+                style={{ color: "#71717A", fontFamily: "var(--font-display)" }}
               >
                 {label}
               </p>

@@ -83,7 +83,7 @@ export default function Standings() {
   const driverMap = new Map(drivers.map((d) => [d.id, d]));
   const constructorMap = new Map(constructors.map((c) => [c.id, c]));
 
-  if (loading) return <><LoadingBar /><div className="min-h-screen" style={{ backgroundColor: "#14181C" }} /></>;
+  if (loading) return <><LoadingBar /><div className="min-h-screen" style={{ backgroundColor: "#000000" }} /></>;
 
   const tabs = [
     { key: "drivers", label: "Drivers" },
@@ -94,20 +94,20 @@ export default function Standings() {
     <PageTransition>
       <div
         className="min-h-screen pt-20 pb-20"
-        style={{ backgroundColor: "#14181C" }}
+        style={{ backgroundColor: "#000000" }}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Page header */}
           <div className="pt-8 mb-10">
-            <p className="text-[10px] uppercase tracking-widest font-bold mb-2" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>Formula 1</p>
+            <p className="text-[10px] uppercase tracking-widest font-bold mb-2" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>Formula 1</p>
             <h1
               className="text-3xl md:text-5xl font-black uppercase text-white tracking-tight leading-none mb-2"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Championship Standings
             </h1>
-            <p className="text-[13px]" style={{ color: "#8899a6" }}>
+            <p className="text-[13px]" style={{ color: "#A1A1AA" }}>
               FIA Formula One World Championship \u2014 Official Classification
             </p>
           </div>
@@ -122,7 +122,7 @@ export default function Standings() {
                 className="appearance-none text-white font-bold text-sm pr-8 pl-4 py-2.5 focus:outline-none"
                 style={{
                   fontFamily: "var(--font-display)",
-                  backgroundColor: "#1A1C23",
+                  backgroundColor: "#111111",
                   border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 0,
                 }}
@@ -131,7 +131,7 @@ export default function Standings() {
                   <option key={y} value={y}>{y} Season</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: "#8899a6" }} />
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: "#A1A1AA" }} />
             </div>
 
             {/* Tabs - flat underline style */}
@@ -143,11 +143,11 @@ export default function Standings() {
                   className="px-5 py-2.5 text-[12px] font-black uppercase tracking-widest transition-colors"
                   style={{
                     fontFamily: "var(--font-display)",
-                    color: tab === key ? "#ffffff" : "#8899a6",
-                    borderBottom: tab === key ? "2px solid #E8002D" : "2px solid transparent",
+                    color: tab === key ? "#ffffff" : "#A1A1AA",
+                    borderBottom: tab === key ? "2px solid #E10600" : "2px solid transparent",
                   }}
                   onMouseEnter={(e) => { if (tab !== key) (e.currentTarget as HTMLElement).style.color = "#ffffff"; }}
-                  onMouseLeave={(e) => { if (tab !== key) (e.currentTarget as HTMLElement).style.color = "#8899a6"; }}
+                  onMouseLeave={(e) => { if (tab !== key) (e.currentTarget as HTMLElement).style.color = "#A1A1AA"; }}
                 >
                   {label}
                 </button>
@@ -163,7 +163,7 @@ export default function Standings() {
             {tab === "drivers" && (
               <div>
                 {driverStandings.length === 0 ? (
-                  <div className="py-16 text-center text-[12px]" style={{ color: "#8899a6" }}>
+                  <div className="py-16 text-center text-[12px]" style={{ color: "#A1A1AA" }}>
                     No driver data for this season.
                   </div>
                 ) : (
@@ -176,7 +176,7 @@ export default function Standings() {
                           races.some((rc) => rc.id === r.raceId && rc.season === selectedYear)
                       );
                       const team = teamResult ? constructorMap.get(teamResult.constructorId) : null;
-                      const teamColor = team?.colorCode || "#E8002D";
+                      const teamColor = team?.colorCode || "#E10600";
                       return (
                         <Link
                           key={entry.driverId}
@@ -184,26 +184,26 @@ export default function Standings() {
                           className="group flex items-center gap-3 relative overflow-hidden"
                           style={{
                             height: "68px",
-                            backgroundColor: "#1E1E2A",
-                            border: "1px solid #38383F",
+                            backgroundColor: "#111111",
+                            border: "1px solid #1C1C1C",
                             borderLeftWidth: "4px",
-                            borderLeftColor: i === 0 ? "#E8002D" : teamColor,
+                            borderLeftColor: i === 0 ? "#E10600" : teamColor,
                           }}
                           onMouseEnter={(e) => {
-                            const c = i === 0 ? "#E8002D" : teamColor;
+                            const c = i === 0 ? "#E10600" : teamColor;
                             (e.currentTarget as HTMLElement).style.borderColor = c;
                             (e.currentTarget as HTMLElement).style.borderLeftColor = c;
                           }}
                           onMouseLeave={(e) => {
-                            const c = i === 0 ? "#E8002D" : teamColor;
-                            (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                            const c = i === 0 ? "#E10600" : teamColor;
+                            (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
                             (e.currentTarget as HTMLElement).style.borderLeftColor = c;
                           }}
                         >
-                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: i === 0 ? "#E8002D" : teamColor }} />
+                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: i === 0 ? "#E10600" : teamColor }} />
 
                           <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                            <span className="text-xl font-black tabular-nums" style={{ color: i === 0 ? "#E8002D" : "#8899a6", fontFamily: "var(--font-display)" }}>
+                            <span className="text-xl font-black tabular-nums" style={{ color: i === 0 ? "#E10600" : "#A1A1AA", fontFamily: "var(--font-display)" }}>
                               {entry.position}
                             </span>
                           </div>
@@ -229,8 +229,8 @@ export default function Standings() {
                           </div>
 
                           <div className="relative z-10 shrink-0 pr-4 text-right">
-                            <span className="font-display font-black text-sm" style={{ color: "#E8002D" }}>{entry.points}</span>
-                            <span className="text-[9px] text-[#8899a6] ml-1">pts</span>
+                            <span className="font-display font-black text-sm" style={{ color: "#E10600" }}>{entry.points}</span>
+                            <span className="text-[9px] text-[#A1A1AA] ml-1">pts</span>
                           </div>
 
                           {dr?.imageUrlEven && (
@@ -249,14 +249,14 @@ export default function Standings() {
             {tab === "constructors" && (
               <div>
                 {constructorStandings.length === 0 ? (
-                  <div className="py-16 text-center text-[12px]" style={{ color: "#8899a6" }}>
+                  <div className="py-16 text-center text-[12px]" style={{ color: "#A1A1AA" }}>
                     No constructor data for this season.
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {constructorStandings.map((entry, i) => {
                       const tm = constructorMap.get(entry.constructorId);
-                      const teamColor = tm?.colorCode || "#E8002D";
+                      const teamColor = tm?.colorCode || "#E10600";
                       return (
                         <Link
                           key={entry.constructorId}
@@ -264,26 +264,26 @@ export default function Standings() {
                           className="group flex items-center gap-3 relative overflow-hidden"
                           style={{
                             height: "68px",
-                            backgroundColor: "#1E1E2A",
-                            border: "1px solid #38383F",
+                            backgroundColor: "#111111",
+                            border: "1px solid #1C1C1C",
                             borderLeftWidth: "4px",
-                            borderLeftColor: i === 0 ? "#E8002D" : teamColor,
+                            borderLeftColor: i === 0 ? "#E10600" : teamColor,
                           }}
                           onMouseEnter={(e) => {
-                            const c = i === 0 ? "#E8002D" : teamColor;
+                            const c = i === 0 ? "#E10600" : teamColor;
                             (e.currentTarget as HTMLElement).style.borderColor = c;
                             (e.currentTarget as HTMLElement).style.borderLeftColor = c;
                           }}
                           onMouseLeave={(e) => {
-                            const c = i === 0 ? "#E8002D" : teamColor;
-                            (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                            const c = i === 0 ? "#E10600" : teamColor;
+                            (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
                             (e.currentTarget as HTMLElement).style.borderLeftColor = c;
                           }}
                         >
-                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: i === 0 ? "#E8002D" : teamColor }} />
+                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: i === 0 ? "#E10600" : teamColor }} />
 
                           <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                            <span className="text-xl font-black tabular-nums" style={{ color: i === 0 ? "#E8002D" : "#8899a6", fontFamily: "var(--font-display)" }}>
+                            <span className="text-xl font-black tabular-nums" style={{ color: i === 0 ? "#E10600" : "#A1A1AA", fontFamily: "var(--font-display)" }}>
                               {entry.position}
                             </span>
                           </div>
@@ -303,16 +303,16 @@ export default function Standings() {
                               {tm?.name || entry.constructorId}
                             </span>
                             {tm && (
-                              <span className="text-[9px] text-[#8899a6]">{tm.nationality}</span>
+                              <span className="text-[9px] text-[#A1A1AA]">{tm.nationality}</span>
                             )}
                           </div>
 
                           <div className="relative z-10 shrink-0 pr-4 text-right">
-                            <span className="font-display font-black text-sm" style={{ color: "#E8002D" }}>{entry.points}</span>
-                            <span className="text-[9px] text-[#8899a6] ml-1">pts</span>
+                            <span className="font-display font-black text-sm" style={{ color: "#E10600" }}>{entry.points}</span>
+                            <span className="text-[9px] text-[#A1A1AA] ml-1">pts</span>
                             <br />
                             <span className="text-[11px] font-bold text-white">{entry.wins}</span>
-                            <span className="text-[9px] text-[#8899a6] ml-1">{entry.wins === 1 ? "win" : "wins"}</span>
+                            <span className="text-[9px] text-[#A1A1AA] ml-1">{entry.wins === 1 ? "win" : "wins"}</span>
                           </div>
                         </Link>
                       );

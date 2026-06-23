@@ -53,7 +53,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: "#14181C" }}>
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: "#000000" }}>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 border border-f1/20 mb-4" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
@@ -62,7 +62,7 @@ export default function Login() {
           <h1 className="font-display font-black text-2xl text-white uppercase tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
             {mode === "signin" ? "Sign In" : "Create Account"}
           </h1>
-          <p className="text-[#8899a6] text-xs mt-2">
+          <p className="text-[#A1A1AA] text-xs mt-2">
             {mode === "signin" ? "Sign in to FOneGrid" : "Register for a new account"}
           </p>
           {!isSupabaseAuth && (
@@ -72,13 +72,13 @@ export default function Login() {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="border border-white/5 p-6 space-y-5" style={{ backgroundColor: "#1A1C23" }}>
+        <form onSubmit={handleSubmit} className="border border-white/5 p-6 space-y-5" style={{ backgroundColor: "#111111" }}>
           <div>
-            <label className="block text-[10px] font-mono uppercase tracking-widest text-[#8899a6] mb-1.5">
+            <label className="block text-[10px] font-mono uppercase tracking-widest text-[#A1A1AA] mb-1.5">
               Email
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8899a6]" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A1A1AA]" />
               <input
                 type="email"
                 value={email}
@@ -91,11 +91,11 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono uppercase tracking-widest text-[#8899a6] mb-1.5">
+            <label className="block text-[10px] font-mono uppercase tracking-widest text-[#A1A1AA] mb-1.5">
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8899a6]" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A1A1AA]" />
               <input
                 type="password"
                 value={password}
@@ -133,7 +133,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); }}
-              className="text-[#8899a6] hover:text-white text-xs transition-colors cursor-pointer"
+              className="text-[#A1A1AA] hover:text-white text-xs transition-colors cursor-pointer"
             >
               {mode === "signin" ? "No account? Create one" : "Already have an account? Sign in"}
             </button>

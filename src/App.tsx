@@ -63,7 +63,7 @@ function AppLayout() {
   return (
     <div
       className="min-h-screen text-white flex flex-col antialiased"
-      style={{ backgroundColor: "#15151E" }}
+      style={{ backgroundColor: "#000000" }}
     >
       <Navbar />
 
@@ -76,7 +76,7 @@ function AppLayout() {
         className="border-t py-10"
         style={{
           backgroundColor: "#000000",
-          borderTopColor: "#38383F",
+          borderTopColor: "rgba(255,255,255,0.06)",
           fontFamily: "var(--font-display)",
         }}
       >
@@ -87,7 +87,7 @@ function AppLayout() {
               <div className="flex items-center gap-1 mb-2">
                 <span
                   className="text-lg font-black uppercase tracking-widest"
-                  style={{ color: "#E8002D" }}
+                  style={{ color: "#E10600" }}
                 >
                   F
                 </span>
@@ -95,7 +95,7 @@ function AppLayout() {
                   OneGrid
                 </span>
               </div>
-              <p className="text-[11px] uppercase tracking-widest" style={{ color: "#67676D" }}>
+              <p className="text-[11px] uppercase tracking-widest" style={{ color: "#71717A" }}>
                 Formula 1 Database
               </p>
             </div>
@@ -113,7 +113,7 @@ function AppLayout() {
                   key={to}
                   to={to}
                   className="transition-colors hover:text-f1"
-                  style={{ color: "#67676D" }}
+                  style={{ color: "#71717A" }}
                 >
                   {label}
                 </Link>
@@ -125,7 +125,7 @@ function AppLayout() {
           {/* Divider */}
           <div className="f1-divider my-6" />
 
-          <p className="text-[10px] uppercase tracking-widest" style={{ color: "#38383F" }}>
+          <p className="text-[10px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.06)" }}>
             &copy; {new Date().getFullYear()} FOneGrid — Formula 1 Database. Not affiliated with Formula 1.
           </p>
         </div>

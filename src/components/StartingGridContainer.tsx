@@ -28,21 +28,21 @@ export default function StartingGridContainer({
     return (
       <div
         className="p-6 text-center border"
-        style={{ backgroundColor: "#1E1E2A", borderColor: "#38383F", borderRadius: 0 }}
+        style={{ backgroundColor: "#111111", borderColor: "#1C1C1C", borderRadius: 0 }}
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.2 }}
         >
-          <Layers className="w-10 h-10 mx-auto mb-3" style={{ color: "#38383F" }} />
+          <Layers className="w-10 h-10 mx-auto mb-3" style={{ color: "#1C1C1C" }} />
           <p
             className="text-base font-black uppercase text-white mb-1"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Grid Not Set
           </p>
-          <p className="text-[12px]" style={{ color: "#67676D" }}>
+          <p className="text-[12px]" style={{ color: "#71717A" }}>
             Grid slots will be determined during qualifying.
           </p>
         </motion.div>

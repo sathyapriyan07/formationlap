@@ -85,18 +85,18 @@ export default function AdminDashboard() {
 
   if (loading && !resetMessage) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center space-y-4" style={{ backgroundColor: "#14181C" }}>
+      <div className="min-h-screen flex flex-col items-center justify-center space-y-4" style={{ backgroundColor: "#000000" }}>
         <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
-        <p className="text-xs text-[#8899a6] uppercase tracking-widest">LOADING ADMIN HUD...</p>
+        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">LOADING ADMIN HUD...</p>
       </div>
     );
   }
 
   return (
-    <div id="admin-hub-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#14181C" }}>
+    <div id="admin-hub-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div className="border border-white/5 py-10 px-6 md:p-12 mb-10" style={{ backgroundColor: "#1A1C23" }}>
+        <div className="border border-white/5 py-10 px-6 md:p-12 mb-10" style={{ backgroundColor: "#111111" }}>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
               <div className="inline-flex items-center space-x-1.5 px-3 py-1 border border-f1/20 text-f1 text-[10px] uppercase font-bold tracking-widest mb-3.5" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
@@ -106,18 +106,18 @@ export default function AdminDashboard() {
               <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2 leading-none" style={{ fontFamily: "var(--font-display)" }}>
                 Admin Hub
               </h1>
-              <p className="text-[#8899a6] text-sm md:text-base font-light max-w-lg">
+              <p className="text-[#A1A1AA] text-sm md:text-base font-light max-w-lg">
                 Import official telemetry classification lists from the Jolpica/Ergast F1 API directly or perform manual database CRUD actions below.
               </p>
             </div>
 
             <div className="p-4 border border-white/5 shrink-0 text-xs text-left max-w-xs" style={{ backgroundColor: "rgba(0,0,0,0.4)" }}>
-              <span className="text-[10px] text-[#8899a6] uppercase tracking-widest">Database Provider</span>
+              <span className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Database Provider</span>
               <div className="flex items-center space-x-2 mt-1.5">
                 <span className={`w-2.5 h-2.5 rounded-full ${isSupabase ? "bg-green-500" : "bg-f1 animate-pulse"}`} />
                 <span className="font-bold text-white">{isSupabase ? "Cloud Supabase Bindings Active" : "Local Storage Mode"}</span>
               </div>
-              <p className="text-[10px] text-[#8899a6] mt-2 leading-relaxed">
+              <p className="text-[10px] text-[#A1A1AA] mt-2 leading-relaxed">
                 {isSupabase
                   ? "Changes sync directly in real-time with your deployed Supabase instance."
                   : "Using high-fidelity client-side database backed by localStorage."}
@@ -142,51 +142,51 @@ export default function AdminDashboard() {
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
           
-          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#111111" }}>
             <Award className="w-5 h-5 text-f1 mx-auto mb-2" />
-            <p className="text-[10px] text-[#8899a6] uppercase tracking-widest">Drivers</p>
+            <p className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Drivers</p>
             <p className="text-xl font-bold text-white mt-1">{counts.drivers}</p>
           </div>
 
-          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#111111" }}>
             <Layers className="w-5 h-5 text-f1 mx-auto mb-2" />
-            <p className="text-[10px] text-[#8899a6] uppercase tracking-widest">Teams</p>
+            <p className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Teams</p>
             <p className="text-xl font-bold text-white mt-1">{counts.constructors}</p>
           </div>
 
-          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#111111" }}>
             <MapPin className="w-5 h-5 text-f1 mx-auto mb-2" />
-            <p className="text-[10px] text-[#8899a6] uppercase tracking-widest">Circuits</p>
+            <p className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Circuits</p>
             <p className="text-xl font-bold text-white mt-1">{counts.circuits}</p>
           </div>
 
-          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#111111" }}>
             <Calendar className="w-5 h-5 text-f1 mx-auto mb-2" />
-            <p className="text-[10px] text-[#8899a6] uppercase tracking-widest">Races</p>
+            <p className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Races</p>
             <p className="text-xl font-bold text-white mt-1">{counts.races}</p>
           </div>
 
-          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#111111" }}>
             <FileText className="w-5 h-5 text-f1 mx-auto mb-2" />
-            <p className="text-[10px] text-[#8899a6] uppercase tracking-widest">Results</p>
+            <p className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Results</p>
             <p className="text-xl font-bold text-white mt-1">{counts.results}</p>
           </div>
 
-          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#111111" }}>
             <Zap className="w-5 h-5 text-f1 mx-auto mb-2" />
-            <p className="text-[10px] text-[#8899a6] uppercase tracking-widest">Sprints</p>
+            <p className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Sprints</p>
             <p className="text-xl font-bold text-white mt-1">{counts.sprintResults}</p>
           </div>
 
-          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#111111" }}>
             <Flag className="w-5 h-5 text-f1 mx-auto mb-2" />
-            <p className="text-[10px] text-[#8899a6] uppercase tracking-widest">Qualifying</p>
+            <p className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Qualifying</p>
             <p className="text-xl font-bold text-white mt-1">{counts.qualifying}</p>
           </div>
 
-          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="p-4 border border-white/5 text-center" style={{ backgroundColor: "#111111" }}>
             <Flame className="w-5 h-5 text-f1 mx-auto mb-2" />
-            <p className="text-[10px] text-[#8899a6] uppercase tracking-widest">Banners</p>
+            <p className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Banners</p>
             <p className="text-xl font-bold text-white mt-1">{counts.banners}</p>
           </div>
 
@@ -194,7 +194,7 @@ export default function AdminDashboard() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
           
-          <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#1A1C23", padding: "1.5rem" }}>
+          <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
             <div>
               <span className="text-f1 text-[9px] font-black px-2 py-0.5 uppercase font-semibold border border-f1/30" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
                 IMPORT TOOL
@@ -202,7 +202,7 @@ export default function AdminDashboard() {
               <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
                 Jolpica / Ergast API Importer
               </h3>
-              <p className="text-[#8899a6] text-xs font-light leading-relaxed mt-2.5">
+              <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
                 Fetch official real-world motorsport telemetry sets sequentially from the verified Ergast F1 network (drivers list, constructors registry, scheduled year races, podium arrays) and write directly into database schema storage.
               </p>
             </div>
@@ -216,7 +216,7 @@ export default function AdminDashboard() {
             </Link>
           </div>
 
-          <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#1A1C23", padding: "1.5rem" }}>
+          <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
             <div>
               <span className="text-f1 text-[9px] font-black px-2 py-0.5 uppercase font-semibold border border-f1/30" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
                 DATABASE EDITOR
@@ -224,7 +224,7 @@ export default function AdminDashboard() {
               <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
                 Manual CRUD Records Manager
               </h3>
-              <p className="text-[#8899a6] text-xs font-light leading-relaxed mt-2.5">
+              <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
                 Manually append new Grand Prix schedules, register local circuits, update team standings scores, edit driver biographies, or purge specific entries cleanly using our structured visual editor.
               </p>
             </div>
@@ -241,14 +241,14 @@ export default function AdminDashboard() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-          <div className="border border-blue-500/15 flex flex-col sm:flex-row items-center justify-between gap-6" style={{ backgroundColor: "#1A1C23", padding: "1.5rem" }}>
+          <div className="border border-blue-500/15 flex flex-col sm:flex-row items-center justify-between gap-6" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
             <div className="text-center sm:text-left">
               <span className="flex items-center justify-center sm:justify-start space-x-1.5 text-blue-400 text-xs font-bold uppercase mb-2">
                 <Calculator className="w-4 h-4 text-blue-400 shrink-0" />
                 <span>Points Engine</span>
               </span>
               <h4 className="font-display font-bold text-sm text-white uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>Recalculate Standings</h4>
-              <p className="text-[#8899a6] text-[10px] mt-1.5 leading-relaxed max-w-lg">
+              <p className="text-[#A1A1AA] text-[10px] mt-1.5 leading-relaxed max-w-lg">
                 Sums points from all race results and sprint results to recompute driver and constructor totals.
               </p>
             </div>
@@ -260,14 +260,14 @@ export default function AdminDashboard() {
             </button>
           </div>
 
-          <div className="border border-f1/15 flex flex-col sm:flex-row items-center justify-between gap-6" style={{ backgroundColor: "#1A1C23", padding: "1.5rem" }}>
+          <div className="border border-f1/15 flex flex-col sm:flex-row items-center justify-between gap-6" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
             <div className="text-center sm:text-left">
               <span className="flex items-center justify-center sm:justify-start space-x-1.5 text-f1 text-xs font-bold uppercase mb-2">
                 <AlertCircle className="w-4 h-4 text-f1 shrink-0" />
                 <span>Diagnostic Utilities</span>
               </span>
               <h4 className="font-display font-bold text-sm text-white uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>Clear Local Storage Data</h4>
-              <p className="text-[#8899a6] text-[10px] mt-1.5 leading-relaxed max-w-lg">
+              <p className="text-[#A1A1AA] text-[10px] mt-1.5 leading-relaxed max-w-lg">
                 Removes all locally cached records. Data will be fetched from Supabase on next load.
               </p>
             </div>

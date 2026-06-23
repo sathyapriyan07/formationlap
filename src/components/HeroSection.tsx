@@ -46,7 +46,7 @@ function CountdownUnit({ value, label }: { value: number; label: string }) {
       </motion.div>
       <span
         className="text-[9px] uppercase tracking-widest mt-1 font-bold"
-        style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
+        style={{ color: "#E10600", fontFamily: "var(--font-display)" }}
       >
         {label}
       </span>
@@ -85,7 +85,7 @@ export default function HeroSection({ banners, nextRace }: HeroSectionProps) {
     return (
       <div
         className="w-full flex flex-col items-center justify-center"
-        style={{ minHeight: "60vh", backgroundColor: "#000000", borderBottom: "1px solid #38383F" }}
+        style={{ minHeight: "60vh", backgroundColor: "#000000", borderBottom: "1px solid #1C1C1C" }}
       >
         <div className="text-center max-w-lg px-4">
           <p className="f1-eyebrow mb-3">Formula 1</p>
@@ -95,7 +95,7 @@ export default function HeroSection({ banners, nextRace }: HeroSectionProps) {
           >
             FOneGrid
           </h1>
-          <p className="mt-4 text-sm" style={{ color: "#67676D" }}>
+          <p className="mt-4 text-sm" style={{ color: "#71717A" }}>
             The complete Formula 1 database. No promotional banners are currently active.
           </p>
         </div>
@@ -180,7 +180,7 @@ export default function HeroSection({ banners, nextRace }: HeroSectionProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, duration: 0.2 }}
             className="text-sm leading-relaxed mb-8"
-            style={{ color: "#C4C4C4", maxWidth: "520px" }}
+            style={{ color: "#A1A1AA", maxWidth: "520px" }}
           >
             {current.subtitle}
           </motion.p>
@@ -209,11 +209,11 @@ export default function HeroSection({ banners, nextRace }: HeroSectionProps) {
       {nextRace && (
         <div
           className="absolute right-4 md:right-8 bottom-14 md:bottom-20 z-30 p-4 border"
-          style={{ backgroundColor: "rgba(0,0,0,0.85)", borderColor: "#38383F", borderRadius: 0 }}
+          style={{ backgroundColor: "rgba(0,0,0,0.85)", borderColor: "#1C1C1C", borderRadius: 0 }}
         >
           <div
             className="flex items-center gap-1.5 mb-3"
-            style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
+            style={{ color: "#E10600", fontFamily: "var(--font-display)" }}
           >
             <Clock className="w-3.5 h-3.5" />
             <span className="text-[10px] font-bold uppercase tracking-widest">Next Race</span>
@@ -244,7 +244,7 @@ export default function HeroSection({ banners, nextRace }: HeroSectionProps) {
             aria-label="Previous"
             className="p-2 border transition-colors"
             style={{
-              borderColor: "#38383F",
+              borderColor: "#1C1C1C",
               backgroundColor: "rgba(0,0,0,0.6)",
               borderRadius: 0,
               color: "#ffffff",
@@ -262,7 +262,7 @@ export default function HeroSection({ banners, nextRace }: HeroSectionProps) {
                 style={{
                   height: "2px",
                   width: idx === index ? "24px" : "8px",
-                  backgroundColor: idx === index ? "#E8002D" : "#38383F",
+                  backgroundColor: idx === index ? "#E10600" : "#1C1C1C",
                   borderRadius: 0,
                   border: "none",
                   padding: 0,
@@ -276,7 +276,7 @@ export default function HeroSection({ banners, nextRace }: HeroSectionProps) {
             aria-label="Next"
             className="p-2 border transition-colors"
             style={{
-              borderColor: "#38383F",
+              borderColor: "#1C1C1C",
               backgroundColor: "rgba(0,0,0,0.6)",
               borderRadius: 0,
               color: "#ffffff",

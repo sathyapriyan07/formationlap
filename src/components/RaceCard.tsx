@@ -21,7 +21,7 @@ function StatusBadge({ status, isNext }: { status: Race["status"]; isNext?: bool
         className="f1-live-pulse inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-1"
         style={{
           fontFamily: "var(--font-display)",
-          backgroundColor: "#E8002D",
+          backgroundColor: "#E10600",
           color: "#ffffff",
           borderRadius: 0,
         }}
@@ -40,8 +40,8 @@ function StatusBadge({ status, isNext }: { status: Race["status"]; isNext?: bool
         className="text-[9px] font-bold uppercase tracking-widest px-2.5 py-1"
         style={{
           fontFamily: "var(--font-display)",
-          backgroundColor: "#38383F",
-          color: "#67676D",
+          backgroundColor: "#1C1C1C",
+          color: "#71717A",
           borderRadius: 0,
         }}
       >
@@ -54,9 +54,9 @@ function StatusBadge({ status, isNext }: { status: Race["status"]; isNext?: bool
       className="text-[9px] font-bold uppercase tracking-widest px-2.5 py-1"
       style={{
         fontFamily: "var(--font-display)",
-        backgroundColor: "#1E1E2A",
-        color: "#C4C4C4",
-        border: "1px solid #38383F",
+        backgroundColor: "#111111",
+        color: "#A1A1AA",
+        border: "1px solid #1C1C1C",
         borderRadius: 0,
       }}
     >
@@ -77,9 +77,9 @@ export default function RaceCard({ race, circuit, podium, className = "" }: Race
     <Link
       to={`/races/${race.id}`}
       className={`content-rail-item flex-none w-72 group flex flex-col overflow-hidden border transition-colors duration-150 ${className}`}
-      style={{ borderColor: "#38383F", borderRadius: 0, backgroundColor: "#1E1E2A" }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E8002D")}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#38383F")}
+      style={{ borderColor: "#1C1C1C", borderRadius: 0, backgroundColor: "#111111" }}
+      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E10600")}
+      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C")}
     >
       {/* Header image */}
       <div className="relative h-32 overflow-hidden" style={{ backgroundColor: "#000" }}>
@@ -101,7 +101,7 @@ export default function RaceCard({ race, circuit, podium, className = "" }: Race
             className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5"
             style={{
               fontFamily: "var(--font-display)",
-              backgroundColor: "#E8002D",
+              backgroundColor: "#E10600",
               color: "#ffffff",
               borderRadius: 0,
             }}
@@ -117,7 +117,7 @@ export default function RaceCard({ race, circuit, podium, className = "" }: Race
         {/* Date */}
         <p
           className="text-[10px] font-bold uppercase tracking-widest mb-1.5"
-          style={{ color: "#E8002D", fontFamily: "var(--font-display)" }}
+          style={{ color: "#E10600", fontFamily: "var(--font-display)" }}
         >
           {formattedDate}
         </p>
@@ -133,8 +133,8 @@ export default function RaceCard({ race, circuit, podium, className = "" }: Race
         {/* Location */}
         {circuit && (
           <div className="flex items-center gap-1.5 mb-auto">
-            <MapPin className="w-3 h-3 shrink-0" style={{ color: "#67676D" }} />
-            <span className="text-[11px]" style={{ color: "#67676D" }}>
+            <MapPin className="w-3 h-3 shrink-0" style={{ color: "#71717A" }} />
+            <span className="text-[11px]" style={{ color: "#71717A" }}>
               {circuit.locality}, {circuit.country}
             </span>
           </div>
@@ -144,9 +144,9 @@ export default function RaceCard({ race, circuit, podium, className = "" }: Race
         {isCompleted && podium && podium.length > 0 ? (
           <div
             className="mt-4 pt-3"
-            style={{ borderTop: "1px solid #38383F" }}
+            style={{ borderTop: "1px solid #1C1C1C" }}
           >
-            <p className="text-[9px] uppercase tracking-widest font-bold mb-1.5" style={{ color: "#67676D", fontFamily: "var(--font-display)" }}>
+            <p className="text-[9px] uppercase tracking-widest font-bold mb-1.5" style={{ color: "#71717A", fontFamily: "var(--font-display)" }}>
               Podium
             </p>
             {["1st", "2nd", "3rd"].map((label, i) => {
@@ -157,7 +157,7 @@ export default function RaceCard({ race, circuit, podium, className = "" }: Race
                     className="text-[9px] font-black tabular-nums w-5 shrink-0 text-center"
                     style={{
                       fontFamily: "var(--font-display)",
-                      color: i === 0 ? "#fbbf24" : i === 1 ? "#C4C4C4" : "#cd7f32",
+                      color: i === 0 ? "#fbbf24" : i === 1 ? "#A1A1AA" : "#cd7f32",
                     }}
                   >
                     {label}
@@ -175,17 +175,17 @@ export default function RaceCard({ race, circuit, podium, className = "" }: Race
         ) : (
           <div
             className="mt-4 pt-3 flex items-center justify-between"
-            style={{ borderTop: "1px solid #38383F" }}
+            style={{ borderTop: "1px solid #1C1C1C" }}
           >
             <span
               className="text-[10px] font-bold uppercase tracking-widest"
-              style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+              style={{ color: "#71717A", fontFamily: "var(--font-display)" }}
             >
               {race.season} Season
             </span>
             <span
               className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider transition-colors group-hover:text-f1"
-              style={{ color: "#67676D" }}
+              style={{ color: "#71717A" }}
             >
               View GP
               <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

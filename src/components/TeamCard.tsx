@@ -7,15 +7,15 @@ interface TeamCardProps {
 }
 
 export default function TeamCard({ constructor: team, className = "" }: TeamCardProps) {
-  const color = team.colorCode || "#E8002D";
+  const color = team.colorCode || "#E10600";
 
   return (
     <Link
       to={`/teams/${team.id}`}
       className={`content-rail-item flex-none w-64 md:w-72 group flex flex-col overflow-hidden border relative transition-colors duration-150 ${className}`}
-      style={{ borderColor: "#38383F", borderRadius: 0, backgroundColor: "#1E1E2A" }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E8002D")}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#38383F")}
+      style={{ borderColor: "#1C1C1C", borderRadius: 0, backgroundColor: "#111111" }}
+      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E10600")}
+      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C")}
     >
       {/* Full-height left border stripe (6px team color) */}
       <div
@@ -43,8 +43,8 @@ export default function TeamCard({ constructor: team, className = "" }: TeamCard
           style={{
             fontFamily: "var(--font-display)",
             backgroundColor: "rgba(0,0,0,0.7)",
-            color: "#C4C4C4",
-            border: "1px solid #38383F",
+            color: "#A1A1AA",
+            border: "1px solid #1C1C1C",
             borderRadius: 0,
           }}
         >
@@ -71,7 +71,7 @@ export default function TeamCard({ constructor: team, className = "" }: TeamCard
         {/* Stats */}
         <div
           className="mt-4 pt-3 grid grid-cols-3 gap-1 text-center"
-          style={{ borderTop: "1px solid #38383F" }}
+          style={{ borderTop: "1px solid #1C1C1C" }}
         >
           {[
             { label: "Pts", value: team.points },
@@ -81,7 +81,7 @@ export default function TeamCard({ constructor: team, className = "" }: TeamCard
             <div key={label}>
               <p
                 className="text-[9px] uppercase tracking-wider"
-                style={{ color: "#67676D", fontFamily: "var(--font-display)" }}
+                style={{ color: "#71717A", fontFamily: "var(--font-display)" }}
               >
                 {label}
               </p>

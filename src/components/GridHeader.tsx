@@ -23,20 +23,20 @@ export default function GridHeader({ race, circuit }: GridHeaderProps) {
       </h2>
       <div
         className="flex flex-wrap items-center gap-4 text-[11px] font-bold uppercase tracking-widest"
-        style={{ fontFamily: "var(--font-display)", color: "#67676D" }}
+        style={{ fontFamily: "var(--font-display)", color: "#71717A" }}
       >
         <span>
-          <span style={{ color: "#E8002D" }}>●</span> Round {race.round}
+          <span style={{ color: "#E10600" }}>●</span> Round {race.round}
         </span>
-        <span style={{ color: "#38383F" }}>|</span>
+        <span style={{ color: "#1C1C1C" }}>|</span>
         <span>
-          <span style={{ color: "#E8002D" }}>●</span> {race.season}
+          <span style={{ color: "#E10600" }}>●</span> {race.season}
         </span>
         {circuit && (
           <>
-            <span style={{ color: "#38383F" }}>|</span>
+            <span style={{ color: "#1C1C1C" }}>|</span>
             <span>
-              <span style={{ color: "#E8002D" }}>●</span> {circuit.name}
+              <span style={{ color: "#E10600" }}>●</span> {circuit.name}
             </span>
           </>
         )}

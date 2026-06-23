@@ -37,9 +37,9 @@ export default function Search() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center space-y-4" style={{ backgroundColor: "#14181C" }}>
+      <div className="min-h-screen flex flex-col items-center justify-center space-y-4" style={{ backgroundColor: "#000000" }}>
         <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
-        <p className="text-xs text-[#8899a6] uppercase tracking-widest">LOADING SEARCH INDEX...</p>
+        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">LOADING SEARCH INDEX...</p>
       </div>
     );
   }
@@ -88,21 +88,21 @@ export default function Search() {
     matchedRaces.length > 0;
 
   return (
-    <div id="unified-search-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#14181C" }}>
+    <div id="unified-search-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         
         <div className="text-center mb-8">
           <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2" style={{ fontFamily: "var(--font-display)" }}>
             Global Search
           </h1>
-          <p className="text-[#8899a6] text-sm font-light max-w-md mx-auto">
+          <p className="text-[#A1A1AA] text-sm font-light max-w-md mx-auto">
             Search drivers, constructors, circuits, and races.
           </p>
         </div>
 
         <div className="border border-white/5 p-4 mb-12">
           <div className="relative">
-            <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#8899a6]" />
+            <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#A1A1AA]" />
             <input
               type="text"
               placeholder="Search drivers, teams, circuits, races..."
@@ -115,15 +115,15 @@ export default function Search() {
         </div>
 
         {query.trim() === "" ? (
-          <div className="text-center py-16 text-[#8899a6]">
-            <HelpCircle className="w-10 h-10 text-[#8899a6] mx-auto mb-3" />
+          <div className="text-center py-16 text-[#A1A1AA]">
+            <HelpCircle className="w-10 h-10 text-[#A1A1AA] mx-auto mb-3" />
             <p className="text-xs uppercase tracking-widest">Enter a search term to begin...</p>
           </div>
         ) : hasAnyMatches ? (
           <div className="space-y-10">
             
             {matchedDrivers.length > 0 && (
-              <div className="border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+              <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
                 <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
                   <Award className="w-4 h-4" />
                   <span>Matching Drivers ({matchedDrivers.length})</span>
@@ -135,14 +135,14 @@ export default function Search() {
                       to={`/drivers/${d.id}`}
                       className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
                     >
-                      <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10" style={{ backgroundColor: "#14181C" }}>
+                      <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10" style={{ backgroundColor: "#000000" }}>
                         <img src={d.imageUrl} alt={d.familyName} className="w-full h-full object-cover" />
                       </div>
                       <div className="text-left">
                         <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none" style={{ fontFamily: "var(--font-display)" }}>
                           {d.givenName} <span className="uppercase text-white font-extrabold">{d.familyName}</span>
                         </p>
-                        <p className="text-[10px] text-[#8899a6] mt-1 leading-none">#{d.permanentNumber} &bull; {d.nationality}</p>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">#{d.permanentNumber} &bull; {d.nationality}</p>
                       </div>
                     </Link>
                   ))}
@@ -151,7 +151,7 @@ export default function Search() {
             )}
 
             {matchedConstructors.length > 0 && (
-              <div className="border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+              <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
                 <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
                   <Layers className="w-4 h-4" />
                   <span>Matching Constructors ({matchedConstructors.length})</span>
@@ -163,14 +163,14 @@ export default function Search() {
                       to={`/teams/${c.id}`}
                       className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
                     >
-                      <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10 flex items-center justify-center p-1.5" style={{ backgroundColor: "#14181C" }}>
+                      <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10 flex items-center justify-center p-1.5" style={{ backgroundColor: "#000000" }}>
                         <img src={c.logoUrl || c.imageUrl} alt={c.name} className="w-full h-full object-contain" />
                       </div>
                       <div className="text-left">
                         <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none uppercase" style={{ fontFamily: "var(--font-display)" }}>
                           {c.name}
                         </p>
-                        <p className="text-[10px] text-[#8899a6] mt-1 leading-none">{c.nationality} &bull; {c.points} Points</p>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">{c.nationality} &bull; {c.points} Points</p>
                       </div>
                     </Link>
                   ))}
@@ -179,7 +179,7 @@ export default function Search() {
             )}
 
             {matchedCircuits.length > 0 && (
-              <div className="border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+              <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
                 <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
                   <MapPin className="w-4 h-4" />
                   <span>Matching Track Circuits ({matchedCircuits.length})</span>
@@ -191,14 +191,14 @@ export default function Search() {
                       to={`/circuits/${ci.id}`}
                       className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
                     >
-                      <div className="w-12 h-9 overflow-hidden shrink-0 border border-white/10" style={{ backgroundColor: "#14181C" }}>
+                      <div className="w-12 h-9 overflow-hidden shrink-0 border border-white/10" style={{ backgroundColor: "#000000" }}>
                         <img src={ci.imageUrl} alt={ci.name} className="w-full h-full object-cover" />
                       </div>
                       <div className="text-left">
                         <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none" style={{ fontFamily: "var(--font-display)" }}>
                           {ci.name}
                         </p>
-                        <p className="text-[10px] text-[#8899a6] mt-1 leading-none">{ci.locality}, {ci.country} &bull; {ci.lengthKm}km</p>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">{ci.locality}, {ci.country} &bull; {ci.lengthKm}km</p>
                       </div>
                     </Link>
                   ))}
@@ -207,7 +207,7 @@ export default function Search() {
             )}
 
             {matchedRaces.length > 0 && (
-              <div className="border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+              <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
                 <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
                   <Calendar className="w-4 h-4" />
                   <span>Matching Races ({matchedRaces.length})</span>
@@ -224,9 +224,9 @@ export default function Search() {
                         <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none mt-0.5" style={{ fontFamily: "var(--font-display)" }}>
                           {ra.name}
                         </p>
-                        <p className="text-[10px] text-[#8899a6] mt-1 leading-none">{ra.season} SEASON &bull; {new Date(ra.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">{ra.season} SEASON &bull; {new Date(ra.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
                       </div>
-                      <span className="text-[9px] uppercase px-2 py-0.5 font-bold border border-white/10 text-[#8899a6]">
+                      <span className="text-[9px] uppercase px-2 py-0.5 font-bold border border-white/10 text-[#A1A1AA]">
                         {ra.status}
                       </span>
                     </Link>
@@ -237,10 +237,10 @@ export default function Search() {
 
           </div>
         ) : (
-          <div className="text-center py-16 text-[#8899a6]">
-            <HelpCircle className="w-10 h-10 text-[#8899a6] mx-auto mb-3" />
+          <div className="text-center py-16 text-[#A1A1AA]">
+            <HelpCircle className="w-10 h-10 text-[#A1A1AA] mx-auto mb-3" />
             <p className="text-xs uppercase tracking-widest">No matching results found...</p>
-            <p className="text-[10px] text-[#8899a6] mt-1 max-w-xs mx-auto">
+            <p className="text-[10px] text-[#A1A1AA] mt-1 max-w-xs mx-auto">
               Try searching with different terms.
             </p>
           </div>

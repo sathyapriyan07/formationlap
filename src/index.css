@@ -1,27 +1,10 @@
-/* Local Formula1 webfonts (placed in /public) */
-@font-face {
-  font-family: 'Formula1';
-  src: url('/Formula1-Regular_web_0.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Formula1';
-  src: url('/Formula1-Bold_web_0.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Formula1", sans-serif;
-  --font-sans: "Formula1", sans-serif;
-  --font-mono: "Formula1", monospace;
+  --font-display: "Inter", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "Inter", monospace;
 
-  /* Reduced font sizes */
   --font-size-xs: 0.6875rem;
   --font-size-sm: 0.75rem;
   --font-size-base: 0.8125rem;
@@ -34,33 +17,31 @@
   --font-size-6xl: 3rem;
   --font-size-7xl: 3.75rem;
 
-  /* F1 Official Color Tokens */
-  --color-f1: #E8002D;
-  --color-f1-hover: #c5001f;
-  --color-f1-dark: #15151E;
-  --color-f1-card: #1E1E2A;
-  --color-f1-grey: #38383F;
-  --color-f1-mid: #67676D;
-  --color-f1-silver: #C4C4C4;
+  --color-f1: #E10600;
+  --color-f1-hover: #cc0000;
+  --color-f1-dark: #000000;
+  --color-f1-card: #111111;
+  --color-f1-grey: rgba(255,255,255,0.06);
+  --color-f1-mid: #71717A;
+  --color-f1-silver: #A1A1AA;
 
-  /* Map legacy dark-* tokens to F1 palette for backward-compat */
   --color-dark-950: #000000;
-  --color-dark-900: #15151E;
-  --color-dark-800: #1E1E2A;
-  --color-dark-700: #38383F;
+  --color-dark-900: #000000;
+  --color-dark-800: #111111;
+  --color-dark-700: #1C1C1C;
 }
 
 @layer base {
   html,
   body,
   #root {
-    background-color: #15151E;
+    background-color: #000000;
     color: #ffffff;
-    font-family: "Formula1", sans-serif;
+    font-family: "Inter", sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
     scrollbar-width: thin;
-    scrollbar-color: #E8002D #15151E;
+    scrollbar-color: #E10600 #000000;
   }
 
   *,
@@ -74,14 +55,14 @@
     height: 4px;
   }
   ::-webkit-scrollbar-track {
-    background: #15151E;
+    background: #000000;
   }
   ::-webkit-scrollbar-thumb {
-    background: #38383F;
+    background: #1C1C1C;
     border-radius: 0;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #E8002D;
+    background: #E10600;
   }
 
   a {
@@ -93,7 +74,6 @@
   }
 }
 
-/* ─── Keyframes ─────────────────────────────────────────────────── */
 @keyframes loadingProgress {
   0% { transform: translateX(-100%); }
   60% { transform: translateX(-10%); }
@@ -111,7 +91,6 @@
   100% { transform: scaleY(1); }
 }
 
-/* ─── Utility Classes ─────────────────────────────────────────────── */
 .loading-bar-anim {
   animation: loadingProgress 1.4s ease-in-out infinite;
 }
@@ -124,7 +103,6 @@
   animation: countdownFlip 0.3s ease-in-out;
 }
 
-/* ─── Content Rail ──────────────────────────────────────────────── */
 .content-rail-scroll {
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
@@ -135,7 +113,6 @@
   scroll-snap-align: start;
 }
 
-/* ─── Scrollbar hide ────────────────────────────────────────────── */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -144,7 +121,6 @@
   display: none;
 }
 
-/* ─── F1 Timing Strip: left-border pattern in team color ─────────── */
 .timing-strip {
   border-left-width: 4px;
   border-left-style: solid;
@@ -155,20 +131,18 @@
   border-left-style: solid;
 }
 
-/* ─── F1 Card – sharp, dark, team-color-hover border ─────────────── */
 .f1-card {
-  background: #1E1E2A;
-  border: 1px solid #38383F;
+  background: #111111;
+  border: 1px solid rgba(255,255,255,0.06);
   border-radius: 0;
   transition: border-color 0.15s ease;
 }
 .f1-card:hover {
-  border-color: #E8002D;
+  border-color: #E10600;
 }
 
-/* ─── F1 Section Eyebrow ────────────────────────────────────────── */
 .f1-eyebrow {
-  color: #E8002D;
+  color: #E10600;
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 700;
@@ -176,9 +150,8 @@
   text-transform: uppercase;
 }
 
-/* ─── F1 Primary Button (no radius) ────────────────────────────── */
 .btn-f1 {
-  background: #E8002D;
+  background: #E10600;
   color: #ffffff;
   font-family: var(--font-display);
   font-weight: 700;
@@ -191,10 +164,9 @@
   transition: background 0.15s ease;
 }
 .btn-f1:hover {
-  background: #c5001f;
+  background: #cc0000;
 }
 
-/* ─── F1 Secondary Button (no radius) ──────────────────────────── */
 .btn-f1-secondary {
   background: transparent;
   color: #ffffff;
@@ -205,32 +177,27 @@
   font-size: 0.75rem;
   padding: 0.625rem 1.5rem;
   border-radius: 0;
-  border: 1px solid #67676D;
+  border: 1px solid #71717A;
   transition: border-color 0.15s ease;
 }
 .btn-f1-secondary:hover {
-  border-color: #E8002D;
+  border-color: #E10600;
 }
 
-/* ─── F1 Section Divider ────────────────────────────────────────── */
 .f1-divider {
   width: 100%;
   height: 1px;
-  background: #38383F;
+  background: rgba(255,255,255,0.06);
 }
 
-/* ─── Alternating result row backgrounds ───────────────────────── */
 .result-row-even {
-  background: #15151E;
+  background: #000000;
 }
 .result-row-odd {
-  background: #1E1E2A;
+  background: #111111;
 }
 
-/* ─── Glass – kept as simple dark card ─────────────────────────── */
 .glass {
-  background: #1E1E2A;
-  border: 1px solid #38383F;
+  background: #111111;
+  border: 1px solid rgba(255,255,255,0.06);
 }
-
-

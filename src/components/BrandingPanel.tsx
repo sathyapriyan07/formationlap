@@ -7,7 +7,7 @@ export default function BrandingPanel() {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.2, delay: 0.1 }}
       className="hidden lg:flex flex-col items-center justify-center sticky top-24 h-fit"
-      style={{ backgroundColor: "#E8002D", padding: "2rem 1.5rem", borderRadius: 0 }}
+      style={{ backgroundColor: "#E10600", padding: "2rem 1.5rem", borderRadius: 0 }}
     >
       <div className="text-center text-white" style={{ fontFamily: "var(--font-display)" }}>
         <span className="text-[10px] font-black uppercase tracking-[0.25em] opacity-70 block mb-1">

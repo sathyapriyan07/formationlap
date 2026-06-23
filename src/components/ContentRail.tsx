@@ -39,7 +39,7 @@ export default function ContentRail({
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-1 text-[12px]" style={{ color: "#67676D" }}>
+            <p className="mt-1 text-[12px]" style={{ color: "#71717A" }}>
               {subtitle}
             </p>
           )}
@@ -53,18 +53,18 @@ export default function ContentRail({
               aria-label="Scroll left"
               className="p-1.5 border transition-colors"
               style={{
-                borderColor: "#38383F",
-                color: "#67676D",
-                backgroundColor: "#15151E",
+                borderColor: "#1C1C1C",
+                color: "#71717A",
+                backgroundColor: "#000000",
                 borderRadius: 0,
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "#E8002D";
+                (e.currentTarget as HTMLElement).style.borderColor = "#E10600";
                 (e.currentTarget as HTMLElement).style.color = "#ffffff";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                (e.currentTarget as HTMLElement).style.color = "#67676D";
+                (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
+                (e.currentTarget as HTMLElement).style.color = "#71717A";
               }}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -74,18 +74,18 @@ export default function ContentRail({
               aria-label="Scroll right"
               className="p-1.5 border transition-colors"
               style={{
-                borderColor: "#38383F",
-                color: "#67676D",
-                backgroundColor: "#15151E",
+                borderColor: "#1C1C1C",
+                color: "#71717A",
+                backgroundColor: "#000000",
                 borderRadius: 0,
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "#E8002D";
+                (e.currentTarget as HTMLElement).style.borderColor = "#E10600";
                 (e.currentTarget as HTMLElement).style.color = "#ffffff";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                (e.currentTarget as HTMLElement).style.color = "#67676D";
+                (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
+                (e.currentTarget as HTMLElement).style.color = "#71717A";
               }}
             >
               <ChevronRight className="w-4 h-4" />

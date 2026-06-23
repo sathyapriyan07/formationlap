@@ -146,7 +146,7 @@ export default function AdminCRUD() {
         imageUrl: "",
         logoUrl: "",
         bannerUrl: "",
-        colorCode: "#E8002D",
+        colorCode: "#E10600",
         featured: false,
         wins: 0,
         championships: 0,
@@ -240,20 +240,20 @@ export default function AdminCRUD() {
   };
 
   return (
-    <div id="admin-crud-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#14181C" }}>
+    <div id="admin-crud-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <Link to="/admin" className="inline-flex items-center space-x-2 text-xs text-[#8899a6] hover:text-white mb-6 uppercase tracking-wider group font-semibold">
+        <Link to="/admin" className="inline-flex items-center space-x-2 text-xs text-[#A1A1AA] hover:text-white mb-6 uppercase tracking-wider group font-semibold">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span>Back to Admin Hub</span>
         </Link>
 
-        <div className="border border-white/5 mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6" style={{ backgroundColor: "#1A1C23", padding: "1.5rem" }}>
+        <div className="border border-white/5 mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
           <div>
             <h1 className="font-display font-black text-2xl text-white uppercase tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
               Manual Records Editor
             </h1>
-            <p className="text-[#8899a6] text-xs mt-2 tracking-wide font-light max-w-sm">
+            <p className="text-[#A1A1AA] text-xs mt-2 tracking-wide font-light max-w-sm">
               Append, delete, or refine row entries across Drivers, Constructors Teams, circuits, and Grand Prix schedules.
             </p>
           </div>
@@ -279,7 +279,7 @@ export default function AdminCRUD() {
             className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
               activeTable === "drivers"
                 ? "border-f1 text-white"
-                : "border-transparent text-[#8899a6] hover:text-white"
+                : "border-transparent text-[#A1A1AA] hover:text-white"
             }`}
           >
             <Award className="w-4 h-4" />
@@ -291,7 +291,7 @@ export default function AdminCRUD() {
             className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
               activeTable === "constructors"
                 ? "border-f1 text-white"
-                : "border-transparent text-[#8899a6] hover:text-white"
+                : "border-transparent text-[#A1A1AA] hover:text-white"
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -303,7 +303,7 @@ export default function AdminCRUD() {
             className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
               activeTable === "circuits"
                 ? "border-f1 text-white"
-                : "border-transparent text-[#8899a6] hover:text-white"
+                : "border-transparent text-[#A1A1AA] hover:text-white"
             }`}
           >
             <MapPin className="w-4 h-4" />
@@ -315,7 +315,7 @@ export default function AdminCRUD() {
             className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
               activeTable === "races"
                 ? "border-f1 text-white"
-                : "border-transparent text-[#8899a6] hover:text-white"
+                : "border-transparent text-[#A1A1AA] hover:text-white"
             }`}
           >
             <Calendar className="w-4 h-4" />
@@ -327,7 +327,7 @@ export default function AdminCRUD() {
             className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
               activeTable === "banners"
                 ? "border-f1 text-white"
-                : "border-transparent text-[#8899a6] hover:text-white"
+                : "border-transparent text-[#A1A1AA] hover:text-white"
             }`}
           >
             <Flame className="w-4 h-4" />
@@ -336,7 +336,7 @@ export default function AdminCRUD() {
         </div>
 
         {(isCreatingNew || editingId) && (
-          <div ref={formRef} className="p-6 border border-f1/20 mb-8" style={{ backgroundColor: "#1A1C23" }}>
+          <div ref={formRef} className="p-6 border border-f1/20 mb-8" style={{ backgroundColor: "#111111" }}>
             <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
               <h3 className="font-display font-extrabold text-sm text-white uppercase flex items-center space-x-2" style={{ fontFamily: "var(--font-display)" }}>
                 <Save className="w-4 h-4 text-f1" />
@@ -348,7 +348,7 @@ export default function AdminCRUD() {
                   setEditingId(null);
                   setIsCreatingNew(false);
                 }}
-                className="p-1 text-[#8899a6] hover:text-white"
+                className="p-1 text-[#A1A1AA] hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -359,7 +359,7 @@ export default function AdminCRUD() {
               {activeTable === "drivers" && (
                 <>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID (e.g. hamilton)</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID (e.g. hamilton)</span>
                     <input
                       type="text"
                       disabled={!!editingId}
@@ -369,7 +369,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Given Name</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Given Name</span>
                     <input
                       type="text"
                       value={formDriver.givenName || ""}
@@ -378,7 +378,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Family Name</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Family Name</span>
                     <input
                       type="text"
                       value={formDriver.familyName || ""}
@@ -387,7 +387,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Abbreviation Code (e.g. HAM)</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Abbreviation Code (e.g. HAM)</span>
                     <input
                       type="text"
                       value={formDriver.code || ""}
@@ -396,7 +396,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Permanent Number</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Permanent Number</span>
                     <input
                       type="text"
                       value={formDriver.permanentNumber || ""}
@@ -405,7 +405,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Points score</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Points score</span>
                     <input
                       type="number"
                       value={formDriver.points || 0}
@@ -414,7 +414,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div className="md:col-span-3">
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Athlete Biography Statement</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Athlete Biography Statement</span>
                     <textarea
                       value={formDriver.biography || ""}
                       onChange={(e) => setFormDriver({ ...formDriver, biography: e.target.value })}
@@ -472,7 +472,7 @@ export default function AdminCRUD() {
               {activeTable === "constructors" && (
                 <>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Team Brand ID (e.g. ferrari)</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Team Brand ID (e.g. ferrari)</span>
                     <input
                       type="text"
                       disabled={!!editingId}
@@ -482,7 +482,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Brand/Name</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Brand/Name</span>
                     <input
                       type="text"
                       value={formConstructor.name || ""}
@@ -491,7 +491,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Nationality Origins</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Nationality Origins</span>
                     <input
                       type="text"
                       value={formConstructor.nationality || ""}
@@ -500,7 +500,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Points aggregate</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Points aggregate</span>
                     <input
                       type="number"
                       value={formConstructor.points || 0}
@@ -509,7 +509,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">HEX Color indicator (e.g. #FF8000)</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">HEX Color indicator (e.g. #FF8000)</span>
                     <input
                       type="text"
                       value={formConstructor.colorCode || ""}
@@ -545,7 +545,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div className="md:col-span-3">
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Factory narrative history</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Factory narrative history</span>
                     <textarea
                       value={formConstructor.biography || ""}
                       onChange={(e) => setFormConstructor({ ...formConstructor, biography: e.target.value })}
@@ -558,7 +558,7 @@ export default function AdminCRUD() {
               {activeTable === "circuits" && (
                 <>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Track layout ID (e.g. monaco)</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Track layout ID (e.g. monaco)</span>
                     <input
                       type="text"
                       disabled={!!editingId}
@@ -568,7 +568,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Name</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Name</span>
                     <input
                       type="text"
                       value={formCircuit.name || ""}
@@ -577,7 +577,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Locality city</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Locality city</span>
                     <input
                       type="text"
                       value={formCircuit.locality || ""}
@@ -586,7 +586,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Country map</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Country map</span>
                     <input
                       type="text"
                       value={formCircuit.country || ""}
@@ -595,7 +595,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Length dimension (KM)</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Length dimension (KM)</span>
                     <input
                       type="number"
                       step="0.001"
@@ -605,7 +605,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Bends Corners count</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Bends Corners count</span>
                     <input
                       type="number"
                       value={formCircuit.turns || 0}
@@ -628,7 +628,7 @@ export default function AdminCRUD() {
               {activeTable === "banners" && (
                 <>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Banner ID</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Banner ID</span>
                     <input
                       type="text"
                       disabled={!!editingId}
@@ -638,7 +638,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Title</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Title</span>
                     <input
                       type="text"
                       value={formBanner.title || ""}
@@ -647,7 +647,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Subtitle</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Subtitle</span>
                     <input
                       type="text"
                       value={formBanner.subtitle || ""}
@@ -656,7 +656,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Link URL</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Link URL</span>
                     <input
                       type="text"
                       value={formBanner.linkUrl || ""}
@@ -665,7 +665,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Active</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Active</span>
                     <select
                       value={formBanner.isActive ? "true" : "false"}
                       onChange={(e) => setFormBanner({ ...formBanner, isActive: e.target.value === "true" })}
@@ -690,7 +690,7 @@ export default function AdminCRUD() {
               {activeTable === "races" && (
                 <>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Race round ID (e.g. 2026_01)</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Race round ID (e.g. 2026_01)</span>
                     <input
                       type="text"
                       disabled={!!editingId}
@@ -700,7 +700,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Name</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Name</span>
                     <input
                       type="text"
                       value={formRace.name || ""}
@@ -709,7 +709,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Circuit Host ID</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Circuit Host ID</span>
                     <input
                       type="text"
                       value={formRace.circuitId || ""}
@@ -718,7 +718,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Championship Season Year</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Championship Season Year</span>
                     <input
                       type="number"
                       value={formRace.season || 2026}
@@ -727,7 +727,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Round number</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Round number</span>
                     <input
                       type="number"
                       value={formRace.round || 1}
@@ -736,7 +736,7 @@ export default function AdminCRUD() {
                     />
                   </div>
                   <div>
-                    <span className="text-[#8899a6] block mb-1 font-mono uppercase tracking-widest text-[10px]">Status (completed/upcoming)</span>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Status (completed/upcoming)</span>
                     <select
                       value={formRace.status || "upcoming"}
                       onChange={(e) => setFormRace({ ...formRace, status: e.target.value as any })}
@@ -757,7 +757,7 @@ export default function AdminCRUD() {
                   setEditingId(null);
                   setIsCreatingNew(false);
                 }}
-                className="px-5 py-2.5 border border-white/10 text-[#8899a6] hover:text-white hover:bg-white/5 text-xs font-bold font-mono transition-colors cursor-pointer rounded-sm"
+                className="px-5 py-2.5 border border-white/10 text-[#A1A1AA] hover:text-white hover:bg-white/5 text-xs font-bold font-mono transition-colors cursor-pointer rounded-sm"
               >
                 Cancel
               </button>
@@ -771,7 +771,7 @@ export default function AdminCRUD() {
           </div>
         )}
 
-        <div className="border border-white/5 p-4 md:p-6" style={{ backgroundColor: "#1A1C23" }}>
+        <div className="border border-white/5 p-4 md:p-6" style={{ backgroundColor: "#111111" }}>
           <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-white/5 flex-wrap">
             <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
               <Database className="w-5 h-5 text-f1" />
@@ -797,13 +797,13 @@ export default function AdminCRUD() {
           {loading ? (
             <div className="text-center py-20 flex flex-col items-center justify-center space-y-3">
               <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
-              <p className="text-xs text-[#8899a6] tracking-widest">LOADING SCHEMA ENTRIES...</p>
+              <p className="text-xs text-[#A1A1AA] tracking-widest">LOADING SCHEMA ENTRIES...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs border-collapse font-medium">
                 <thead>
-                  <tr className="border-b border-white/5 text-[#8899a6] uppercase tracking-widest pb-3">
+                  <tr className="border-b border-white/5 text-[#A1A1AA] uppercase tracking-widest pb-3">
                     <th className="py-3 px-2">Unique Id Key</th>
                     {activeTable === "drivers" && (
                       <>
@@ -865,14 +865,14 @@ export default function AdminCRUD() {
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
                             onClick={() => startEditing(item)}
-                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#8899a6] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
                             aria-label="Edit Driver"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
-                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#8899a6] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
                             aria-label="Delete Driver"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -903,14 +903,14 @@ export default function AdminCRUD() {
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
                             onClick={() => startEditing(item)}
-                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#8899a6] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
                             aria-label="Edit Constructor"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
-                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#8899a6] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
                             aria-label="Delete Constructor"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -932,14 +932,14 @@ export default function AdminCRUD() {
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
                             onClick={() => startEditing(item)}
-                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#8899a6] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
                             aria-label="Edit Circuit"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
-                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#8899a6] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
                             aria-label="Delete Circuit"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -953,23 +953,23 @@ export default function AdminCRUD() {
                       <tr key={item.id} className="hover:bg-white/[0.02]">
                         <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
                         <td className="py-3.5 px-3 font-display font-semibold text-white">{item.title}</td>
-                        <td className="py-3.5 px-3 text-[#8899a6] max-w-[200px] truncate">{item.subtitle}</td>
+                        <td className="py-3.5 px-3 text-[#A1A1AA] max-w-[200px] truncate">{item.subtitle}</td>
                         <td className="py-3.5 px-3 text-center">
-                          <span className={`text-[10px] font-bold uppercase ${item.isActive ? "text-green-400" : "text-[#8899a6]"}`}>
+                          <span className={`text-[10px] font-bold uppercase ${item.isActive ? "text-green-400" : "text-[#A1A1AA]"}`}>
                             {item.isActive ? "Active" : "Inactive"}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
                             onClick={() => startEditing(item)}
-                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#8899a6] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
                             aria-label="Edit Banner"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
-                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#8899a6] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
                             aria-label="Delete Banner"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -987,20 +987,20 @@ export default function AdminCRUD() {
                         </td>
                         <td className="py-3.5 px-2 text-center">{item.season}</td>
                         <td className="py-3.5 px-2 text-center">Round {item.round}</td>
-                        <td className="py-3.5 px-3 text-right text-[#8899a6] uppercase tracking-wide text-[10px]">
+                        <td className="py-3.5 px-3 text-right text-[#A1A1AA] uppercase tracking-wide text-[10px]">
                           {item.status}
                         </td>
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
                             onClick={() => startEditing(item)}
-                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#8899a6] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
                             aria-label="Edit Race"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
-                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#8899a6] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
                             aria-label="Delete Race"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

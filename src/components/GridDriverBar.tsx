@@ -19,14 +19,14 @@ const TEAM_COLORS: Record<string, string> = {
 };
 
 function resolveTeamColor(team?: Constructor): string {
-  if (!team) return "#E8002D";
+  if (!team) return "#E10600";
   if (TEAM_COLORS[team.id.toLowerCase()]) return TEAM_COLORS[team.id.toLowerCase()];
   if (team.colorCode) return team.colorCode;
   const name = team.name.toLowerCase();
   for (const [key, color] of Object.entries(TEAM_COLORS)) {
     if (name.includes(key.replace(/_/g, " "))) return color;
   }
-  return "#E8002D";
+  return "#E10600";
 }
 
 interface GridDriverBarProps {
@@ -54,9 +54,9 @@ export default function GridDriverBar({
         className="group flex items-center gap-2 relative overflow-hidden"
         style={{
           height: "44px",
-          backgroundColor: "#1E1E2A",
+          backgroundColor: "#111111",
           borderLeft: `4px solid ${teamColor}`,
-          border: "1px solid #38383F",
+          border: "1px solid #1C1C1C",
           borderLeftWidth: "4px",
           borderLeftColor: teamColor,
         }}
@@ -65,7 +65,7 @@ export default function GridDriverBar({
           (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
         }}
         onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+          (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
           (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
         }}
       >

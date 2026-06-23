@@ -432,21 +432,21 @@ export default function CircuitDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#14181C] flex flex-col items-center justify-center space-y-4">
-        <RefreshCw className="w-8 h-8 text-[#E8002D] animate-spin" />
-        <p className="text-xs text-[#8899a6] uppercase tracking-widest">Loading GPS geometry...</p>
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
+        <RefreshCw className="w-8 h-8 text-[#E10600] animate-spin" />
+        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">Loading GPS geometry...</p>
       </div>
     );
   }
 
   if (!circuit) {
     return (
-      <div className="min-h-screen bg-[#14181C] text-white pt-24 pb-20 px-4">
-        <div className="max-w-md mx-auto text-center py-16 border border-white/5 bg-[#1A1C23]">
-          <AlertTriangle className="w-12 h-12 text-[#E8002D] mx-auto mb-4" />
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 px-4">
+        <div className="max-w-md mx-auto text-center py-16 border border-white/5 bg-[#111111]">
+          <AlertTriangle className="w-12 h-12 text-[#E10600] mx-auto mb-4" />
           <h1 className="font-display font-bold text-xl uppercase mb-2">Circuit Not Found</h1>
-          <p className="text-[#8899a6] text-sm mb-6">The requested track parameters can't be matched with stored database records.</p>
-          <Link to="/circuits" className="bg-[#E8002D] text-white text-xs font-bold px-6 py-3 rounded-sm uppercase">
+          <p className="text-[#A1A1AA] text-sm mb-6">The requested track parameters can't be matched with stored database records.</p>
+          <Link to="/circuits" className="bg-[#E10600] text-white text-xs font-bold px-6 py-3 rounded-sm uppercase">
             Return to Circuit List
           </Link>
         </div>
@@ -455,30 +455,30 @@ export default function CircuitDetail() {
   }
 
   return (
-    <div id="circuit-detail-view" className="bg-[#14181C] min-h-screen text-white pt-20 pb-20">
+    <div id="circuit-detail-view" className="bg-black min-h-screen text-white pt-20 pb-20">
       
       {/* Cover Header */}
-      <div className="relative w-full h-[35vh] md:h-[48vh] overflow-hidden bg-[#14181C] flex items-end">
+      <div className="relative w-full h-[35vh] md:h-[48vh] overflow-hidden bg-black flex items-end">
         <img
           src={circuit.imageUrl}
           alt={circuit.name}
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.22] contrast-[1.05]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#14181C] via-[#14181C]/45 to-transparent z-10" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#14181C] to-transparent z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent z-10" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black to-transparent z-10" />
 
         <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 md:pb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
-            <Link to="/circuits" className="inline-flex items-center space-x-1 text-[10px] text-[#8899a6] hover:text-white mb-2.5 uppercase tracking-widest">
+            <Link to="/circuits" className="inline-flex items-center space-x-1 text-[10px] text-[#A1A1AA] hover:text-white mb-2.5 uppercase tracking-widest">
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Circuit List</span>
             </Link>
             <h1 className="font-display text-2xl md:text-5xl font-black text-white leading-none tracking-tight uppercase">
               {circuit.name}
             </h1>
-            <p className="text-xs tracking-widest text-[#E8002D] uppercase mt-3 flex items-center gap-1.5 font-semibold">
-              <MapPin className="w-4 h-4 text-[#E8002D]" />
+            <p className="text-xs tracking-widest text-[#E10600] uppercase mt-3 flex items-center gap-1.5 font-semibold">
+              <MapPin className="w-4 h-4 text-[#E10600]" />
               <span>{circuit.locality}, {circuit.country}</span>
             </p>
           </div>
@@ -491,41 +491,41 @@ export default function CircuitDetail() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* Core Specifications parameters details */}
-          <div className="p-5 border border-white/5 bg-[#1A1C23]">
-            <h3 className="font-display font-medium text-xs uppercase text-[#8899a6] tracking-wider mb-5 pb-2 border-b border-white/5">
+          <div className="p-5 border border-white/5 bg-[#111111]">
+            <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-5 pb-2 border-b border-white/5">
               Technical Class specifications
             </h3>
 
             <div className="grid grid-cols-2 gap-4 text-center">
               <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                <Compass className="w-5 h-5 text-[#E8002D] mb-1" />
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Circuit Length</span>
+                <Compass className="w-5 h-5 text-[#E10600] mb-1" />
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none">Circuit Length</span>
                 <span className="text-base font-black text-white mt-1.5 leading-none">{circuit.lengthKm} KM</span>
               </div>
 
               <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                <Zap className="w-5 h-5 text-[#E8002D] mb-1" />
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Official Corners</span>
+                <Zap className="w-5 h-5 text-[#E10600] mb-1" />
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none">Official Corners</span>
                 <span className="text-base font-black text-white mt-1.5 leading-none">{circuit.turns} Turns</span>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-center mt-4">
               <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                <Calendar className="w-5 h-5 text-[#E8002D] mb-1" />
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">First GP</span>
+                <Calendar className="w-5 h-5 text-[#E10600] mb-1" />
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none">First GP</span>
                 <span className="text-base font-black text-white mt-1.5 leading-none">{firstRaceYear || "—"}</span>
               </div>
 
               <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                <Flag className="w-5 h-5 text-[#E8002D] mb-1" />
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none">Latest GP</span>
+                <Flag className="w-5 h-5 text-[#E10600] mb-1" />
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none">Latest GP</span>
                 <span className="text-base font-black text-white mt-1.5 leading-none">{lastRaceYear || "—"}</span>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/5 text-xs text-[#8899a6]">
-              <span className="text-[9px] text-[#8899a6] uppercase tracking-widest leading-none font-bold block mb-2">Speed Lap Record</span>
+            <div className="mt-6 pt-4 border-t border-white/5 text-xs text-[#A1A1AA]">
+              <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none font-bold block mb-2">Speed Lap Record</span>
               {fastestLap ? (
                 <>
                   <div className="flex justify-between py-1">
@@ -542,15 +542,15 @@ export default function CircuitDetail() {
                   </div>
                 </>
               ) : (
-                <p className="text-[#8899a6] text-[10px] py-2">No fastest lap data recorded for this circuit.</p>
+                <p className="text-[#A1A1AA] text-[10px] py-2">No fastest lap data recorded for this circuit.</p>
             )}
 
           </div>
           </div>
 
           {/* Most Successful Driver */}
-          <div className="p-5 border border-white/5 bg-[#1A1C23]">
-            <h3 className="font-display font-medium text-xs uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-5 border border-white/5 bg-[#111111]">
+            <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
               Most Successful Driver
             </h3>
             {topWinners.length > 0 ? (() => {
@@ -563,8 +563,8 @@ export default function CircuitDetail() {
                   className="group flex items-center gap-3 relative overflow-hidden"
                   style={{
                     height: "68px",
-                    backgroundColor: "#1E1E2A",
-                    border: "1px solid #38383F",
+                    backgroundColor: "#111111",
+                    border: "1px solid #1C1C1C",
                     borderLeftWidth: "4px",
                     borderLeftColor: accentColor,
                   }}
@@ -573,7 +573,7 @@ export default function CircuitDetail() {
                     (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                   }}
                   onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                    (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
                     (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                   }}
                 >
@@ -602,7 +602,7 @@ export default function CircuitDetail() {
 
                     <div className="relative z-10 shrink-0 pr-4 text-right">
                     <span className="font-display font-black text-sm" style={{ color: accentColor }}>{wins}</span>
-                    <span className="text-[9px] text-[#8899a6] ml-1">{wins === 1 ? "win" : "wins"}</span>
+                    <span className="text-[9px] text-[#A1A1AA] ml-1">{wins === 1 ? "win" : "wins"}</span>
                   </div>
 
                   {dr?.imageUrlEven && (
@@ -613,13 +613,13 @@ export default function CircuitDetail() {
                 </Link>
               );
             })() : (
-              <p className="text-xs text-[#8899a6]">No winners recorded.</p>
+              <p className="text-xs text-[#A1A1AA]">No winners recorded.</p>
             )}
           </div>
 
           {/* Most Successful Team */}
-          <div className="p-5 border border-white/5 bg-[#1A1C23]">
-            <h3 className="font-display font-medium text-xs uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-5 border border-white/5 bg-[#111111]">
+            <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
               Most Successful Team
             </h3>
             {topTeamWins.length > 0 ? (() => {
@@ -630,24 +630,24 @@ export default function CircuitDetail() {
                   {cons?.logoUrl ? (
                     <img src={cons.logoUrl} alt={cons.name} className="w-8 h-8 object-contain shrink-0" />
                   ) : (
-                    <div className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: cons?.colorCode || "#E8002D" }} />
+                    <div className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: cons?.colorCode || "#E10600" }} />
                   )}
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-black text-white group-hover:text-[#E8002D] transition-colors uppercase" style={{ fontFamily: "var(--font-display)" }}>
+                    <div className="text-sm font-black text-white group-hover:text-[#E10600] transition-colors uppercase" style={{ fontFamily: "var(--font-display)" }}>
                       {cons?.name || constructorId}
                     </div>
-                    <span className="text-xs text-[#8899a6]">{wins} win{wins !== 1 ? "s" : ""}</span>
+                    <span className="text-xs text-[#A1A1AA]">{wins} win{wins !== 1 ? "s" : ""}</span>
                   </div>
                 </Link>
               );
             })() : (
-              <p className="text-xs text-[#8899a6]">No winners recorded.</p>
+              <p className="text-xs text-[#A1A1AA]">No winners recorded.</p>
             )}
           </div>
 
           {/* Repeat Winners */}
-          <div className="p-5 border border-white/5 bg-[#1A1C23]">
-            <h3 className="font-display font-medium text-xs uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-5 border border-white/5 bg-[#111111]">
+            <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
               Repeat Winners
             </h3>
             {repeatWinners.length > 0 ? (
@@ -662,8 +662,8 @@ export default function CircuitDetail() {
                       className="group flex items-center gap-3 relative overflow-hidden"
                       style={{
                         height: "68px",
-                        backgroundColor: "#1E1E2A",
-                        border: "1px solid #38383F",
+                        backgroundColor: "#111111",
+                        border: "1px solid #1C1C1C",
                         borderLeftWidth: "4px",
                         borderLeftColor: accentColor,
                       }}
@@ -672,7 +672,7 @@ export default function CircuitDetail() {
                         (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                       }}
                       onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                        (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
                         (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                       }}
                     >
@@ -702,7 +702,7 @@ export default function CircuitDetail() {
 
                       <div className="relative z-10 shrink-0 pr-4 text-right">
                         <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
-                        <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "win" : "wins"}</span>
+                        <span className="text-[9px] text-[#A1A1AA] ml-1">{count === 1 ? "win" : "wins"}</span>
                       </div>
 
                       {dr?.imageUrlEven && (
@@ -715,7 +715,7 @@ export default function CircuitDetail() {
                 })}
               </div>
             ) : (
-              <p className="text-xs text-[#8899a6]">No repeat winners.</p>
+              <p className="text-xs text-[#A1A1AA]">No repeat winners.</p>
             )}
           </div>
 
@@ -725,8 +725,8 @@ export default function CircuitDetail() {
         <div className="lg:col-span-7 space-y-6">
           
           {/* History Narrative and Biography */}
-          <div className="p-6 border border-white/5 bg-[#1A1C23]">
-            <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-6 border border-white/5 bg-[#111111]">
+            <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
               Circuit History & Heritage
             </h3>
             <p className="text-sm font-light text-gray-300 leading-relaxed tracking-wider">
@@ -735,8 +735,8 @@ export default function CircuitDetail() {
           </div>
 
           {/* Circuit Records */}
-          <div className="p-6 border border-white/5 bg-[#1A1C23]">
-            <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-6 border border-white/5 bg-[#111111]">
+            <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
               Circuit Records
             </h3>
 
@@ -745,7 +745,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("wins")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "wins" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                  recordTab === "wins" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5" />
@@ -754,7 +754,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("podiums")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "podiums" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                  recordTab === "podiums" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -763,7 +763,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("poles")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "poles" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                  recordTab === "poles" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
                 }`}
               >
                 <Flag className="w-3.5 h-3.5" />
@@ -772,7 +772,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("analytics")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "analytics" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                  recordTab === "analytics" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
                 }`}
               >
                 <BarChart3 className="w-3.5 h-3.5" />
@@ -781,7 +781,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("specialists")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "specialists" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                  recordTab === "specialists" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -790,7 +790,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("teams")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "teams" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                  recordTab === "teams" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
@@ -799,7 +799,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("master")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "master" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                  recordTab === "master" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
                 }`}
               >
                 <Medal className="w-3.5 h-3.5" />
@@ -808,7 +808,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("prestige")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "prestige" ? "text-[#E8002D] border-[#E8002D]" : "text-[#8899a6] border-transparent hover:text-white"
+                  recordTab === "prestige" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
                 }`}
               >
                 <Award className="w-3.5 h-3.5" />
@@ -833,8 +833,8 @@ export default function CircuitDetail() {
                             className="group flex items-center gap-3 relative overflow-hidden"
                             style={{
                               height: "68px",
-                              backgroundColor: "#1E1E2A",
-                              border: "1px solid #38383F",
+                              backgroundColor: "#111111",
+                              border: "1px solid #1C1C1C",
                               borderLeftWidth: "4px",
                               borderLeftColor: accentColor,
                             }}
@@ -843,7 +843,7 @@ export default function CircuitDetail() {
                               (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                             }}
                             onMouseLeave={(e) => {
-                              (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                              (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
                               (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                             }}
                           >
@@ -873,7 +873,7 @@ export default function CircuitDetail() {
 
                             <div className="relative z-10 shrink-0 pr-4 text-right">
                               <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
-                              <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "win" : "wins"}</span>
+                              <span className="text-[9px] text-[#A1A1AA] ml-1">{count === 1 ? "win" : "wins"}</span>
                             </div>
 
                             {dr?.imageUrlEven && (
@@ -887,7 +887,7 @@ export default function CircuitDetail() {
                     })}
                   </div>
                 ) : (
-                  <p className="text-[#8899a6] text-xs text-center py-6">No win records logged for this circuit.</p>
+                  <p className="text-[#A1A1AA] text-xs text-center py-6">No win records logged for this circuit.</p>
                 )}
               </div>
             )}
@@ -899,7 +899,7 @@ export default function CircuitDetail() {
                   <div className="space-y-2">
                     {topPodiums.slice(0, 10).map(([driverId, count], idx) => {
                       const dr = driverMap.get(driverId);
-                      const accentColor = "#8899a6";
+                      const accentColor = "#A1A1AA";
                       return (
                         <div
                           key={driverId}
@@ -909,8 +909,8 @@ export default function CircuitDetail() {
                             className="group flex items-center gap-3 relative overflow-hidden"
                             style={{
                               height: "68px",
-                              backgroundColor: "#1E1E2A",
-                              border: "1px solid #38383F",
+                              backgroundColor: "#111111",
+                              border: "1px solid #1C1C1C",
                               borderLeftWidth: "4px",
                               borderLeftColor: accentColor,
                             }}
@@ -919,7 +919,7 @@ export default function CircuitDetail() {
                               (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                             }}
                             onMouseLeave={(e) => {
-                              (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                              (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
                               (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                             }}
                           >
@@ -949,7 +949,7 @@ export default function CircuitDetail() {
 
                             <div className="relative z-10 shrink-0 pr-4 text-right">
                               <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
-                              <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "podium" : "podiums"}</span>
+                              <span className="text-[9px] text-[#A1A1AA] ml-1">{count === 1 ? "podium" : "podiums"}</span>
                             </div>
 
                             {dr?.imageUrlEven && (
@@ -963,7 +963,7 @@ export default function CircuitDetail() {
                     })}
                   </div>
                 ) : (
-                  <p className="text-[#8899a6] text-xs text-center py-6">No podium records logged for this circuit.</p>
+                  <p className="text-[#A1A1AA] text-xs text-center py-6">No podium records logged for this circuit.</p>
                 )}
               </div>
             )}
@@ -975,7 +975,7 @@ export default function CircuitDetail() {
                   <div className="space-y-2">
                     {topPoles.slice(0, 10).map(([driverId, count], idx) => {
                       const dr = driverMap.get(driverId);
-                      const accentColor = "#E8002D";
+                      const accentColor = "#E10600";
                       return (
                         <div
                           key={driverId}
@@ -985,8 +985,8 @@ export default function CircuitDetail() {
                             className="group flex items-center gap-3 relative overflow-hidden"
                             style={{
                               height: "68px",
-                              backgroundColor: "#1E1E2A",
-                              border: "1px solid #38383F",
+                              backgroundColor: "#111111",
+                              border: "1px solid #1C1C1C",
                               borderLeftWidth: "4px",
                               borderLeftColor: accentColor,
                             }}
@@ -995,7 +995,7 @@ export default function CircuitDetail() {
                               (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                             }}
                             onMouseLeave={(e) => {
-                              (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
+                              (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
                               (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
                             }}
                           >
@@ -1025,7 +1025,7 @@ export default function CircuitDetail() {
 
                             <div className="relative z-10 shrink-0 pr-4 text-right">
                               <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
-                              <span className="text-[9px] text-[#8899a6] ml-1">{count === 1 ? "pole" : "poles"}</span>
+                              <span className="text-[9px] text-[#A1A1AA] ml-1">{count === 1 ? "pole" : "poles"}</span>
                             </div>
 
                             {dr?.imageUrlEven && (
@@ -1039,7 +1039,7 @@ export default function CircuitDetail() {
                     })}
                   </div>
                 ) : (
-                  <p className="text-[#8899a6] text-xs text-center py-6">No pole records logged for this circuit.</p>
+                  <p className="text-[#A1A1AA] text-xs text-center py-6">No pole records logged for this circuit.</p>
                 )}
               </div>
             )}
@@ -1048,62 +1048,62 @@ export default function CircuitDetail() {
             {recordTab === "analytics" && (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Avg Winning Grid</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Avg Winning Grid</p>
                     <p className="text-2xl font-black text-white font-display">
                       {avgWinningGrid !== null ? `P${avgWinningGrid.toFixed(1)}` : "N/A"}
                     </p>
-                    <p className="text-[9px] text-[#8899a6] mt-1">Average grid position of race winners</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Average grid position of race winners</p>
                   </div>
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Pole → Win</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Pole → Win</p>
                     <p className="text-2xl font-black text-white font-display">
                       {poleToWinConversion !== null ? `${poleToWinConversion.toFixed(1)}%` : "N/A"}
                     </p>
-                    <p className="text-[9px] text-[#8899a6] mt-1">Pole-sitter wins the race</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Pole-sitter wins the race</p>
                   </div>
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Winning Team</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Most Winning Team</p>
                     <p className="text-lg font-black text-white font-display">
                       {mostCommonTeam
                         ? (constructorMap.get(mostCommonTeam[0])?.name ?? mostCommonTeam[0])
                         : "N/A"}
                     </p>
-                    <p className="text-[9px] text-[#8899a6] mt-1">
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">
                       {mostCommonTeam ? `${mostCommonTeam[1]} win${mostCommonTeam[1] !== 1 ? "s" : ""}` : "—"}
                     </p>
                   </div>
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Winning Driver</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Most Winning Driver</p>
                     <p className="text-lg font-black text-white font-display">
                       {mostCommonDriver
                         ? (driverMap.get(mostCommonDriver[0])?.familyName ?? mostCommonDriver[0])
                         : "N/A"}
                     </p>
-                    <p className="text-[9px] text-[#8899a6] mt-1">
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">
                       {mostCommonDriver ? `${mostCommonDriver[1]} win${mostCommonDriver[1] !== 1 ? "s" : ""}` : "—"}
                     </p>
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-4">
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Avg DNFs</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Avg DNFs</p>
                     <p className="text-2xl font-black text-white font-display">
                       {avgDNFs !== null ? avgDNFs.toFixed(1) : "N/A"}
                     </p>
-                    <p className="text-[9px] text-[#8899a6] mt-1">Average retirements per race</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Average retirements per race</p>
                   </div>
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Avg Winner Margin</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Avg Winner Margin</p>
                     <p className="text-2xl font-black text-white font-display">
                       {avgWinnerMargin !== null ? `${avgWinnerMargin.toFixed(1)}s` : "N/A"}
                     </p>
-                    <p className="text-[9px] text-[#8899a6] mt-1">Average winning gap to P2</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Average winning gap to P2</p>
                   </div>
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Avg Safety Cars</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Avg Safety Cars</p>
                     <p className="text-2xl font-black text-white font-display">N/A</p>
-                    <p className="text-[9px] text-[#8899a6] mt-1">Data not tracked historically</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Data not tracked historically</p>
                   </div>
                 </div>
               </div>
@@ -1114,50 +1114,50 @@ export default function CircuitDetail() {
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Best Qualifiers</h4>
+                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Best Qualifiers</h4>
                     {bestQualifiers.length > 0 ? (
                       <div className="space-y-2">
                         {bestQualifiers.slice(0, 5).map((item, idx) => {
                           const dr = driverMap.get(item.driverId);
-                          const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#8899a6]";
+                          const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#A1A1AA]";
                           return (
                             <Link key={item.driverId} to={`/drivers/${item.driverId}`} className="flex items-center gap-2 p-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group">
                               <span className={`text-xs font-black w-5 text-center ${medal}`}>{idx + 1}</span>
                               <span className="text-xs text-white font-semibold truncate flex-1">{dr ? `${dr.givenName} ${dr.familyName}` : item.driverId}</span>
-                              <span className="text-[10px] font-bold text-[#E8002D]">P{item.avgGrid.toFixed(1)}</span>
+                              <span className="text-[10px] font-bold text-[#E10600]">P{item.avgGrid.toFixed(1)}</span>
                             </Link>
                           );
                         })}
                       </div>
                     ) : (
-                      <p className="text-[#8899a6] text-xs">Insufficient data</p>
+                      <p className="text-[#A1A1AA] text-xs">Insufficient data</p>
                     )}
                   </div>
                   <div>
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Best Podium Conversion</h4>
+                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Best Podium Conversion</h4>
                     {podiumConversion.length > 0 ? (
                       <div className="space-y-2">
                         {podiumConversion.slice(0, 5).map((item, idx) => {
                           const dr = driverMap.get(item.driverId);
-                          const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#8899a6]";
+                          const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#A1A1AA]";
                           return (
                             <Link key={item.driverId} to={`/drivers/${item.driverId}`} className="flex items-center gap-2 p-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group">
                               <span className={`text-xs font-black w-5 text-center ${medal}`}>{idx + 1}</span>
                               <span className="text-xs text-white font-semibold truncate flex-1">{dr ? `${dr.givenName} ${dr.familyName}` : item.driverId}</span>
-                              <span className="text-[10px] font-bold text-[#E8002D]">{item.conversion.toFixed(1)}x</span>
+                              <span className="text-[10px] font-bold text-[#E10600]">{item.conversion.toFixed(1)}x</span>
                             </Link>
                           );
                         })}
                       </div>
                     ) : (
-                      <p className="text-[#8899a6] text-xs">Insufficient data</p>
+                      <p className="text-[#A1A1AA] text-xs">Insufficient data</p>
                     )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4">
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Wins</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Most Consecutive Wins</p>
                     {mostConsecutiveWins ? (() => {
                       const dr = driverMap.get(mostConsecutiveWins.driverId);
                       return (
@@ -1169,10 +1169,10 @@ export default function CircuitDetail() {
                     })() : (
                       <p className="text-lg font-black text-white font-display">—</p>
                     )}
-                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive race wins</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Consecutive race wins</p>
                   </div>
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Poles</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Most Consecutive Poles</p>
                     {mostConsecutivePoles ? (() => {
                       const dr = driverMap.get(mostConsecutivePoles.driverId);
                       return (
@@ -1184,10 +1184,10 @@ export default function CircuitDetail() {
                     })() : (
                       <p className="text-lg font-black text-white font-display">—</p>
                     )}
-                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive pole positions</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Consecutive pole positions</p>
                   </div>
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Podiums</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Most Consecutive Podiums</p>
                     {mostConsecutivePodiums ? (() => {
                       const dr = driverMap.get(mostConsecutivePodiums.driverId);
                       return (
@@ -1199,7 +1199,7 @@ export default function CircuitDetail() {
                     })() : (
                       <p className="text-lg font-black text-white font-display">—</p>
                     )}
-                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive podium finishes</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Consecutive podium finishes</p>
                   </div>
                 </div>
               </div>
@@ -1209,12 +1209,12 @@ export default function CircuitDetail() {
             {recordTab === "teams" && (
               <div className="space-y-6">
                 <div>
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Team Dominance Ranking</h4>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Team Dominance Ranking</h4>
                   {teamDominance.length > 0 ? (
                     <div className="space-y-2">
                       {teamDominance.slice(0, 8).map((item, idx) => {
                         const cons = constructorMap.get(item.constructorId);
-                        const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#8899a6]";
+                        const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#A1A1AA]";
                         return (
                           <Link key={item.constructorId} to={`/teams/${item.constructorId}`} className="flex items-center gap-3 p-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group">
                             <span className={`text-xs font-black w-5 text-center shrink-0 ${medal}`}>{idx + 1}</span>
@@ -1222,20 +1222,20 @@ export default function CircuitDetail() {
                             <span className="text-xs text-white font-semibold truncate flex-1">{cons?.name || item.constructorId}</span>
                             <div className="flex items-center gap-3 shrink-0">
                               <span className="text-[10px] text-white font-bold">{item.wins} {item.wins === 1 ? "win" : "wins"}</span>
-                              <span className="text-[9px] text-[#8899a6]">{item.winPct.toFixed(0)}%</span>
+                              <span className="text-[9px] text-[#A1A1AA]">{item.winPct.toFixed(0)}%</span>
                             </div>
                           </Link>
                         );
                       })}
                     </div>
                   ) : (
-                    <p className="text-[#8899a6] text-xs">No team data available</p>
+                    <p className="text-[#A1A1AA] text-xs">No team data available</p>
                   )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Team Wins</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Most Consecutive Team Wins</p>
                     {mostConsecutiveTeamWins ? (() => {
                       const cons = constructorMap.get(mostConsecutiveTeamWins.constructorId);
                       return (
@@ -1247,10 +1247,10 @@ export default function CircuitDetail() {
                     })() : (
                       <p className="text-lg font-black text-white font-display">—</p>
                     )}
-                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive race wins by a constructor</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Consecutive race wins by a constructor</p>
                   </div>
-                  <div className="p-4 border border-white/5 bg-[#14181C]">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-1">Most Consecutive Team Poles</p>
+                  <div className="p-4 border border-white/5 bg-[#111111]">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-1">Most Consecutive Team Poles</p>
                     {mostConsecutiveTeamPoles ? (() => {
                       const cons = constructorMap.get(mostConsecutiveTeamPoles.constructorId);
                       return (
@@ -1262,12 +1262,12 @@ export default function CircuitDetail() {
                     })() : (
                       <p className="text-lg font-black text-white font-display">—</p>
                     )}
-                    <p className="text-[9px] text-[#8899a6] mt-1">Consecutive poles by a constructor</p>
+                    <p className="text-[9px] text-[#A1A1AA] mt-1">Consecutive poles by a constructor</p>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Team Era Breakdown</h4>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Team Era Breakdown</h4>
                   {teamEraBreakdown.length > 0 ? (
                     <div className="space-y-3">
                       {teamEraBreakdown.map((era) => (
@@ -1280,7 +1280,7 @@ export default function CircuitDetail() {
                                 <Link key={t.constructorId} to={`/teams/${t.constructorId}`} className="flex items-center gap-2 p-2 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group">
                                   {cons?.logoUrl && <img src={cons.logoUrl} alt={cons.name} className="w-4 h-4 object-contain shrink-0" />}
                                   <span className="text-[10px] text-white font-semibold truncate flex-1">{cons?.name || t.constructorId}</span>
-                                  <span className="text-[10px] font-bold text-[#E8002D]">{t.wins} {t.wins === 1 ? "win" : "wins"}</span>
+                                  <span className="text-[10px] font-bold text-[#E10600]">{t.wins} {t.wins === 1 ? "win" : "wins"}</span>
                                 </Link>
                               );
                             })}
@@ -1289,7 +1289,7 @@ export default function CircuitDetail() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[#8899a6] text-xs">No era data available</p>
+                    <p className="text-[#A1A1AA] text-xs">No era data available</p>
                   )}
                 </div>
               </div>
@@ -1302,7 +1302,7 @@ export default function CircuitDetail() {
                   <div className="space-y-2">
                     {masterRankings.slice(0, 20).map((item, idx) => {
                       const dr = driverMap.get(item.driverId);
-                      const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#8899a6]";
+                      const medal = idx === 0 ? "text-yellow-500" : idx === 1 ? "text-gray-300" : idx === 2 ? "text-amber-600" : "text-[#A1A1AA]";
                       return (
                         <Link
                           key={item.driverId}
@@ -1310,22 +1310,22 @@ export default function CircuitDetail() {
                           className="group flex items-center gap-3 relative overflow-hidden"
                           style={{
                             height: "60px",
-                            backgroundColor: "#1E1E2A",
-                            border: "1px solid #38383F",
+                            backgroundColor: "#111111",
+                            border: "1px solid #1C1C1C",
                             borderLeftWidth: "4px",
-                            borderLeftColor: idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#38383F",
+                            borderLeftColor: idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#1C1C1C",
                           }}
                           onMouseEnter={(e) => {
-                            const c = idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#E8002D";
+                            const c = idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#E10600";
                             (e.currentTarget as HTMLElement).style.borderColor = c;
                             (e.currentTarget as HTMLElement).style.borderLeftColor = c;
                           }}
                           onMouseLeave={(e) => {
-                            (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                            (e.currentTarget as HTMLElement).style.borderLeftColor = idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#38383F";
+                            (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
+                            (e.currentTarget as HTMLElement).style.borderLeftColor = idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#1C1C1C";
                           }}
                         >
-                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#E8002D" }} />
+                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: idx < 3 ? ["#fbbf24", "#9ca3af", "#d97706"][idx] : "#E10600" }} />
                           <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "44px" }}>
                             <span className={`text-base font-black tabular-nums ${medal}`} style={{ fontFamily: "var(--font-display)" }}>
                               {idx + 1}
@@ -1334,7 +1334,7 @@ export default function CircuitDetail() {
                           <div className="relative z-10 flex-1 min-w-0 pr-3">
                             {dr ? (
                               <>
-                                <span className="text-[8px] font-bold uppercase tracking-widest block" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
+                                <span className="text-[8px] font-bold uppercase tracking-widest block" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
                                   #{dr.permanentNumber} &middot; {dr.code}
                                 </span>
                                 <div style={{ fontFamily: "var(--font-display)" }}>
@@ -1349,15 +1349,15 @@ export default function CircuitDetail() {
                           <div className="relative z-10 flex items-center gap-3 shrink-0 pr-4">
                             <div className="text-right">
                               <span className="font-display font-black text-sm text-white">{item.wins}</span>
-                              <span className="text-[8px] text-[#8899a6] ml-1">W</span>
+                              <span className="text-[8px] text-[#A1A1AA] ml-1">W</span>
                             </div>
                             <div className="text-right">
                               <span className="font-display font-black text-sm text-white">{item.podiums}</span>
-                              <span className="text-[8px] text-[#8899a6] ml-1">P</span>
+                              <span className="text-[8px] text-[#A1A1AA] ml-1">P</span>
                             </div>
                             <div className="text-right">
-                              <span className="font-display font-black text-sm" style={{ color: "#E8002D" }}>{Math.round(item.score)}</span>
-                              <span className="text-[8px] text-[#8899a6] ml-1">PTS</span>
+                              <span className="font-display font-black text-sm" style={{ color: "#E10600" }}>{Math.round(item.score)}</span>
+                              <span className="text-[8px] text-[#A1A1AA] ml-1">PTS</span>
                             </div>
                           </div>
                           {dr?.imageUrlEven && (
@@ -1370,7 +1370,7 @@ export default function CircuitDetail() {
                     })}
                   </div>
                 ) : (
-                  <p className="text-[#8899a6] text-xs text-center py-6">No ranking data available.</p>
+                  <p className="text-[#A1A1AA] text-xs text-center py-6">No ranking data available.</p>
                 )}
               </div>
             )}
@@ -1379,32 +1379,32 @@ export default function CircuitDetail() {
             {recordTab === "prestige" && (
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="p-5 border border-white/5 bg-[#14181C] text-center">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-2">Years on Calendar</p>
+                  <div className="p-5 border border-white/5 bg-[#111111] text-center">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-2">Years on Calendar</p>
                     <p className="text-4xl font-black text-white font-display">{yearsOnCalendar}</p>
-                    <p className="text-[9px] text-[#8899a6] mt-2">
+                    <p className="text-[9px] text-[#A1A1AA] mt-2">
                       Seasons hosted since {Math.min(...races.map((r) => r.season))}
                     </p>
                   </div>
-                  <div className="p-5 border border-white/5 bg-[#14181C] text-center">
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-2">Champions Won Here</p>
+                  <div className="p-5 border border-white/5 bg-[#111111] text-center">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-2">Champions Won Here</p>
                     <p className="text-4xl font-black text-white font-display">{championsHere}</p>
-                    <p className="text-[9px] text-[#8899a6] mt-2">
+                    <p className="text-[9px] text-[#A1A1AA] mt-2">
                       Race won by the eventual WDC winner
                     </p>
                   </div>
                 </div>
 
-                <div className="p-5 border border-white/5 bg-[#14181C] text-center">
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-[#8899a6] mb-2">Circuit Prestige Score</p>
-                  <p className="text-5xl font-black text-[#E8002D] font-display">{prestigeScore}</p>
-                  <p className="text-[9px] text-[#8899a6] mt-2">
+                <div className="p-5 border border-white/5 bg-[#111111] text-center">
+                  <p className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-2">Circuit Prestige Score</p>
+                  <p className="text-5xl font-black text-[#E10600] font-display">{prestigeScore}</p>
+                  <p className="text-[9px] text-[#A1A1AA] mt-2">
                     {yearsOnCalendar} seasons × 5 + {championsHere} champion wins × 25
                   </p>
                 </div>
 
                 <div>
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#8899a6] mb-3">Seasons on Calendar</h4>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Seasons on Calendar</h4>
                   <div className="flex flex-wrap gap-1.5">
                     {circuitSeasons.map((season) => {
                       const isChampionYear = (() => {
@@ -1426,8 +1426,8 @@ export default function CircuitDetail() {
                           key={season}
                           className={`px-2.5 py-1 text-[10px] font-bold border ${
                             isChampionYear
-                              ? "bg-[#E8002D]/10 text-[#E8002D] border-[#E8002D]/30"
-                              : "bg-black/30 text-[#8899a6] border-white/5"
+                              ? "bg-[#E10600]/10 text-[#E10600] border-[#E10600]/30"
+                              : "bg-black/30 text-[#A1A1AA] border-white/5"
                           }`}
                         >
                           {season}
@@ -1439,8 +1439,8 @@ export default function CircuitDetail() {
               </div>
             )}
           </div>
-          <div className="p-6 border border-white/5 bg-[#1A1C23]">
-            <h3 className="font-display font-medium text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-6 border border-white/5 bg-[#111111]">
+            <h3 className="font-display font-medium text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
               Grands Prix Hosted
             </h3>
 
@@ -1459,9 +1459,9 @@ export default function CircuitDetail() {
                       className="flex items-center justify-between p-3 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all text-left group"
                     >
                       <div className="min-w-0">
-                        <span className="text-[9px] text-[#E8002D] font-bold uppercase tracking-widest">ROUND {rc.round}</span>
-                        <h4 className="font-display font-semibold text-sm text-white mt-0.5 group-hover:text-[#E8002D] transition-colors">{rc.name}</h4>
-                        <p className="text-[10px] text-[#8899a6] mt-1">{new Date(rc.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+                        <span className="text-[9px] text-[#E10600] font-bold uppercase tracking-widest">ROUND {rc.round}</span>
+                        <h4 className="font-display font-semibold text-sm text-white mt-0.5 group-hover:text-[#E10600] transition-colors">{rc.name}</h4>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1">{new Date(rc.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
                         {isCompleted && top3.length === 3 && (
                           <div className="flex items-center gap-2 mt-2">
                             {top3.map((r) => {
@@ -1484,7 +1484,7 @@ export default function CircuitDetail() {
                       </div>
 
                       <span className={`text-[10px] uppercase px-2.5 py-1 font-bold border shrink-0 ml-3 ${
-                        isCompleted ? "bg-[#1A1C23] text-[#8899a6] border-white/5" : "bg-[#E8002D] text-white border-[#E8002D]/20 animate-pulse"
+                        isCompleted ? "bg-[#111111] text-[#A1A1AA] border-white/5" : "bg-[#E10600] text-white border-[#E10600]/20 animate-pulse"
                       }`}>
                         {rc.status}
                       </span>
@@ -1493,13 +1493,13 @@ export default function CircuitDetail() {
                 })}
               </div>
             ) : (
-              <p className="text-[#8899a6] text-xs">No actively scheduled races mapped to this track venue.</p>
+              <p className="text-[#A1A1AA] text-xs">No actively scheduled races mapped to this track venue.</p>
             )}
           </div>
 
           {/* Circuit Winners Timeline */}
-          <div className="p-6 border border-white/5 bg-[#1A1C23]">
-            <h3 className="font-display font-medium text-sm uppercase text-[#8899a6] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-6 border border-white/5 bg-[#111111]">
+            <h3 className="font-display font-medium text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
               Circuit Winners Timeline
             </h3>
             {winnersTimeline.length > 0 ? (
@@ -1513,8 +1513,8 @@ export default function CircuitDetail() {
                       to={`/races/${race.id}`}
                       className="flex items-center gap-3 p-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group"
                     >
-                      <span className="text-[10px] font-black text-[#8899a6] w-8 shrink-0">{race.season}</span>
-                      <span className="flex-1 min-w-0 text-white font-medium group-hover:text-[#E8002D] transition-colors truncate">{race.name}</span>
+                      <span className="text-[10px] font-black text-[#A1A1AA] w-8 shrink-0">{race.season}</span>
+                      <span className="flex-1 min-w-0 text-white font-medium group-hover:text-[#E10600] transition-colors truncate">{race.name}</span>
                       <span className="text-white font-semibold truncate">{dr?.givenName} {dr?.familyName || winner!.driverId}</span>
                       {cons?.logoUrl && (
                         <img src={cons.logoUrl} alt={cons.name} className="w-4 h-4 object-contain shrink-0 opacity-60" />
@@ -1524,7 +1524,7 @@ export default function CircuitDetail() {
                 })}
               </div>
             ) : (
-              <p className="text-xs text-[#8899a6]">No completed races with winners recorded.</p>
+              <p className="text-xs text-[#A1A1AA]">No completed races with winners recorded.</p>
             )}
           </div>
 

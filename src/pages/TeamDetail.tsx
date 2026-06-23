@@ -173,21 +173,21 @@ export default function TeamDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#14181C] flex flex-col items-center justify-center space-y-4">
-        <RefreshCw className="w-8 h-8 text-[#E8002D] animate-spin" />
-        <p className="text-xs text-[#8899a6] uppercase tracking-widest" style={{ fontFamily: "var(--font-display)" }}>Loading team data...</p>
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
+        <RefreshCw className="w-8 h-8 text-[#E10600] animate-spin" />
+        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest" style={{ fontFamily: "var(--font-display)" }}>Loading team data...</p>
       </div>
     );
   }
 
   if (!team) {
     return (
-      <div className="min-h-screen bg-[#14181C] text-white pt-24 pb-20 px-4">
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 px-4">
         <div className="max-w-md mx-auto text-center py-16">
-          <AlertTriangle className="w-12 h-12 text-[#E8002D] mx-auto mb-4" />
+          <AlertTriangle className="w-12 h-12 text-[#E10600] mx-auto mb-4" />
           <h1 className="font-bold text-xl mb-2" style={{ fontFamily: "var(--font-display)" }}>Team Not Found</h1>
-          <p className="text-[#8899a6] text-sm mb-6">This constructor could not be found in the database.</p>
-          <Link to="/teams" className="inline-block bg-[#E8002D] text-white text-xs font-bold px-6 py-3 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>
+          <p className="text-[#A1A1AA] text-sm mb-6">This constructor could not be found in the database.</p>
+          <Link to="/teams" className="inline-block bg-[#E10600] text-white text-xs font-bold px-6 py-3 uppercase tracking-wider" style={{ fontFamily: "var(--font-display)" }}>
             Back to Teams
           </Link>
         </div>
@@ -287,7 +287,7 @@ export default function TeamDetail() {
   const currentSeasonPerf = selectedSeason ? seasonPerfData[selectedSeason] : null;
 
   return (
-    <div className="bg-[#14181C] min-h-screen text-white">
+    <div className="bg-black min-h-screen text-white">
       {/* === Hero (60vh) === */}
       <div className="relative h-[60vh] overflow-hidden">
         {team.bannerUrl || team.imageUrl ? (
@@ -298,8 +298,8 @@ export default function TeamDetail() {
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#14181C] via-[#14181C]/60 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#14181C] via-[#14181C]/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
 
         {/* Content */}
         <div className="absolute inset-0 flex items-end pb-10">
@@ -319,19 +319,19 @@ export default function TeamDetail() {
               <div className="flex-1 min-w-0 pb-1">
                 <Link
                   to="/teams"
-                  className="inline-flex items-center gap-1 text-[10px] text-[#8899a6] hover:text-white transition-colors mb-2 uppercase tracking-wider"
+                  className="inline-flex items-center gap-1 text-[10px] text-[#A1A1AA] hover:text-white transition-colors mb-2 uppercase tracking-wider"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   <ArrowLeft className="w-3 h-3" />
                   <span>Teams</span>
                 </Link>
-                <p className="text-[10px] uppercase tracking-widest text-[#8899a6] font-semibold mb-1" style={{ fontFamily: "var(--font-display)" }}>
+                <p className="text-[10px] uppercase tracking-widest text-[#A1A1AA] font-semibold mb-1" style={{ fontFamily: "var(--font-display)" }}>
                   Team Identity
                 </p>
                 <h1 className="text-3xl md:text-5xl lg:text-6xl font-black leading-none" style={{ fontFamily: "var(--font-display)" }}>
                   {team.name}
                 </h1>
-                <p className="text-sm text-[#8899a6] mt-2 font-semibold">{teamYearsActive}</p>
+                <p className="text-sm text-[#A1A1AA] mt-2 font-semibold">{teamYearsActive}</p>
 
               </div>
             </div>
@@ -342,28 +342,28 @@ export default function TeamDetail() {
       {/* === Team Snapshot === */}
       <div className="max-w-[1300px] mx-auto px-6 mt-8">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
-            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Championships</span>
+          <div className="p-4 border border-white/5 bg-[#111111] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Championships</span>
             <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{team.championships}</span>
           </div>
-          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
-            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Wins</span>
+          <div className="p-4 border border-white/5 bg-[#111111] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Wins</span>
             <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{teamWins.length}</span>
           </div>
-          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
-            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Podiums</span>
+          <div className="p-4 border border-white/5 bg-[#111111] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Podiums</span>
             <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{teamPodiums}</span>
           </div>
-          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
-            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Poles</span>
+          <div className="p-4 border border-white/5 bg-[#111111] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Poles</span>
             <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{polePositions}</span>
           </div>
-          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
-            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Driver Titles</span>
+          <div className="p-4 border border-white/5 bg-[#111111] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Driver Titles</span>
             <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{totalDriverTitles}</span>
           </div>
-          <div className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col items-center text-center">
-            <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Points</span>
+          <div className="p-4 border border-white/5 bg-[#111111] flex flex-col items-center text-center">
+            <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Points</span>
             <span className="text-3xl md:text-4xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{totalPoints}</span>
           </div>
         </div>
@@ -442,10 +442,10 @@ export default function TeamDetail() {
 
         const renderIcon = (icon: string) => {
           switch (icon) {
-            case "debut": return <Flag size={14} className="text-[#8899a6]" />;
+            case "debut": return <Flag size={14} className="text-[#A1A1AA]" />;
             case "win": return <Trophy size={14} className="text-[#FFD700]" />;
             case "pole": return <Zap size={14} className="text-[#A855F7]" />;
-            case "peak": return <Award size={14} className="text-[#E8002D]" />;
+            case "peak": return <Award size={14} className="text-[#E10600]" />;
             case "era": return <Star size={14} className="text-[#FFD700]" />;
             case "present": return <Calendar size={14} className="text-[#22C55E]" />;
             default: return null;
@@ -454,9 +454,9 @@ export default function TeamDetail() {
 
         return (
           <div className="max-w-[1300px] mx-auto px-6 mt-8">
-            <div className="border border-white/5 bg-[#1A1C23] p-5 overflow-hidden">
-              <h3 className="font-display font-bold text-sm uppercase text-[#8899a6] tracking-wider mb-5 pb-2 border-b border-white/5 flex items-center gap-2">
-                <Calendar size={14} className="text-[#E8002D]" />
+            <div className="border border-white/5 bg-[#111111] p-5 overflow-hidden">
+              <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-5 pb-2 border-b border-white/5 flex items-center gap-2">
+                <Calendar size={14} className="text-[#E10600]" />
                 Team Timeline
               </h3>
               <div className="overflow-x-auto pb-2">
@@ -464,14 +464,14 @@ export default function TeamDetail() {
                   {milestones.map((m, idx) => {
                     const isLast = idx === milestones.length - 1;
                     const dr = m.driverId ? driverMap.get(m.driverId) : null;
-                    const drColor = dr ? (driverMap.get(m.driverId!)?.id ? team.colorCode : "#E8002D") : team.colorCode || "#E8002D";
+                    const drColor = dr ? (driverMap.get(m.driverId!)?.id ? team.colorCode : "#E10600") : team.colorCode || "#E10600";
                     return (
                       <div key={`${m.year}-${m.label}`} className="flex items-center">
                         <div className="flex flex-col items-center">
                           <div
                             className="w-14 h-14 rounded-full flex items-center justify-center border-2 shrink-0"
                             style={{
-                              borderColor: m.icon === "debut" ? "#8899a6" : m.icon === "win" ? "#FFD700" : m.icon === "pole" ? "#A855F7" : m.icon === "peak" ? "#E8002D" : drColor,
+                              borderColor: m.icon === "debut" ? "#A1A1AA" : m.icon === "win" ? "#FFD700" : m.icon === "pole" ? "#A855F7" : m.icon === "peak" ? "#E10600" : drColor,
                               backgroundColor: `${drColor}15`,
                             }}
                           >
@@ -480,7 +480,7 @@ export default function TeamDetail() {
                           <span className="text-[10px] font-black text-white mt-1.5 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
                             {m.year}
                           </span>
-                          <span className="text-[8px] text-[#8899a6] uppercase tracking-wider font-semibold mt-0.5 max-w-[72px] text-center leading-tight">
+                          <span className="text-[8px] text-[#A1A1AA] uppercase tracking-wider font-semibold mt-0.5 max-w-[72px] text-center leading-tight">
                             {m.label}
                           </span>
                         </div>
@@ -503,7 +503,7 @@ export default function TeamDetail() {
         <div className="space-y-8">
           {/* About */}
           <div>
-            <h3 className="text-[#8899a6] text-xs uppercase tracking-wider font-semibold mb-3" style={{ fontFamily: "var(--font-display)" }}>About</h3>
+            <h3 className="text-[#A1A1AA] text-xs uppercase tracking-wider font-semibold mb-3" style={{ fontFamily: "var(--font-display)" }}>About</h3>
             <p className="text-sm leading-relaxed text-gray-300">
               {team.biography}
             </p>
@@ -511,30 +511,30 @@ export default function TeamDetail() {
 
           {/* Details */}
           <div>
-            <h3 className="text-[#8899a6] text-xs uppercase tracking-wider font-semibold mb-3" style={{ fontFamily: "var(--font-display)" }}>Details</h3>
+            <h3 className="text-[#A1A1AA] text-xs uppercase tracking-wider font-semibold mb-3" style={{ fontFamily: "var(--font-display)" }}>Details</h3>
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-[#8899a6]">Nationality</span>
+                <span className="text-[#A1A1AA]">Nationality</span>
                 <span className="text-right">{team.nationality}</span>
               </div>
               <div className="border-b border-white/5" />
               <div className="flex justify-between">
-                <span className="text-[#8899a6]">Championships</span>
+                <span className="text-[#A1A1AA]">Championships</span>
                 <span className="font-semibold">{team.championships}</span>
               </div>
               <div className="border-b border-white/5" />
               <div className="flex justify-between">
-                <span className="text-[#8899a6]">Standings Position</span>
+                <span className="text-[#A1A1AA]">Standings Position</span>
                 <span className="font-semibold">P{team.position || "—"}</span>
               </div>
               <div className="border-b border-white/5" />
               <div className="flex justify-between">
-                <span className="text-[#8899a6]">Grand Prix Wins</span>
+                <span className="text-[#A1A1AA]">Grand Prix Wins</span>
                 <span className="font-semibold">{teamWins.length}</span>
               </div>
               <div className="border-b border-white/5" />
               <div className="flex justify-between">
-                <span className="text-[#8899a6]">All-Time Points</span>
+                <span className="text-[#A1A1AA]">All-Time Points</span>
                 <span className="font-semibold">{totalPoints}</span>
               </div>
             </div>
@@ -542,7 +542,7 @@ export default function TeamDetail() {
 
           {/* Team color accent */}
           <div>
-            <h3 className="text-[#8899a6] text-xs uppercase tracking-wider font-semibold mb-3" style={{ fontFamily: "var(--font-display)" }}>Team Color</h3>
+            <h3 className="text-[#A1A1AA] text-xs uppercase tracking-wider font-semibold mb-3" style={{ fontFamily: "var(--font-display)" }}>Team Color</h3>
             <div className="flex items-center gap-2.5">
               <div
                 className="w-8 h-8 rounded-sm border border-white/5"
@@ -560,7 +560,7 @@ export default function TeamDetail() {
           <section>
             <h2 className="text-base font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
               Active Drivers
-              <span className="text-[#8899a6] font-normal text-xs">({drivers.length})</span>
+              <span className="text-[#A1A1AA] font-normal text-xs">({drivers.length})</span>
             </h2>
             {drivers.length > 0 ? (
               <div className="space-y-2">
@@ -571,21 +571,21 @@ export default function TeamDetail() {
                     className="group flex items-center gap-3 relative overflow-hidden"
                     style={{
                       height: "68px",
-                      backgroundColor: "#1E1E2A",
-                      border: "1px solid #38383F",
+                      backgroundColor: "#111111",
+                      border: "1px solid #1C1C1C",
                       borderLeftWidth: "4px",
-                      borderLeftColor: team.colorCode || "#E8002D",
+                      borderLeftColor: team.colorCode || "#E10600",
                     }}
                     onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
-                      (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                      (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E10600";
+                      (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E10600";
                     }}
                     onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                      (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                      (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
+                      (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E10600";
                     }}
                   >
-                    <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
+                    <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E10600" }} />
 
                     <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
                       <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
@@ -594,7 +594,7 @@ export default function TeamDetail() {
                     </div>
 
                     <div className="relative z-10 flex-1 min-w-0 pr-3">
-                      <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                      <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>
                         #{dr.permanentNumber} &middot; {dr.code}
                       </span>
                       <div style={{ fontFamily: "var(--font-display)" }}>
@@ -612,7 +612,7 @@ export default function TeamDetail() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-[#8899a6]">No active drivers found for this team.</p>
+              <p className="text-sm text-[#A1A1AA]">No active drivers found for this team.</p>
             )}
           </section>
 
@@ -621,7 +621,7 @@ export default function TeamDetail() {
             <section>
               <h2 className="text-base font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
                 Previous Drivers
-                <span className="text-[#8899a6] font-normal text-xs">({previousDrivers.length})</span>
+                <span className="text-[#A1A1AA] font-normal text-xs">({previousDrivers.length})</span>
               </h2>
               <div className="space-y-2">
                 {previousDrivers.map((dr) => {
@@ -633,24 +633,24 @@ export default function TeamDetail() {
                       className="group flex items-center gap-3 relative overflow-hidden"
                       style={{
                         height: "68px",
-                        backgroundColor: "#1E1E2A",
-                        border: "1px solid #38383F",
+                        backgroundColor: "#111111",
+                        border: "1px solid #1C1C1C",
                         borderLeftWidth: "4px",
-                        borderLeftColor: team.colorCode || "#E8002D",
+                        borderLeftColor: team.colorCode || "#E10600",
                       }}
                       onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D";
-                        (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                        (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E10600";
+                        (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E10600";
                       }}
                       onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = "#38383F";
-                        (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D";
+                        (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
+                        (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E10600";
                       }}
                     >
-                      <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
+                      <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E10600" }} />
 
                       <div className="relative z-10 flex-1 min-w-0 px-4">
-                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>
                           #{dr.permanentNumber} &middot; {dr.code}
                         </span>
                         <div style={{ fontFamily: "var(--font-display)" }}>
@@ -660,8 +660,8 @@ export default function TeamDetail() {
                       </div>
 
                       <div className="relative z-10 shrink-0 pr-4 text-right">
-                        <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E8002D" }}>{pts}</span>
-                        <span className="text-[9px] text-[#8899a6] ml-1">pts</span>
+                        <span className="font-display font-black text-sm" style={{ color: team.colorCode || "#E10600" }}>{pts}</span>
+                        <span className="text-[9px] text-[#A1A1AA] ml-1">pts</span>
                       </div>
 
                       {dr.imageUrlEven && (
@@ -683,16 +683,16 @@ export default function TeamDetail() {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Youngest Winner */}
-              <div className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Youngest Winner</span>
+              <div className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Youngest Winner</span>
                 {youngestWinners[0] ? (
                   <>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <Link to={`/drivers/${youngestWinners[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
+                        <Link to={`/drivers/${youngestWinners[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E10600] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {youngestWinners[0].driver.familyName.toUpperCase()}
                         </Link>
-                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{Math.floor(youngestWinners[0].age)} yrs</span>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{Math.floor(youngestWinners[0].age)} yrs</span>
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
@@ -704,28 +704,28 @@ export default function TeamDetail() {
                         <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
+                    <div className="flex items-center gap-3 text-xs text-[#A1A1AA] mt-3">
                       <span className="w-px h-3 bg-white/10" />
                       <Link to={`/races/${youngestWinners[0].raceId}`} className="hover:text-white transition-colors">{youngestWinners[0].race.name}</Link>
                       <span className="text-[10px]">({youngestWinners[0].race.season})</span>
                     </div>
                   </>
                 ) : (
-                  <p className="text-[#8899a6] text-xs py-2">No data</p>
+                  <p className="text-[#A1A1AA] text-xs py-2">No data</p>
                 )}
               </div>
 
               {/* Oldest Winner */}
-              <div className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Oldest Winner</span>
+              <div className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Oldest Winner</span>
                 {oldestWinners[0] ? (
                   <>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <Link to={`/drivers/${oldestWinners[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
+                        <Link to={`/drivers/${oldestWinners[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E10600] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {oldestWinners[0].driver.familyName.toUpperCase()}
                         </Link>
-                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{Math.floor(oldestWinners[0].age)} yrs</span>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{Math.floor(oldestWinners[0].age)} yrs</span>
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
@@ -737,28 +737,28 @@ export default function TeamDetail() {
                         <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
+                    <div className="flex items-center gap-3 text-xs text-[#A1A1AA] mt-3">
                       <span className="w-px h-3 bg-white/10" />
                       <Link to={`/races/${oldestWinners[0].raceId}`} className="hover:text-white transition-colors">{oldestWinners[0].race.name}</Link>
                       <span className="text-[10px]">({oldestWinners[0].race.season})</span>
                     </div>
                   </>
                 ) : (
-                  <p className="text-[#8899a6] text-xs py-2">No data</p>
+                  <p className="text-[#A1A1AA] text-xs py-2">No data</p>
                 )}
               </div>
 
               {/* Youngest Pole */}
-              <div className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Youngest Pole</span>
+              <div className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Youngest Pole</span>
                 {youngestPoles[0] ? (
                   <>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <Link to={`/drivers/${youngestPoles[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
+                        <Link to={`/drivers/${youngestPoles[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E10600] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {youngestPoles[0].driver.familyName.toUpperCase()}
                         </Link>
-                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{Math.floor(youngestPoles[0].age)} yrs</span>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{Math.floor(youngestPoles[0].age)} yrs</span>
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
@@ -770,28 +770,28 @@ export default function TeamDetail() {
                         <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
+                    <div className="flex items-center gap-3 text-xs text-[#A1A1AA] mt-3">
                       <span className="w-px h-3 bg-white/10" />
                       <Link to={`/races/${youngestPoles[0].raceId}`} className="hover:text-white transition-colors">{youngestPoles[0].race.name}</Link>
                       <span className="text-[10px]">({youngestPoles[0].race.season})</span>
                     </div>
                   </>
                 ) : (
-                  <p className="text-[#8899a6] text-xs py-2">No data</p>
+                  <p className="text-[#A1A1AA] text-xs py-2">No data</p>
                 )}
               </div>
 
               {/* Oldest Pole */}
-              <div className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Oldest Pole</span>
+              <div className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Oldest Pole</span>
                 {oldestPoles[0] ? (
                   <>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <Link to={`/drivers/${oldestPoles[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
+                        <Link to={`/drivers/${oldestPoles[0].driver.id}`} className="text-sm font-black text-white leading-tight group-hover:text-[#E10600] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {oldestPoles[0].driver.familyName.toUpperCase()}
                         </Link>
-                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{Math.floor(oldestPoles[0].age)} yrs</span>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{Math.floor(oldestPoles[0].age)} yrs</span>
                       </div>
                     </div>
                     <div className="absolute bottom-0 right-0 overflow-hidden" style={{ height: "100px" }}>
@@ -803,14 +803,14 @@ export default function TeamDetail() {
                         <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs bg-[#111820]">?</div>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
+                    <div className="flex items-center gap-3 text-xs text-[#A1A1AA] mt-3">
                       <span className="w-px h-3 bg-white/10" />
                       <Link to={`/races/${oldestPoles[0].raceId}`} className="hover:text-white transition-colors">{oldestPoles[0].race.name}</Link>
                       <span className="text-[10px]">({oldestPoles[0].race.season})</span>
                     </div>
                   </>
                 ) : (
-                  <p className="text-[#8899a6] text-xs py-2">No data</p>
+                  <p className="text-[#A1A1AA] text-xs py-2">No data</p>
                 )}
               </div>
             </div>
@@ -838,15 +838,15 @@ export default function TeamDetail() {
                   <Link
                     key={statKey}
                     to={`/drivers/${driverId}`}
-                    className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden"
+                    className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden"
                   >
-                    <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">{label}</span>
+                    <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">{label}</span>
                     <div className="flex items-end flex-1">
                       <div className="min-w-0">
-                        <span className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
+                        <span className="text-sm font-black text-white leading-tight group-hover:text-[#E10600] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                           {dr?.familyName?.toUpperCase() || driverId}
                         </span>
-                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                        <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>
                           {stats[statKey]}
                         </span>
                       </div>
@@ -876,7 +876,7 @@ export default function TeamDetail() {
               if (filtered.length === 0) return null;
               return (
                 <div key={statKey} className="mb-6 last:mb-0">
-                  <h3 className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                  <h3 className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>
                     {title}
                   </h3>
                   <div className="space-y-1.5">
@@ -888,11 +888,11 @@ export default function TeamDetail() {
                           key={driverId}
                           to={`/drivers/${driverId}`}
                           className="group flex items-center gap-3 relative overflow-hidden transition-colors hover:bg-white/[0.03]"
-                          style={{ height: "56px", backgroundColor: "#1E1E2A", border: "1px solid #38383F", borderLeftWidth: "4px", borderLeftColor: team.colorCode || "#E8002D" }}
-                          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E8002D"; }}
-                          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "#38383F"; (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E8002D"; }}
+                          style={{ height: "56px", backgroundColor: "#111111", border: "1px solid #1C1C1C", borderLeftWidth: "4px", borderLeftColor: team.colorCode || "#E10600" }}
+                          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E10600"; }}
+                          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C"; (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E10600"; }}
                         >
-                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E8002D" }} />
+                          <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: team.colorCode || "#E10600" }} />
 
                           <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "44px" }}>
                             <span className="text-lg font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
@@ -903,7 +903,7 @@ export default function TeamDetail() {
                           <div className="relative z-10 flex-1 min-w-0 pr-3">
                             {dr ? (
                               <>
-                                <span className="text-[8px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>
+                                <span className="text-[8px] font-bold uppercase tracking-widest block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>
                                   #{dr.permanentNumber} &middot; {dr.code}
                                 </span>
                                 <div style={{ fontFamily: "var(--font-display)" }}>
@@ -916,7 +916,7 @@ export default function TeamDetail() {
                           </div>
 
                           <div className="relative z-10 shrink-0 pr-4 text-right">
-                            <span className="font-display font-black text-base" style={{ color: team.colorCode || "#E8002D" }}>{statValue}</span>
+                            <span className="font-display font-black text-base" style={{ color: team.colorCode || "#E10600" }}>{statValue}</span>
                           </div>
 
                           {dr?.imageUrlEven && (
@@ -935,31 +935,31 @@ export default function TeamDetail() {
 
           {/* === Team Pairings === */}
           <h2 className="text-base font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
-            <Users className="w-4 h-4 text-[#8899a6]" />
+            <Users className="w-4 h-4 text-[#A1A1AA]" />
             Team Pairings
           </h2>
           {pairingEntries.filter(([, data]) => data.drivers.length >= 2).length > 0 ? (
             <>
               <div className="mb-6">
-                <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-bold mb-3 block">Greatest Driver Pairings</span>
+                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-bold mb-3 block">Greatest Driver Pairings</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {getGreatestPairings().map(([season, data]) => {
                     const d1 = driverMap.get(data.drivers[0]);
                     const d2 = driverMap.get(data.drivers[1]);
                     return (
-                      <div key={season} className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                        <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">{season} season</span>
+                      <div key={season} className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
+                        <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">{season} season</span>
                         <div className="flex items-end flex-1">
                           <div className="min-w-0">
                             <p className="text-sm font-black text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-                              <span className="group-hover:text-[#E8002D] transition-colors">{d1?.familyName?.toUpperCase() || data.drivers[0]}</span>
-                              <span className="text-[#8899a6]"> + </span>
-                              <span className="group-hover:text-[#E8002D] transition-colors">{d2?.familyName?.toUpperCase() || data.drivers[1]}</span>
+                              <span className="group-hover:text-[#E10600] transition-colors">{d1?.familyName?.toUpperCase() || data.drivers[0]}</span>
+                              <span className="text-[#A1A1AA]"> + </span>
+                              <span className="group-hover:text-[#E10600] transition-colors">{d2?.familyName?.toUpperCase() || data.drivers[1]}</span>
                             </p>
-                            <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{data.points} pts</span>
+                            <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{data.points} pts</span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
+                        <div className="flex items-center gap-3 text-xs text-[#A1A1AA] mt-3">
                           {data.wins > 0 && (
                             <span className="text-white font-bold">{data.wins} {data.wins === 1 ? "win" : "wins"}</span>
                           )}
@@ -977,8 +977,8 @@ export default function TeamDetail() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Most Successful Pairing</span>
+                <div className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
+                  <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Most Successful Pairing</span>
                   {mostSuccessfulPairing ? (
                     <>
                       <div className="flex items-end flex-1">
@@ -990,20 +990,20 @@ export default function TeamDetail() {
                               return `${d1?.familyName?.toUpperCase() || mostSuccessfulPairing[1].drivers[0]} + ${d2?.familyName?.toUpperCase() || mostSuccessfulPairing[1].drivers[1]}`;
                             })()}
                           </p>
-                          <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{mostSuccessfulPairing[1].points} pts</span>
+                          <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{mostSuccessfulPairing[1].points} pts</span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
+                      <div className="flex items-center gap-3 text-xs text-[#A1A1AA] mt-3">
                         <span>Season {mostSuccessfulPairing[0]}</span>
                       </div>
                     </>
                   ) : (
-                    <p className="text-[#8899a6] text-xs py-2">No data</p>
+                    <p className="text-[#A1A1AA] text-xs py-2">No data</p>
                   )}
                 </div>
 
-                <div className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Highest Combined Wins</span>
+                <div className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
+                  <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Highest Combined Wins</span>
                   {highestWinsSeason ? (
                     <>
                       <div className="flex items-end flex-1">
@@ -1015,20 +1015,20 @@ export default function TeamDetail() {
                               return `${d1?.familyName?.toUpperCase() || highestWinsSeason[1].drivers[0]} + ${d2?.familyName?.toUpperCase() || highestWinsSeason[1].drivers[1]}`;
                             })()}
                           </p>
-                          <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{highestWinsSeason[1].wins} {highestWinsSeason[1].wins === 1 ? "win" : "wins"}</span>
+                          <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{highestWinsSeason[1].wins} {highestWinsSeason[1].wins === 1 ? "win" : "wins"}</span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
+                      <div className="flex items-center gap-3 text-xs text-[#A1A1AA] mt-3">
                         <span>Season {highestWinsSeason[0]}</span>
                       </div>
                     </>
                   ) : (
-                    <p className="text-[#8899a6] text-xs py-2">No data</p>
+                    <p className="text-[#A1A1AA] text-xs py-2">No data</p>
                   )}
                 </div>
 
-                <div className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
-                  <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">Highest Combined Podiums</span>
+                <div className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden">
+                  <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">Highest Combined Podiums</span>
                   {highestPodiumsSeason ? (
                     <>
                       <div className="flex items-end flex-1">
@@ -1040,27 +1040,27 @@ export default function TeamDetail() {
                               return `${d1?.familyName?.toUpperCase() || highestPodiumsSeason[1].drivers[0]} + ${d2?.familyName?.toUpperCase() || highestPodiumsSeason[1].drivers[1]}`;
                             })()}
                           </p>
-                          <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{highestPodiumsSeason[1].podiums} {highestPodiumsSeason[1].podiums === 1 ? "podium" : "podiums"}</span>
+                          <span className="text-lg font-black mt-0.5 block" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{highestPodiumsSeason[1].podiums} {highestPodiumsSeason[1].podiums === 1 ? "podium" : "podiums"}</span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-[#8899a6] mt-3">
+                      <div className="flex items-center gap-3 text-xs text-[#A1A1AA] mt-3">
                         <span>Season {highestPodiumsSeason[0]}</span>
                       </div>
                     </>
                   ) : (
-                    <p className="text-[#8899a6] text-xs py-2">No data</p>
+                    <p className="text-[#A1A1AA] text-xs py-2">No data</p>
                   )}
                 </div>
               </div>
             </>
           ) : (
-            <p className="text-[#8899a6] text-xs text-center py-6">No pairing data available for this team.</p>
+            <p className="text-[#A1A1AA] text-xs text-center py-6">No pairing data available for this team.</p>
           )}
 
           {/* === Team Hall of Fame === */}
           <section>
             <h2 className="text-base font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
-              <Trophy className="w-4 h-4 text-[#8899a6]" />
+              <Trophy className="w-4 h-4 text-[#A1A1AA]" />
               Team Hall of Fame
             </h2>
             {(() => {
@@ -1078,7 +1078,7 @@ export default function TeamDetail() {
               }
               const allLegends = [...merged.entries()].sort(([, a], [, b]) => b.points - a.points).slice(0, 6);
               if (allLegends.length === 0) {
-                return <p className="text-[#8899a6] text-xs text-center py-6">No hall of fame data available for this team.</p>;
+                return <p className="text-[#A1A1AA] text-xs text-center py-6">No hall of fame data available for this team.</p>;
               }
               return (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1088,23 +1088,23 @@ export default function TeamDetail() {
                       <Link
                         key={did}
                         to={`/drivers/${did}`}
-                        className="group p-4 border border-white/5 bg-[#1A1C23] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden"
+                        className="group p-4 border border-white/5 bg-[#111111] hover:border-white/20 transition-colors flex flex-col relative overflow-hidden"
                       >
-                        <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">#{idx + 1}</span>
+                        <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">#{idx + 1}</span>
                         <div className="flex items-end flex-1">
                           <div className="min-w-0">
-                            <span className="text-sm font-black text-white leading-tight group-hover:text-[#E8002D] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="text-sm font-black text-white leading-tight group-hover:text-[#E10600] transition-colors block" style={{ fontFamily: "var(--font-display)" }}>
                               {dr?.familyName?.toUpperCase() || did}
                             </span>
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-                              <span className="font-black text-sm" style={{ color: team.colorCode || "#E8002D", fontFamily: "var(--font-display)" }}>{stats.championships}</span>
-                              <span className="text-[8px] text-[#8899a6] uppercase tracking-widest">Titles</span>
+                              <span className="font-black text-sm" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{stats.championships}</span>
+                              <span className="text-[8px] text-[#A1A1AA] uppercase tracking-widest">Titles</span>
                               <span className="w-px h-3 bg-white/10" />
                               <span className="font-black text-sm text-white" style={{ fontFamily: "var(--font-display)" }}>{stats.wins}</span>
-                              <span className="text-[8px] text-[#8899a6] uppercase tracking-widest">Wins</span>
+                              <span className="text-[8px] text-[#A1A1AA] uppercase tracking-widest">Wins</span>
                               <span className="w-px h-3 bg-white/10" />
                               <span className="font-black text-sm text-white" style={{ fontFamily: "var(--font-display)" }}>{stats.points}</span>
-                              <span className="text-[8px] text-[#8899a6] uppercase tracking-widest">Pts</span>
+                              <span className="text-[8px] text-[#A1A1AA] uppercase tracking-widest">Pts</span>
                             </div>
                           </div>
                         </div>
@@ -1129,16 +1129,16 @@ export default function TeamDetail() {
           <section>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold uppercase tracking-wider flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
-                <Zap className="w-4 h-4 text-[#8899a6]" />
+                <Zap className="w-4 h-4 text-[#A1A1AA]" />
                 Season Performance
               </h2>
               {seasonPerfEntries.length > 1 && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Season:</span>
+                  <span className="text-xs text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Season:</span>
                   <select
                     value={selectedSeason}
                     onChange={(e) => setSelectedSeason(Number(e.target.value))}
-                    className="bg-[#1A1C23] border border-white/5 text-white text-xs px-2.5 py-1.5 focus:outline-none focus:border-[#E8002D] cursor-pointer appearance-none"
+                    className="bg-[#111111] border border-white/5 text-white text-xs px-2.5 py-1.5 focus:outline-none focus:border-[#E10600] cursor-pointer appearance-none"
                   >
                     {seasonPerfEntries.map(([s]) => (
                       <option key={s} value={s}>{s}</option>
@@ -1163,7 +1163,7 @@ export default function TeamDetail() {
                         ["DNS", currentSeasonPerf.dnss],
                       ].map(([label, value]) => (
                         <tr key={label as string} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                          <td className="py-2.5 px-3 text-[11px] text-[#8899a6] uppercase tracking-wider font-semibold">{label as string}</td>
+                          <td className="py-2.5 px-3 text-[11px] text-[#A1A1AA] uppercase tracking-wider font-semibold">{label as string}</td>
                           <td className="py-2.5 px-3 text-right text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{value}</td>
                         </tr>
                       ))}
@@ -1175,7 +1175,7 @@ export default function TeamDetail() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {[
                     { label: "Most Wins", data: currentSeasonPerf.driverWins, color: "#FFD700" },
-                    { label: "Most Poles", data: currentSeasonPerf.driverPoles, color: "#E8002D" },
+                    { label: "Most Poles", data: currentSeasonPerf.driverPoles, color: "#E10600" },
                     { label: "Most Podiums", data: currentSeasonPerf.driverPodiums, color: "#00FF87" },
                     { label: "Most DNFs", data: currentSeasonPerf.driverDNFs, color: "#FF4444" },
                   ].map(({ label, data, color }) => {
@@ -1184,11 +1184,11 @@ export default function TeamDetail() {
                     const [topDriverId, topCount] = entries[0];
                     const dr = driverMap.get(topDriverId);
                     return (
-                      <div key={label} className="p-4 border border-white/5 bg-[#1A1C23] flex flex-col">
-                        <span className="text-[9px] text-[#8899a6] uppercase tracking-widest font-semibold mb-2">{label}</span>
+                      <div key={label} className="p-4 border border-white/5 bg-[#111111] flex flex-col">
+                        <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest font-semibold mb-2">{label}</span>
                         <Link to={`/drivers/${topDriverId}`} className="flex items-center gap-2 group">
                           <span className="text-lg font-black" style={{ color, fontFamily: "var(--font-display)" }}>{topCount}</span>
-                          <span className="text-[12px] font-bold uppercase text-white group-hover:text-[#E8002D] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                          <span className="text-[12px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
                             {dr?.familyName || topDriverId}
                           </span>
                         </Link>
@@ -1198,7 +1198,7 @@ export default function TeamDetail() {
                 </div>
               </div>
             ) : (
-              <p className="text-[#8899a6] text-xs text-center py-6">No season data available.</p>
+              <p className="text-[#A1A1AA] text-xs text-center py-6">No season data available.</p>
             )}
           </section>
 
@@ -1206,16 +1206,16 @@ export default function TeamDetail() {
           <section>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold uppercase tracking-wider flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
-                <Calendar className="w-4 h-4 text-[#8899a6]" />
+                <Calendar className="w-4 h-4 text-[#A1A1AA]" />
                 Race Results
               </h2>
               {resultYears.length > 1 && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#8899a6]" style={{ fontFamily: "var(--font-display)" }}>Season:</span>
+                  <span className="text-xs text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Season:</span>
                   <select
                     value={selectedResultYear}
                     onChange={(e) => setSelectedResultYear(Number(e.target.value))}
-                    className="bg-[#1A1C23] border border-white/5 text-white text-xs px-2.5 py-1.5 focus:outline-none focus:border-[#E8002D] cursor-pointer appearance-none"
+                    className="bg-[#111111] border border-white/5 text-white text-xs px-2.5 py-1.5 focus:outline-none focus:border-[#E10600] cursor-pointer appearance-none"
                   >
                     {resultYears.map((y) => (
                       <option key={y} value={y}>{y}</option>
@@ -1246,7 +1246,7 @@ export default function TeamDetail() {
                       >
                         {/* Round badge */}
                         <div className="w-10 shrink-0 text-center">
-                          <span className="text-xs text-[#8899a6] font-mono">R{relatedRace?.round || "?"}</span>
+                          <span className="text-xs text-[#A1A1AA] font-mono">R{relatedRace?.round || "?"}</span>
                         </div>
                         {/* Sprint tag */}
                         {isSprint && (
@@ -1259,18 +1259,18 @@ export default function TeamDetail() {
                           {relatedRace ? (
                             <Link
                               to={`/races/${relatedRace.id}`}
-                              className="text-sm font-medium hover:text-[#E8002D] transition-colors"
+                              className="text-sm font-medium hover:text-[#E10600] transition-colors"
                             >
                               {relatedRace.name}
                             </Link>
                           ) : (
-                            <span className="text-sm text-[#8899a6]">Unknown Race</span>
+                            <span className="text-sm text-[#A1A1AA]">Unknown Race</span>
                           )}
-                          <div className="text-[10px] text-[#8899a6] mt-0.5">
+                          <div className="text-[10px] text-[#A1A1AA] mt-0.5">
                             {(() => {
                               const d = allDrivers.find(drv => drv.id === res.driverId);
                               return d ? (
-                                <Link to={`/drivers/${d.id}`} className="hover:text-[#E8002D] transition-colors">
+                                <Link to={`/drivers/${d.id}`} className="hover:text-[#E10600] transition-colors">
                                   {d.code}
                                 </Link>
                               ) : res.driverId;
@@ -1279,7 +1279,7 @@ export default function TeamDetail() {
                         </div>
                         {/* Grid */}
                         <div className="w-10 shrink-0 text-center">
-                          <span className="text-xs text-[#8899a6]">P{res.grid}</span>
+                          <span className="text-xs text-[#A1A1AA]">P{res.grid}</span>
                         </div>
                         {/* Position */}
                         <div className="w-10 shrink-0 text-center">
@@ -1289,7 +1289,7 @@ export default function TeamDetail() {
                                 ? "text-yellow-500"
                                 : res.position <= 3
                                 ? "text-white"
-                                : "text-[#8899a6]"
+                                : "text-[#A1A1AA]"
                             }`}
                           >
                             P{res.position}
@@ -1297,12 +1297,12 @@ export default function TeamDetail() {
                         </div>
                         {/* Points */}
                         <div className="w-12 shrink-0 text-right">
-                          <span className={`text-xs font-semibold ${isSprint ? "text-[#A855F7]" : "text-[#E8002D]"}`}>+{res.points}</span>
+                          <span className={`text-xs font-semibold ${isSprint ? "text-[#A855F7]" : "text-[#E10600]"}`}>+{res.points}</span>
                         </div>
                         {/* Status */}
                         {res.status && res.status !== "Finished" && (
                           <div className="w-16 shrink-0 text-right hidden md:block">
-                            <span className="text-[10px] text-[#8899a6] uppercase tracking-wider">{res.status}</span>
+                            <span className="text-[10px] text-[#A1A1AA] uppercase tracking-wider">{res.status}</span>
                           </div>
                         )}
                       </div>
@@ -1312,7 +1312,7 @@ export default function TeamDetail() {
               </div>
             ) : (
               <div className="text-center py-12">
-                <p className="text-sm text-[#8899a6]">No results logged for this season.</p>
+                <p className="text-sm text-[#A1A1AA]">No results logged for this season.</p>
               </div>
             )}
           </section>

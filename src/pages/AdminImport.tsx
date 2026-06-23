@@ -13,7 +13,7 @@ const DEFAULT_CIRCUIT_LENGTH_KM = 5.4;
 const DEFAULT_CIRCUIT_TURNS = 15;
 
 const TEAM_COLORS: Record<string, string> = {
-  ferrari: "#E8002D",
+  ferrari: "#E10600",
   mclaren: "#FF8000",
   mercedes: "#00D2BE",
   red_bull: "#3671C6",
@@ -544,15 +544,15 @@ export default function AdminImport() {
   };
 
   return (
-    <div id="admin-import-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#14181C" }}>
+    <div id="admin-import-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         
-        <Link to="/admin" className="inline-flex items-center space-x-2 text-xs text-[#8899a6] hover:text-white mb-6 uppercase tracking-wider group font-semibold">
+        <Link to="/admin" className="inline-flex items-center space-x-2 text-xs text-[#A1A1AA] hover:text-white mb-6 uppercase tracking-wider group font-semibold">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span>Back to Admin Hub</span>
         </Link>
 
-        <div className="border border-white/5 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6" style={{ backgroundColor: "#1A1C23", padding: "1.5rem" }}>
+        <div className="border border-white/5 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
           <div>
             <span className="inline-flex items-center space-x-1 border border-f1/20 text-f1 text-[10px] font-black uppercase tracking-widest px-2.5 py-1" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
               <Globe className="w-3.5 h-3.5" />
@@ -561,13 +561,13 @@ export default function AdminImport() {
             <h1 className="font-display font-bold text-2xl text-white mt-3 uppercase tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
               Ingest API Data
             </h1>
-            <p className="text-[#8899a6] text-xs mt-2 tracking-wide font-light max-w-md">
+            <p className="text-[#A1A1AA] text-xs mt-2 tracking-wide font-light max-w-md">
               Synchronize internal database storage directly with real-world historic F1 seasons data using live, standard API JSON schemas.
             </p>
           </div>
 
           <div className="flex items-center space-x-2 shrink-0">
-            <span className="text-[#8899a6] text-xs">Season:</span>
+            <span className="text-[#A1A1AA] text-xs">Season:</span>
             <select
               value={targetSeason}
               onChange={(e) => setTargetSeason(Number(e.target.value))}
@@ -583,7 +583,7 @@ export default function AdminImport() {
           </div>
         </div>
 
-        <h2 className="font-display font-semibold text-xs text-[#8899a6] uppercase tracking-widest mb-4" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="font-display font-semibold text-xs text-[#A1A1AA] uppercase tracking-widest mb-4" style={{ fontFamily: "var(--font-display)" }}>
           Data Entities
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -591,7 +591,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("drivers")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <Shield className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Drivers</span>
@@ -600,7 +600,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("constructors")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <Layers className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Teams</span>
@@ -609,7 +609,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("circuits")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <Globe className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Circuits</span>
@@ -618,7 +618,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("races")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <Database className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Races</span>
@@ -627,7 +627,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("results")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <CheckCircle className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Race Results</span>
@@ -636,7 +636,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("sprint")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <Zap className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Sprint Results</span>
@@ -645,7 +645,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("qualifying")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <Flag className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Qualifying</span>
@@ -654,7 +654,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("driverstandings")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <Trophy className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Driver Standings</span>
@@ -663,7 +663,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("constructorstandings")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <BarChart3 className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Constructor Standings</span>
@@ -672,7 +672,7 @@ export default function AdminImport() {
           <button
             onClick={() => executeApiImport("pitstops")}
             disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#1A1C23" }}
+            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
           >
             <Wrench className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-white">Pitstops</span>
@@ -681,7 +681,7 @@ export default function AdminImport() {
         </div>
 
         <div className="border border-white/10 flex flex-col h-[400px]" style={{ backgroundColor: "#000000" }}>
-          <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between" style={{ backgroundColor: "#1A1C23" }}>
+          <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between" style={{ backgroundColor: "#111111" }}>
             <div className="flex items-center space-x-2">
               <Code className="w-4 h-4 text-f1" />
               <span className="text-xs font-bold text-gray-300">Live Ingestion Terminal</span>
@@ -694,11 +694,11 @@ export default function AdminImport() {
                 : importStatus === "error" ? "bg-f1"
                 : "bg-gray-600"
               }`} />
-              <span className="text-[10px] uppercase font-bold text-[#8899a6]">{importStatus}</span>
+              <span className="text-[10px] uppercase font-bold text-[#A1A1AA]">{importStatus}</span>
             </div>
           </div>
 
-          <div className="flex-grow p-4 overflow-y-auto font-mono text-xs text-[#8899a6] space-y-1 select-text" style={{ backgroundColor: "#050508" }}>
+          <div className="flex-grow p-4 overflow-y-auto font-mono text-xs text-[#A1A1AA] space-y-1 select-text" style={{ backgroundColor: "#050508" }}>
             {importLogs.length > 0 ? (
               importLogs.map((log, index) => (
                 <div key={index} className="leading-relaxed hover:bg-white/5 py-0.5 px-1 transition-colors">
@@ -706,7 +706,7 @@ export default function AdminImport() {
                 </div>
               ))
             ) : (
-              <div className="text-center py-24 text-[#8899a6]">
+              <div className="text-center py-24 text-[#A1A1AA]">
                 <span>TERMINAL OFFLINE. Trigger any import action above.</span>
               </div>
             )}

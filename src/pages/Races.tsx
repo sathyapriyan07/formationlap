@@ -32,9 +32,9 @@ export default function Races() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center" style={{ backgroundColor: "#14181C" }}>
-        <RefreshCw className="w-8 h-8 text-[#E8002D] animate-spin" />
-        <p className="text-xs uppercase tracking-widest mt-4" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>Loading grands prix...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center" style={{ backgroundColor: "#000000" }}>
+        <RefreshCw className="w-8 h-8 text-[#E10600] animate-spin" />
+        <p className="text-xs uppercase tracking-widest mt-4" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>Loading grands prix...</p>
       </div>
     );
   }
@@ -49,30 +49,30 @@ export default function Races() {
   const availableSeasons = Array.from(new Set(races.map((r) => r.season))).sort((a: number, b: number) => b - a);
 
   return (
-    <div id="races-directory-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#14181C" }}>
+    <div id="races-directory-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Page header */}
         <div className="mb-10">
           <div className="inline-flex items-center gap-1.5 mb-3">
-            <Calendar className="w-4 h-4" style={{ color: "#E8002D" }} />
-            <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
+            <Calendar className="w-4 h-4" style={{ color: "#E10600" }} />
+            <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
               Grands Prix Calendar
             </span>
           </div>
           <h1 className="font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-3" style={{ fontFamily: "var(--font-display)" }}>
             Race Calendar
           </h1>
-          <p className="text-sm md:text-base leading-relaxed" style={{ color: "#8899a6" }}>
+          <p className="text-sm md:text-base leading-relaxed" style={{ color: "#A1A1AA" }}>
             Explore practice schedules, official live grid lineups, fast lap indicators, and podium leaderboards covering Formula 1 seasons.
           </p>
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 p-4 border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 p-4 border border-white/5" style={{ backgroundColor: "#111111" }}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs uppercase tracking-widest flex items-center mr-2" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>
-              <Filter className="w-3.5 h-3.5 mr-1" style={{ color: "#E8002D" }} />
+            <span className="text-xs uppercase tracking-widest flex items-center mr-2" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
+              <Filter className="w-3.5 h-3.5 mr-1" style={{ color: "#E10600" }} />
               Filter:
             </span>
 
@@ -85,11 +85,11 @@ export default function Races() {
                   className="px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors"
                   style={{
                     fontFamily: "var(--font-display)",
-                    color: statusFilter === status ? "#ffffff" : "#8899a6",
-                    borderBottom: statusFilter === status ? "2px solid #E8002D" : "2px solid transparent",
+                    color: statusFilter === status ? "#ffffff" : "#A1A1AA",
+                    borderBottom: statusFilter === status ? "2px solid #E10600" : "2px solid transparent",
                   }}
                   onMouseEnter={(e) => { if (statusFilter !== status) (e.currentTarget as HTMLElement).style.color = "#ffffff"; }}
-                  onMouseLeave={(e) => { if (statusFilter !== status) (e.currentTarget as HTMLElement).style.color = "#8899a6"; }}
+                  onMouseLeave={(e) => { if (statusFilter !== status) (e.currentTarget as HTMLElement).style.color = "#A1A1AA"; }}
                 >
                   {status}
                 </button>
@@ -99,13 +99,13 @@ export default function Races() {
 
           {/* Season Selector */}
           <div className="flex items-center gap-2">
-            <span className="text-xs uppercase tracking-widest" style={{ color: "#8899a6", fontFamily: "var(--font-display)" }}>Season:</span>
+            <span className="text-xs uppercase tracking-widest" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>Season:</span>
             <select
               value={selectedSeason}
               onChange={(e) => setSelectedSeason(Number(e.target.value))}
               className="border border-white/10 text-xs font-bold text-white px-3 py-1.5 focus:outline-none transition-colors"
-              style={{ backgroundColor: "#14181C", borderRadius: 0 }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#E8002D")}
+              style={{ backgroundColor: "#0A0A0A", borderRadius: 0 }}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "#E10600")}
               onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
             >
               <option value={0}>All Years</option>
@@ -133,10 +133,10 @@ export default function Races() {
             })}
           </div>
         ) : (
-          <div className="text-center py-24 border border-white/5" style={{ backgroundColor: "#1A1C23" }}>
-            <Flag className="w-12 h-12 mx-auto mb-4" style={{ color: "#8899a6" }} />
+          <div className="text-center py-24 border border-white/5" style={{ backgroundColor: "#111111" }}>
+            <Flag className="w-12 h-12 mx-auto mb-4" style={{ color: "#A1A1AA" }} />
             <h3 className="font-bold text-lg text-white" style={{ fontFamily: "var(--font-display)" }}>No Matching Grands Prix</h3>
-            <p className="text-sm mt-1 max-w-sm mx-auto" style={{ color: "#8899a6" }}>
+            <p className="text-sm mt-1 max-w-sm mx-auto" style={{ color: "#A1A1AA" }}>
               There are no races recorded in the selected season corresponding to the current status filters.
             </p>
           </div>
