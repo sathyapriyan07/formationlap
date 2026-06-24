@@ -1,0 +1,34 @@
+src/App.tsx(44,35): error TS2322: Type '{ children: any[]; location: Location<any>; key: string; }' is not assignable to type 'RoutesProps'.
+  Property 'key' does not exist on type 'RoutesProps'.
+src/pages/Circuits.tsx(89,28): error TS2322: Type '{ key: any; circuit: any; }' is not assignable to type 'CircuitCardProps'.
+  Property 'key' does not exist on type 'CircuitCardProps'.
+src/pages/Home.tsx(628,17): error TS2322: Type '{ key: any; driver: any; teamColor: any; teamName: any; teamLogo: any; }' is not assignable to type 'DriverCardProps'.
+  Property 'key' does not exist on type 'DriverCardProps'.
+src/pages/Home.tsx(646,23): error TS2322: Type '{ key: any; constructor: any; }' is not assignable to type 'TeamCardProps'.
+  Property 'key' does not exist on type 'TeamCardProps'.
+src/pages/Home.tsx(662,34): error TS2322: Type '{ key: any; race: any; circuit: any; podium: { code: string; teamLogo?: string; }[]; }' is not assignable to type 'RaceCardProps'.
+  Property 'key' does not exist on type 'RaceCardProps'.
+src/pages/Home.tsx(679,34): error TS2322: Type '{ key: any; race: any; circuit: any; podium: { code: string; teamLogo?: string; }[]; }' is not assignable to type 'RaceCardProps'.
+  Property 'key' does not exist on type 'RaceCardProps'.
+src/pages/Home.tsx(859,28): error TS2322: Type '{ key: any; circuit: any; topWinner: { name: string; wins: number; }; topTeam: { name: any; wins: number; logoUrl: any; }; }' is not assignable to type 'CircuitCardProps'.
+  Property 'key' does not exist on type 'CircuitCardProps'.
+src/pages/Races.tsx(128,19): error TS2322: Type '{ key: any; race: any; circuit: any; }' is not assignable to type 'RaceCardProps'.
+  Property 'key' does not exist on type 'RaceCardProps'.
+src/pages/Standings.tsx(178,47): error TS2339: Property 'colorCode' does not exist on type 'unknown'.
+src/pages/Standings.tsx(211,36): error TS2339: Property 'logoUrl' does not exist on type 'unknown'.
+src/pages/Standings.tsx(212,46): error TS2339: Property 'logoUrl' does not exist on type 'unknown'.
+src/pages/Standings.tsx(212,65): error TS2339: Property 'name' does not exist on type 'unknown'.
+src/pages/Standings.tsx(214,90): error TS2339: Property 'colorCode' does not exist on type 'unknown'.
+src/pages/Standings.tsx(220,44): error TS2339: Property 'permanentNumber' does not exist on type 'unknown'.
+src/pages/Standings.tsx(220,73): error TS2339: Property 'code' does not exist on type 'unknown'.
+src/pages/Standings.tsx(224,92): error TS2339: Property 'givenName' does not exist on type 'unknown'.
+src/pages/Standings.tsx(225,113): error TS2339: Property 'familyName' does not exist on type 'unknown'.
+src/pages/Standings.tsx(235,32): error TS2339: Property 'imageUrlEven' does not exist on type 'unknown'.
+src/pages/Standings.tsx(237,44): error TS2339: Property 'imageUrlEven' does not exist on type 'unknown'.
+src/pages/Standings.tsx(237,66): error TS2339: Property 'familyName' does not exist on type 'unknown'.
+src/pages/Standings.tsx(258,45): error TS2339: Property 'colorCode' does not exist on type 'unknown'.
+src/pages/Standings.tsx(292,36): error TS2339: Property 'logoUrl' does not exist on type 'unknown'.
+src/pages/Standings.tsx(293,46): error TS2339: Property 'logoUrl' does not exist on type 'unknown'.
+src/pages/Standings.tsx(293,63): error TS2339: Property 'name' does not exist on type 'unknown'.
+src/pages/Standings.tsx(302,36): error TS2339: Property 'name' does not exist on type 'unknown'.
+src/pages/Standings.tsx(305,79): error TS2339: Property 'nationality' does not exist on type 'unknown'.
