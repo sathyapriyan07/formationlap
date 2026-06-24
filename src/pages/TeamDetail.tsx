@@ -4,6 +4,7 @@ import { db } from "../lib/db";
 import { Constructor, Driver, RaceResult, Race, SprintResult } from "../types";
 import { getConstructorDriverIds } from "../lib/teamLinks";
 import { RefreshCw, AlertTriangle, ArrowLeft, Calendar, Trophy, Users, Flag, Zap, Award, Star, Activity } from "lucide-react";
+import SearchableSelect from "../components/SearchableSelect";
 
 export default function TeamDetail() {
   const { id } = useParams<{ id: string }>();
@@ -558,43 +559,17 @@ export default function TeamDetail() {
         {/* === RIGHT CONTENT === */}
         <div className="space-y-12">
 
-          {/* Tab Navigation */}
-          <div className="flex gap-1 border-b border-white/5 pb-0.5">
-            <button
-              onClick={() => setGoatTab("overview")}
-              className={`relative px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                goatTab === "overview"
-                  ? "text-white border-b-2 border-[#E10600]"
-                  : "text-[#A1A1AA] hover:text-white border-b-2 border-transparent"
-              }`}
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Overview
-            </button>
-            <button
-              onClick={() => setGoatTab("goat")}
-              className={`relative px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                goatTab === "goat"
-                  ? "text-white border-b-2 border-[#E10600]"
-                  : "text-[#A1A1AA] hover:text-white border-b-2 border-transparent"
-              }`}
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              <Star className="w-3 h-3 inline-block mr-1 -mt-0.5" />
-              Constructor GOAT Score
-            </button>
-            <button
-              onClick={() => setGoatTab("form")}
-              className={`relative px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                goatTab === "form"
-                  ? "text-white border-b-2 border-[#E10600]"
-                  : "text-[#A1A1AA] hover:text-white border-b-2 border-transparent"
-              }`}
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              <Activity className="w-3 h-3 inline-block mr-1 -mt-0.5" />
-              Team Form
-            </button>
+          {/* Tab Dropdown */}
+          <div className="mb-8">
+            <SearchableSelect
+              value={goatTab}
+              onChange={(v) => setGoatTab(v as typeof goatTab)}
+              options={[
+                { value: "overview", label: "Overview" },
+                { value: "goat", label: "Constructor GOAT Score" },
+                { value: "form", label: "Team Form" },
+              ]}
+            />
           </div>
 
           {goatTab === "overview" ? (
@@ -1045,15 +1020,12 @@ export default function TeamDetail() {
               {seasonPerfEntries.length > 1 && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Season:</span>
-                  <select
-                    value={selectedSeason}
-                    onChange={(e) => setSelectedSeason(Number(e.target.value))}
-                    className="bg-[#111111] border border-white/5 text-white text-xs px-2.5 py-1.5 focus:outline-none focus:border-[#E10600] cursor-pointer appearance-none"
-                  >
-                    {seasonPerfEntries.map(([s]) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
+                  <SearchableSelect
+                    value={String(selectedSeason)}
+                    onChange={(v) => setSelectedSeason(Number(v))}
+                    options={seasonPerfEntries.map(([s]) => ({ value: String(s), label: String(s) }))}
+                    className="w-28"
+                  />
                 </div>
               )}
             </div>
@@ -1129,15 +1101,12 @@ export default function TeamDetail() {
               {resultYears.length > 1 && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Season:</span>
-                  <select
-                    value={selectedResultYear}
-                    onChange={(e) => setSelectedResultYear(Number(e.target.value))}
-                    className="bg-[#111111] border border-white/5 text-white text-xs px-2.5 py-1.5 focus:outline-none focus:border-[#E10600] cursor-pointer appearance-none"
-                  >
-                    {resultYears.map((y) => (
-                      <option key={y} value={y}>{y}</option>
-                    ))}
-                  </select>
+                  <SearchableSelect
+                    value={String(selectedResultYear)}
+                    onChange={(v) => setSelectedResultYear(Number(v))}
+                    options={resultYears.map((y) => ({ value: String(y), label: String(y) }))}
+                    className="w-28"
+                  />
                 </div>
               )}
             </div>

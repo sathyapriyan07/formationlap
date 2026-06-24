@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop, SprintResult } from "../types";
 import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, Wrench, BarChart3, BookOpen, Trophy, Flag, ChevronDown, ChevronUp } from "lucide-react";
+import SearchableSelect from "../components/SearchableSelect";
 
 export default function RaceDetail() {
   const { id } = useParams<{ id: string }>();
@@ -403,31 +404,23 @@ export default function RaceDetail() {
 
         {/* Tab Dropdown */}
         <div className="mb-8">
-          <div className="relative border border-white/5" style={{ backgroundColor: "#111111" }}>
-            <select
-              value={activeTab}
-              onChange={(e) => setActiveTab(e.target.value as typeof activeTab)}
-              className="w-full appearance-none bg-transparent text-white text-sm font-bold uppercase tracking-wider py-4 px-5 pr-12 outline-none cursor-pointer border-none"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              <option value="race">Race Results</option>
-              <option value="grid">Starting Grid</option>
-              <option value="qualifying">Qualifying</option>
-              <option value="practice">Practices</option>
-              <option value="sprint">Sprint</option>
-              <option value="sprint-qualifying">Sprint Quali</option>
-              <option value="pitstops">Pit Stops</option>
-              <option value="schedule">Session Plan</option>
-              <option value="championship">Championship</option>
-              <option value="history">History</option>
-              <option value="records">Records</option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4">
-              <svg className="w-4 h-4 text-[#E10600]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
+          <SearchableSelect
+            value={activeTab}
+            onChange={(v) => setActiveTab(v as typeof activeTab)}
+            options={[
+              { value: "race", label: "Race Results" },
+              { value: "grid", label: "Starting Grid" },
+              { value: "qualifying", label: "Qualifying" },
+              { value: "practice", label: "Practices" },
+              { value: "sprint", label: "Sprint" },
+              { value: "sprint-qualifying", label: "Sprint Quali" },
+              { value: "pitstops", label: "Pit Stops" },
+              { value: "schedule", label: "Session Plan" },
+              { value: "championship", label: "Championship" },
+              { value: "history", label: "History" },
+              { value: "records", label: "Records" },
+            ]}
+          />
         </div>
 
         {/* Main Grid: Data & Details Sidebar */}

@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from "react-router-dom";
+import { useEffect } from "react";
 import { AnimatePresence } from "motion/react";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -37,6 +38,12 @@ function FooterAdminLink() {
   );
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
   return (
@@ -73,6 +80,7 @@ function AppLayout() {
       style={{ backgroundColor: "#000000" }}
     >
       <Navbar />
+      <ScrollToTop />
 
       <main className="flex-grow">
         <AnimatedRoutes />
