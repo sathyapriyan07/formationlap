@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Inter", sans-serif;
-  --font-sans: "Inter", sans-serif;
-  --font-mono: "Inter", monospace;
+  --font-display: "Montserrat", sans-serif;
+  --font-sans: "Montserrat", sans-serif;
+  --font-mono: "Montserrat", sans-serif;
 
   --font-size-xs: 0.6875rem;
   --font-size-sm: 0.75rem;
@@ -37,7 +37,7 @@
   #root {
     background-color: #000000;
     color: #ffffff;
-    font-family: "Inter", sans-serif;
+    font-family: "Montserrat", sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
     scrollbar-width: thin;
