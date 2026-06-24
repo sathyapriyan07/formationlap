@@ -81,7 +81,7 @@ export default function ImageUpload({ currentUrl, entity, id, label, onUrlChange
             htmlFor={`upload-${entity}-${id}`}
             className="flex items-center gap-2 bg-black/40 border border-white/10 text-white rounded-lg px-4 py-2.5 text-xs font-mono cursor-pointer hover:border-f1/50 transition-colors whitespace-nowrap"
           >
-            {uploading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+            {uploading ? <Loader className="w-3.5 h-3.5 " /> : <Upload className="w-3.5 h-3.5" />}
             {uploading ? "Uploading..." : "Upload"}
           </label>
           <input

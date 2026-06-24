@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, Race, RaceResult, SprintResult } from "../types";
 import { ChevronDown } from "lucide-react";
-import LoadingBar from "../components/LoadingBar";
 import PageTransition from "../components/PageTransition";
 
 export default function Standings() {
@@ -83,7 +82,7 @@ export default function Standings() {
   const driverMap = new Map(drivers.map((d) => [d.id, d]));
   const constructorMap = new Map(constructors.map((c) => [c.id, c]));
 
-  if (loading) return <><LoadingBar /><div className="min-h-screen" style={{ backgroundColor: "#000000" }} /></>;
+  if (loading) return <div className="min-h-screen" style={{ backgroundColor: "#000000" }} />;
 
   const tabs = [
     { key: "drivers", label: "Drivers" },

@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { Users, ArrowRightLeft, UserMinus, UserPlus, GitCompare, Trophy } from "lucide-react";
-import LoadingBar from "../components/LoadingBar";
 import PageTransition from "../components/PageTransition";
 
 export default function DriverMarket() {
@@ -126,7 +125,6 @@ export default function DriverMarket() {
   if (dataLoading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
-        <LoadingBar />
         <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">Loading market data...</p>
       </div>
     );

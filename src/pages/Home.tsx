@@ -9,7 +9,6 @@ import DriverCard from "../components/DriverCard";
 import TeamCard from "../components/TeamCard";
 import RaceCard from "../components/RaceCard";
 import CircuitCard from "../components/CircuitCard";
-import LoadingBar from "../components/LoadingBar";
 import PageTransition from "../components/PageTransition";
 import { ChevronRight } from "lucide-react";
 
@@ -119,7 +118,6 @@ export default function Home() {
   if (loading) {
     return (
       <>
-        <LoadingBar />
         <div
           className="min-h-screen flex items-center justify-center"
           style={{ backgroundColor: "#000000" }}

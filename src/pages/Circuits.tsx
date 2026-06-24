@@ -27,7 +27,7 @@ export default function Circuits() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center" style={{ backgroundColor: "#000000" }}>
-        <RefreshCw className="w-8 h-8 text-[#E10600] animate-spin" />
+        <RefreshCw className="w-8 h-8 text-[#E10600] " />
         <p className="text-xs uppercase tracking-widest mt-4" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>Loading circuits...</p>
       </div>
     );

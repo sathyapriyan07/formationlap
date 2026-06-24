@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { RaceResult } from "../types";
 import { Trophy, Award, Users, Zap, Flag, Crown } from "lucide-react";
-import LoadingBar from "../components/LoadingBar";
 import PageTransition from "../components/PageTransition";
 
 export default function HallOfFame() {
@@ -133,7 +132,6 @@ export default function HallOfFame() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
-        <LoadingBar />
         <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">Loading Hall of Fame...</p>
       </div>
     );

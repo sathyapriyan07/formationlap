@@ -120,7 +120,7 @@ export default function Login() {
             className="w-full bg-f1 hover:bg-f1-hover disabled:opacity-50 text-white font-bold text-sm py-3.5 transition-all cursor-pointer flex items-center justify-center space-x-2 rounded-sm"
           >
             {loading ? (
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full " />
             ) : (
               <>
                 {mode === "signin" ? <KeyRound className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}

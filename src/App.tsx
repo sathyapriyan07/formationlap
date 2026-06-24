@@ -22,6 +22,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminImport from "./pages/AdminImport";
 import AdminCRUD from "./pages/AdminCRUD";
 
+
 function FooterAdminLink() {
   const { isAdmin } = useAuth();
   if (!isAdmin) return null;
@@ -58,6 +59,7 @@ function AnimatedRoutes() {
         <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
         <Route path="/admin/import" element={<ProtectedRoute><AdminImport /></ProtectedRoute>} />
         <Route path="/admin/crud" element={<ProtectedRoute><AdminCRUD /></ProtectedRoute>} />
+        <Route path="/admin/bulk-import" element={<ProtectedRoute><AdminImport /></ProtectedRoute>} />
       </Routes>
     </AnimatePresence>
   );

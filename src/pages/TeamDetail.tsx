@@ -176,7 +176,7 @@ export default function TeamDetail() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
-        <RefreshCw className="w-8 h-8 text-[#E10600] animate-spin" />
+        <RefreshCw className="w-8 h-8 text-[#E10600] " />
         <p className="text-xs text-[#A1A1AA] uppercase tracking-widest" style={{ fontFamily: "var(--font-display)" }}>Loading team data...</p>
       </div>
     );

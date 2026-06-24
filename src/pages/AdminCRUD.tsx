@@ -796,7 +796,7 @@ export default function AdminCRUD() {
 
           {loading ? (
             <div className="text-center py-20 flex flex-col items-center justify-center space-y-3">
-              <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
+              <RefreshCw className="w-8 h-8 text-f1 " />
               <p className="text-xs text-[#A1A1AA] tracking-widest">LOADING SCHEMA ENTRIES...</p>
             </div>
           ) : (

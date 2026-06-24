@@ -74,35 +74,6 @@
   }
 }
 
-@keyframes loadingProgress {
-  0% { transform: translateX(-100%); }
-  60% { transform: translateX(-10%); }
-  100% { transform: translateX(100%); }
-}
-
-@keyframes f1Pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-@keyframes countdownFlip {
-  0% { transform: scaleY(1); }
-  50% { transform: scaleY(0.85); }
-  100% { transform: scaleY(1); }
-}
-
-.loading-bar-anim {
-  animation: loadingProgress 1.4s ease-in-out infinite;
-}
-
-.f1-live-pulse {
-  animation: f1Pulse 1.5s ease-in-out infinite;
-}
-
-.countdown-flip {
-  animation: countdownFlip 0.3s ease-in-out;
-}
-
 .content-rail-scroll {
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;

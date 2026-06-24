@@ -115,20 +115,31 @@ async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void)
   return combinedData;
 }
 
+const IMPORT_TYPES = ["drivers", "constructors", "circuits", "races", "results", "sprint", "qualifying", "driverstandings", "constructorstandings", "pitstops"] as const;
+type ImportType = typeof IMPORT_TYPES[number];
+
+const BULK_ORDER: ImportType[] = ["drivers", "constructors", "circuits", "races", "results", "sprint", "qualifying", "driverstandings", "constructorstandings", "pitstops"];
+
 export default function AdminImport() {
   const [targetSeason, setTargetSeason] = useState<number>(CURRENT_YEAR);
   const [isImporting, setIsImporting] = useState(false);
   const [importLogs, setImportLogs] = useState<string[]>([]);
   const [importStatus, setImportStatus] = useState<"idle" | "running" | "success" | "error">("idle");
+  const [selectedTypes, setSelectedTypes] = useState<ImportType[]>([]);
 
   const appendLog = (msg: string) => {
     setImportLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
   };
 
-  const executeApiImport = async (type: "drivers" | "constructors" | "circuits" | "races" | "results" | "driverstandings" | "constructorstandings" | "sprint" | "qualifying" | "pitstops") => {
-    setIsImporting(true);
-    setImportStatus("running");
-    setImportLogs([]);
+  const toggleType = (type: ImportType) => {
+    setSelectedTypes(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
+  };
+
+  const toggleAll = () => {
+    setSelectedTypes(prev => prev.length === IMPORT_TYPES.length ? [] : [...IMPORT_TYPES]);
+  };
+
+  const executeApiImportSingle = async (type: ImportType) => {
     appendLog(`Initializing F1 API Connection for season ${targetSeason}...`);
 
     try {
@@ -534,6 +545,51 @@ export default function AdminImport() {
       }
 
       appendLog(`Batch ingestion completed successfully for ${type}!`);
+    } catch (err: any) {
+      appendLog(`Ingestion failed: ${err.message || err}`);
+    }
+  };
+
+  const executeBulkImport = async () => {
+    if (selectedTypes.length === 0) return;
+    setIsImporting(true);
+    setImportStatus("running");
+    setImportLogs([]);
+    appendLog(`Initializing BULK API import for season ${targetSeason}...`);
+    appendLog(`Selected ${selectedTypes.length} entity types: ${selectedTypes.join(", ")}`);
+
+    const sorted = BULK_ORDER.filter(t => selectedTypes.includes(t));
+    let overallSuccess = 0;
+    let overallErrors = 0;
+
+    for (const type of sorted) {
+      appendLog(`--- Starting: ${type} ---`);
+      try {
+        await executeApiImportSingle(type);
+        appendLog(`--- Completed: ${type} ---`);
+        overallSuccess++;
+      } catch (err: any) {
+        appendLog(`--- FAILED: ${type} — ${err.message || err} ---`);
+        overallErrors++;
+      }
+    }
+
+    if (overallErrors === 0) {
+      appendLog(`BULK IMPORT COMPLETE: All ${overallSuccess} entity types imported successfully.`);
+      setImportStatus("success");
+    } else {
+      appendLog(`BULK IMPORT FINISHED: ${overallSuccess} succeeded, ${overallErrors} failed.`);
+      setImportStatus("error");
+    }
+    setIsImporting(false);
+  };
+
+  const executeApiImport = async (type: ImportType) => {
+    setIsImporting(true);
+    setImportStatus("running");
+    setImportLogs([]);
+    try {
+      await executeApiImportSingle(type);
       setImportStatus("success");
     } catch (err: any) {
       appendLog(`Ingestion failed: ${err.message || err}`);
@@ -583,100 +639,209 @@ export default function AdminImport() {
           </div>
         </div>
 
-        <h2 className="font-display font-semibold text-xs text-[#A1A1AA] uppercase tracking-widest mb-4" style={{ fontFamily: "var(--font-display)" }}>
-          Data Entities
-        </h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-display font-semibold text-xs text-[#A1A1AA] uppercase tracking-widest" style={{ fontFamily: "var(--font-display)" }}>
+            Data Entities
+          </h2>
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={toggleAll}
+              disabled={isImporting}
+              className="text-[10px] text-[#A1A1AA] hover:text-white border border-white/10 hover:border-white/30 px-2.5 py-1.5 uppercase tracking-wider font-bold transition-all disabled:opacity-30 rounded-sm"
+            >
+              {selectedTypes.length === IMPORT_TYPES.length ? "Deselect All" : "Select All"}
+            </button>
+            <button
+              onClick={executeBulkImport}
+              disabled={isImporting || selectedTypes.length === 0}
+              className="inline-flex items-center space-x-1 bg-f1 hover:bg-f1-hover text-white text-[10px] font-bold px-3 py-1.5 uppercase tracking-wider transition-all disabled:opacity-30 cursor-pointer rounded-sm"
+            >
+              <Layers className="w-3 h-3" />
+              <span>Bulk Import ({selectedTypes.length})</span>
+            </button>
+          </div>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           
-          <button
-            onClick={() => executeApiImport("drivers")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <Shield className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Drivers</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("drivers")}
+              onChange={() => toggleType("drivers")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("drivers")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <Shield className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Drivers</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("constructors")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <Layers className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Teams</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("constructors")}
+              onChange={() => toggleType("constructors")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("constructors")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <Layers className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Teams</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("circuits")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <Globe className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Circuits</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("circuits")}
+              onChange={() => toggleType("circuits")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("circuits")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <Globe className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Circuits</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("races")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <Database className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Races</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("races")}
+              onChange={() => toggleType("races")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("races")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <Database className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Import Races</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("results")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <CheckCircle className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Race Results</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("results")}
+              onChange={() => toggleType("results")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("results")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <CheckCircle className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Race Results</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("sprint")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <Zap className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Sprint Results</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("sprint")}
+              onChange={() => toggleType("sprint")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("sprint")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <Zap className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Sprint Results</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("qualifying")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <Flag className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Qualifying</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("qualifying")}
+              onChange={() => toggleType("qualifying")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("qualifying")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <Flag className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Qualifying</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("driverstandings")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <Trophy className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Driver Standings</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("driverstandings")}
+              onChange={() => toggleType("driverstandings")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("driverstandings")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <Trophy className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Driver Standings</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("constructorstandings")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <BarChart3 className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Constructor Standings</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("constructorstandings")}
+              onChange={() => toggleType("constructorstandings")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("constructorstandings")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <BarChart3 className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Constructor Standings</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => executeApiImport("pitstops")}
-            disabled={isImporting}
-            className="p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer group" style={{ backgroundColor: "#111111" }}
-          >
-            <Wrench className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white">Pitstops</span>
-          </button>
+          <div className="relative p-4 border border-white/5 hover:bg-white/5 hover:border-white/10 text-center flex flex-col items-center justify-center shrink-0 disabled:opacity-30 group" style={{ backgroundColor: "#111111" }}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("pitstops")}
+              onChange={() => toggleType("pitstops")}
+              disabled={isImporting}
+              className="absolute top-2 left-2 accent-f1 cursor-pointer"
+            />
+            <button
+              onClick={() => executeApiImport("pitstops")}
+              disabled={isImporting}
+              className="flex flex-col items-center justify-center cursor-pointer"
+            >
+              <Wrench className="w-5 h-5 text-f1 mb-2 group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-white">Pitstops</span>
+            </button>
+          </div>
 
         </div>
 

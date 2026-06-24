@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap, Flag } from "lucide-react";
+import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap, Flag, Upload } from "lucide-react";
 
 export default function AdminDashboard() {
   const [counts, setCounts] = useState({
@@ -86,7 +86,7 @@ export default function AdminDashboard() {
   if (loading && !resetMessage) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center space-y-4" style={{ backgroundColor: "#000000" }}>
-        <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
+        <RefreshCw className="w-8 h-8 text-f1 " />
         <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">LOADING ADMIN HUD...</p>
       </div>
     );
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
 
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
           
           <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
             <div>
@@ -212,6 +212,29 @@ export default function AdminDashboard() {
               className="mt-6 flex items-center justify-center space-x-1 bg-f1 hover:bg-f1-hover text-white text-xs font-bold py-3 px-4 transition-all rounded-sm"
             >
               <span>Launch API Importer</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
+            <div>
+              <span className="text-f1 text-[9px] font-black px-2 py-0.5 uppercase font-semibold border border-f1/30" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
+                BULK API IMPORT
+              </span>
+              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
+                Bulk Jolpica API Importer
+              </h3>
+              <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
+                Select multiple entity types (drivers, teams, circuits, races, results, qualifying, sprint, standings, pitstops) and import them all at once from the Jolpica/Ergast API in dependency-safe order.
+              </p>
+            </div>
+
+            <Link
+              to="/admin/import"
+              className="mt-6 flex items-center justify-center space-x-1 bg-f1 hover:bg-f1-hover text-white text-xs font-bold py-3 px-4 transition-all rounded-sm"
+            >
+              <Upload className="w-4 h-4" />
+              <span>Open Bulk API Importer</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

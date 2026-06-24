@@ -38,7 +38,7 @@ export default function Search() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center space-y-4" style={{ backgroundColor: "#000000" }}>
-        <RefreshCw className="w-8 h-8 text-f1 animate-spin" />
+        <RefreshCw className="w-8 h-8 text-f1 " />
         <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">LOADING SEARCH INDEX...</p>
       </div>
     );
