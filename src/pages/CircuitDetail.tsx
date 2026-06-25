@@ -2,7 +2,30 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Circuit, Race, RaceResult, Driver, Constructor } from "../types";
-import { Compass, Zap, MapPin, Award, Calendar, RefreshCw, AlertTriangle, ArrowLeft, Trophy, Layers, Flag, BarChart3, Users, Building2, Medal } from "lucide-react";
+import { motion } from "motion/react";
+import { Compass, Zap, MapPin, Award, Calendar, RefreshCw, AlertTriangle, ArrowLeft, Trophy, Layers, Flag, BarChart3, Users, Building2, Medal, Timer, Crown, TrendingUp, Clock, Star, ChevronRight } from "lucide-react";
+
+const getFlagEmoji = (country: string): string => {
+  const map: Record<string, string> = {
+    "UK": "🇬🇧", "Great Britain": "🇬🇧", "Britain": "🇬🇧",
+    "USA": "🇺🇸", "United States": "🇺🇸",
+    "Spain": "🇪🇸", "France": "🇫🇷", "Italy": "🇮🇹", "Germany": "🇩🇪",
+    "Monaco": "🇲🇨", "Belgium": "🇧🇪", "Netherlands": "🇳🇱",
+    "Canada": "🇨🇦", "Brazil": "🇧🇷", "Japan": "🇯🇵", "Australia": "🇦🇺",
+    "Mexico": "🇲🇽", "Singapore": "🇸🇬", "China": "🇨🇳",
+    "Abu Dhabi": "🇦🇪", "UAE": "🇦🇪", "United Arab Emirates": "🇦🇪",
+    "Qatar": "🇶🇦", "Saudi Arabia": "🇸🇦", "Bahrain": "🇧🇭",
+    "Azerbaijan": "🇦🇿", "Austria": "🇦🇹", "Hungary": "🇭🇺",
+    "Portugal": "🇵🇹", "Russia": "🇷🇺", "Turkey": "🇹🇷",
+    "South Korea": "🇰🇷", "India": "🇮🇳", "Malaysia": "🇲🇾",
+    "Argentina": "🇦🇷", "South Africa": "🇿🇦", "Switzerland": "🇨🇭",
+    "Poland": "🇵🇱", "Sweden": "🇸🇪", "Finland": "🇫🇮",
+    "New Zealand": "🇳🇿", "Ireland": "🇮🇪", "Czech Republic": "🇨🇿",
+    "Denmark": "🇩🇰", "Thailand": "🇹🇭", "Indonesia": "🇮🇩",
+    "Vietnam": "🇻🇳", "Morocco": "🇲🇦",
+  };
+  return map[country] || "";
+};
 
 export default function CircuitDetail() {
   const { id } = useParams<{ id: string }>();
@@ -457,31 +480,285 @@ export default function CircuitDetail() {
   return (
     <div id="circuit-detail-view" className="bg-black min-h-screen text-white pt-20 pb-20">
       
-      {/* Cover Header */}
-      <div className="relative w-full h-[35vh] md:h-[48vh] overflow-hidden bg-black flex items-end">
+      {/* ===== F1 TV PREMIUM CIRCUIT HERO ===== */}
+      <div className="relative w-full min-h-[46vh] md:min-h-[52vh] lg:min-h-[60vh] overflow-hidden bg-black flex items-end">
+        {/* Layer 1: Circuit photography */}
         <img
           src={circuit.imageUrl}
           alt={circuit.name}
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.22] contrast-[1.05]"
+          className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.2] contrast-[1.05] scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent z-10" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black to-transparent z-10" />
+        {/* Premium background effects */}
+        <div className="absolute inset-0 opacity-[0.025] pointer-events-none mix-blend-overlay" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#E10600]/08 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
+        {/* Diagonal racing stripe */}
+        <div className="absolute top-0 right-0 w-64 h-64 opacity-[0.03] pointer-events-none overflow-hidden">
+          <div className="absolute top-0 right-0 w-0 h-0 border-t-[200px] border-r-[200px] border-t-transparent border-r-[#E10600]" />
+        </div>
+        {/* Vignette */}
+        <div className="absolute inset-0 bg-radial-[at_50%_50%] from-transparent via-transparent to-black/60 pointer-events-none z-[2]" />
 
-        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 md:pb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div>
-            <Link to="/circuits" className="inline-flex items-center space-x-1 text-[10px] text-[#A1A1AA] hover:text-white mb-2.5 uppercase tracking-widest">
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Circuit List</span>
-            </Link>
-            <h1 className="font-display text-2xl md:text-5xl font-black text-white leading-none tracking-tight uppercase">
-              {circuit.name}
-            </h1>
-            <p className="text-xs tracking-widest text-[#E10600] uppercase mt-3 flex items-center gap-1.5 font-semibold">
-              <MapPin className="w-4 h-4 text-[#E10600]" />
-              <span>{circuit.locality}, {circuit.country}</span>
-            </p>
+        {/* Layer 2: Oversized circuit name watermark */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden z-[3]">
+          <motion.span
+            initial={{ opacity: 0, scale: 1.3 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.2, ease: "easeOut" }}
+            className="text-[clamp(4rem,15vw,12rem)] font-black text-white/[0.04] uppercase leading-none tracking-tight whitespace-nowrap text-center px-4"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {circuit.name}
+          </motion.span>
+        </div>
+
+        {/* Layer 3: Foreground content */}
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 md:pb-10">
+
+          {/* Top bar */}
+          <div className="flex items-start justify-between mb-4 md:mb-6">
+            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
+              <Link to="/circuits" className="inline-flex items-center gap-1.5 text-[9px] md:text-[10px] font-bold text-[#A1A1AA] hover:text-white uppercase tracking-[0.2em] transition-colors group">
+                <ArrowLeft className="w-3 h-3 group-hover:-translate-x-1 transition-transform" />
+                <span>Back to Circuits</span>
+              </Link>
+            </motion.div>
           </div>
+
+          {/* Main content: Title + Map */}
+          <div className="flex flex-col lg:flex-row lg:items-end gap-6 lg:gap-12">
+            {/* Left: Title */}
+            <div className="flex-1 min-w-0">
+              {/* Country */}
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.1 }}
+                className="flex items-center gap-2 mb-2"
+              >
+                <span className="text-lg md:text-xl">{getFlagEmoji(circuit.country)}</span>
+                <span className="text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-[#E10600]">{circuit.country}</span>
+              </motion.div>
+
+              {/* Circuit Name */}
+              <motion.h1
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="font-display font-black uppercase leading-[0.9] text-white"
+              >
+                <span className="text-[clamp(1.8rem,6vw,5rem)] block tracking-tight">
+                  {circuit.name}
+                </span>
+              </motion.h1>
+
+              {/* Locality */}
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="text-xs md:text-sm text-[#A1A1AA] flex items-center gap-1.5 mt-2"
+              >
+                <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#E10600] shrink-0" />
+                <span>{circuit.locality}</span>
+              </motion.p>
+
+              {/* Circuit Tags */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.35 }}
+                className="flex flex-wrap gap-1.5 mt-3"
+              >
+                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/[0.04] border border-white/5 text-white/50">
+                  <MapPin className="w-2.5 h-2.5" /> {circuit.country}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/[0.04] border border-white/5 text-white/50">
+                  <Layers className="w-2.5 h-2.5" /> Permanent Circuit
+                </span>
+                {circuit.turns > 12 && (
+                  <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/[0.04] border border-white/5 text-white/50">
+                    <Zap className="w-2.5 h-2.5" /> Technical
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/[0.04] border border-white/5 text-white/50">
+                  <Calendar className="w-2.5 h-2.5" /> Since {firstRaceYear || "—"}
+                </span>
+              </motion.div>
+            </div>
+
+            {/* Right: Circuit Map / Outline */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.35, ease: "easeOut" }}
+              className="shrink-0 w-full lg:w-72 xl:w-80"
+            >
+              <div className="relative aspect-[16/9] lg:aspect-[4/3] overflow-hidden border border-white/5 bg-black/60">
+                {circuit.mapSvg ? (
+                  <>
+                    <div className="absolute inset-0 flex items-center justify-center p-4" dangerouslySetInnerHTML={{ __html: circuit.mapSvg }} />
+                    {/* Glow overlay */}
+                    <motion.div
+                      className="absolute inset-0 pointer-events-none"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: [0, 0.2, 0] }}
+                      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      <div className="absolute inset-4 border border-[#E10600]/20 rounded-full" />
+                    </motion.div>
+                  </>
+                ) : (
+                  <>
+                    {/* Abstract track SVG */}
+                    <svg viewBox="0 0 200 150" className="w-full h-full opacity-[0.15]">
+                      <ellipse cx="100" cy="75" rx="80" ry="50" fill="none" stroke="#E10600" strokeWidth="1.5" strokeDasharray="4 3" />
+                      <ellipse cx="100" cy="75" rx="55" ry="30" fill="none" stroke="#E10600" strokeWidth="0.8" strokeDasharray="3 4" />
+                      <ellipse cx="100" cy="75" rx="30" ry="12" fill="none" stroke="#E10600" strokeWidth="0.5" strokeDasharray="2 5" />
+                      <circle cx="100" cy="75" r="2" fill="#E10600" />
+                    </svg>
+                    <motion.div
+                      className="absolute inset-0"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: [0, 0.15, 0] }}
+                      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      <svg viewBox="0 0 200 150" className="w-full h-full">
+                        <ellipse cx="100" cy="75" rx="80" ry="50" fill="none" stroke="#E10600" strokeWidth="3" strokeDasharray="200" strokeDashoffset="200">
+                          <animate attributeName="stroke-dashoffset" from="200" to="0" dur="3s" fill="freeze" />
+                        </ellipse>
+                      </svg>
+                    </motion.div>
+                  </>
+                )}
+                {/* Circuit name overlay */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-[7px] font-black uppercase tracking-[0.3em] text-white/[0.08] text-center px-4" style={{ fontFamily: "var(--font-display)" }}>
+                    {circuit.name}
+                  </span>
+                </div>
+                {/* Corner label */}
+                <div className="absolute top-2 left-2">
+                  <span className="text-[6px] font-bold uppercase tracking-widest text-white/20">Layout</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Stats Cards — 2x2 grid */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.55 }}
+            className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mt-4 md:mt-6"
+          >
+            {/* Track Length */}
+            <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+              <div className="flex items-center gap-2 mb-2">
+                <Compass className="w-3 h-3 text-[#E10600]" />
+                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Track Length</span>
+              </div>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.7 }}
+                className="text-lg md:text-2xl font-black text-white font-mono"
+              >
+                {circuit.lengthKm} <span className="text-[10px] md:text-xs font-medium text-white/40 font-sans">km</span>
+              </motion.p>
+            </div>
+
+            {/* Turns */}
+            <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+              <div className="flex items-center gap-2 mb-2">
+                <Zap className="w-3 h-3 text-[#E10600]" />
+                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Turns</span>
+              </div>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.75 }}
+                className="text-lg md:text-2xl font-black text-white font-mono"
+              >
+                {circuit.turns}
+              </motion.p>
+            </div>
+
+            {/* First GP */}
+            <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+              <div className="flex items-center gap-2 mb-2">
+                <Calendar className="w-3 h-3 text-[#E10600]" />
+                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">First GP</span>
+              </div>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.8 }}
+                className="text-lg md:text-2xl font-black text-white font-mono"
+              >
+                {firstRaceYear || "—"}
+              </motion.p>
+            </div>
+
+            {/* Latest GP */}
+            <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+              <div className="flex items-center gap-2 mb-2">
+                <Flag className="w-3 h-3 text-[#E10600]" />
+                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Latest GP</span>
+              </div>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.85 }}
+                className="text-lg md:text-2xl font-black text-white font-mono"
+              >
+                {lastRaceYear || "—"}
+              </motion.p>
+            </div>
+          </motion.div>
+
+          {/* Fastest Lap Premium Card */}
+          {(() => {
+            if (!fastestLap) return null;
+            const fd = driverMap.get(fastestLap.driverId);
+            const fres = results.find((r) => r.driverId === fastestLap.driverId && r.fastestLapRank === 1);
+            const ftm = fres ? constructorMap.get(fres.constructorId) : null;
+            return (
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.95 }}
+                className="relative overflow-hidden border border-white/5 mt-3 md:mt-4"
+                style={{ background: ftm?.colorCode ? `linear-gradient(135deg, ${ftm.colorCode}25 0%, #111 100%)` : "linear-gradient(135deg, #E10600/15 0%, #111 100%)" }}
+              >
+                {ftm?.logoUrl && (
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-[0.06] pointer-events-none">
+                    <img src={ftm.logoUrl} alt="" className="w-16 h-16 object-contain" />
+                  </div>
+                )}
+                <div className="relative z-10 flex items-center gap-4 p-3 md:p-4">
+                  <div className="shrink-0 w-9 h-9 md:w-10 md:h-10 rounded-full bg-[#E10600]/20 border border-[#E10600]/30 flex items-center justify-center">
+                    <Timer className="w-4 h-4 md:w-5 md:h-5 text-[#E10600]" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Fastest Lap</span>
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-0.5">
+                      <span className="text-lg md:text-xl font-black text-white font-mono">{fastestLap.time}</span>
+                      {fd && (
+                        <span className="text-xs md:text-sm font-black text-white/80" style={{ fontFamily: "var(--font-display)" }}>
+                          {fd.givenName} {fd.familyName}
+                        </span>
+                      )}
+                      {ftm && <span className="text-[9px] md:text-[10px] text-white/40">{ftm.name}</span>}
+                      <span className="text-[9px] md:text-[10px] text-white/30 font-mono">({fastestLap.year})</span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })()}
         </div>
       </div>
 
@@ -490,64 +767,6 @@ export default function CircuitDetail() {
         {/* Left Column: Specs / SVGs */}
         <div className="lg:col-span-5 space-y-6">
           
-          {/* Core Specifications parameters details */}
-          <div className="p-5 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-5 pb-2 border-b border-white/5">
-              Technical Class specifications
-            </h3>
-
-            <div className="grid grid-cols-2 gap-4 text-center">
-              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                <Compass className="w-5 h-5 text-[#E10600] mb-1" />
-                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none">Circuit Length</span>
-                <span className="text-base font-black text-white mt-1.5 leading-none">{circuit.lengthKm} KM</span>
-              </div>
-
-              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                <Zap className="w-5 h-5 text-[#E10600] mb-1" />
-                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none">Official Corners</span>
-                <span className="text-base font-black text-white mt-1.5 leading-none">{circuit.turns} Turns</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 text-center mt-4">
-              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                <Calendar className="w-5 h-5 text-[#E10600] mb-1" />
-                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none">First GP</span>
-                <span className="text-base font-black text-white mt-1.5 leading-none">{firstRaceYear || "—"}</span>
-              </div>
-
-              <div className="p-3 bg-black/40 border border-white/5 flex flex-col justify-center items-center">
-                <Flag className="w-5 h-5 text-[#E10600] mb-1" />
-                <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none">Latest GP</span>
-                <span className="text-base font-black text-white mt-1.5 leading-none">{lastRaceYear || "—"}</span>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/5 text-xs text-[#A1A1AA]">
-              <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest leading-none font-bold block mb-2">Speed Lap Record</span>
-              {fastestLap ? (
-                <>
-                  <div className="flex justify-between py-1">
-                    <span>Record Time:</span>
-                    <span className="text-white font-bold">{fastestLap.time}</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span>Set By:</span>
-                    <span className="text-white font-semibold">{driverMap.get(fastestLap.driverId)?.givenName} {driverMap.get(fastestLap.driverId)?.familyName || fastestLap.driverId}</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span>Set Year:</span>
-                    <span className="text-white font-semibold">{fastestLap.year}</span>
-                  </div>
-                </>
-              ) : (
-                <p className="text-[#A1A1AA] text-[10px] py-2">No fastest lap data recorded for this circuit.</p>
-            )}
-
-          </div>
-          </div>
-
           {/* Most Successful Driver */}
           <div className="p-5 border border-white/5 bg-[#111111]">
             <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">

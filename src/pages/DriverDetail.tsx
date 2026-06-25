@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, Circuit as CircuitType, RaceResult, Race, SprintResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
+import { motion } from "motion/react";
 import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Flag, Star, Users, Zap, ChevronDown, ChevronUp } from "lucide-react";
 import SearchableSelect from "../components/SearchableSelect";
 
@@ -1878,7 +1879,7 @@ export default function DriverDetail() {
             );
           })()}
 
-          {/* Rivalries Hub */}
+          {/* Rivalries Hub — Driver Battles Centre */}
           {(() => {
             const rivalData = new Map<string, { races: number; battles: number; totalGap: number; won: number; lost: number }>();
             for (const r of results) {
@@ -1907,47 +1908,210 @@ export default function DriverDetail() {
             const mostFaced = byRaces[0];
             const mostDefeated = byWon[0];
             const mostDefeatedBy = byLost[0];
-            const driverPhoto = (did: string) => allDrivers.find((d) => d.id === did)?.imageUrl;
-            const driverName = (did: string) => allDrivers.find((d) => d.id === did)?.familyName || did;
-            const cards = [
-              { label: "Greatest Rival", data: greatestRival, sub: (d: typeof greatestRival) => `${d.battles} close battles` },
-              { label: "Closest Rival", data: closestRival, sub: (d: typeof closestRival) => `${d.avgGap.toFixed(1)} avg gap` },
-              { label: "Most Faced", data: mostFaced, sub: (d: typeof mostFaced) => `${d.races} races` },
-              { label: "Most Defeated", data: mostDefeated, sub: (d: typeof mostDefeated) => `${d.won} times` },
-              { label: "Most Defeated By", data: mostDefeatedBy, sub: (d: typeof mostDefeatedBy) => `${d.lost} times` },
-            ];
+            const driverPhoto = (did: string) => allDrivers.find((d) => d.id === did)?.poleImageUrl || allDrivers.find((d) => d.id === did)?.imageUrlEven || allDrivers.find((d) => d.id === did)?.imageUrl;
+            const driverGiven = (did: string) => allDrivers.find((d) => d.id === did)?.givenName || "";
+            const driverFamily = (did: string) => allDrivers.find((d) => d.id === did)?.familyName || did;
+            const h2hTotal = greatestRival.won + greatestRival.lost;
+            const h2hWinRate = h2hTotal > 0 ? Math.round((greatestRival.won / h2hTotal) * 100) : 50;
+            const intensityScore = Math.min(100, Math.round(
+              (greatestRival.battles * 3) + (greatestRival.races * 0.5) + Math.min(greatestRival.won, greatestRival.lost) * 2 + Math.max(0, 10 - greatestRival.avgGap) * 5
+            ));
+            const intensityLabel = intensityScore >= 80 ? "Legendary" : intensityScore >= 60 ? "Historic" : intensityScore >= 40 ? "Iconic" : "Notable";
+
+            const rivalCategories = [
+              { label: "Greatest Rival", data: greatestRival, sub: `${greatestRival.battles} close battles`, icon: "Zap" as const, accent: "#E10600" },
+              { label: "Closest Rival", data: closestRival, sub: closestRival ? `${closestRival.avgGap.toFixed(1)} avg gap` : "", icon: "Star" as const, accent: "#00E800" },
+              { label: "Most Faced", data: mostFaced, sub: `${mostFaced.races} races together`, icon: "Calendar" as const, accent: "#3B82F6" },
+              { label: "Most Defeated", data: mostDefeated, sub: `${mostDefeated.won} times beaten`, icon: "Trophy" as const, accent: "#FFD700" },
+              { label: "Most Defeated By", data: mostDefeatedBy, sub: `${mostDefeatedBy.lost} times lost`, icon: "Activity" as const, accent: "#FF8C00" },
+            ].filter((c) => c.data);
+
+            const iconMap = { Zap, Star, Calendar, Trophy, Activity, Award, Users, Flag, ChevronDown, ChevronUp };
+
+            const insights: Array<{ label: string; desc: string; icon: keyof typeof iconMap }> = [];
+            if (greatestRival && greatestRival.avgGap <= 3) insights.push({ label: "Closest Finishes", desc: `${greatestRival.driverId} races are decided by ${greatestRival.avgGap.toFixed(1)} positions on average`, icon: "Star" });
+            if (greatestRival && Math.abs(greatestRival.won - greatestRival.lost) >= 5) {
+              const dominant = greatestRival.won > greatestRival.lost ? "dominates" : "is dominated by";
+              insights.push({ label: "One-Sided Rivalry", desc: `${driverFamily(id || "")} ${dominant} ${driverFamily(greatestRival.driverId)}`, icon: "Activity" });
+            }
+            if (greatestRival && greatestRival.races >= 15) insights.push({ label: "Longest Rivalry", desc: `${greatestRival.races} races against ${driverFamily(greatestRival.driverId)}`, icon: "Calendar" });
+            if (greatestRival && greatestRival.battles >= 5) insights.push({ label: "Wheel-to-Wheel King", desc: `${greatestRival.battles} close battles with ${driverFamily(greatestRival.driverId)}`, icon: "Flag" });
+
             return (
-              <div className="p-5 md:p-6 border border-white/5 bg-[#111111]">
-                <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
-                  <Users className="w-4 h-4 inline-block mr-1.5 text-[#E10600]" />
-                  Rivalries Hub
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  {cards.map((card) => {
-                    if (!card.data) return null;
-                    return (
-                      <Link
-                        key={card.label}
-                        to={`/drivers/${card.data.driverId}`}
-                        className="p-3 bg-black/40 border border-white/5 hover:bg-white/[0.03] transition-colors group"
-                      >
-                        <span className="text-[8px] text-[#A1A1AA] uppercase tracking-widest leading-none block mb-1">{card.label}</span>
-                        <div className="flex items-center gap-2 mt-1">
-                          {driverPhoto(card.data.driverId) && (
-                            <img src={driverPhoto(card.data.driverId)} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
-                          )}
-                          <div className="min-w-0">
-                            <span className="block text-[11px] font-bold text-white group-hover:text-[#E10600] transition-colors truncate">
-                              {driverName(card.data.driverId)}
-                            </span>
-                            <span className="block text-[8px] text-[#A1A1AA] mt-0.5">{card.sub(card.data)}</span>
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+
+                {/* ===== SECTION 1: RIVAL CATEGORIES ===== */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.15 }}>
+                  <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3 flex items-center gap-2">
+                    <Layers className="w-3.5 h-3.5 text-[#E10600]" />
+                    Rival Categories
+                  </h3>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
+                    {rivalCategories.map((cat, ci) => {
+                      const Icon = iconMap[cat.icon];
+                      return (
+                        <motion.div
+                          key={cat.label}
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3, delay: 0.05 * ci }}
+                        >
+                          <Link
+                            to={`/drivers/${cat.data.driverId}`}
+                            className="block relative overflow-hidden rounded-sm border border-white/5 bg-[#111111] p-3 group hover:border-white/10 transition-colors"
+                          >
+                            <div className="absolute bottom-0 right-0 w-16 h-16 opacity-100">
+                              {driverPhoto(cat.data.driverId) && (
+                                <img src={driverPhoto(cat.data.driverId)} alt="" className="w-full h-full object-contain" />
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Icon className="w-3 h-3" style={{ color: cat.accent }} />
+                              <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">{cat.label}</span>
+                            </div>
+                            <p className="text-[11px] font-bold text-white group-hover:text-[#E10600] transition-colors truncate">{driverFamily(cat.data.driverId)}</p>
+                            <p className="text-[8px] text-[#A1A1AA] mt-0.5">{cat.sub}</p>
+                          </Link>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+
+                {/* ===== SECTION 3: HEAD-TO-HEAD COMPARISON ===== */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.3 }}>
+                  <div className="rounded-sm border border-white/5 bg-[#111111] overflow-hidden">
+                    <div className="p-4 md:p-5 border-b border-white/5">
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] flex items-center gap-2">
+                        <Activity className="w-3.5 h-3.5 text-[#E10600]" />
+                        Head-to-Head vs {driverFamily(greatestRival.driverId)}
+                        <span className="text-white/20 text-[8px] font-normal ml-auto">{greatestRival.races} races</span>
+                      </h3>
+                    </div>
+                    <div className="p-4 md:p-5 space-y-4">
+                      {/* Win comparison bar */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-[9px] font-bold text-white">{driverFamily(id || "")}</span>
+                          <span className="text-[9px] font-bold text-white">{driverFamily(greatestRival.driverId)}</span>
+                        </div>
+                        <div className="flex items-center gap-0 h-5">
+                          <div className="h-full bg-[#E10600] rounded-l-sm flex items-center justify-end pr-1.5 text-[8px] font-bold text-white" style={{ width: `${h2hWinRate}%` }}>
+                            {h2hWinRate > 15 ? greatestRival.won : ""}
+                          </div>
+                          <div className="h-full bg-[#FF8C00] rounded-r-sm flex items-center pl-1.5 text-[8px] font-bold text-white" style={{ width: `${100 - h2hWinRate}%` }}>
+                            {h2hWinRate < 85 ? greatestRival.lost : ""}
                           </div>
                         </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
+                        <div className="flex justify-between mt-1">
+                          <span className="text-[8px] text-[#A1A1AA]">{h2hWinRate}% win rate</span>
+                          <span className="text-[8px] text-[#A1A1AA]">{100 - h2hWinRate}% loss rate</span>
+                        </div>
+                      </div>
+
+                      {/* Stats grid */}
+                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-white/5">
+                        <div className="bg-black/40 rounded-sm p-3 text-center">
+                          <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Close Battles</p>
+                          <p className="font-display font-black text-lg md:text-xl text-white mt-1">{greatestRival.battles}</p>
+                          <p className="text-[8px] text-white/40">within 2 positions</p>
+                        </div>
+                        <div className="bg-black/40 rounded-sm p-3 text-center">
+                          <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Avg Finish Gap</p>
+                          <p className="font-display font-black text-lg md:text-xl text-white mt-1">{greatestRival.avgGap.toFixed(1)}</p>
+                          <p className="text-[8px] text-white/40">positions apart</p>
+                        </div>
+                      </div>
+
+                      {/* Races together */}
+                      <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                        {Array.from({ length: Math.min(greatestRival.races, 16) }).map((_, ri) => (
+                          <div
+                            key={ri}
+                            className="w-2 h-5 rounded-sm"
+                            style={{
+                              backgroundColor: ri < Math.min(greatestRival.won, 16) ? "#E10600" : ri < Math.min(greatestRival.won + greatestRival.lost, 16) ? "#FF8C00" : "#222"
+                            }}
+                            title={`Race ${ri + 1}`}
+                          />
+                        ))}
+                        {greatestRival.races > 16 && (
+                          <span className="text-[8px] text-white/30 ml-1">+{greatestRival.races - 16}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* ===== SECTION 4: QUICK INSIGHTS ===== */}
+                {insights.length > 0 && (
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.4 }}>
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3 flex items-center gap-2">
+                      <Star className="w-3.5 h-3.5 text-[#E10600]" />
+                      Rivalry Insights
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {insights.map((ins, ii) => {
+                        const InsIcon = iconMap[ins.icon];
+                        return (
+                          <motion.div
+                            key={ii}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: 0.05 * ii }}
+                            whileHover={{ y: -2 }}
+                            className="rounded-sm border border-white/5 bg-[#111111] p-3 flex items-start gap-3"
+                          >
+                            <div className="w-8 h-8 rounded-sm bg-[#E10600]/10 flex items-center justify-center shrink-0">
+                              <InsIcon className="w-4 h-4 text-[#E10600]" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-bold text-white">{ins.label}</p>
+                              <p className="text-[8px] text-[#A1A1AA] mt-0.5">{ins.desc}</p>
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* ===== SECTION 5: RIVALRY INTENSITY ===== */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.5 }}>
+                  <div className="rounded-sm border border-white/5 bg-[#111111] p-4 md:p-5">
+                    <div className="flex flex-col md:flex-row items-center gap-4">
+                      <div className="relative w-16 h-16 md:w-20 md:h-20 shrink-0">
+                        <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                          <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="2.5" />
+                          <circle
+                            cx="18" cy="18" r="15.5" fill="none"
+                            stroke="url(#intensityGrad)" strokeWidth="2.5"
+                            strokeDasharray={`${intensityScore} ${100 - intensityScore}`}
+                            strokeLinecap="round"
+                          />
+                          <defs>
+                            <linearGradient id="intensityGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                              <stop offset="0%" stopColor="#E10600" />
+                              <stop offset="100%" stopColor="#FF8C00" />
+                            </linearGradient>
+                          </defs>
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="font-display font-black text-lg md:text-xl text-white">{intensityScore}</span>
+                        </div>
+                      </div>
+                      <div className="text-center md:text-left">
+                        <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Rivalry Intensity</p>
+                        <p className="font-display font-black text-xl md:text-2xl text-white mt-1">{intensityLabel}</p>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1">
+                          Based on {greatestRival.battles} close battles, {greatestRival.races} races, {h2hWinRate}% win rate
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+
+              </motion.div>
             );
           })()}
         </div>

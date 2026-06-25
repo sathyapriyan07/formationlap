@@ -330,78 +330,264 @@ export default function RaceDetail() {
         `}</style>
         
         {/* Back Link */}
-        <Link to="/races" className="inline-flex items-center space-x-2 text-xs text-[#A1A1AA] hover:text-white mb-6 uppercase tracking-wider group">
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span>Back to All Grands Prix</span>
-        </Link>
- 
-        {/* Cinematic Header Block */}
-        <div className="relative py-10 px-6 md:p-12 mb-8">
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-              <span className="bg-[#E10600] text-white text-[10px] font-black tracking-widest px-2.5 py-1 rounded-sm uppercase mb-4 inline-block">
-                Round {race.round}
-              </span>
-              <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2 leading-none">
-                {race.name}
-              </h1>
-              <p className="text-[#A1A1AA] text-xs md:text-sm flex items-center gap-1.5 mt-2">
-                <Calendar className="w-4 h-4 text-[#E10600]" />
-                <span>{weekendRange}</span>
-                {circuit && (
-                  <>
-                    <span className="text-[#A1A1AA]">-</span>
-                    <MapPin className="w-4 h-4 text-[#E10600]" />
-                    <span>{circuit.locality}, {circuit.country}</span>
-                  </>
-                )}
-              </p>
-            </div>
- 
-            {/* Quick circuit track specs summary */}
-            {circuit && (
-              <div className="p-4 border border-white/5 bg-black/40 shrink-0 flex items-center space-x-4">
-                <div className="text-center">
-                  <span className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Length</span>
-                  <p className="text-base font-bold text-white mt-1">{circuit.lengthKm} km</p>
-                </div>
-                <div className="h-8 w-px bg-white/10" />
-                <div className="text-center">
-                  <span className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Turns</span>
-                  <p className="text-base font-bold text-white mt-1">{circuit.turns}</p>
-                </div>
-                <div className="h-8 w-px bg-white/10" />
-                <div className="text-center">
-                  <span className="text-[10px] text-[#A1A1AA] uppercase tracking-widest">Fastest Lap</span>
-                  {(() => {
-                    const record = getCircuitAllTimeRecord();
-                    if (record) {
-                      const recDriver = allDrivers.find((d) => d.id === record.driverId);
-                      return (
-                        <>
-                          <p className="text-xs font-black text-[#E10600] mt-1">{record.time}</p>
-                          <p className="text-[10px] text-[#A1A1AA] mt-0.5">
-                            {recDriver ? `${recDriver.givenName} ${recDriver.familyName}` : record.driverId} ({record.year})
-                          </p>
-                        </>
-                      );
-                    }
-                    return (
-                      <>
-                        <p className="text-xs font-black text-[#E10600] mt-1">{circuit.lapRecordTime || "—"}</p>
-                        {circuit.lapRecordHolder && (
-                          <p className="text-[10px] text-[#A1A1AA] mt-0.5">
-                            {circuit.lapRecordHolder} {circuit.lapRecordYear ? `(${circuit.lapRecordYear})` : ""}
-                          </p>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
+          <Link to="/races" className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#A1A1AA] hover:text-white mb-6 transition-colors group">
+            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+            <span>Back to All Grands Prix</span>
+          </Link>
+        </motion.div>
+
+        {/* ===== F1 TV CINEMATIC HERO ===== */}
+        <div className="relative min-h-[55vh] md:min-h-[60vh] mb-8 overflow-hidden">
+          {/* Noise texture overlay */}
+          <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
+          {/* Vignette */}
+          <div className="absolute inset-0 bg-radial-[at_50%_50%] from-transparent via-black/40 to-black/80 pointer-events-none" />
+          {/* Gradient fade to black at bottom */}
+          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none z-[5]" />
+          {/* Team red gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#E10600]/10 via-transparent to-transparent pointer-events-none" />
+          {/* Track texture line pattern */}
+          <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ background: "repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 41px)" }} />
+
+          {/* Layer 2: Circuit watermark */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+            <motion.span
+              initial={{ opacity: 0, scale: 1.2 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.2, ease: "easeOut" }}
+              className="text-[clamp(6rem,20vw,16rem)] font-black text-white/[0.04] uppercase leading-none tracking-tight whitespace-nowrap"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              R{String(race.round).padStart(2, "0")}
+            </motion.span>
+          </div>
+
+          {/* Layer 3: Foreground */}
+          <div className="relative z-10 h-full flex flex-col justify-between py-6 md:py-10">
+
+            {/* Top bar */}
+            <div className="flex items-start justify-between mb-4 md:mb-6">
+              <div className="flex flex-col gap-3">
+                {/* Round badge */}
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.1 }}
+                >
+                  <span className="bg-[#E10600] text-white text-[9px] md:text-[10px] font-black tracking-[0.25em] px-3 py-1.5 uppercase inline-block">
+                    Round {race.round}
+                  </span>
+                </motion.div>
+                {/* Location line */}
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.2 }}
+                  className="text-[11px] md:text-sm font-medium text-[#A1A1AA] flex items-center gap-2"
+                >
+                  <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#E10600]" />
+                  {circuit ? `${circuit.locality}, ${circuit.country}` : ""}
+                </motion.p>
               </div>
-            )}
+
+              {/* Status badge */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4, delay: 0.15 }}
+              >
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] ${
+                  race.status === "completed"
+                    ? "bg-[#00E800]/15 text-[#00E800] border border-[#00E800]/30"
+                    : "bg-[#E10600]/15 text-[#E10600] border border-[#E10600]/30 animate-pulse"
+                }`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${race.status === "completed" ? "bg-[#00E800]" : "bg-[#E10600]"}`} />
+                  {race.status === "completed" ? "Completed" : "Upcoming"}
+                </span>
+              </motion.div>
+            </div>
+
+            {/* Main content area */}
+            <div className="flex flex-col lg:flex-row lg:items-end gap-6 lg:gap-12 my-4 md:my-6">
+
+              {/* Left: Race Title + Info */}
+              <div className="flex-1 min-w-0">
+                {/* Race title - oversized */}
+                <motion.h1
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, delay: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
+                  className="font-display font-black uppercase leading-[0.85] text-white mb-2"
+                >
+                  <span className="text-[clamp(2.5rem,10vw,7rem)] block tracking-tight">
+                    {(race.name || "").replace(/ Grand Prix$/i, "")}
+                  </span>
+                  <span className="text-[clamp(1rem,4vw,3rem)] block tracking-[0.15em] text-[#A1A1AA] font-bold">
+                    GRAND PRIX
+                  </span>
+                </motion.h1>
+
+                {/* Date + Circuit */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.4 }}
+                  className="mt-3 space-y-1"
+                >
+                  <p className="text-xs md:text-sm text-[#A1A1AA] flex items-center gap-2">
+                    <Calendar className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#E10600] shrink-0" />
+                    <span>{weekendRange}</span>
+                  </p>
+                  {circuit && (
+                    <p className="text-[10px] md:text-xs text-white/30 tracking-wider uppercase pl-6 md:pl-6">
+                      {circuit.name}
+                    </p>
+                  )}
+                </motion.div>
+              </div>
+
+              {/* Right: Circuit visual / abstract track representation */}
+              {circuit && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.7, delay: 0.35, ease: "easeOut" }}
+                  className="shrink-0 w-full lg:w-72 xl:w-80"
+                >
+                  <div className="relative aspect-[16/9] lg:aspect-[4/3] overflow-hidden border border-white/5 bg-black/60">
+                    {/* Track outline SVG placeholder */}
+                    <svg viewBox="0 0 200 150" className="w-full h-full opacity-[0.15]">
+                      <ellipse cx="100" cy="75" rx="80" ry="50" fill="none" stroke="#E10600" strokeWidth="1.5" strokeDasharray="4 3" />
+                      <ellipse cx="100" cy="75" rx="55" ry="30" fill="none" stroke="#E10600" strokeWidth="0.8" strokeDasharray="3 4" />
+                      <ellipse cx="100" cy="75" rx="30" ry="12" fill="none" stroke="#E10600" strokeWidth="0.5" strokeDasharray="2 5" />
+                      <circle cx="100" cy="75" r="2" fill="#E10600" />
+                    </svg>
+                    {/* Glowing track path animation */}
+                    <motion.div
+                      className="absolute inset-0"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: [0, 0.15, 0] }}
+                      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      <svg viewBox="0 0 200 150" className="w-full h-full">
+                        <ellipse cx="100" cy="75" rx="80" ry="50" fill="none" stroke="#E10600" strokeWidth="3" strokeDasharray="200" strokeDashoffset="200">
+                          <animate attributeName="stroke-dashoffset" from="200" to="0" dur="3s" fill="freeze" />
+                        </ellipse>
+                      </svg>
+                    </motion.div>
+                    {/* Circuit name overlay */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="text-[8px] font-black uppercase tracking-[0.3em] text-white/10 text-center px-4" style={{ fontFamily: "var(--font-display)" }}>
+                        {circuit.name}
+                      </span>
+                    </div>
+                    {/* Corner label */}
+                    <div className="absolute top-2 left-2">
+                      <span className="text-[6px] font-bold uppercase tracking-widest text-white/20">Circuit</span>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </div>
+
+            {/* Quick Stats — 2 glassmorphism cards */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.55 }}
+              className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-3 mt-4 md:mt-6 max-w-md"
+            >
+              {/* Length */}
+              <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+                <div className="flex items-center gap-2 mb-2">
+                  <MapPin className="w-3 h-3 text-[#E10600]" />
+                  <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Length</span>
+                </div>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.7 }}
+                  className="text-lg md:text-2xl font-black text-white font-mono"
+                >
+                  {circuit?.lengthKm || "—"} <span className="text-[10px] md:text-xs font-medium text-white/40 font-sans">km</span>
+                </motion.p>
+              </div>
+
+              {/* Turns */}
+              <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+                <div className="flex items-center gap-2 mb-2">
+                  <Compass className="w-3 h-3 text-[#E10600]" />
+                  <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Turns</span>
+                </div>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.75 }}
+                  className="text-lg md:text-2xl font-black text-white font-mono"
+                >
+                  {circuit?.turns || "—"}
+                </motion.p>
+              </div>
+            </motion.div>
+
+            {/* Fastest Lap Premium Card */}
+            {(() => {
+              const record = getCircuitAllTimeRecord();
+              if (!record && !circuit?.lapRecordTime) return null;
+              const driver = record ? allDrivers.find((d) => d.id === record.driverId) : null;
+              const driverResult = record ? results.find((r) => r.driverId === record.driverId) : null;
+              const team = driverResult ? allTeams.find((t) => t.id === driverResult.constructorId) : null;
+              const displayTime = record?.time || circuit?.lapRecordTime || "";
+              const displayDriver = driver || (circuit?.lapRecordHolder ? { familyName: circuit.lapRecordHolder, givenName: "" } as Driver : null);
+              const displayYear = record?.year || circuit?.lapRecordYear || "";
+              return (
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.95 }}
+                  className="relative overflow-hidden border border-white/5 mt-3 md:mt-4"
+                  style={{ background: team?.colorCode ? `linear-gradient(135deg, ${team.colorCode}25 0%, #111 100%)` : "linear-gradient(135deg, #E10600/15 0%, #111 100%)" }}
+                >
+                  {/* Team logo watermark */}
+                  {team?.logoUrl && (
+                    <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-[0.06] pointer-events-none">
+                      <img src={team.logoUrl} alt="" className="w-20 h-20 object-contain" />
+                    </div>
+                  )}
+                  <div className="relative z-10 flex items-center gap-4 p-4 md:p-5">
+                    {/* Icon */}
+                    <div className="shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#E10600]/20 border border-[#E10600]/30 flex items-center justify-center">
+                      <Timer className="w-5 h-5 md:w-6 md:h-6 text-[#E10600]" />
+                    </div>
+                    {/* Content */}
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#E10600]">All-Time Lap Record</span>
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-1">
+                        <span className="text-xl md:text-2xl font-black text-white font-mono">{displayTime}</span>
+                        {displayDriver && (
+                          <span className="text-xs md:text-sm font-black text-white/80" style={{ fontFamily: "var(--font-display)" }}>
+                            {displayDriver.familyName || displayDriver.givenName}
+                          </span>
+                        )}
+                        {team && (
+                          <span className="text-[10px] text-white/40">{team.name}</span>
+                        )}
+                        {displayYear && (
+                          <span className="text-[10px] text-white/30 font-mono">({displayYear})</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })()}
+
+
           </div>
         </div>
+
+
 
         {/* Tab Dropdown */}
         <div className="mb-8">
@@ -466,9 +652,6 @@ export default function RaceDetail() {
                                 <img src={teamInfo.logoUrl} alt="" className="w-full h-full object-cover object-left" />
                               </div>
                             )}
-
-                            {/* Team color glow behind driver */}
-                            <div className="absolute bottom-0 right-0 w-24 h-24 md:w-28 md:h-28 pointer-events-none z-[1]" style={{ background: `radial-gradient(circle, ${teamColor}30 0%, transparent 70%)` }} />
 
                             {/* Driver cutout */}
                             <div className="absolute bottom-0 right-0 w-[56px] h-[64px] md:w-[72px] md:h-[80px] transition-transform duration-300 group-hover:scale-105 z-[2] pointer-events-none">
@@ -601,9 +784,6 @@ export default function RaceDetail() {
                                 <img src={tm.logoUrl} alt="" className="w-full h-full object-cover object-left" />
                               </div>
                             )}
-
-                            {/* Team color glow behind driver */}
-                            <div className="absolute bottom-0 right-0 w-24 h-24 md:w-28 md:h-28 pointer-events-none z-[1]" style={{ background: `radial-gradient(circle, ${teamColor}30 0%, transparent 70%)` }} />
 
                             {/* Driver cutout */}
                             <div className="absolute bottom-0 right-0 w-[56px] h-[64px] md:w-[72px] md:h-[80px] transition-transform duration-300 group-hover:scale-105 z-[2] pointer-events-none">
@@ -790,9 +970,6 @@ export default function RaceDetail() {
                                     <img src={poleTeamInfo.logoUrl} alt="" className="w-full h-full object-contain scale-150" />
                                   </div>
                                 )}
-
-                                {/* Team colored glow behind driver */}
-                                <div className="absolute bottom-0 right-0 w-64 h-64 md:w-96 md:h-96 pointer-events-none z-[1] animate-poleGlowExpand" style={{ background: `radial-gradient(circle, ${poleTeamInfo?.colorCode || "#E10600"} 0%, transparent 70%)` }} />
 
                                 {/* P1 badge - top right */}
                                 <div className="absolute top-3 right-3 md:top-4 md:right-4 z-[5]">
@@ -1969,97 +2146,7 @@ export default function RaceDetail() {
               return (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8 px-0 md:px-2">
                   
-                  {/* ===== SECTION 1: CHAMPIONSHIP IMPACT HERO ===== */}
-                  <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-                    <div className="relative overflow-hidden rounded-sm" style={{ background: afterLeaderTeam ? `linear-gradient(135deg, ${afterLeaderTeam.colorCode || "#111"} 0%, #000 100%)` : "#111" }}>
-                      {/* Team watermark */}
-                      {afterLeaderTeam?.logoUrl && (
-                        <div className="absolute inset-0 flex items-center justify-center opacity-[0.06] pointer-events-none z-0">
-                          <img src={afterLeaderTeam.logoUrl} alt="" className="w-full h-full object-contain scale-150" />
-                        </div>
-                      )}
-                      {/* Content grid */}
-                      <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-0">
-                        {/* Driver Champion */}
-                        <div className="p-5 md:p-6 border-b md:border-b-0 md:border-r border-white/5">
-                          <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-white/50">Championship Leader</span>
-                          <div className="flex items-center gap-3 mt-2">
-                            <div className="w-10 h-12 md:w-12 md:h-14 relative shrink-0">
-                              {afterLeaderDriver?.imageUrlEven || afterLeaderDriver?.imageUrl ? (
-                                <img src={afterLeaderDriver.imageUrlEven || afterLeaderDriver.imageUrl} alt="" className="w-full h-full object-contain object-bottom" />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center text-lg font-black text-white/20" style={{ fontFamily: "var(--font-display)" }}>{afterLeaderDriver?.code || "?"}</div>
-                              )}
-                            </div>
-                            <div>
-                              <p className="text-lg md:text-2xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{afterLeaderDriver?.familyName || (afterLeader ? afterLeader[0] : "—")}</p>
-                              <div className="flex items-center gap-2 mt-1">
-                                <span className="text-lg">{afterLeaderDriver ? getFlagEmoji(afterLeaderDriver.nationality) : ""}</span>
-                                <span className="text-[10px] font-mono text-white/60">#{afterLeaderDriver?.permanentNumber || ""}</span>
-                                <span className="text-[11px] font-black text-white font-mono">{afterLeader ? `${Math.round(afterLeader[1] * 10) / 10} pts` : ""}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        {/* Constructor Champion */}
-                        <div className="p-5 md:p-6 border-b md:border-b-0 md:border-r border-white/5">
-                          <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-white/50">Constructor Leader</span>
-                          <div className="flex items-center gap-3 mt-2">
-                            {constructorLeaderInfo?.logoUrl && (
-                              <img src={constructorLeaderInfo.logoUrl} alt="" className="w-10 h-10 md:w-12 md:h-12 object-contain shrink-0" />
-                            )}
-                            <div>
-                              <p className="text-lg md:text-2xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{constructorLeaderInfo?.name || "—"}</p>
-                              <p className="text-[11px] font-black text-white/80 font-mono mt-1">{Math.round(constructorLeaderPts * 10) / 10} pts</p>
-                            </div>
-                          </div>
-                          {constructorP2Info && (
-                            <p className="text-[9px] text-white/40 font-mono mt-2">+{constructorGap} ahead of {constructorP2Info.name}</p>
-                          )}
-                        </div>
-                        
-                        {/* Race Winner & Gap */}
-                        <div className="p-5 md:p-6">
-                          <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-white/50">Race Winner</span>
-                          <div className="flex items-center gap-3 mt-2">
-                            <div className="w-10 h-12 md:w-12 md:h-14 relative shrink-0">
-                              {raceWinnerDriver?.imageUrlEven || raceWinnerDriver?.imageUrl ? (
-                                <img src={raceWinnerDriver.imageUrlEven || raceWinnerDriver.imageUrl} alt="" className="w-full h-full object-contain object-bottom" />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center text-lg font-black text-white/20" style={{ fontFamily: "var(--font-display)" }}>{raceWinnerDriver?.code || "?"}</div>
-                              )}
-                            </div>
-                            <div>
-                              <p className="text-lg md:text-2xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{raceWinnerDriver?.familyName || "—"}</p>
-                              <div className="flex items-center gap-2 mt-1">
-                                {raceWinnerTeam?.logoUrl && <img src={raceWinnerTeam.logoUrl} alt="" className="w-4 h-4 object-contain" />}
-                                <span className="text-[10px] text-white/60">{raceWinnerTeam?.name || ""}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <motion.div initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: 1, delay: 0.5 }} className="mt-3 h-0.5 rounded-full bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                        </div>
-                      </div>
-                      
-                      {/* Title battle status bar */}
-                      <div className="relative z-10 border-t border-white/5 px-5 md:px-6 py-3 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Crown size={12} className="text-[#FFD700]" />
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-white/60">Title Fight</span>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          {afterDriverP2Info && (
-                            <span className="text-[10px] font-mono text-white/80">
-                              {afterLeaderDriver?.familyName || "P1"} leads {afterDriverP2Info.familyName || "P2"} by <span className="text-white font-bold">{driverGap}</span> pts
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {/* ===== SECTION 2: TITLE FIGHT ===== */}
+                  {/* ===== SECTION 1: TITLE FIGHT ===== */}
                   <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
                     <h2 className="font-display font-semibold text-base md:text-lg uppercase text-white flex items-center gap-2 mb-4">
                       <Target className="w-4 h-4 md:w-5 md:h-5 text-[#E10600]" />
@@ -2338,51 +2425,123 @@ export default function RaceDetail() {
                       <span>Driver Standings</span>
                     </h2>
 
-                    {/* Top 3 Podium */}
-                    <div className="grid grid-cols-3 gap-2 mb-4">
+                    {/* Top 3 — race results table style */}
+                    <div className="w-full min-w-[400px] mb-4">
+                      {/* Header */}
+                      <div className="grid grid-cols-[40px_1fr_40px] md:grid-cols-[56px_1fr_48px] gap-0 border-b border-white/5 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] px-3 py-3" style={{ fontFamily: "var(--font-display)" }}>
+                        <div className="text-left">Pos</div>
+                        <div className="text-left">Driver</div>
+                        <div className="text-right">Pts</div>
+                      </div>
                       {after.drivers.slice(0, 3).map(([did, pts], idx) => {
                         const dr = allDrivers.find((d) => d.id === did);
                         const beforePts = beforeDriverMap.get(did) || 0;
                         const diff = pts - beforePts;
                         const drResult = results.find((r) => r.driverId === did) || allResults.find((r) => r.driverId === did);
                         const tm = allTeams.find((t) => t.id === drResult?.constructorId);
+                        const teamColor = tm?.colorCode || "#E10600";
                         const beforeRank = beforeDriverOrder.get(did) || idx + 1;
-                        const afterRank = afterDriverOrder.get(did) || idx + 1;
-                        const podiumColors = ["#FFD700", "#C0C0C0", "#CD7F32"];
+                        const afterRankVal = afterDriverOrder.get(did) || idx + 1;
+                        const rankChanged = beforeRank !== afterRankVal;
+                        const isExpanded = expandedChampRow === `driver-standings-top-${did}`;
+                        const driverName = dr ? `${dr.givenName} ${dr.familyName}` : did;
+                        const pos = idx + 1;
                         return (
-                          <motion.div key={`podium-${did}`} whileHover={{ y: -4 }} className="relative overflow-hidden rounded-sm border border-white/5 p-3 md:p-4 text-center" style={{ background: `linear-gradient(180deg, ${tm?.colorCode || "#111"}20 0%, #111 100%)` }}>
-                            <div className="flex items-center justify-center mb-2">
-                              <div className="w-8 h-10 md:w-10 md:h-12 relative">
-                                {(dr?.imageUrlEven || dr?.imageUrl) ? <img src={dr.imageUrlEven || dr.imageUrl} alt="" className="w-full h-full object-contain object-bottom" /> : <div className="w-full h-full flex items-center justify-center text-sm font-black text-white/20" style={{ fontFamily: "var(--font-display)" }}>{dr?.code || "?"}</div>}
+                          <React.Fragment key={`driver-standings-top-${did}`}>
+                            <div
+                              className="relative overflow-hidden cursor-pointer border-b border-white/5 hover:bg-white/[0.03] transition-colors group min-h-[72px] md:min-h-[84px]"
+                              onClick={() => setExpandedChampRow(isExpanded ? null : `driver-standings-top-${did}`)}
+                            >
+                              {/* Team color left border */}
+                              <div className="absolute left-0 top-0 bottom-0 w-[3px] z-10" style={{ backgroundColor: teamColor }} />
+                              {/* Team logo banner background */}
+                              {tm?.logoUrl && (
+                                <div className="absolute inset-0 flex items-center opacity-[0.08] pointer-events-none overflow-hidden">
+                                  <img src={tm.logoUrl} alt="" className="w-full h-full object-cover object-left" />
+                                </div>
+                              )}
+                              {/* Driver cutout */}
+                              <div className="absolute bottom-0 right-0 w-[56px] h-[64px] md:w-[72px] md:h-[80px] transition-transform duration-300 group-hover:scale-105 z-[2] pointer-events-none">
+                                {dr?.imageUrlEven || dr?.imageUrl ? (
+                                  <img src={dr.imageUrlEven || dr.imageUrl} alt="" className="w-full h-full object-contain object-bottom" />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-lg font-black text-white/10" style={{ fontFamily: "var(--font-display)" }}>
+                                    {dr?.code || "?"}
+                                  </div>
+                                )}
+                              </div>
+                              {/* Content grid */}
+                              <div className="relative grid grid-cols-[40px_1fr_36px] md:grid-cols-[56px_1fr_48px] gap-0 items-center pr-16 md:pr-24 min-h-[72px] md:min-h-[84px] z-[3]">
+                                {/* Pos */}
+                                <div className="flex items-center gap-1 pl-3 md:pl-3">
+                                  <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                    {pos}
+                                  </span>
+                                  {rankChanged && (
+                                    <span className="text-[8px] md:text-[9px] font-mono font-bold text-white/40">
+                                      P{beforeRank}→P{afterRankVal}
+                                    </span>
+                                  )}
+                                </div>
+                                {/* Driver info */}
+                                <div className="flex flex-col justify-center min-w-0 px-3 md:px-3">
+                                  <span className="text-[8px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                                    {tm?.name || "—"}
+                                  </span>
+                                  <Link to={dr ? `/drivers/${dr.id}` : "#"} className="text-[11px] md:text-[13px] font-black uppercase text-white hover:text-[#E10600] transition-colors leading-tight truncate" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
+                                    {driverName}
+                                  </Link>
+                                </div>
+                                {/* Pts + change */}
+                                <div className="text-right">
+                                  <span className="text-[11px] font-bold font-mono text-[#E10600]">{Math.round(pts * 10) / 10}</span>
+                                  {diff !== 0 && (
+                                    <div className="text-[8px] font-mono font-bold" style={{ color: diff > 0 ? "#00E800" : "#E10600" }}>
+                                      {diff > 0 ? `+${diff}` : diff}
+                                    </div>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                            <div className="w-6 h-6 md:w-7 md:h-7 rounded-full flex items-center justify-center mx-auto mb-1" style={{ backgroundColor: podiumColors[idx] }}>
-                              <span className="text-[10px] md:text-xs font-black text-black">{idx + 1}</span>
-                            </div>
-                            <p className="text-[10px] md:text-xs font-black text-white uppercase truncate" style={{ fontFamily: "var(--font-display)" }}>{dr?.familyName || did}</p>
-                            <p className="text-sm md:text-base font-black text-white font-mono">{Math.round(pts * 10) / 10}</p>
-                            <div className="flex items-center justify-center gap-1 mt-1">
-                              {diff > 0 ? <ArrowUp size={8} className="text-[#00E800]" /> : diff < 0 ? <ArrowDown size={8} className="text-[#E10600]" /> : <Minus size={8} className="text-[#A1A1AA]" />}
-                              <span className="text-[8px] font-mono" style={{ color: diff > 0 ? "#00E800" : diff < 0 ? "#E10600" : "#A1A1AA" }}>
-                                {diff > 0 ? `+${diff}` : diff === 0 ? "=" : diff}
-                              </span>
-                              {beforeRank !== afterRank && (
-                                <span className="text-[7px] font-mono text-white/40 ml-1">P{beforeRank}→P{afterRank}</span>
-                              )}
-                            </div>
-                          </motion.div>
+                            {/* Expanded detail */}
+                            {isExpanded && (
+                              <div className="border-t border-white/5 bg-black/40 pr-16 md:pr-24" style={{ borderLeft: `3px solid ${teamColor}` }}>
+                                <div className="px-6 py-4">
+                                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Driver</span>
+                                      <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{driverName}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Team</span>
+                                      <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{tm?.name || "—"}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Before</span>
+                                      <p className="text-sm font-black text-white/60 mt-0.5 font-mono">{Math.round(beforePts * 10) / 10}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>After</span>
+                                      <p className="text-sm font-black text-white mt-0.5 font-mono">{Math.round(pts * 10) / 10}</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </React.Fragment>
                         );
                       })}
                     </div>
 
-                    {/* Standings rows (4th place and beyond) */}
-                    <div className="space-y-1">
+                    {/* Standings rows (4th place and beyond) — race results table style */}
+                    <div className="w-full min-w-[400px]">
                       {after.drivers.slice(3).map(([did, pts], idx) => {
                         const dr = allDrivers.find((d) => d.id === did);
                         const beforePts = beforeDriverMap.get(did) || 0;
                         const diff = pts - beforePts;
                         const drResult = results.find((r) => r.driverId === did) || allResults.find((r) => r.driverId === did);
                         const tm = allTeams.find((t) => t.id === drResult?.constructorId);
+                        const teamColor = tm?.colorCode || "#E10600";
                         const beforeRank = beforeDriverOrder.get(did) || idx + 4;
                         const afterRankVal = afterDriverOrder.get(did) || idx + 4;
                         const isExpanded = expandedChampRow === `driver-standings-${did}`;
@@ -2390,77 +2549,88 @@ export default function RaceDetail() {
                         const pos = idx + 4;
                         const rankChanged = beforeRank !== afterRankVal;
                         return (
-                          <motion.div key={`driver-standings-${did}`} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.03 }}>
-                            <div className="relative overflow-hidden rounded-sm border border-white/5 cursor-pointer hover:border-white/10 transition-colors" onClick={() => setExpandedChampRow(isExpanded ? null : `driver-standings-${did}`)}>
+                          <React.Fragment key={`driver-standings-${did}`}>
+                            <div
+                              className="relative overflow-hidden cursor-pointer border-b border-white/5 hover:bg-white/[0.03] transition-colors group min-h-[72px] md:min-h-[84px]"
+                              onClick={() => setExpandedChampRow(isExpanded ? null : `driver-standings-${did}`)}
+                            >
                               {/* Team color left border */}
-                              <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ backgroundColor: tm?.colorCode || "#333" }} />
-                              <div className="flex items-center gap-3 px-3 md:px-4 py-3" style={{ minHeight: "64px" }}>
-                                {/* Position */}
-                                <div className="w-6 text-center shrink-0">
-                                  <span className="text-sm font-black text-white/60 font-mono">{pos}</span>
+                              <div className="absolute left-0 top-0 bottom-0 w-[3px] z-10" style={{ backgroundColor: teamColor }} />
+                              {/* Team logo banner background */}
+                              {tm?.logoUrl && (
+                                <div className="absolute inset-0 flex items-center opacity-[0.08] pointer-events-none overflow-hidden">
+                                  <img src={tm.logoUrl} alt="" className="w-full h-full object-cover object-left" />
                                 </div>
-                                {/* Driver image */}
-                                <div className="w-8 h-10 md:w-10 md:h-12 relative shrink-0">
-                                  {(dr?.imageUrlEven || dr?.imageUrl) ? <img src={dr.imageUrlEven || dr.imageUrl} alt="" className="w-full h-full object-contain object-bottom" /> : <div className="w-full h-full flex items-center justify-center text-sm font-black text-white/20" style={{ fontFamily: "var(--font-display)" }}>{dr?.code || "?"}</div>}
-                                </div>
-                                {/* Name + Team */}
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-[10px]">{dr ? getFlagEmoji(dr.nationality) : ""}</span>
-                                    <Link to={`/drivers/${did}`} className="text-xs md:text-sm font-black text-white uppercase truncate hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
-                                      {dr?.familyName || did}
-                                    </Link>
+                              )}
+                              {/* Driver cutout */}
+                              <div className="absolute bottom-0 right-0 w-[56px] h-[64px] md:w-[72px] md:h-[80px] transition-transform duration-300 group-hover:scale-105 z-[2] pointer-events-none">
+                                {dr?.imageUrlEven || dr?.imageUrl ? (
+                                  <img src={dr.imageUrlEven || dr.imageUrl} alt="" className="w-full h-full object-contain object-bottom" />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-lg font-black text-white/10" style={{ fontFamily: "var(--font-display)" }}>
+                                    {dr?.code || "?"}
                                   </div>
-                                  <div className="flex items-center gap-1.5 mt-0.5">
-                                    {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-3 h-3 object-contain" />}
-                                    <span className="text-[8px] text-white/40 truncate">{tm?.name || ""}</span>
-                                  </div>
+                                )}
+                              </div>
+                              {/* Content grid */}
+                              <div className="relative grid grid-cols-[40px_1fr_36px] md:grid-cols-[56px_1fr_48px] gap-0 items-center pr-16 md:pr-24 min-h-[72px] md:min-h-[84px] z-[3]">
+                                {/* Pos */}
+                                <div className="flex items-center gap-1 pl-3 md:pl-3">
+                                  <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                    {pos}
+                                  </span>
+                                  {rankChanged && (
+                                    <span className="text-[8px] md:text-[9px] font-mono font-bold text-white/40">
+                                      P{beforeRank}→P{afterRankVal}
+                                    </span>
+                                  )}
                                 </div>
-                                {/* Points */}
-                                <div className="text-right shrink-0">
-                                  <p className="text-sm md:text-base font-black text-white font-mono">{Math.round(pts * 10) / 10}</p>
+                                {/* Driver info */}
+                                <div className="flex flex-col justify-center min-w-0 px-3 md:px-3">
+                                  <span className="text-[8px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                                    {tm?.name || "—"}
+                                  </span>
+                                  <Link to={dr ? `/drivers/${dr.id}` : "#"} className="text-[11px] md:text-[13px] font-black uppercase text-white hover:text-[#E10600] transition-colors leading-tight truncate" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
+                                    {driverName}
+                                  </Link>
+                                </div>
+                                {/* Pts + change */}
+                                <div className="text-right">
+                                  <span className="text-[11px] font-bold font-mono text-[#E10600]">{Math.round(pts * 10) / 10}</span>
                                   {diff !== 0 && (
-                                    <p className="text-[8px] font-mono" style={{ color: diff > 0 ? "#00E800" : "#E10600" }}>{diff > 0 ? `+${diff}` : diff}</p>
+                                    <div className="text-[8px] font-mono font-bold" style={{ color: diff > 0 ? "#00E800" : "#E10600" }}>
+                                      {diff > 0 ? `+${diff}` : diff}
+                                    </div>
                                   )}
-                                </div>
-                                {/* Rank movement */}
-                                <div className="w-12 md:w-16 shrink-0 text-center">
-                                  {rankChanged ? (
-                                    <span className="text-[8px] md:text-[9px] font-mono text-white/60">P{beforeRank}<ChevronRight size={8} className="inline mx-0.5" />P{afterRankVal}</span>
-                                  ) : (
-                                    <span className="text-[8px] md:text-[9px] font-mono text-white/30">P{beforeRank}</span>
-                                  )}
-                                </div>
-                                {/* Expand */}
-                                <div className="shrink-0">
-                                  {isExpanded ? <ChevronUp size={12} className="text-[#E10600]" /> : <ChevronDown size={12} className="text-white/30" />}
                                 </div>
                               </div>
-                              {/* Expanded content */}
-                              {isExpanded && (
-                                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} className="border-t border-white/5 bg-black/40 px-3 md:px-4 py-3">
-                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            </div>
+                            {/* Expanded detail */}
+                            {isExpanded && (
+                              <div className="border-t border-white/5 bg-black/40 pr-16 md:pr-24" style={{ borderLeft: `3px solid ${teamColor}` }}>
+                                <div className="px-6 py-4">
+                                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                                     <div>
-                                      <span className="text-[7px] font-bold uppercase tracking-widest text-white/40">Driver</span>
-                                      <p className="text-[10px] font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{driverName}</p>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Driver</span>
+                                      <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{driverName}</p>
                                     </div>
                                     <div>
-                                      <span className="text-[7px] font-bold uppercase tracking-widest text-white/40">Team</span>
-                                      <p className="text-[10px] font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{tm?.name || "—"}</p>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Team</span>
+                                      <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{tm?.name || "—"}</p>
                                     </div>
                                     <div>
-                                      <span className="text-[7px] font-bold uppercase tracking-widest text-white/40">Points (Before)</span>
-                                      <p className="text-[10px] font-black text-white/60 mt-0.5">{Math.round(beforePts * 10) / 10}</p>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Before</span>
+                                      <p className="text-sm font-black text-white/60 mt-0.5 font-mono">{Math.round(beforePts * 10) / 10}</p>
                                     </div>
                                     <div>
-                                      <span className="text-[7px] font-bold uppercase tracking-widest text-white/40">Points (After)</span>
-                                      <p className="text-[10px] font-black text-white mt-0.5">{Math.round(pts * 10) / 10}</p>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>After</span>
+                                      <p className="text-sm font-black text-white mt-0.5 font-mono">{Math.round(pts * 10) / 10}</p>
                                     </div>
                                   </div>
-                                </motion.div>
-                              )}
-                            </div>
-                          </motion.div>
+                                </div>
+                              </div>
+                            )}
+                          </React.Fragment>
                         );
                       })}
                     </div>
@@ -2472,7 +2642,13 @@ export default function RaceDetail() {
                       <BarChart3 className="w-4 h-4 md:w-5 md:h-5 text-[#E10600]" />
                       <span>Constructor Standings</span>
                     </h2>
-                    <div className="space-y-1">
+                    <div className="w-full min-w-[400px]">
+                      {/* Header */}
+                      <div className="grid grid-cols-[40px_1fr_40px] md:grid-cols-[56px_1fr_48px] gap-0 border-b border-white/5 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] px-3 py-3" style={{ fontFamily: "var(--font-display)" }}>
+                        <div className="text-left">Pos</div>
+                        <div className="text-left">Constructor</div>
+                        <div className="text-right">Pts</div>
+                      </div>
                       {after.constructors.map(([cid, pts], idx) => {
                         const tm = allTeams.find((t) => t.id === cid);
                         const beforePts = beforeConstructorMap.get(cid) || 0;
@@ -2481,66 +2657,84 @@ export default function RaceDetail() {
                         const afterRankVal = afterConstructorOrder.get(cid) || idx + 1;
                         const rankChanged = beforeRank !== afterRankVal;
                         const isExpanded = expandedChampRow === `constructor-standings-${cid}`;
+                        const constructorName = tm?.name || cid;
+                        const teamColor = tm?.colorCode || "#E10600";
                         return (
-                          <motion.div key={`constructor-standings-${cid}`} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.03 }}>
-                            <div className="relative overflow-hidden rounded-sm border border-white/5 cursor-pointer hover:border-white/10 transition-colors" style={{ borderLeftColor: tm?.colorCode || "#333", borderLeftWidth: "3px" }} onClick={() => setExpandedChampRow(isExpanded ? null : `constructor-standings-${cid}`)}>
-                              {/* Team color background gradient */}
-                              <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ background: `linear-gradient(90deg, ${tm?.colorCode || "#333"} 0%, transparent 100%)` }} />
-                              {/* Team logo watermark */}
+                          <React.Fragment key={`constructor-standings-${cid}`}>
+                            <div
+                              className="relative overflow-hidden cursor-pointer border-b border-white/5 hover:bg-white/[0.03] transition-colors group min-h-[72px] md:min-h-[84px]"
+                              onClick={() => setExpandedChampRow(isExpanded ? null : `constructor-standings-${cid}`)}
+                            >
+                              {/* Team color left border */}
+                              <div className="absolute left-0 top-0 bottom-0 w-[3px] z-10" style={{ backgroundColor: teamColor }} />
+                              {/* Team logo banner background */}
                               {tm?.logoUrl && (
-                                <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-[0.06] pointer-events-none">
-                                  <img src={tm.logoUrl} alt="" className="w-12 h-12 object-contain" />
+                                <div className="absolute inset-0 flex items-center opacity-[0.08] pointer-events-none overflow-hidden">
+                                  <img src={tm.logoUrl} alt="" className="w-full h-full object-cover object-left" />
                                 </div>
                               )}
-                              <div className="relative z-10 flex items-center gap-3 px-3 md:px-4 py-3">
-                                <div className="w-6 text-center shrink-0">
-                                  <span className="text-sm font-black text-white/60 font-mono">{idx + 1}</span>
-                                </div>
-                                {tm?.logoUrl && (
-                                  <img src={tm.logoUrl} alt="" className="w-8 h-8 md:w-10 md:h-10 object-contain shrink-0" />
+                              {/* Team logo cutout */}
+                              <div className="absolute top-1/2 -translate-y-1/2 right-0 w-[56px] h-[64px] md:w-[72px] md:h-[80px] transition-transform duration-300 group-hover:scale-105 z-[2] pointer-events-none flex items-center justify-center">
+                                {tm?.logoUrl ? (
+                                  <img src={tm.logoUrl} alt="" className="w-full h-full object-contain p-2" />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-lg font-black text-white/10" style={{ fontFamily: "var(--font-display)" }}>
+                                    {constructorName.charAt(0)}
+                                  </div>
                                 )}
-                                <div className="min-w-0 flex-1">
-                                  <Link to={`/teams/${cid}`} className="text-xs md:text-sm font-black text-white uppercase truncate hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
-                                    {tm?.name || cid}
+                              </div>
+                              {/* Content grid */}
+                              <div className="relative grid grid-cols-[40px_1fr_36px] md:grid-cols-[56px_1fr_48px] gap-0 items-center pr-16 md:pr-24 min-h-[72px] md:min-h-[84px] z-[3]">
+                                {/* Pos */}
+                                <div className="flex items-center gap-1 pl-3 md:pl-3">
+                                  <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                    {idx + 1}
+                                  </span>
+                                  {rankChanged && (
+                                    <span className="text-[8px] md:text-[9px] font-mono font-bold text-white/40">
+                                      P{beforeRank}→P{afterRankVal}
+                                    </span>
+                                  )}
+                                </div>
+                                {/* Constructor info */}
+                                <div className="flex flex-col justify-center min-w-0 px-3 md:px-3">
+                                  <Link to={`/teams/${cid}`} className="text-[11px] md:text-[13px] font-black uppercase text-white hover:text-[#E10600] transition-colors leading-tight truncate" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
+                                    {constructorName}
                                   </Link>
                                 </div>
-                                <div className="text-right shrink-0">
-                                  <p className="text-sm md:text-base font-black text-white font-mono">{Math.round(pts * 10) / 10}</p>
+                                {/* Pts + change */}
+                                <div className="text-right">
+                                  <span className="text-[11px] font-bold font-mono text-[#E10600]">{Math.round(pts * 10) / 10}</span>
                                   {diff !== 0 && (
-                                    <p className="text-[8px] font-mono" style={{ color: diff > 0 ? "#00E800" : "#E10600" }}>{diff > 0 ? `+${diff}` : diff}</p>
+                                    <div className="text-[8px] font-mono font-bold" style={{ color: diff > 0 ? "#00E800" : "#E10600" }}>
+                                      {diff > 0 ? `+${diff}` : diff}
+                                    </div>
                                   )}
-                                </div>
-                                <div className="w-12 md:w-16 shrink-0 text-center">
-                                  {rankChanged ? (
-                                    <span className="text-[8px] md:text-[9px] font-mono text-white/60">P{beforeRank}<ChevronRight size={8} className="inline mx-0.5" />P{afterRankVal}</span>
-                                  ) : (
-                                    <span className="text-[8px] md:text-[9px] font-mono text-white/30">P{beforeRank}</span>
-                                  )}
-                                </div>
-                                <div className="shrink-0">
-                                  {isExpanded ? <ChevronUp size={12} className="text-[#E10600]" /> : <ChevronDown size={12} className="text-white/30" />}
                                 </div>
                               </div>
-                              {isExpanded && (
-                                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} className="border-t border-white/5 bg-black/40 px-3 md:px-4 py-3">
-                                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            </div>
+                            {/* Expanded detail */}
+                            {isExpanded && (
+                              <div className="border-t border-white/5 bg-black/40 pr-16 md:pr-24" style={{ borderLeft: `3px solid ${teamColor}` }}>
+                                <div className="px-6 py-4">
+                                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 gap-4">
                                     <div>
-                                      <span className="text-[7px] font-bold uppercase tracking-widest text-white/40">Team</span>
-                                      <p className="text-[10px] font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{tm?.name || cid}</p>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Constructor</span>
+                                      <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{constructorName}</p>
                                     </div>
                                     <div>
-                                      <span className="text-[7px] font-bold uppercase tracking-widest text-white/40">Before</span>
-                                      <p className="text-[10px] font-black text-white/60 mt-0.5">{Math.round(beforePts * 10) / 10}</p>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Before</span>
+                                      <p className="text-sm font-black text-white/60 mt-0.5 font-mono">{Math.round(beforePts * 10) / 10}</p>
                                     </div>
                                     <div>
-                                      <span className="text-[7px] font-bold uppercase tracking-widest text-white/40">After</span>
-                                      <p className="text-[10px] font-black text-white mt-0.5">{Math.round(pts * 10) / 10}</p>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>After</span>
+                                      <p className="text-sm font-black text-white mt-0.5 font-mono">{Math.round(pts * 10) / 10}</p>
                                     </div>
                                   </div>
-                                </motion.div>
-                              )}
-                            </div>
-                          </motion.div>
+                                </div>
+                              </div>
+                            )}
+                          </React.Fragment>
                         );
                       })}
                     </div>
@@ -2602,115 +2796,7 @@ export default function RaceDetail() {
                     )}
                   </motion.div>
 
-                  {/* ===== SECTION 7: RACE IMPACT ANALYSIS ===== */}
-                  <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.65 }}>
-                    <h2 className="font-display font-semibold text-base md:text-lg uppercase text-white flex items-center gap-2 mb-4">
-                      <Gauge className="w-4 h-4 md:w-5 md:h-5 text-[#E10600]" />
-                      <span>Race Impact Analysis</span>
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {/* Largest Championship Gain */}
-                      {driverGainers[0] && (() => {
-                        const d = driverGainers[0];
-                        const dr = allDrivers.find((x) => x.id === d.id);
-                        return (
-                          <div className="rounded-sm border border-white/5 bg-[#111] p-4">
-                            <div className="flex items-center gap-1.5 mb-2">
-                              <TrendingUp size={10} className="text-[#00E800]" />
-                              <span className="text-[8px] font-bold uppercase tracking-widest text-white/50">Largest Championship Gain</span>
-                            </div>
-                            <p className="text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{dr?.familyName || d.id}</p>
-                            <p className="text-lg font-black text-[#00E800] font-mono mt-1">+{d.gained} pts</p>
-                          </div>
-                        );
-                      })()}
 
-                      {/* Most Valuable Win */}
-                      {raceWinner && raceWinnerDriver && (
-                        <div className="rounded-sm border border-white/5 bg-[#111] p-4">
-                          <div className="flex items-center gap-1.5 mb-2">
-                            <Trophy size={10} className="text-[#FFD700]" />
-                            <span className="text-[8px] font-bold uppercase tracking-widest text-white/50">Most Valuable Win</span>
-                          </div>
-                          <p className="text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{raceWinnerDriver.familyName}</p>
-                          <p className="text-[9px] text-white/50 font-mono mt-1">Race Winner · {raceWinner.points} pts</p>
-                        </div>
-                      )}
-
-                      {/* Biggest Recovery */}
-                      {after.drivers.map(([did, pts]) => {
-                        const beforePts = beforeDriverMap.get(did) || 0;
-                        const dr = allDrivers.find((d) => d.id === did);
-                        const beforeRank = beforeDriverOrder.get(did) || 99;
-                        const afterRank = afterDriverOrder.get(did) || 99;
-                        const rankGain = beforeRank - afterRank;
-                        return { id: did, dr, beforeRank, afterRank, rankGain, pts };
-                      }).filter(r => r.rankGain > 0).sort((a, b) => b.rankGain - a.rankGain).slice(0, 1).map((rec) => (
-                        <div key="recovery" className="rounded-sm border border-white/5 bg-[#111] p-4">
-                          <div className="flex items-center gap-1.5 mb-2">
-                            <Sparkles size={10} className="text-[#FF8C00]" />
-                            <span className="text-[8px] font-bold uppercase tracking-widest text-white/50">Biggest Recovery</span>
-                          </div>
-                          <p className="text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{rec.dr?.familyName || rec.id}</p>
-                          <p className="text-[9px] text-white/50 font-mono mt-1">Gained {rec.rankGain} positions (P{rec.beforeRank} → P{rec.afterRank})</p>
-                        </div>
-                      ))}
-
-                      {/* Constructor of the Weekend */}
-                      {constructorGainers[0] && (() => {
-                        const c = constructorGainers[0];
-                        const tm = allTeams.find((x) => x.id === c.id);
-                        return (
-                          <div className="rounded-sm border border-white/5 bg-[#111] p-4">
-                            <div className="flex items-center gap-1.5 mb-2">
-                              <Award size={10} className="text-[#FFD700]" />
-                              <span className="text-[8px] font-bold uppercase tracking-widest text-white/50">Constructor of the Weekend</span>
-                            </div>
-                            <p className="text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{tm?.name || c.id}</p>
-                            <p className="text-[9px] text-white/50 font-mono mt-1">+{c.gained} pts this race</p>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  </motion.div>
-
-                  {/* ===== SECTION 8: CHAMPIONSHIP MOMENTUM ===== */}
-                  {last5Races.length > 0 && (
-                    <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.75 }}>
-                      <h2 className="font-display font-semibold text-base md:text-lg uppercase text-white flex items-center gap-2 mb-4">
-                        <Activity className="w-4 h-4 md:w-5 md:h-5 text-[#E10600]" />
-                        <span>Championship Momentum</span>
-                      </h2>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {after.drivers.slice(0, 6).map(([did]) => {
-                          const dr = allDrivers.find((d) => d.id === did);
-                          const momentum = getDriverMomentum(did);
-                          const last5Pts = momentum.reduce((a, b) => a + b, 0);
-                          const trend = momentum.length >= 2 && momentum[momentum.length - 1] > momentum[0] ? "up" : momentum.length >= 2 && momentum[momentum.length - 1] < momentum[0] ? "down" : "flat";
-                          const maxPts = Math.max(...momentum, 1);
-                          return (
-                            <div key={`momentum-${did}`} className="rounded-sm border border-white/5 bg-[#111] p-4">
-                              <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-2">
-                                  <div className="w-6 h-8 relative">
-                                    {(dr?.imageUrlEven || dr?.imageUrl) ? <img src={dr.imageUrlEven || dr.imageUrl} alt="" className="w-full h-full object-contain object-bottom" /> : <div className="w-full h-full flex items-center justify-center text-xs font-black text-white/20" style={{ fontFamily: "var(--font-display)" }}>{dr?.code || "?"}</div>}
-                                  </div>
-                                  <span className="text-[10px] font-black text-white uppercase" style={{ fontFamily: "var(--font-display)" }}>{dr?.familyName || did}</span>
-                                </div>
-                                {trend === "up" ? <TrendingUp size={12} className="text-[#00E800]" /> : trend === "down" ? <TrendingDown size={12} className="text-[#E10600]" /> : <Minus size={12} className="text-[#A1A1AA]" />}
-                              </div>
-                              <div className="flex items-end gap-1 h-10">
-                                {momentum.map((pts, mi) => (
-                                  <div key={mi} className="flex-1 rounded-t" style={{ height: `${Math.max((pts / maxPts) * 100, 5)}%`, backgroundColor: pts > 0 ? "#00E800" : "#333" }} title={`R${last5Races[mi]?.round || mi + 1}: ${pts} pts`} />
-                                ))}
-                              </div>
-                              <p className="text-[8px] text-white/40 font-mono mt-1">Last 5: {last5Pts} pts</p>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </motion.div>
-                  )}
 
                   {/* ===== SECTION 9: NEXT RACE SCENARIOS ===== */}
                   {nextRace && afterLeader && afterDriverP2 && (
@@ -3441,111 +3527,554 @@ export default function RaceDetail() {
 
               const hasAnyRecords = driverMilestones.length > 0 || teamMilestones.length > 0 || ageRecords.length > 0 || streaks.length > 0;
 
+              const maidenWin = driverMilestones.find((m) => m.type === "first" && m.text.includes("maiden F1 win"));
+              const biggestWinMilestone = (() => {
+                const wins = driverMilestones.filter((m) => m.text.includes("career wins"));
+                if (wins.length === 0) return null;
+                return wins.reduce((a, b) => {
+                  const na = parseInt(a.text.match(/(\d+)\s*career/)?.[1] || "0");
+                  const nb = parseInt(b.text.match(/(\d+)\s*career/)?.[1] || "0");
+                  return na > nb ? a : b;
+                });
+              })();
+              const biggestPodiumMilestone = (() => {
+                const pod = driverMilestones.filter((m) => m.text.includes("career podiums"));
+                if (pod.length === 0) return null;
+                return pod.reduce((a, b) => {
+                  const na = parseInt(a.text.match(/(\d+)\s*career/)?.[1] || "0");
+                  const nb = parseInt(b.text.match(/(\d+)\s*career/)?.[1] || "0");
+                  return na > nb ? a : b;
+                });
+              })();
+              const headlineMilestone = maidenWin || biggestWinMilestone || biggestPodiumMilestone || driverMilestones[0] || null;
+              const headlineTeamMilestone = (() => {
+                if (teamMilestones.length === 0) return null;
+                const ms = teamMilestones.filter((m) => m.text.includes("reach"));
+                if (ms.length === 0) return teamMilestones[0];
+                return ms.reduce((a, b) => {
+                  const na = parseInt(a.text.match(/(\d+)\s*w/)?.[1] || "0");
+                  const nb = parseInt(b.text.match(/(\d+)\s*w/)?.[1] || "0");
+                  return na > nb ? a : b;
+                });
+              })();
+              const headlineRecord = ageRecords[0] || null;
+              const headlineStreak = streaks[0] || null;
+
+              const hasHeadline = !!headlineMilestone || !!headlineTeamMilestone || !!headlineRecord || !!headlineStreak;
+
+              const categorizeMilestones = (milestones: Array<{ text: string; type: string; driverId?: string; teamId?: string }>) => {
+                const wins = milestones.filter((m) => m.text.includes("win") || m.text.includes("Wins"));
+                const podiums = milestones.filter((m) => m.text.includes("podium") || m.text.includes("Podiums"));
+                const points = milestones.filter((m) => m.text.includes("points") || m.text.includes("Points"));
+                const others = milestones.filter((m) => !wins.includes(m) && !podiums.includes(m) && !points.includes(m));
+                return { wins, podiums, points, others };
+              };
+
+              const categorized = categorizeMilestones(driverMilestones);
+
+              const getDriverById = (did: string) => allDrivers.find((d) => d.id === did);
+              const getTeamForDriver = (did: string) => {
+                const dr = allDrivers.find((d) => d.id === did);
+                if (!dr) return null;
+                const driverResult = results.find((r) => r.driverId === dr.id);
+                return driverResult ? allTeams.find((t) => t.id === driverResult.constructorId) : null;
+              };
+              const getMilestoneNumber = (text: string): number => parseInt(text.match(/(\d+)/)?.[1] || "0");
+              const getMilestoneLabel = (text: string): string => {
+                const n = getMilestoneNumber(text);
+                if (n === 1 && text.includes("maiden")) return "";
+                return "";
+              };
+              const getMilestoneColor = (text: string): string => {
+                if (text.includes("maiden") || text.includes("first career")) return "from-[#E10600] to-[#ff3333]";
+                if (text.includes("100")) return "from-[#fbbf24] to-[#f59e0b]";
+                if (text.includes("50")) return "from-[#fbbf24] to-[#eab308]";
+                return "from-[#fbbf24] to-[#d97706]";
+              };
+
+              const formatMilestoneTitle = (text: string): string => {
+                if (text.includes("maiden F1 win")) return "Maiden Grand Prix Victory";
+                if (text.includes("maiden win")) return "Maiden Constructor Victory";
+                if (text.includes("first career podium")) return "First Career Podium";
+                if (text.includes("first career points")) return "First Career Points";
+                const n = getMilestoneNumber(text);
+                if (text.includes("career wins")) return `${n}th Career Win`;
+                if (text.includes("career podiums")) return `${n}th Career Podium`;
+                if (text.includes("reach") && text.includes("wins")) return `${n}th Constructor Victory`;
+                return text;
+              };
+
               return (
-                <div className="space-y-6">
-                  <h2 className="font-display font-semibold text-lg uppercase text-white flex items-center gap-2">
-                    <Trophy className="w-5 h-5 text-[#E10600]" />
-                    <span>Records &amp; Milestones</span>
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+                  <h2 className="font-display font-semibold text-lg uppercase text-white flex items-center gap-2 mb-2">
+                    <BookOpen className="w-5 h-5 text-[#E10600]" />
+                    <span>Record Book — {race.name}</span>
                   </h2>
 
+                  {/* ===== EMPTY STATE ===== */}
                   {!hasAnyRecords && (
-                    <div className="border border-white/5 bg-[#111111] p-8 text-center">
-                      <Trophy className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                      <p className="text-[#A1A1AA] font-medium">No records were set in this Grand Prix.</p>
-                      <p className="text-[#A1A1AA] text-xs mt-1">No milestones, records, or notable streaks to display.</p>
-                    </div>
+                    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="relative overflow-hidden rounded-sm border border-white/5 bg-[#111111] p-10 text-center">
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#E10600]/03 via-transparent to-transparent" />
+                      <Trophy className="w-16 h-16 text-white/5 mx-auto mb-4" />
+                      <h3 className="font-display font-black text-xl text-white mb-2">No Historic Records This Weekend</h3>
+                      <p className="text-sm text-[#A1A1AA] max-w-md mx-auto">This race produced no new milestones, records or championship achievements.</p>
+                      <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 border border-white/10 rounded-sm text-xs text-[#A1A1AA]">
+                        <BookOpen className="w-3.5 h-3.5" />
+                        Browse All-Time Records
+                      </div>
+                    </motion.div>
                   )}
 
-                  {driverMilestones.length > 0 && (
-                    <div className="border border-white/5 bg-[#111111] p-4">
-                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3 flex items-center gap-2">
-                        <Award className="w-3.5 h-3.5 text-[#E10600]" />
-                        Driver Milestones Achieved
-                      </h3>
-                      <div className="space-y-2">
-                        {driverMilestones.map((m, i) => {
-                          const dr = allDrivers.find((d) => d.id === m.driverId);
-                          const teamOfDriver = dr ? allTeams.find((t) => {
-                            const driverResult = results.find((r) => r.driverId === dr.id);
-                            return driverResult?.constructorId === t.id;
-                          }) : null;
-                          return (
-                            <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
-                              {teamOfDriver?.logoUrl && <img src={teamOfDriver.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
-                              <div className="flex-1 min-w-0">
-                                <Link to={`/drivers/${m.driverId}`} className="text-[11px] font-semibold text-white hover:text-[#E10600] transition-colors">
-                                  {dr?.familyName || m.driverId}
-                                </Link>
-                                <span className="text-[11px] text-white ml-1">{m.text.replace(dr?.familyName || m.driverId, "")}</span>
-                              </div>
-                              <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-sm ${
-                                m.type === "first" ? "bg-[#E10600]/20 text-[#E10600]" : "bg-[#fbbf24]/20 text-[#fbbf24]"
-                              }`}>
-                                {m.type === "first" ? "FIRST" : "MILESTONE"}
-                              </span>
+                  {/* ===== SECTION 1: WEEKEND HEADLINES ===== */}
+                  {hasHeadline && (
+                    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+                      {(headlineMilestone || headlineTeamMilestone) && (() => {
+                        const isDriver = !!headlineMilestone;
+                        const m = isDriver ? headlineMilestone! : headlineTeamMilestone!;
+                        const did = (m as typeof driverMilestones[0]).driverId || "";
+                        const tid = (m as typeof teamMilestones[0]).teamId || "";
+                        const dr = isDriver ? getDriverById(did) : null;
+                        const tm = isDriver ? getTeamForDriver(did) : allTeams.find((t) => t.id === tid);
+                        const isFirst = isDriver ? (m as typeof driverMilestones[0]).type === "first" : m.text.includes("maiden");
+                        const num = getMilestoneNumber(m.text);
+                        const label = getMilestoneLabel(m.text);
+                        const title = formatMilestoneTitle(m.text);
+                        return (
+                          <div className="relative overflow-hidden rounded-sm border border-white/5 bg-[#111111]">
+                            <div className={`absolute inset-0 bg-gradient-to-br ${isFirst ? "from-[#E10600]/10 via-transparent to-transparent" : "from-[#fbbf24]/08 via-transparent to-transparent"}`} />
+                            <div className="absolute top-0 right-0 text-[120px] font-black text-white/[0.02] leading-none select-none pointer-events-none">
+                              {isFirst ? "" : num}
                             </div>
+                            <div className="relative p-5 md:p-6 flex flex-col md:flex-row md:items-center gap-4">
+                              <div className="shrink-0">
+                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-black uppercase tracking-wider ${
+                                  isFirst ? "bg-[#E10600] text-white" : "bg-[#fbbf24]/20 text-[#fbbf24]"
+                                }`}>
+                                  {isFirst ? <Award className="w-3.5 h-3.5" /> : <Crown className="w-3.5 h-3.5" />}
+                                  {label}
+                                </span>
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                {isDriver && dr ? (
+                                  <div className="flex items-center gap-3">
+                                    {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-7 h-7 object-contain shrink-0" />}
+                                    <div>
+                                      <Link to={`/drivers/${did}`} className="font-display font-black text-xl md:text-2xl text-white hover:text-[#E10600] transition-colors">
+                                        {dr.givenName} <span className="text-[#E10600]">{dr.familyName.toUpperCase()}</span>
+                                      </Link>
+                                      <p className="text-sm text-[#A1A1AA]">{title}</p>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-3">
+                                    {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-8 h-8 object-contain shrink-0" />}
+                                    <div>
+                                      <Link to={`/teams/${tid}`} className="font-display font-black text-xl md:text-2xl text-white hover:text-[#E10600] transition-colors">
+                                        {tm?.name || tid}
+                                      </Link>
+                                      <p className="text-sm text-[#A1A1AA]">{title}</p>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                              <div className="shrink-0 text-right">
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-[#A1A1AA]">{race.season}</p>
+                                <p className="text-xs text-white/60">{race.name}</p>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                      {!headlineMilestone && !headlineTeamMilestone && headlineRecord && (
+                        <div className="relative overflow-hidden rounded-sm border border-white/5 bg-[#111111] p-5 md:p-6">
+                          <div className="absolute inset-0 bg-gradient-to-br from-[#00E800]/08 via-transparent to-transparent" />
+                          <div className="relative flex items-center gap-4">
+                            <Activity className="w-8 h-8 text-[#00E800]" />
+                            <div>
+                              <span className="inline-flex items-center px-2 py-0.5 bg-[#00E800]/20 text-[#00E800] text-[9px] font-black uppercase tracking-wider rounded-sm">RECORD BROKEN</span>
+                              <p className="text-base font-bold text-white mt-1">{headlineRecord.text}</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {!headlineMilestone && !headlineTeamMilestone && !headlineRecord && headlineStreak && (
+                        <div className="relative overflow-hidden rounded-sm border border-white/5 bg-[#111111] p-5 md:p-6">
+                          <div className="absolute inset-0 bg-gradient-to-br from-[#FF8C00]/08 via-transparent to-transparent" />
+                          <div className="relative flex items-center gap-4">
+                            <TrendingUp className="w-8 h-8 text-[#FF8C00]" />
+                            <div>
+                              <span className="inline-flex items-center px-2 py-0.5 bg-[#FF8C00]/20 text-[#FF8C00] text-[9px] font-black uppercase tracking-wider rounded-sm">STREAK</span>
+                              <p className="text-base font-bold text-white mt-1">{headlineStreak.text}</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+
+                  {/* ===== SECTION 2: DRIVER MILESTONES ===== */}
+                  {driverMilestones.length > 0 && (
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.15 }}>
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-4 flex items-center gap-2">
+                        <Crown className="w-3.5 h-3.5 text-[#E10600]" />
+                        Driver Milestones
+                        <span className="text-white/30 font-normal ml-1">({driverMilestones.length})</span>
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {driverMilestones.map((m, i) => {
+                          const dr = getDriverById(m.driverId);
+                          const tm = getTeamForDriver(m.driverId);
+                          const isFirst = m.type === "first";
+                          const num = getMilestoneNumber(m.text);
+                          const title = formatMilestoneTitle(m.text);
+                          return (
+                            <motion.div
+                              key={i}
+                              initial={{ opacity: 0, y: 16 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.3, delay: 0.03 * i }}
+                              whileHover={{ y: -3 }}
+                              className="relative overflow-hidden rounded-sm border border-white/5 bg-[#111111] group"
+                            >
+                              {/* Watermark */}
+                              <div className="absolute top-0 right-0 text-[80px] font-black text-white/[0.03] leading-none select-none pointer-events-none">
+                                {isFirst ? "" : num}
+                              </div>
+                              <div className={`absolute inset-0 bg-gradient-to-br ${isFirst ? "from-[#E10600]/05 via-transparent to-transparent" : "from-[#fbbf24]/05 via-transparent to-transparent"} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                              <div className="relative p-4">
+                                <div className="flex items-start justify-between mb-3">
+                                  <div className="flex items-center gap-2.5">
+                                    {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-6 h-6 object-contain shrink-0" />}
+                                    <div>
+                                      <Link to={`/drivers/${m.driverId}`} className="text-sm font-bold text-white hover:text-[#E10600] transition-colors">
+                                        {dr?.familyName || m.driverId}
+                                      </Link>
+                                      {dr && <p className="text-[9px] text-[#A1A1AA]">{dr.givenName}</p>}
+                                    </div>
+                                  </div>
+                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-wider ${
+                                    isFirst ? "bg-[#E10600]/20 text-[#E10600]" : "bg-[#fbbf24]/20 text-[#fbbf24]"
+                                  }`}>
+                                    {isFirst ? <Award className="w-2.5 h-2.5" /> : <Crown className="w-2.5 h-2.5" />}
+                                    {isFirst ? "" : ""}
+                                  </span>
+                                </div>
+                                <p className="text-xs font-semibold text-white mt-2">{title}</p>
+                                <p className="text-[10px] text-[#A1A1AA] mt-1">{m.text.replace(dr?.familyName || m.driverId, "").trim()}</p>
+                                <div className="flex items-center gap-2 mt-3 pt-2 border-t border-white/5">
+                                  <span className="text-[9px] text-white/40">{race.season}</span>
+                                  <span className="text-[9px] text-white/20">·</span>
+                                  <span className="text-[9px] text-white/40 truncate">{race.name}</span>
+                                </div>
+                              </div>
+                            </motion.div>
                           );
                         })}
                       </div>
-                    </div>
+                    </motion.div>
                   )}
 
+                  {/* ===== SECTION 3: CONSTRUCTOR MILESTONES ===== */}
                   {teamMilestones.length > 0 && (
-                    <div className="border border-white/5 bg-[#111111] p-4">
-                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3 flex items-center gap-2">
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.25 }}>
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-4 flex items-center gap-2">
                         <Layers className="w-3.5 h-3.5 text-[#E10600]" />
-                        Team Milestones Achieved
+                        Constructor Milestones
+                        <span className="text-white/30 font-normal ml-1">({teamMilestones.length})</span>
                       </h3>
-                      <div className="space-y-2">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {teamMilestones.map((m, i) => {
                           const tm = allTeams.find((t) => t.id === m.teamId);
+                          const num = getMilestoneNumber(m.text);
+                          const isFirst = m.text.includes("maiden");
+                          const title = formatMilestoneTitle(m.text);
+                          const winningDriverEntry = results.find((r) => r.constructorId === m.teamId && r.position === 1);
+                          const winningDriver = winningDriverEntry ? getDriverById(winningDriverEntry.driverId) : null;
                           return (
-                            <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
-                              {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
-                              <div className="flex-1 min-w-0">
-                                <span className="text-[11px] text-white">{m.text}</span>
+                            <motion.div
+                              key={i}
+                              initial={{ opacity: 0, y: 16 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.3, delay: 0.03 * i }}
+                              whileHover={{ y: -3 }}
+                              className="relative overflow-hidden rounded-sm border border-white/5 bg-[#111111] group"
+                            >
+                              <div className="absolute top-0 right-0 text-[80px] font-black text-white/[0.03] leading-none select-none pointer-events-none">
+                                {isFirst ? "" : num}
                               </div>
-                            </div>
+                              <div className={`absolute inset-0 bg-gradient-to-br from-[#E10600]/05 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                              <div className="relative p-4">
+                                <div className="flex items-start justify-between mb-3">
+                                  <div className="flex items-center gap-2.5">
+                                    {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-7 h-7 object-contain shrink-0" />}
+                                    <div>
+                                      <Link to={`/teams/${m.teamId}`} className="text-sm font-bold text-white hover:text-[#E10600] transition-colors">
+                                        {tm?.name || m.teamId}
+                                      </Link>
+                                    </div>
+                                  </div>
+                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-wider ${
+                                    isFirst ? "bg-[#E10600]/20 text-[#E10600]" : "bg-[#fbbf24]/20 text-[#fbbf24]"
+                                  }`}>
+                                    {isFirst ? <Award className="w-2.5 h-2.5" /> : <Crown className="w-2.5 h-2.5" />}
+                                    {isFirst ? "" : ""}
+                                  </span>
+                                </div>
+                                <p className="text-xs font-semibold text-white mt-2">{title}</p>
+                                <p className="text-[10px] text-[#A1A1AA] mt-1">{m.text}</p>
+                                {winningDriver && (
+                                  <div className="flex items-center gap-2 mt-3 pt-2 border-t border-white/5">
+                                    <span className="text-[9px] text-white/40">Driver:</span>
+                                    <Link to={`/drivers/${winningDriver.id}`} className="text-[9px] font-semibold text-white hover:text-[#E10600] transition-colors">
+                                      {winningDriver.givenName} {winningDriver.familyName}
+                                    </Link>
+                                  </div>
+                                )}
+                              </div>
+                            </motion.div>
                           );
                         })}
                       </div>
-                    </div>
+                    </motion.div>
                   )}
 
+                  {/* ===== SECTION 4: HISTORIC RECORDS ===== */}
                   {ageRecords.length > 0 && (
-                    <div className="border border-white/5 bg-[#111111] p-4">
-                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3 flex items-center gap-2">
-                        <Activity className="w-3.5 h-3.5 text-[#E10600]" />
-                        Youngest / Oldest Records Affected
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.35 }}>
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-4 flex items-center gap-2">
+                        <Activity className="w-3.5 h-3.5 text-[#00E800]" />
+                        Historic Records Affected
                       </h3>
-                      <div className="space-y-2">
-                        {ageRecords.map((r, i) => (
-                          <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
-                            <Activity className="w-4 h-4 text-[#E10600] shrink-0" />
-                            <span className="text-[11px] text-white">{r.text}</span>
-                          </div>
-                        ))}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {ageRecords.map((r, i) => {
+                          const isYoungest = r.text.includes("youngest");
+                          const isOldest = r.text.includes("oldest");
+                          return (
+                            <motion.div
+                              key={i}
+                              initial={{ opacity: 0, y: 16 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.3, delay: 0.05 * i }}
+                              whileHover={{ y: -2 }}
+                              className={`relative overflow-hidden rounded-sm border ${isYoungest ? "border-[#00E800]/20" : "border-[#E10600]/20"} bg-[#111111]`}
+                            >
+                              <div className={`absolute inset-0 bg-gradient-to-br ${isYoungest ? "from-[#00E800]/05 via-transparent to-transparent" : "from-[#E10600]/05 via-transparent to-transparent"}`} />
+                              <div className="relative p-4">
+                                <div className="flex items-center gap-3 mb-2">
+                                  <div className={`w-8 h-8 rounded-sm flex items-center justify-center ${isYoungest ? "bg-[#00E800]/20" : "bg-[#E10600]/20"}`}>
+                                    <Activity className={`w-4 h-4 ${isYoungest ? "text-[#00E800]" : "text-[#E10600]"}`} />
+                                  </div>
+                                  <div>
+                                    <span className={`text-[9px] font-black uppercase tracking-wider ${isYoungest ? "text-[#00E800]" : "text-[#E10600]"}`}>
+                                      {isYoungest ? "YOUNGEST WINNER" : "OLDEST WINNER"}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 ml-2 px-1.5 py-0.5 bg-[#00E800]/10 text-[#00E800] text-[8px] font-black uppercase tracking-wider rounded-sm">
+                                      RECORD BROKEN
+                                    </span>
+                                  </div>
+                                </div>
+                                <p className="text-sm font-bold text-white">{r.text}</p>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
                       </div>
-                    </div>
+                    </motion.div>
                   )}
 
+                  {/* ===== SECTION 5: STREAK TRACKER ===== */}
                   {streaks.length > 0 && (
-                    <div className="border border-white/5 bg-[#111111] p-4">
-                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3 flex items-center gap-2">
-                        <TrendingUp className="w-3.5 h-3.5 text-[#E10600]" />
-                        Consecutive Streaks Extended / Broken
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.45 }}>
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-4 flex items-center gap-2">
+                        <TrendingUp className="w-3.5 h-3.5 text-[#FF8C00]" />
+                        Active Streaks
                       </h3>
-                      <div className="space-y-2">
-                        {streaks.map((r, i) => (
-                          <div key={i} className="flex items-center gap-3 py-2 px-3 bg-black/40 border border-white/5">
-                            <TrendingUp className="w-4 h-4 text-[#E10600] shrink-0" />
-                            <span className="text-[11px] text-white">{r.text}</span>
-                          </div>
-                        ))}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {streaks.map((r, i) => {
+                          const streakNum = parseInt(r.text.match(/(\d+)/)?.[1] || "0");
+                          const isWinning = r.text.includes("winning");
+                          return (
+                            <motion.div
+                              key={i}
+                              initial={{ opacity: 0, y: 16 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.3, delay: 0.05 * i }}
+                              whileHover={{ y: -2 }}
+                              className="relative overflow-hidden rounded-sm border border-white/5 bg-[#111111]"
+                            >
+                              <div className="absolute inset-0 bg-gradient-to-br from-[#FF8C00]/05 via-transparent to-transparent" />
+                              <div className="absolute top-0 right-0 text-[60px] font-black text-white/[0.03] leading-none select-none pointer-events-none">
+                                {streakNum}
+                              </div>
+                              <div className="relative p-4">
+                                <div className="flex items-center gap-3 mb-2">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FF8C00]/20 text-[#FF8C00] text-[9px] font-black uppercase tracking-wider rounded-sm">
+                                    <TrendingUp className="w-2.5 h-2.5" />
+                                    STREAK
+                                  </span>
+                                  <span className="text-[18px] font-black text-[#FF8C00]/30 font-mono">{streakNum}</span>
+                                </div>
+                                <p className="text-xs font-semibold text-white">{r.text}</p>
+                                <div className="flex items-center gap-1.5 mt-3">
+                                  {Array.from({ length: Math.min(streakNum, 8) }).map((_, si) => (
+                                    <div
+                                      key={si}
+                                      className={`w-2 h-2 rounded-sm ${isWinning ? "bg-[#00E800]" : "bg-[#FF8C00]"}`}
+                                      style={{ opacity: 1 - si * 0.1 }}
+                                    />
+                                  ))}
+                                  {streakNum > 8 && (
+                                    <span className="text-[8px] text-white/30 ml-1">+{streakNum - 8}</span>
+                                  )}
+                                </div>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
                       </div>
-                    </div>
+                    </motion.div>
                   )}
-                </div>
+
+                  {/* ===== SECTION 6: ACHIEVEMENT GALLERY ===== */}
+                  {(categorized.wins.length > 0 || categorized.podiums.length > 0 || categorized.points.length > 0 || categorized.others.length > 0) && (
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.55 }}>
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-4 flex items-center gap-2">
+                        <Target className="w-3.5 h-3.5 text-[#E10600]" />
+                        Achievement Gallery
+                      </h3>
+                      <div className="space-y-3">
+                        {categorized.wins.length > 0 && (
+                          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.05 }}>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Flag className="w-3.5 h-3.5 text-[#E10600]" />
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-[#A1A1AA]">Wins</span>
+                              <span className="text-[9px] text-white/20">({categorized.wins.length})</span>
+                            </div>
+                            <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-thin scrollbar-thumb-white/10">
+                              {categorized.wins.map((m, wi) => {
+                                const dr = getDriverById(m.driverId);
+                                const tm = getTeamForDriver(m.driverId);
+                                return (
+                                  <motion.div key={wi} whileHover={{ y: -2 }} className="shrink-0 w-52 rounded-sm border border-white/5 bg-[#111111] p-3">
+                                    <div className="flex items-center gap-2 mb-2">
+                                      {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
+                                      <span className="text-[10px] font-bold text-white truncate">{dr?.familyName || m.driverId}</span>
+                                    </div>
+                                    <p className="text-[9px] text-[#A1A1AA]">{formatMilestoneTitle(m.text)}</p>
+                                  </motion.div>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                        {categorized.podiums.length > 0 && (
+                          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }}>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Trophy className="w-3.5 h-3.5 text-[#fbbf24]" />
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-[#A1A1AA]">Podiums</span>
+                              <span className="text-[9px] text-white/20">({categorized.podiums.length})</span>
+                            </div>
+                            <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-thin scrollbar-thumb-white/10">
+                              {categorized.podiums.map((m, pi) => {
+                                const dr = getDriverById(m.driverId);
+                                const tm = getTeamForDriver(m.driverId);
+                                return (
+                                  <motion.div key={pi} whileHover={{ y: -2 }} className="shrink-0 w-52 rounded-sm border border-white/5 bg-[#111111] p-3">
+                                    <div className="flex items-center gap-2 mb-2">
+                                      {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
+                                      <span className="text-[10px] font-bold text-white truncate">{dr?.familyName || m.driverId}</span>
+                                    </div>
+                                    <p className="text-[9px] text-[#A1A1AA]">{formatMilestoneTitle(m.text)}</p>
+                                  </motion.div>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                        {categorized.points.length > 0 && (
+                          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.15 }}>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Zap className="w-3.5 h-3.5 text-[#00E800]" />
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-[#A1A1AA]">Points</span>
+                              <span className="text-[9px] text-white/20">({categorized.points.length})</span>
+                            </div>
+                            <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-thin scrollbar-thumb-white/10">
+                              {categorized.points.map((m, pti) => {
+                                const dr = getDriverById(m.driverId);
+                                const tm = getTeamForDriver(m.driverId);
+                                return (
+                                  <motion.div key={pti} whileHover={{ y: -2 }} className="shrink-0 w-52 rounded-sm border border-white/5 bg-[#111111] p-3">
+                                    <div className="flex items-center gap-2 mb-2">
+                                      {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
+                                      <span className="text-[10px] font-bold text-white truncate">{dr?.familyName || m.driverId}</span>
+                                    </div>
+                                    <p className="text-[9px] text-[#A1A1AA]">{formatMilestoneTitle(m.text)}</p>
+                                  </motion.div>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* ===== SECTION 7: RECORD TIMELINE ===== */}
+                  {hasAnyRecords && (
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.65 }}>
+                      <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-4 flex items-center gap-2">
+                        <Clock className="w-3.5 h-3.5 text-[#E10600]" />
+                        Record Timeline — {race.season}
+                      </h3>
+                      <div className="relative">
+                        <div className="absolute left-[11px] top-2 bottom-2 w-px bg-white/5" />
+                        <div className="space-y-0">
+                          {[
+                            ...driverMilestones.map((m) => ({ ...m, type: "driver" as const, order: 0, text: m.text })),
+                            ...teamMilestones.map((m) => ({ ...m, type: "team" as const, order: 1, text: m.text })),
+                            ...ageRecords.map((r) => ({ text: r.text, type: "record" as const, order: 2 })),
+                            ...streaks.map((r) => ({ text: r.text, type: "streak" as const, order: 3 })),
+                          ].sort((a, b) => a.order - b.order).map((entry, ei) => {
+                            const isDriver = entry.type === "driver";
+                            const isTeam = entry.type === "team";
+                            const isRecord = entry.type === "record";
+                            const isStreak = entry.type === "streak";
+                            const did = (entry as typeof driverMilestones[0] & { type: string }).driverId || "";
+                            const dr = isDriver ? getDriverById(did) : null;
+                            const tid = (entry as typeof teamMilestones[0] & { type: string }).teamId || "";
+                            const tm = isDriver ? getTeamForDriver(did) : isTeam ? allTeams.find((t) => t.id === tid) : null;
+                            const dotColor = isDriver ? "#E10600" : isTeam ? "#fbbf24" : isRecord ? "#00E800" : "#FF8C00";
+                            return (
+                              <motion.div
+                                key={ei}
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 0.3, delay: 0.04 * ei }}
+                                className="relative pl-8 py-2.5 border-b border-white/[0.02] last:border-b-0"
+                              >
+                                <div className="absolute left-[5px] top-4 w-3.5 h-3.5 rounded-full border-2" style={{ backgroundColor: dotColor, borderColor: dotColor, boxShadow: `0 0 8px ${dotColor}40` }} />
+                                <div className="flex items-center gap-2.5">
+                                  {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
+                                  {isDriver && dr && (
+                                    <Link to={`/drivers/${did}`} className="text-xs font-bold text-white hover:text-[#E10600] transition-colors">
+                                      {dr.familyName}
+                                    </Link>
+                                  )}
+                                  {isTeam && (
+                                    <Link to={`/teams/${tid}`} className="text-xs font-bold text-white hover:text-[#E10600] transition-colors">
+                                      {tm?.name || tid}
+                                    </Link>
+                                  )}
+                                  <span className="text-[10px] text-[#A1A1AA]">{entry.text}</span>
+                                </div>
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </motion.div>
               );
             })()}
 
