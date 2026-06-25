@@ -302,6 +302,41 @@ create policy "Admin delete sprint_results"
   on sprint_results for delete
   using (public.is_admin());
 
+-- PRACTICE RESULTS
+create table if not exists practice_results (
+  id text primary key,
+  "raceId" text not null references races(id),
+  session text not null check (session in ('FP1', 'FP2', 'FP3')),
+  "driverId" text not null references drivers(id),
+  "constructorId" text not null references constructors(id),
+  position integer not null default 0,
+  "bestLap" text not null default '',
+  gap text not null default '',
+  laps integer not null default 0
+);
+
+alter table practice_results enable row level security;
+
+drop policy if exists "Public read practice_results" on practice_results;
+create policy "Public read practice_results"
+  on practice_results for select
+  using (true);
+
+drop policy if exists "Admin insert practice_results" on practice_results;
+create policy "Admin insert practice_results"
+  on practice_results for insert
+  with check (public.is_admin());
+
+drop policy if exists "Admin update practice_results" on practice_results;
+create policy "Admin update practice_results"
+  on practice_results for update
+  using (public.is_admin());
+
+drop policy if exists "Admin delete practice_results" on practice_results;
+create policy "Admin delete practice_results"
+  on practice_results for delete
+  using (public.is_admin());
+
 -- QUALIFYING RESULTS
 create table if not exists qualifying (
   id text primary key,

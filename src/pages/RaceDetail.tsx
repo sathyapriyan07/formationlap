@@ -431,104 +431,130 @@ export default function RaceDetail() {
             {activeTab === "race" && (
               <div>
                 {results.length > 0 ? (
-                  <table className="w-full text-sm min-w-[400px]">
-                    <thead>
-                      <tr className="border-b border-white/5 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                        <th className="py-3 px-3 text-left">Pos</th>
-                        <th className="py-3 px-3 text-left">Driver</th>
-                        <th className="py-3 px-3 text-right">Pts</th>
-                        <th className="py-3 px-3 text-right w-10"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {results.filter((res) => res.position < 999).map((res) => {
-                        const driverInfo = allDrivers.find((d) => d.id === res.driverId);
-                        const teamInfo = allTeams.find((c) => c.id === res.constructorId);
-                        const teamColor = teamInfo?.colorCode || "#E10600";
-                        const posChange = res.grid > 0 && res.position < 999 ? res.grid - res.position : null;
-                        const isFastestLap = res.fastestLapRank === 1;
-                        const isExpanded = expandedRow === res.id;
-                        const driverName = driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : "Unknown";
+                  <div className="w-full min-w-[400px]">
+                    {/* Header */}
+                    <div className="grid grid-cols-[40px_1fr_40px_24px] md:grid-cols-[56px_1fr_56px_32px] gap-0 border-b border-white/5 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] px-3 py-3" style={{ fontFamily: "var(--font-display)" }}>
+                      <div className="text-left">Pos</div>
+                      <div className="text-left">Driver</div>
+                      <div className="text-right">Pts</div>
+                      <div className="text-right"></div>
+                    </div>
 
-                        return (
-                          <React.Fragment key={res.id}>
-                            <tr
-                              className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer"
-                              style={{ borderLeft: `3px solid ${teamColor}` }}
-                              onClick={() => setExpandedRow(isExpanded ? null : res.id)}
-                            >
-                              <td className="py-3 px-3">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
-                                    {res.position < 999 ? res.position : "—"}
-                                  </span>
-                                  {posChange !== null && (
-                                    <span className={`text-[9px] font-mono font-bold ${
-                                      posChange > 0 ? "text-green-500" : posChange < 0 ? "text-red-500" : "text-gray-500"
-                                    }`}>
-                                      {posChange > 0 ? `▲${posChange}` : posChange < 0 ? `▼${Math.abs(posChange)}` : "="}
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="py-3 px-3">
-                                <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-2 group" onClick={(e) => e.stopPropagation()}>
-                                  {teamInfo?.logoUrl ? (
-                                    <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-5 h-5 object-contain shrink-0" />
-                                  ) : (
-                                    <div className="w-5 h-5 shrink-0 rounded-full" style={{ backgroundColor: teamColor }} />
-                                  )}
-                                  <span className="text-[11px] font-black uppercase text-white group-hover:text-[#E10600] transition-colors leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-                                    {driverName}
-                                  </span>
-                                </Link>
-                              </td>
-                              <td className="py-3 px-3 text-right">
-                                <span className="text-[11px] font-bold font-mono text-[#E10600]">{res.points}</span>
-                              </td>
-                              <td className="py-3 px-3 text-right">
-                                {isExpanded ? <ChevronUp className="w-4 h-4 text-[#E10600]" /> : <ChevronDown className="w-4 h-4 text-[#A1A1AA]" />}
-                              </td>
-                            </tr>
-                            {isExpanded && (
-                              <tr>
-                                <td colSpan={4} className="p-0">
-                                  <div className="border-t border-white/5 bg-black/40 px-6 py-4" style={{ borderLeft: `3px solid ${teamColor}` }}>
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                                      <div>
-                                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Driver #</span>
-                                        <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{driverInfo?.permanentNumber || "—"}</p>
-                                      </div>
-                                      <div>
-                                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Driver</span>
-                                        <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{driverName}</p>
-                                      </div>
-                                      <div>
-                                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Points</span>
-                                        <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{res.points}</p>
-                                      </div>
-                                      <div>
-                                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Gap</span>
-                                        <p className="text-sm font-black text-white mt-0.5 font-mono">{res.time || "—"}</p>
-                                      </div>
-                                      <div>
-                                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Grid</span>
-                                        <p className="text-sm font-black text-white mt-0.5 font-mono">P{res.grid}</p>
-                                      </div>
-                                      <div>
-                                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Fastest Lap</span>
-                                        <p className={`text-sm font-black mt-0.5 font-mono ${isFastestLap ? "text-[#FFD700]" : "text-white"}`}>{res.fastestLapTime || "—"}</p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </td>
-                              </tr>
+                    {/* Rows */}
+                    {results.filter((res) => res.position < 999).map((res) => {
+                      const driverInfo = allDrivers.find((d) => d.id === res.driverId);
+                      const teamInfo = allTeams.find((c) => c.id === res.constructorId);
+                      const teamColor = teamInfo?.colorCode || "#E10600";
+                      const posChange = res.grid > 0 && res.position < 999 ? res.grid - res.position : null;
+                      const isFastestLap = res.fastestLapRank === 1;
+                      const isExpanded = expandedRow === res.id;
+                      const driverName = driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : "Unknown";
+
+                      return (
+                        <React.Fragment key={res.id}>
+                          <div
+                            className="relative overflow-hidden cursor-pointer border-b border-white/5 hover:bg-white/[0.03] transition-colors group min-h-[72px] md:min-h-[84px]"
+                            onClick={() => setExpandedRow(isExpanded ? null : res.id)}
+                          >
+                            {/* Team color left border */}
+                            <div className="absolute left-0 top-0 bottom-0 w-[3px] z-10" style={{ backgroundColor: teamColor }} />
+
+                            {/* Team logo banner background */}
+                            {teamInfo?.logoUrl && (
+                              <div className="absolute inset-0 flex items-center opacity-[0.04] pointer-events-none overflow-hidden">
+                                <img src={teamInfo.logoUrl} alt="" className="w-full h-full object-cover object-left" />
+                              </div>
                             )}
-                          </React.Fragment>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+
+                            {/* Team color glow behind driver */}
+                            <div className="absolute bottom-0 right-0 w-24 h-24 md:w-28 md:h-28 pointer-events-none z-[1]" style={{ background: `radial-gradient(circle, ${teamColor}25 0%, transparent 70%)` }} />
+
+                            {/* Driver cutout */}
+                            <div className="absolute bottom-0 right-0 w-[56px] h-[64px] md:w-[72px] md:h-[80px] transition-transform duration-300 group-hover:scale-105 z-[2] pointer-events-none">
+                              {driverInfo?.imageUrlEven || driverInfo?.imageUrl ? (
+                                <img src={driverInfo.imageUrlEven || driverInfo.imageUrl} alt="" className="w-full h-full object-contain object-bottom" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-lg font-black text-white/10" style={{ fontFamily: "var(--font-display)" }}>
+                                  {driverInfo?.code || "?"}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Content grid */}
+                            <div className="relative grid grid-cols-[40px_1fr_36px_20px] md:grid-cols-[56px_1fr_48px_28px] gap-0 items-center pr-16 md:pr-24 min-h-[72px] md:min-h-[84px] z-[3]">
+                              {/* Pos */}
+                              <div className="flex items-center gap-1 pl-3 md:pl-3">
+                                <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                  {res.position < 999 ? res.position : "—"}
+                                </span>
+                                {posChange !== null && (
+                                  <span className={`text-[8px] md:text-[9px] font-mono font-bold ${
+                                    posChange > 0 ? "text-green-500" : posChange < 0 ? "text-red-500" : "text-gray-500"
+                                  }`}>
+                                    {posChange > 0 ? `▲${posChange}` : posChange < 0 ? `▼${Math.abs(posChange)}` : "="}
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Driver info */}
+                              <div className="flex flex-col justify-center min-w-0 px-3 md:px-3">
+                                <span className="text-[8px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                                  {teamInfo?.name || "—"}
+                                </span>
+                                <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="text-[11px] md:text-[13px] font-black uppercase text-white hover:text-[#E10600] transition-colors leading-tight truncate" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
+                                  {driverName}
+                                </Link>
+                              </div>
+
+                              {/* Pts */}
+                              <div className="text-right">
+                                <span className="text-[11px] font-bold font-mono text-[#E10600]">{res.points}</span>
+                              </div>
+
+                              {/* Chevron */}
+                              <div className="text-right">
+                                {isExpanded ? <ChevronUp className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#A1A1AA]" />}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Expanded detail */}
+                          {isExpanded && (
+                            <div className="border-t border-white/5 bg-black/40 pr-16 md:pr-24" style={{ borderLeft: `3px solid ${teamColor}` }}>
+                              <div className="px-6 py-4">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Driver #</span>
+                                    <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{driverInfo?.permanentNumber || "—"}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Driver</span>
+                                    <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{driverName}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Points</span>
+                                    <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{res.points}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Gap</span>
+                                    <p className="text-sm font-black text-white mt-0.5 font-mono">{res.time || "—"}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Grid</span>
+                                    <p className="text-sm font-black text-white mt-0.5 font-mono">P{res.grid}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Fastest Lap</span>
+                                    <p className={`text-sm font-black mt-0.5 font-mono ${isFastestLap ? "text-[#FFD700]" : "text-white"}`}>{res.fastestLapTime || "—"}</p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
                 ) : (
                   <div className="text-center py-14 border border-white/5 bg-[#111111]">
                     <Activity className="w-10 h-10 text-gray-600 mx-auto mb-3" />
@@ -543,54 +569,85 @@ export default function RaceDetail() {
 
             {activeTab === "grid" && (
               <div>
-                <table className="w-full text-sm min-w-[400px]">
-                  <thead>
-                    <tr className="border-b border-white/5 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                      <th className="py-3 px-3 text-left">Pos</th>
-                      <th className="py-3 px-3 text-left">Driver</th>
-                      <th className="py-3 px-3 text-right">#</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {results.length > 0 ? (
-                      [...results]
-                        .sort((a, b) => a.grid - b.grid)
-                        .map((res) => {
-                          const dr = allDrivers.find((d) => d.id === res.driverId);
-                          const tm = allTeams.find((c) => c.id === res.constructorId);
-                          const teamColor = tm?.colorCode || "#E10600";
-                          return (
-                            <tr key={`grid-${res.id}`} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors" style={{ borderLeft: `3px solid ${teamColor}` }}>
-                              <td className="py-3 px-3">
+                {results.length > 0 ? (
+                  <div className="w-full min-w-[400px]">
+                    {/* Header */}
+                    <div className="grid grid-cols-[40px_1fr_40px] md:grid-cols-[56px_1fr_48px] gap-0 border-b border-white/5 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] px-3 py-3" style={{ fontFamily: "var(--font-display)" }}>
+                      <div className="text-left">Pos</div>
+                      <div className="text-left">Driver</div>
+                      <div className="text-right">#</div>
+                    </div>
+
+                    {/* Rows */}
+                    {[...results]
+                      .sort((a, b) => a.grid - b.grid)
+                      .map((res) => {
+                        const dr = allDrivers.find((d) => d.id === res.driverId);
+                        const tm = allTeams.find((c) => c.id === res.constructorId);
+                        const teamColor = tm?.colorCode || "#E10600";
+                        const driverName = dr ? `${dr.givenName} ${dr.familyName}` : "Unknown";
+                        return (
+                          <div
+                            key={`grid-${res.id}`}
+                            className="relative overflow-hidden border-b border-white/5 hover:bg-white/[0.03] transition-colors group min-h-[72px] md:min-h-[84px]"
+                          >
+                            {/* Team color left border */}
+                            <div className="absolute left-0 top-0 bottom-0 w-[3px] z-10" style={{ backgroundColor: teamColor }} />
+
+                            {/* Team logo banner background */}
+                            {tm?.logoUrl && (
+                              <div className="absolute inset-0 flex items-center opacity-[0.04] pointer-events-none overflow-hidden">
+                                <img src={tm.logoUrl} alt="" className="w-full h-full object-cover object-left" />
+                              </div>
+                            )}
+
+                            {/* Team color glow behind driver */}
+                            <div className="absolute bottom-0 right-0 w-24 h-24 md:w-28 md:h-28 pointer-events-none z-[1]" style={{ background: `radial-gradient(circle, ${teamColor}25 0%, transparent 70%)` }} />
+
+                            {/* Driver cutout */}
+                            <div className="absolute bottom-0 right-0 w-[56px] h-[64px] md:w-[72px] md:h-[80px] transition-transform duration-300 group-hover:scale-105 z-[2] pointer-events-none">
+                              {dr?.imageUrlEven || dr?.imageUrl ? (
+                                <img src={dr.imageUrlEven || dr.imageUrl} alt="" className="w-full h-full object-contain object-bottom" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-lg font-black text-white/10" style={{ fontFamily: "var(--font-display)" }}>
+                                  {dr?.code || "?"}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Content grid */}
+                            <div className="relative grid grid-cols-[40px_1fr_32px] md:grid-cols-[56px_1fr_40px] gap-0 items-center pr-16 md:pr-24 min-h-[72px] md:min-h-[84px] z-[3]">
+                              {/* Pos */}
+                              <div className="pl-3 md:pl-3">
                                 <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
                                   P{res.grid}
                                 </span>
-                              </td>
-                              <td className="py-3 px-3">
-                                <Link to={dr ? `/drivers/${dr.id}` : "#"} className="flex items-center gap-2 group">
-                                  {tm?.logoUrl ? (
-                                    <img src={tm.logoUrl} alt={tm.name} className="w-5 h-5 object-contain shrink-0" />
-                                  ) : (
-                                    <div className="w-5 h-5 shrink-0 rounded-full" style={{ backgroundColor: teamColor }} />
-                                  )}
-                                  <span className="text-[12px] font-black uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
-                                    {dr ? dr.familyName : "UNKNOWN"}
-                                  </span>
+                              </div>
+
+                              {/* Driver info */}
+                              <div className="flex flex-col justify-center min-w-0 px-3 md:px-3">
+                                <span className="text-[8px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                                  {tm?.name || "—"}
+                                </span>
+                                <Link to={dr ? `/drivers/${dr.id}` : "#"} className="text-[11px] md:text-[13px] font-black uppercase text-white hover:text-[#E10600] transition-colors leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                  {driverName}
                                 </Link>
-                              </td>
-                              <td className="py-3 px-3 text-right">
+                              </div>
+
+                              {/* Number */}
+                              <div className="text-right">
                                 <span className="text-[11px] font-mono text-[#A1A1AA]">{dr?.permanentNumber || "—"}</span>
-                              </td>
-                            </tr>
-                          );
-                        })
-                    ) : (
-                      <tr>
-                        <td colSpan={3} className="text-center py-14 text-[#A1A1AA] text-sm">No grid data available.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                ) : (
+                  <div className="text-center py-14 border border-white/5 bg-[#111111]">
+                    <p className="text-[#A1A1AA] text-sm">No grid data available.</p>
+                  </div>
+                )}
               </div>
             )}
 

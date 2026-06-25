@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, QualifyingResult, PitStop } from "../types";
+import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, PracticeResult, QualifyingResult, PitStop } from "../types";
 
 const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
@@ -31,6 +31,7 @@ const STORAGE_KEYS = {
   RACES: "f1_db_races_v1",
   RESULTS: "f1_db_results_v1",
   SPRINT_RESULTS: "f1_db_sprint_results_v1",
+  PRACTICE_RESULTS: "f1_db_practice_results_v1",
   QUALIFYING: "f1_db_qualifying_v1",
   HERO_BANNERS: "f1_db_hero_banners_v1",
   PITSTOPS: "f1_db_pitstops_v1"
@@ -111,6 +112,7 @@ export const db = {
     localStorage.removeItem(STORAGE_KEYS.RACES);
     localStorage.removeItem(STORAGE_KEYS.RESULTS);
     localStorage.removeItem(STORAGE_KEYS.SPRINT_RESULTS);
+    localStorage.removeItem(STORAGE_KEYS.PRACTICE_RESULTS);
     localStorage.removeItem(STORAGE_KEYS.QUALIFYING);
     localStorage.removeItem(STORAGE_KEYS.HERO_BANNERS);
     localStorage.removeItem(STORAGE_KEYS.PITSTOPS);
@@ -480,6 +482,57 @@ export const db = {
     let list = getLocal<SprintResult>(STORAGE_KEYS.SPRINT_RESULTS, [] as SprintResult[]);
     list = list.filter((r) => r.id !== id);
     saveLocal(STORAGE_KEYS.SPRINT_RESULTS, list);
+  },
+
+  // PRACTICE RESULTS
+  async getPracticeResults(): Promise<PracticeResult[]> {
+    if (supabase) {
+      try {
+        const data = await fetchAllSupabaseRows<PracticeResult>("practice_results");
+        if (data.length > 0) return data;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    return getLocal<PracticeResult>(STORAGE_KEYS.PRACTICE_RESULTS, [] as PracticeResult[]);
+  },
+
+  async getRacePracticeResults(raceId: string, session: "FP1" | "FP2" | "FP3"): Promise<PracticeResult[]> {
+    const list = await this.getPracticeResults();
+    return list.filter((r) => r.raceId === raceId && r.session === session).sort((a, b) => a.position - b.position);
+  },
+
+  async savePracticeResult(result: PracticeResult): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("practice_results").upsert(result);
+        if (!error) return;
+        console.error("Supabase savePracticeResult error, writing to local too:", error);
+      } catch (err) {
+        console.error("Supabase savePracticeResult exception:", err);
+      }
+    }
+    const list = getLocal<PracticeResult>(STORAGE_KEYS.PRACTICE_RESULTS, [] as PracticeResult[]);
+    const index = list.findIndex((r) => r.id === result.id);
+    if (index >= 0) {
+      list[index] = { ...list[index], ...result };
+    } else {
+      list.push(result);
+    }
+    saveLocal(STORAGE_KEYS.PRACTICE_RESULTS, list);
+  },
+
+  async deletePracticeResult(id: string): Promise<void> {
+    if (supabase) {
+      try {
+        await supabase.from("practice_results").delete().eq("id", id);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    let list = getLocal<PracticeResult>(STORAGE_KEYS.PRACTICE_RESULTS, [] as PracticeResult[]);
+    list = list.filter((r) => r.id !== id);
+    saveLocal(STORAGE_KEYS.PRACTICE_RESULTS, list);
   },
 
   // QUALIFYING

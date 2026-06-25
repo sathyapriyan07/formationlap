@@ -1,11 +1,11 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor, Circuit, Race, HeroBanner } from "../types";
+import { Driver, Constructor, Circuit, Race, HeroBanner, PracticeResult } from "../types";
 import ImageUpload from "../components/ImageUpload";
-import { ArrowLeft, Plus, Edit2, Trash2, Save, X, RefreshCw, Layers, MapPin, Award, Calendar, Database, Flame } from "lucide-react";
+import { ArrowLeft, Plus, Edit2, Trash2, Save, X, RefreshCw, Layers, MapPin, Award, Calendar, Database, Flame, Search, ChevronDown } from "lucide-react";
 
-type ActiveTable = "drivers" | "constructors" | "circuits" | "races" | "banners";
+type ActiveTable = "drivers" | "constructors" | "circuits" | "races" | "banners" | "practices";
 
 export default function AdminCRUD() {
   const [activeTable, setActiveTable] = useState<ActiveTable>("drivers");
@@ -15,6 +15,7 @@ export default function AdminCRUD() {
   const [circuits, setCircuits] = useState<Circuit[]>([]);
   const [races, setRaces] = useState<Race[]>([]);
   const [banners, setBanners] = useState<HeroBanner[]>([]);
+  const [practices, setPractices] = useState<PracticeResult[]>([]);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = useState(false);
@@ -25,6 +26,7 @@ export default function AdminCRUD() {
   const [formCircuit, setFormCircuit] = useState<Partial<Circuit>>({});
   const [formRace, setFormRace] = useState<Partial<Race>>({});
   const [formBanner, setFormBanner] = useState<Partial<HeroBanner>>({});
+  const [formPractice, setFormPractice] = useState<Partial<PracticeResult>>({});
   const [tableSearch, setTableSearch] = useState("");
 
   const loadCurrentTableData = async () => {
@@ -45,6 +47,9 @@ export default function AdminCRUD() {
       } else if (activeTable === "banners") {
         const list = await db.getHeroBanners();
         setBanners(list);
+      } else if (activeTable === "practices") {
+        const list = await db.getPracticeResults();
+        setPractices(list);
       }
     } catch (err) {
       console.error(err);
@@ -78,6 +83,8 @@ export default function AdminCRUD() {
           await db.deleteRace(id);
         } else if (activeTable === "banners") {
           await db.deleteHeroBanner(id);
+        } else if (activeTable === "practices") {
+          await db.deletePracticeResult(id);
         }
         triggerFeedback(`Record ${id} purged successfully.`);
         loadCurrentTableData();
@@ -108,6 +115,8 @@ export default function AdminCRUD() {
       setFormRace({ ...row });
     } else if (activeTable === "banners") {
       setFormBanner({ ...row });
+    } else if (activeTable === "practices") {
+      setFormPractice({ ...row });
     }
     scrollToForm();
   };
@@ -192,6 +201,18 @@ export default function AdminCRUD() {
         linkUrl: "",
         isActive: true
       });
+    } else if (activeTable === "practices") {
+      setFormPractice({
+        id: "prac_" + Date.now().toString().substring(7),
+        raceId: "",
+        session: "FP1",
+        driverId: "",
+        constructorId: "",
+        position: 1,
+        bestLap: "1:15.000",
+        gap: "-",
+        laps: 20
+      });
     }
   };
 
@@ -227,6 +248,12 @@ export default function AdminCRUD() {
           return;
         }
         await db.saveHeroBanner(formBanner as HeroBanner);
+      } else if (activeTable === "practices") {
+        if (!formPractice.id || !formPractice.raceId || !formPractice.driverId) {
+          alert("Key parameters (ID, Race ID, Driver ID) are required.");
+          return;
+        }
+        await db.savePracticeResult(formPractice as PracticeResult);
       }
 
       triggerFeedback("Records saved and synchronized successfully.");
@@ -273,67 +300,7 @@ export default function AdminCRUD() {
           </div>
         )}
 
-        <div className="flex flex-wrap border-b border-white/10 mb-8">
-          <button
-            onClick={() => setActiveTable("drivers")}
-            className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTable === "drivers"
-                ? "border-f1 text-white"
-                : "border-transparent text-[#A1A1AA] hover:text-white"
-            }`}
-          >
-            <Award className="w-4 h-4" />
-            <span>Drivers</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTable("constructors")}
-            className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTable === "constructors"
-                ? "border-f1 text-white"
-                : "border-transparent text-[#A1A1AA] hover:text-white"
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Teams</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTable("circuits")}
-            className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTable === "circuits"
-                ? "border-f1 text-white"
-                : "border-transparent text-[#A1A1AA] hover:text-white"
-            }`}
-          >
-            <MapPin className="w-4 h-4" />
-            <span>Circuits</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTable("races")}
-            className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTable === "races"
-                ? "border-f1 text-white"
-                : "border-transparent text-[#A1A1AA] hover:text-white"
-            }`}
-          >
-            <Calendar className="w-4 h-4" />
-            <span>Races</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTable("banners")}
-            className={`pb-3 px-4 text-xs uppercase font-bold tracking-wider border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTable === "banners"
-                ? "border-f1 text-white"
-                : "border-transparent text-[#A1A1AA] hover:text-white"
-            }`}
-          >
-            <Flame className="w-4 h-4" />
-            <span>Banners</span>
-          </button>
-        </div>
+        <TableSelector activeTable={activeTable} setActiveTable={setActiveTable} />
 
         {(isCreatingNew || editingId) && (
           <div ref={formRef} className="p-6 border border-f1/20 mb-8" style={{ backgroundColor: "#111111" }}>
@@ -749,6 +716,96 @@ export default function AdminCRUD() {
                 </>
               )}
 
+              {activeTable === "practices" && (
+                <>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Practice Result ID</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formPractice.id || ""}
+                      onChange={(e) => setFormPractice({ ...formPractice, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Race ID (e.g. 2026_01)</span>
+                    <input
+                      type="text"
+                      value={formPractice.raceId || ""}
+                      onChange={(e) => setFormPractice({ ...formPractice, raceId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Session</span>
+                    <select
+                      value={formPractice.session || "FP1"}
+                      onChange={(e) => setFormPractice({ ...formPractice, session: e.target.value as any })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    >
+                      <option value="FP1">FP1</option>
+                      <option value="FP2">FP2</option>
+                      <option value="FP3">FP3</option>
+                    </select>
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID</span>
+                    <input
+                      type="text"
+                      value={formPractice.driverId || ""}
+                      onChange={(e) => setFormPractice({ ...formPractice, driverId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Constructor ID</span>
+                    <input
+                      type="text"
+                      value={formPractice.constructorId || ""}
+                      onChange={(e) => setFormPractice({ ...formPractice, constructorId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Position</span>
+                    <input
+                      type="number"
+                      value={formPractice.position || 1}
+                      onChange={(e) => setFormPractice({ ...formPractice, position: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Best Lap Time</span>
+                    <input
+                      type="text"
+                      value={formPractice.bestLap || ""}
+                      onChange={(e) => setFormPractice({ ...formPractice, bestLap: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Gap to Leader</span>
+                    <input
+                      type="text"
+                      value={formPractice.gap || ""}
+                      onChange={(e) => setFormPractice({ ...formPractice, gap: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Laps Completed</span>
+                    <input
+                      type="number"
+                      value={formPractice.laps || 0}
+                      onChange={(e) => setFormPractice({ ...formPractice, laps: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                </>
+              )}
+
             </div>
 
             <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-end space-x-3">
@@ -780,10 +837,11 @@ export default function AdminCRUD() {
                 : activeTable === "constructors" ? constructors.length
                 : activeTable === "circuits" ? circuits.length
                 : activeTable === "banners" ? banners.length
+                : activeTable === "practices" ? practices.length
                 : races.length
               })</span>
             </h2>
-            {(activeTable === "drivers" || activeTable === "constructors") && (
+            {(activeTable === "drivers" || activeTable === "constructors" || activeTable === "practices") && (
               <input
                 type="text"
                 placeholder={`Search ${activeTable}...`}
@@ -804,21 +862,19 @@ export default function AdminCRUD() {
               <table className="w-full text-left font-mono text-xs border-collapse font-medium">
                 <thead>
                   <tr className="border-b border-white/5 text-[#A1A1AA] uppercase tracking-widest pb-3">
-                    <th className="py-3 px-2">Unique Id Key</th>
+                    {activeTable !== "drivers" && activeTable !== "constructors" && <th className="py-3 px-2">Unique Id Key</th>}
                     {activeTable === "drivers" && (
                       <>
                         <th className="py-3 px-3">Name</th>
                         <th className="py-3 px-2 text-center w-20">Number</th>
                         <th className="py-3 px-3">Nationality</th>
-                        <th className="py-3 px-3">Points</th>
                       </>
                     )}
                     {activeTable === "constructors" && (
                       <>
                         <th className="py-3 px-3">Brand Name</th>
                         <th className="py-3 px-3">Nationality</th>
-                        <th className="py-3 px-2 text-center">Color Code</th>
-                        <th className="py-3 px-3">Points</th>
+                        <th className="py-3 px-2 text-center">Team Logo</th>
                       </>
                     )}
                     {activeTable === "circuits" && (
@@ -837,11 +893,15 @@ export default function AdminCRUD() {
                         <th className="py-3 px-3 text-right">Status</th>
                       </>
                     )}
-                    {activeTable === "banners" && (
+                    {activeTable === "practices" && (
                       <>
-                        <th className="py-3 px-3">Title</th>
-                        <th className="py-3 px-3">Subtitle</th>
-                        <th className="py-3 px-3 text-center">Status</th>
+                        <th className="py-3 px-3">Race ID</th>
+                        <th className="py-3 px-2 text-center w-20">Session</th>
+                        <th className="py-3 px-3">Driver</th>
+                        <th className="py-3 px-2 text-center">Pos</th>
+                        <th className="py-3 px-3">Best Lap</th>
+                        <th className="py-3 px-3">Gap</th>
+                        <th className="py-3 px-2 text-center">Laps</th>
                       </>
                     )}
                     <th className="py-3 px-4 text-right">Row Actions</th>
@@ -855,13 +915,11 @@ export default function AdminCRUD() {
                       return d.id.toLowerCase().includes(q) || d.givenName.toLowerCase().includes(q) || d.familyName.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || d.nationality.toLowerCase().includes(q);
                     }).map((item) => (
                       <tr key={item.id} className="hover:bg-white/[0.02]">
-                        <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
                         <td className="py-3.5 px-3 font-display font-semibold text-white">
                           {item.givenName} {item.familyName}
                         </td>
                         <td className="py-3.5 px-2 text-center">#{item.permanentNumber}</td>
                         <td className="py-3.5 px-3">{item.nationality}</td>
-                        <td className="py-3.5 px-3 font-bold text-white">{item.points} pts</td>
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
                             onClick={() => startEditing(item)}
@@ -888,18 +946,17 @@ export default function AdminCRUD() {
                       return c.id.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.nationality.toLowerCase().includes(q);
                     }).map((item) => (
                       <tr key={item.id} className="hover:bg-white/[0.02]">
-                        <td className="py-3.5 px-2 font-mono text-f1 font-bold">{item.id}</td>
                         <td className="py-3.5 px-3 font-display font-semibold text-white uppercase">
                           {item.name}
                         </td>
                         <td className="py-3.5 px-3">{item.nationality}</td>
                         <td className="py-3.5 px-2 text-center">
-                          <span
-                            className="inline-block w-4 h-4 rounded-full border border-white/10"
-                            style={{ backgroundColor: item.colorCode }}
-                          />
+                          {item.logoUrl ? (
+                            <img src={item.logoUrl} alt={`${item.name} logo`} className="inline-block h-6 w-auto object-contain" />
+                          ) : (
+                            <span className="inline-block w-4 h-4 rounded-full border border-white/10" style={{ backgroundColor: item.colorCode }} />
+                          )}
                         </td>
-                        <td className="py-3.5 px-3 font-bold text-white">{item.points} pts</td>
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
                             onClick={() => startEditing(item)}
@@ -1008,6 +1065,39 @@ export default function AdminCRUD() {
                         </td>
                       </tr>
                     ))}
+
+                  {activeTable === "practices" &&
+                    practices.filter((p) => {
+                      if (!tableSearch) return true;
+                      const q = tableSearch.toLowerCase();
+                      return p.raceId.toLowerCase().includes(q) || p.driverId.toLowerCase().includes(q) || p.constructorId.toLowerCase().includes(q) || p.session.toLowerCase().includes(q);
+                    }).map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-3 font-mono text-f1 font-bold">{item.raceId}</td>
+                        <td className="py-3.5 px-2 text-center font-bold text-white">{item.session}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">{item.driverId}</td>
+                        <td className="py-3.5 px-2 text-center">{item.position}</td>
+                        <td className="py-3.5 px-3 font-mono">{item.bestLap}</td>
+                        <td className="py-3.5 px-3 font-mono text-[#A1A1AA]">{item.gap}</td>
+                        <td className="py-3.5 px-2 text-center">{item.laps}</td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Edit Practice Result"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Delete Practice Result"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>
@@ -1015,6 +1105,81 @@ export default function AdminCRUD() {
         </div>
 
       </div>
+    </div>
+  );
+}
+
+const tables: { id: ActiveTable; label: string; icon: ReactNode }[] = [
+  { id: "drivers", label: "Drivers", icon: <Award className="w-4 h-4" /> },
+  { id: "constructors", label: "Teams", icon: <Layers className="w-4 h-4" /> },
+  { id: "circuits", label: "Circuits", icon: <MapPin className="w-4 h-4" /> },
+  { id: "races", label: "Races", icon: <Calendar className="w-4 h-4" /> },
+  { id: "banners", label: "Banners", icon: <Flame className="w-4 h-4" /> },
+  { id: "practices", label: "Practices", icon: <RefreshCw className="w-4 h-4" /> },
+];
+
+function TableSelector({ activeTable, setActiveTable }: { activeTable: ActiveTable; setActiveTable: (t: ActiveTable) => void }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+
+  const filtered = tables.filter((t) =>
+    t.label.toLowerCase().includes(search.toLowerCase())
+  );
+
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  const selected = tables.find((t) => t.id === activeTable);
+
+  return (
+    <div className="relative mb-8" ref={ref}>
+      <button
+        onClick={() => { setOpen(!open); setSearch(""); }}
+        className="w-full flex items-center gap-2 bg-black/40 border border-white/10 px-4 py-3 text-xs uppercase font-bold tracking-wider text-white rounded-sm cursor-pointer"
+      >
+        {selected?.icon}
+        <span className="flex-1 text-left">{selected?.label}</span>
+        <ChevronDown className={`w-4 h-4 text-[#A1A1AA] transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div className="absolute z-50 top-full mt-1 left-0 w-full bg-[#1A1A1A] border border-white/10 rounded-sm shadow-xl">
+          <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5">
+            <Search className="w-3.5 h-3.5 text-[#A1A1AA]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search tables..."
+              className="bg-transparent border-none outline-none text-white text-xs font-mono w-full placeholder:text-[#A1A1AA]"
+              autoFocus
+            />
+          </div>
+          <div className="max-h-48 overflow-y-auto">
+            {filtered.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => { setActiveTable(t.id); setOpen(false); }}
+                className={`w-full flex items-center gap-2 px-4 py-2.5 text-xs uppercase font-bold tracking-wider cursor-pointer transition-colors ${
+                  t.id === activeTable ? "text-f1 bg-f1/10" : "text-[#A1A1AA] hover:text-white hover:bg-white/5"
+                }`}
+              >
+                {t.icon}
+                <span>{t.label}</span>
+              </button>
+            ))}
+            {filtered.length === 0 && (
+              <p className="px-4 py-3 text-xs text-[#A1A1AA]">No tables match</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

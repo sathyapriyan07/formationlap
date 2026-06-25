@@ -94,6 +94,18 @@ export interface RaceResult {
   fastestLapSpeed?: string; // e.g. "242.115"
 }
 
+export interface PracticeResult {
+  id: string;
+  raceId: string;
+  session: "FP1" | "FP2" | "FP3";
+  driverId: string;
+  constructorId: string;
+  position: number;
+  bestLap: string;
+  gap: string;
+  laps: number;
+}
+
 export interface SprintResult {
   id: string;
   raceId: string;
