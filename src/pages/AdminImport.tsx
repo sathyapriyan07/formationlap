@@ -7,7 +7,7 @@ import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, 
 const CURRENT_YEAR = new Date().getFullYear();
 const SEASON_YEARS = Array.from({ length: CURRENT_YEAR - 1950 + 2 }, (_, i) => 1950 + i).reverse();
 
-const API_BASE = "/api/ergast/f1";
+const API_BASE = "https://api.jolpi.ca/ergast/f1";
 
 const DEFAULT_CIRCUIT_LENGTH_KM = 5.4;
 const DEFAULT_CIRCUIT_TURNS = 15;
