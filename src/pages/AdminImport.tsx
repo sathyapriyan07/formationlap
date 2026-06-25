@@ -78,9 +78,7 @@ async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void)
   while (true) {
     const url = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}limit=1000&offset=${offset}`;
     appendLog(`  Fetching offset=${offset}...`);
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`API returned ${res.status}`);
-    const data = await res.json();
+    const data = await fetchJsonWithLog(url, appendLog);
 
     if (!combinedData) {
       combinedData = data;
@@ -115,6 +113,26 @@ async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void)
   return combinedData;
 }
 
+async function fetchJsonWithLog(url: string, appendLog: (msg: string) => void): Promise<any> {
+  appendLog(`  Fetching ${url}`);
+  const res = await fetch(url);
+  const contentType = res.headers.get("content-type") || "";
+  const bodyText = await res.text();
+  appendLog(`  Received ${res.status} ${res.statusText} (${contentType})`);
+
+  if (!res.ok) {
+    const shortened = bodyText.length > 300 ? `${bodyText.slice(0, 300)}...` : bodyText;
+    throw new Error(`Request failed ${res.status} for ${url}: ${shortened}`);
+  }
+
+  try {
+    return JSON.parse(bodyText);
+  } catch (error: any) {
+    const shortened = bodyText.length > 300 ? `${bodyText.slice(0, 300)}...` : bodyText;
+    throw new Error(`Invalid JSON from ${url}: ${error.message}. Response body: ${shortened}`);
+  }
+}
+
 const IMPORT_TYPES = ["drivers", "constructors", "circuits", "races", "results", "sprint", "qualifying", "driverstandings", "constructorstandings", "pitstops"] as const;
 type ImportType = typeof IMPORT_TYPES[number];
 
@@ -146,9 +164,7 @@ export default function AdminImport() {
       if (type === "drivers") {
         const url = `${API_BASE}/${targetSeason}/drivers.json`;
         appendLog(`Fetching Drivers from "${url}"...`);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Ergast API returned response failure code");
-        const data = await res.json();
+        const data = await fetchJsonWithLog(url, appendLog);
 
         const driverTable = data.MRData.DriverTable.Drivers;
         appendLog(`Received ${driverTable.length} driver profiles.`);
@@ -186,9 +202,7 @@ export default function AdminImport() {
       else if (type === "constructors") {
         const url = `${API_BASE}/${targetSeason}/constructors.json`;
         appendLog(`Fetching Constructors from "${url}"...`);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Ergast response failure code");
-        const data = await res.json();
+        const data = await fetchJsonWithLog(url, appendLog);
 
         const constructorTable = data.MRData.ConstructorTable.Constructors;
         appendLog(`Received ${constructorTable.length} constructors.`);
@@ -220,9 +234,7 @@ export default function AdminImport() {
       else if (type === "circuits") {
         const url = `${API_BASE}/${targetSeason}/circuits.json`;
         appendLog(`Fetching Circuits from "${url}"...`);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Ergast response failure code");
-        const data = await res.json();
+        const data = await fetchJsonWithLog(url, appendLog);
 
         const circuitsTable = data.MRData.CircuitTable.Circuits;
         appendLog(`Received ${circuitsTable.length} circuits.`);
@@ -257,9 +269,7 @@ export default function AdminImport() {
       else if (type === "races") {
         const url = `${API_BASE}/${targetSeason}.json`;
         appendLog(`Fetching Races Calendar from "${url}"...`);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Ergast response code failure");
-        const data = await res.json();
+        const data = await fetchJsonWithLog(url, appendLog);
 
         const scheduleTable = data.MRData.RaceTable.Races;
         appendLog(`Received ${scheduleTable.length} scheduled rounds.`);
@@ -337,9 +347,7 @@ export default function AdminImport() {
       else if (type === "driverstandings") {
         const url = `${API_BASE}/${targetSeason}/driverstandings.json`;
         appendLog(`Fetching Driver Standings from "${url}"...`);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Driver standings endpoint failure code");
-        const data = await res.json();
+        const data = await fetchJsonWithLog(url, appendLog);
 
         const standingsList = data.MRData.StandingsTable?.StandingsLists?.[0]?.DriverStandings;
         if (!standingsList || standingsList.length === 0) {
@@ -367,9 +375,7 @@ export default function AdminImport() {
       else if (type === "constructorstandings") {
         const url = `${API_BASE}/${targetSeason}/constructorstandings.json`;
         appendLog(`Fetching Constructor Standings from "${url}"...`);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Constructor standings endpoint failure code");
-        const data = await res.json();
+        const data = await fetchJsonWithLog(url, appendLog);
 
         const standingsList = data.MRData.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings;
         if (!standingsList || standingsList.length === 0) {
@@ -397,9 +403,7 @@ export default function AdminImport() {
       else if (type === "sprint") {
         const racesUrl = `${API_BASE}/${targetSeason}.json`;
         appendLog(`Fetching race calendar from "${racesUrl}"...`);
-        const racesRes = await fetch(racesUrl);
-        if (!racesRes.ok) throw new Error("Failed to fetch race calendar for sprint import");
-        const racesData = await racesRes.json();
+        const racesData = await fetchJsonWithLog(racesUrl, appendLog);
         const allRaces = racesData.MRData.RaceTable.Races;
 
         appendLog(`Checking ${allRaces.length} rounds for sprint data...`);
@@ -410,10 +414,12 @@ export default function AdminImport() {
           const raceId = `${targetSeason}_${round}`;
 
           const sprintUrl = `${API_BASE}/${targetSeason}/${race.round}/sprint.json`;
-          const sprintRes = await fetch(sprintUrl);
-          if (!sprintRes.ok) continue;
-
-          const sprintData = await sprintRes.json();
+          let sprintData;
+          try {
+            sprintData = await fetchJsonWithLog(sprintUrl, appendLog);
+          } catch {
+            continue;
+          }
           const sprintRaces = sprintData.MRData.RaceTable?.Races;
           if (!sprintRaces?.[0]?.SprintResults) continue;
 
@@ -499,9 +505,7 @@ export default function AdminImport() {
       else if (type === "pitstops") {
         const racesUrl = `${API_BASE}/${targetSeason}.json`;
         appendLog(`Fetching race calendar from "${racesUrl}"...`);
-        const racesRes = await fetch(racesUrl);
-        if (!racesRes.ok) throw new Error("Failed to fetch race calendar for pitstop import");
-        const racesData = await racesRes.json();
+        const racesData = await fetchJsonWithLog(racesUrl, appendLog);
         const allRaces = racesData.MRData.RaceTable.Races;
 
         appendLog(`Checking ${allRaces.length} rounds for pitstop data...`);
@@ -512,10 +516,12 @@ export default function AdminImport() {
           const raceId = `${targetSeason}_${round}`;
 
           const pitUrl = `${API_BASE}/${targetSeason}/${race.round}/pitstops.json`;
-          const pitRes = await fetch(pitUrl);
-          if (!pitRes.ok) continue;
-
-          const pitData = await pitRes.json();
+          let pitData;
+          try {
+            pitData = await fetchJsonWithLog(pitUrl, appendLog);
+          } catch {
+            continue;
+          }
           const pitRaces = pitData.MRData.RaceTable?.Races;
           if (!pitRaces?.[0]?.PitStops) continue;
 
