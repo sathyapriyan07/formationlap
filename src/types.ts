@@ -10,6 +10,7 @@ export interface Driver {
   imageUrl: string;
   imageUrlOdd?: string;
   imageUrlEven?: string;
+  poleImageUrl?: string;
   bannerUrl?: string;
   numberLogoUrl?: string;
   featured: boolean;

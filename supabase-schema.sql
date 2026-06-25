@@ -77,6 +77,7 @@ create table if not exists drivers (
   "imageUrl" text not null default '',
   "imageUrlOdd" text default '',
   "imageUrlEven" text default '',
+  "poleImageUrl" text default '',
   "bannerUrl" text default '',
   "numberLogoUrl" text default '',
   featured boolean not null default false,

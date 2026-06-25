@@ -138,6 +138,7 @@ export default function AdminCRUD() {
         imageUrl: "",
         imageUrlOdd: "",
         imageUrlEven: "",
+        poleImageUrl: "",
         numberLogoUrl: "",
         featured: false,
         wins: 0,
@@ -413,6 +414,15 @@ export default function AdminCRUD() {
                       id={formDriver.id || "new"}
                       label="Even Grid Position Image"
                       onUrlChange={(url) => setFormDriver({ ...formDriver, imageUrlEven: url })}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formDriver.poleImageUrl || ""}
+                      entity="driver-pole-images"
+                      id={formDriver.id || "new"}
+                      label="Pole Position Image"
+                      onUrlChange={(url) => setFormDriver({ ...formDriver, poleImageUrl: url })}
                     />
                   </div>
                   <div className="md:col-span-3">
