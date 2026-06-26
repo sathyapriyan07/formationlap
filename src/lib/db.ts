@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, PracticeResult, QualifyingResult, PitStop } from "../types";
+import { withTeamColor } from "./teamColors";
 
 const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
@@ -186,26 +187,27 @@ export const db = {
     if (supabase) {
       try {
         const data = await fetchAllSupabaseRows<Constructor>("constructors", { order: { column: "points", ascending: false } });
-        if (data.length > 0) return data;
+        if (data.length > 0) return data.map(withTeamColor);
       } catch (err) {
         console.error("Supabase getConstructors exception:", err);
       }
     }
     const list = getLocal<Constructor>(STORAGE_KEYS.CONSTRUCTORS, [] as Constructor[]);
-    return list.sort((a, b) => b.points - a.points);
+    return list.sort((a, b) => b.points - a.points).map(withTeamColor);
   },
 
   async getConstructor(id: string): Promise<Constructor | null> {
     if (supabase) {
       try {
         const { data, error } = await supabase.from("constructors").select("*").eq("id", id).maybeSingle();
-        if (!error && data) return data as Constructor;
+        if (!error && data) return withTeamColor(data as Constructor);
       } catch (err) {
         console.error("Supabase getConstructor exception:", err);
       }
     }
     const list = getLocal<Constructor>(STORAGE_KEYS.CONSTRUCTORS, [] as Constructor[]);
-    return list.find((c) => c.id === id) || null;
+    const team = list.find((c) => c.id === id);
+    return team ? withTeamColor(team) : null;
   },
 
   async saveConstructor(team: Constructor): Promise<void> {

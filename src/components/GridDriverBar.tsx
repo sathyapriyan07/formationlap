@@ -1,33 +1,6 @@
 import { Driver, Constructor, RaceResult } from "../types";
 import { Link } from "react-router-dom";
-
-const TEAM_COLORS: Record<string, string> = {
-  ferrari: "#DC0000",
-  mclaren: "#FF8700",
-  mercedes: "#00D2BE",
-  red_bull: "#3671C6",
-  "red bull": "#3671C6",
-  aston_martin: "#006F62",
-  "aston martin": "#006F62",
-  williams: "#005AFF",
-  alpine: "#0090FF",
-  haas: "#B6BABD",
-  racing_bulls: "#2B45D6",
-  "racing bulls": "#2B45D6",
-  sauber: "#00E701",
-  kick_sauber: "#00E701",
-};
-
-function resolveTeamColor(team?: Constructor): string {
-  if (!team) return "#E10600";
-  if (TEAM_COLORS[team.id.toLowerCase()]) return TEAM_COLORS[team.id.toLowerCase()];
-  if (team.colorCode) return team.colorCode;
-  const name = team.name.toLowerCase();
-  for (const [key, color] of Object.entries(TEAM_COLORS)) {
-    if (name.includes(key.replace(/_/g, " "))) return color;
-  }
-  return "#E10600";
-}
+import { resolveTeamColor } from "../lib/teamColors";
 
 interface GridDriverBarProps {
   position: number;

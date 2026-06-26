@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult, QualifyingResult, PitStop } from "../types";
+import { getTeamColor } from "../lib/teamColors";
 import { ArrowLeft, Layers, Database, Globe, CheckCircle, Code, Shield, Trophy, BarChart3, Zap, Flag, Wrench } from "lucide-react";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -11,22 +12,6 @@ const API_BASE = "https://api.jolpi.ca/ergast/f1";
 
 const DEFAULT_CIRCUIT_LENGTH_KM = 5.4;
 const DEFAULT_CIRCUIT_TURNS = 15;
-
-const TEAM_COLORS: Record<string, string> = {
-  ferrari: "#E10600",
-  mclaren: "#FF8000",
-  mercedes: "#00D2BE",
-  red_bull: "#3671C6",
-  aston_martin: "#229971",
-  williams: "#1868DB",
-  alpine: "#0090FF",
-  haas: "#B6BABD",
-  rb: "#FFFFFF",
-  racing_bulls: "#FFFFFF",
-  audi: "#BB0A30",
-  sauber: "#BB0A30",
-  cadillac: "#003DA5"
-};
 
 const CIRCUIT_SPECS: Record<string, { lengthKm: number; turns: number }> = {
   albert_park: { lengthKm: 5.278, turns: 14 },
@@ -65,11 +50,6 @@ const CIRCUIT_SPECS: Record<string, { lengthKm: number; turns: number }> = {
   valencia: { lengthKm: 5.419, turns: 25 },
   yeongam: { lengthKm: 5.615, turns: 18 }
 };
-
-function getTeamColor(constructorId: string, name: string): string {
-  const normalizedName = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-  return TEAM_COLORS[constructorId] || TEAM_COLORS[normalizedName] || "#FFFFFF";
-}
 
 async function fetchPaginated(baseUrl: string, appendLog: (msg: string) => void): Promise<any> {
   let offset = 0;

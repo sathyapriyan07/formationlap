@@ -1,6 +1,28 @@
 #!/usr/bin/env node
 import "dotenv/config";
 import { createClient } from "@supabase/supabase-js";
+import { readFileSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const { byName, byId } = JSON.parse(readFileSync(join(__dirname, "../src/data/team-colors.json"), "utf8"));
+const NAME_KEYS = Object.keys(byName).sort((a, b) => b.length - a.length);
+
+function normalizeTeamName(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function getTeamColor(constructorId, name) {
+  const id = constructorId.toLowerCase();
+  if (byId[id]) return byId[id];
+  const normalized = normalizeTeamName(name);
+  if (byName[normalized]) return byName[normalized];
+  for (const key of NAME_KEYS) {
+    if (normalized.includes(key)) return byName[key];
+  }
+  return "#FFFFFF";
+}
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
@@ -16,19 +38,6 @@ const API_BASE = "https://api.jolpi.ca/ergast/f1";
 const CURRENT_YEAR = new Date().getFullYear();
 const season = Number(process.argv[2]) || CURRENT_YEAR;
 const typeFilter = process.argv[3]; // optional: drivers, constructors, etc.
-
-const TEAM_COLORS = {
-  ferrari: "#E10600", mclaren: "#FF8000", mercedes: "#00D2BE",
-  red_bull: "#3671C6", aston_martin: "#229971", williams: "#1868DB",
-  alpine: "#0090FF", haas: "#B6BABD", rb: "#FFFFFF",
-  racing_bulls: "#FFFFFF", audi: "#BB0A30", sauber: "#BB0A30",
-  cadillac: "#003DA5"
-};
-
-function getTeamColor(constructorId, name) {
-  const n = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-  return TEAM_COLORS[constructorId] || TEAM_COLORS[n] || "#FFFFFF";
-}
 
 async function fetchJson(url) {
   const res = await fetch(url);
