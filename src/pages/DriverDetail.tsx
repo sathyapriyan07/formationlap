@@ -645,34 +645,34 @@ export default function DriverDetail() {
         <div className="lg:col-span-12 space-y-6">
 
           {/* Current Season Stats */}
-          <div className="p-5 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
-              {selectedResultYear} Season Stats
-            </h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <tbody>
-                  {[
-                    ["Points", seasonPoints],
-                    ["Wins", seasonWins],
-                    ["Podiums", seasonPodiums],
-                    ["Poles", seasonPoles],
-                    ["Races", seasonRacesEntered],
-                    ["Fastest Laps", seasonFastestLaps],
-                    ["Top 10s", seasonTop10s],
-                    ["Best Finish", seasonBestFinish < 999 ? `P${seasonBestFinish}` : "-"],
-                  ].map(([label, value]) => {
-                    const isP1 = (label as string) === "Wins" || (label as string === "Best Finish" && value === "P1");
-                    return (
-                      <tr key={label as string} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                        <td className="py-2.5 px-3 text-[11px] text-[#A1A1AA] uppercase tracking-wider font-semibold">{label as string}</td>
-                        <td className={`py-2.5 px-3 text-right text-sm font-black tabular-nums ${isP1 ? "text-[#FFD700]" : "text-white"}`} style={{ fontFamily: "var(--font-display)" }}>{value}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+          <div className="overflow-x-auto border border-white/5 bg-[#111111]">
+            <div className="p-3 border-b border-white/5">
+              <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
+                <span>{selectedResultYear} Season Stats</span>
+              </h3>
             </div>
+            <table className="w-full text-xs">
+              <tbody>
+                {[
+                  ["Points", seasonPoints],
+                  ["Wins", seasonWins],
+                  ["Podiums", seasonPodiums],
+                  ["Poles", seasonPoles],
+                  ["Races", seasonRacesEntered],
+                  ["Fastest Laps", seasonFastestLaps],
+                  ["Top 10s", seasonTop10s],
+                  ["Best Finish", seasonBestFinish < 999 ? `P${seasonBestFinish}` : "-"],
+                ].map(([label, value]) => {
+                  const isP1 = (label as string) === "Wins" || (label as string === "Best Finish" && value === "P1");
+                  return (
+                    <tr key={label as string} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+                      <td className="py-1.5 px-2 text-[9px] text-[#A1A1AA] uppercase tracking-widest font-bold" style={{ fontFamily: "var(--font-display)" }}>{label as string}</td>
+                      <td className={`py-1.5 px-2 text-right text-xs font-black tabular-nums ${isP1 ? "text-[#FFD700]" : "text-white"}`} style={{ fontFamily: "var(--font-display)" }}>{value}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
 
           {/* Team Wise Performance */}
@@ -2121,86 +2121,83 @@ export default function DriverDetail() {
         <div className="lg:col-span-12 space-y-6">
 
           {/* Career Stats */}
-          <div className="p-5 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
-              Career Stats <span className="text-[10px] text-[#A1A1AA] font-normal normal-case">(all seasons)</span>
-            </h3>
-
-            {/* All Career Stats Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <tbody>
-                  {[
-                    ["Titles", driver.championships],
-                    ["Races", careerRaces],
-                    ["Wins", careerWins],
-                    ["Podiums", careerPodiums],
-                    ["Poles", careerPoles],
-                    ["Points", careerPoints],
-                    ["P2", careerP2],
-                    ["P3", careerP3],
-                    ["Best Finish", bestFinishDisplay],
-                    ["DNS", careerDNSs],
-                    ["DNFs", careerDNFs],
-                    ["Fastest Laps", careerFastestLaps],
-                    ["Avg Finish", `P${careerAvgFinish}`],
-                    ["Win %", `${careerWinPct}%`],
-                    ["Podium %", `${careerPodiumPct}%`],
-                    ["Avg Pts/Season", careerAvgPointsPerSeason],
-                    ["Pole Conv %", `${careerPoleConversion}%`],
-                    ["Win from Pole %", `${careerWinFromPolePct}%`],
-                    ["Races Led (est)", careerRacesLed],
-                    ["Wins from P10+", winsFromOutsideT10],
-                    ["Podiums from P10+", podiumsFromOutsideT10],
-                    ["Total Pos Gained", totalPosGained],
-                    ["Avg Gain/Recovery", `+${avgGain}`],
-                    ["Longest Win Streak", longestWinStreak],
-                    ["Longest Podium Streak", longestPodiumStreak],
-                    ["Longest Points Streak", longestPointsStreak],
-                    ["Front Row Starts", frontRow],
-                    ["Top 3 Starts", top3Starts],
-                    ["Top 10 Starts", top10Starts],
-                    ["Avg Grid Pos", avgGridPos.toFixed(1)],
-                    ["Pos Gain/Race", `+${posGainedPerRace.toFixed(1)}`],
-                    ["Points Finishes", pointsFinishesCount],
-                    ["Top 10 Finishes", top10FinishesCount],
-                  ].map(([label, value]) => {
-                    const isP1 = (label as string) === "Wins" || (label as string) === "Titles" || (label as string === "Best Finish" && value === "P1");
-                    return (
-                      <tr key={label as string} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                        <td className="py-2.5 px-3 text-[11px] text-[#A1A1AA] uppercase tracking-wider font-semibold">{label as string}</td>
-                        <td className={`py-2.5 px-3 text-right text-sm font-black tabular-nums ${isP1 ? "text-[#FFD700]" : "text-white"}`} style={{ fontFamily: "var(--font-display)" }}>{value}</td>
-                      </tr>
-                    );
-                  })}
-                  {biggestGain && (
-                    <tr className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                      <td className="py-2.5 px-3 text-[11px] text-[#A1A1AA] uppercase tracking-wider font-semibold">Biggest Grid Gain</td>
-                      <td className="py-2.5 px-3 text-right text-sm font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
-                        <Link to={`/races/${biggestGain.raceId}`} className="hover:text-[#E10600] transition-colors">+{biggestGain.gain} <span className="text-[10px] text-[#A1A1AA] font-normal">(P{biggestGain.grid} &rarr; P{biggestGain.position})</span></Link>
-                      </td>
-                    </tr>
-                  )}
-                  {firstWin && (
-                    <tr className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                      <td className="py-2.5 px-3 text-[11px] text-[#A1A1AA] uppercase tracking-wider font-semibold">First Win</td>
-                      <td className="py-2.5 px-3 text-right text-sm font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
-                        <Link to={`/races/${firstWin.id}`} className="hover:text-[#E10600] transition-colors">{firstWin.name} <span className="text-[10px] text-[#A1A1AA] font-normal">({firstWin.season})</span></Link>
-                      </td>
-                    </tr>
-                  )}
-                  {lastWin && lastWin.id !== firstWin?.id && (
-                    <tr className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                      <td className="py-2.5 px-3 text-[11px] text-[#A1A1AA] uppercase tracking-wider font-semibold">Latest Win</td>
-                      <td className="py-2.5 px-3 text-right text-sm font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
-                        <Link to={`/races/${lastWin.id}`} className="hover:text-[#E10600] transition-colors">{lastWin.name} <span className="text-[10px] text-[#A1A1AA] font-normal">({lastWin.season})</span></Link>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+          <div className="overflow-x-auto border border-white/5 bg-[#111111]">
+            <div className="p-3 border-b border-white/5">
+              <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
+                <span>Career Stats <span className="text-[9px] text-[#A1A1AA] font-normal normal-case">(all seasons)</span></span>
+              </h3>
             </div>
-
+            <table className="w-full text-xs">
+              <tbody>
+                {[
+                  ["Titles", driver.championships],
+                  ["Races", careerRaces],
+                  ["Wins", careerWins],
+                  ["Podiums", careerPodiums],
+                  ["Poles", careerPoles],
+                  ["Points", careerPoints],
+                  ["P2", careerP2],
+                  ["P3", careerP3],
+                  ["Best Finish", bestFinishDisplay],
+                  ["DNS", careerDNSs],
+                  ["DNFs", careerDNFs],
+                  ["Fastest Laps", careerFastestLaps],
+                  ["Avg Finish", `P${careerAvgFinish}`],
+                  ["Win %", `${careerWinPct}%`],
+                  ["Podium %", `${careerPodiumPct}%`],
+                  ["Avg Pts/Season", careerAvgPointsPerSeason],
+                  ["Pole Conv %", `${careerPoleConversion}%`],
+                  ["Win from Pole %", `${careerWinFromPolePct}%`],
+                  ["Races Led (est)", careerRacesLed],
+                  ["Wins from P10+", winsFromOutsideT10],
+                  ["Podiums from P10+", podiumsFromOutsideT10],
+                  ["Total Pos Gained", totalPosGained],
+                  ["Avg Gain/Recovery", `+${avgGain}`],
+                  ["Longest Win Streak", longestWinStreak],
+                  ["Longest Podium Streak", longestPodiumStreak],
+                  ["Longest Points Streak", longestPointsStreak],
+                  ["Front Row Starts", frontRow],
+                  ["Top 3 Starts", top3Starts],
+                  ["Top 10 Starts", top10Starts],
+                  ["Avg Grid Pos", avgGridPos.toFixed(1)],
+                  ["Pos Gain/Race", `+${posGainedPerRace.toFixed(1)}`],
+                  ["Points Finishes", pointsFinishesCount],
+                  ["Top 10 Finishes", top10FinishesCount],
+                ].map(([label, value]) => {
+                  const isP1 = (label as string) === "Wins" || (label as string) === "Titles" || (label as string === "Best Finish" && value === "P1");
+                  return (
+                    <tr key={label as string} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+                      <td className="py-1.5 px-2 text-[9px] text-[#A1A1AA] uppercase tracking-widest font-bold" style={{ fontFamily: "var(--font-display)" }}>{label as string}</td>
+                      <td className={`py-1.5 px-2 text-right text-xs font-black tabular-nums ${isP1 ? "text-[#FFD700]" : "text-white"}`} style={{ fontFamily: "var(--font-display)" }}>{value}</td>
+                    </tr>
+                  );
+                })}
+                {biggestGain && (
+                  <tr className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+                    <td className="py-1.5 px-2 text-[9px] text-[#A1A1AA] uppercase tracking-widest font-bold" style={{ fontFamily: "var(--font-display)" }}>Biggest Grid Gain</td>
+                    <td className="py-1.5 px-2 text-right text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
+                      <Link to={`/races/${biggestGain.raceId}`} className="hover:text-[#E10600] transition-colors">+{biggestGain.gain} <span className="text-[9px] text-[#A1A1AA] font-normal">(P{biggestGain.grid} &rarr; P{biggestGain.position})</span></Link>
+                    </td>
+                  </tr>
+                )}
+                {firstWin && (
+                  <tr className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+                    <td className="py-1.5 px-2 text-[9px] text-[#A1A1AA] uppercase tracking-widest font-bold" style={{ fontFamily: "var(--font-display)" }}>First Win</td>
+                    <td className="py-1.5 px-2 text-right text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
+                      <Link to={`/races/${firstWin.id}`} className="hover:text-[#E10600] transition-colors">{firstWin.name} <span className="text-[9px] text-[#A1A1AA] font-normal">({firstWin.season})</span></Link>
+                    </td>
+                  </tr>
+                )}
+                {lastWin && lastWin.id !== firstWin?.id && (
+                  <tr className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+                    <td className="py-1.5 px-2 text-[9px] text-[#A1A1AA] uppercase tracking-widest font-bold" style={{ fontFamily: "var(--font-display)" }}>Latest Win</td>
+                    <td className="py-1.5 px-2 text-right text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
+                      <Link to={`/races/${lastWin.id}`} className="hover:text-[#E10600] transition-colors">{lastWin.name} <span className="text-[9px] text-[#A1A1AA] font-normal">({lastWin.season})</span></Link>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
 
           {/* Biography and Metadata */}
