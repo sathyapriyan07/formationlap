@@ -797,6 +797,9 @@ export default function DriverDetail() {
                                 </td>
                                 <td className="py-1.5 px-2">
                                   <Link to={`/drivers/${row.driverId}`} className="flex items-center gap-2 group" onClick={(e) => e.stopPropagation()}>
+                                    {dr?.nationalityImageUrl && (
+                                      <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80 group-hover:opacity-100 transition-opacity" />
+                                    )}
                                     <span className="text-[11px] font-black uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
                                       {dr ? dr.familyName : row.driverId}
                                     </span>
@@ -910,6 +913,9 @@ export default function DriverDetail() {
                                 </td>
                                 <td className="py-1.5 px-2">
                                   <Link to={`/drivers/${driverId}`} className="flex items-center gap-2 group" onClick={(e) => e.stopPropagation()}>
+                                    {dr?.nationalityImageUrl && (
+                                      <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80 group-hover:opacity-100 transition-opacity" />
+                                    )}
                                     <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
                                       {dr ? `${dr.givenName} ${dr.familyName}` : driverId}
                                     </span>
@@ -1017,10 +1023,10 @@ export default function DriverDetail() {
             )}
           </div>
 
-          <div className="p-5 md:p-6 border border-white/5 bg-[#111111]">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4 mb-6">
-              <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
-                <Clock className="w-5 h-5 text-[#E10600]" />
+          <div className="overflow-x-auto border border-white/5 bg-[#111111] mb-6">
+            <div className="p-3 border-b border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
+                <Clock className="w-3.5 h-3.5 text-[#E10600]" />
                 <span>Results Log</span>
               </h2>
               <div className="flex items-center gap-2 flex-wrap">
@@ -1062,102 +1068,116 @@ export default function DriverDetail() {
             </div>
 
             {filteredResults.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left font-mono text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-white/5 text-[#A1A1AA] uppercase tracking-wider pb-3">
-                      <th className="py-3 px-2">Round</th>
-                      <th className="py-3 px-3">Grand Prix</th>
-                      <th className="py-3 px-2 text-center w-14">Grid</th>
-                      <th className="py-3 px-2 text-center w-14 text-[#E10600]">Pos</th>
-                      <th className="py-3 px-3 text-center">Pts</th>
-                      <th className="py-3 px-3">Fastest Lap</th>
-                      <th className="py-3 px-3 text-right">Status</th>
-                      <th className="py-3 px-2 text-center w-20">Badges</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.03]">
-                    {[...filteredResults].sort((a, b) => {
-                      const ra = races.find((r) => r.id === a.raceId);
-                      const rb = races.find((r) => r.id === b.raceId);
-                      return (ra?.round || 0) - (rb?.round || 0);
-                    }).map((res) => {
-                      const relatedRace = races.find((r) => r.id === res.raceId);
-                      const isWinner = res.position === 1;
-                      const isPodium = res.position >= 1 && res.position <= 3;
-                      const isPole = Number(res.grid) === 1;
-                      const isFastestLap = Number(res.fastestLapRank) === 1;
+              <table className="w-full text-xs min-w-[500px]">
+                <thead>
+                  <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                    <th className="py-1.5 px-2 text-left">Pos</th>
+                    <th className="py-1.5 px-2 text-center"></th>
+                    <th className="py-1.5 px-2 text-left">Grand Prix</th>
+                    {resultFilter !== "season" && <th className="py-1.5 px-2 text-center">Season</th>}
+                    <th className="py-1.5 px-2 text-center">Team</th>
+                    <th className="py-1.5 px-2 text-center">Grid</th>
+                    <th className="py-1.5 px-2 text-right">Time / Status</th>
+                    <th className="py-1.5 px-2 text-right">Pts</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...filteredResults].sort((a, b) => {
+                    const ra = races.find((r) => r.id === a.raceId);
+                    const rb = races.find((r) => r.id === b.raceId);
+                    if (resultFilter === "career") {
+                      return (ra?.season || 0) - (rb?.season || 0) || (ra?.round || 0) - (rb?.round || 0);
+                    }
+                    return (ra?.round || 0) - (rb?.round || 0);
+                  }).map((res) => {
+                    const relatedRace = races.find((r) => r.id === res.raceId);
+                    const teamInfo = constructors.find((c) => c.id === res.constructorId);
+                    const teamColor = teamInfo?.colorCode || "#E10600";
+                    const posChange = res.grid > 0 && res.position < 999 ? res.grid - res.position : null;
+                    const isWinner = res.position === 1;
+                    const isPodium = res.position >= 1 && res.position <= 3;
+                    const isFastestLap = Number(res.fastestLapRank) === 1;
 
-                      return (
-                        <tr key={res.id} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="py-4 px-2 text-[#A1A1AA] font-bold">
-                            #{relatedRace?.round || "N/A"}
-                          </td>
-                          <td className="py-4 px-3 font-display">
+                    return (
+                      <tr key={res.id} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
+                        {/* Pos */}
+                        <td className="py-1.5 px-2">
+                          <span className={`inline-block px-1.5 py-0.5 text-xs font-black tabular-nums ${
+                            isWinner ? "bg-yellow-500/20 text-yellow-500 border border-yellow-500/10"
+                            : isPodium ? "bg-white/10 text-white border border-transparent"
+                            : "text-[#A1A1AA]"
+                          }`} style={{ fontFamily: "var(--font-display)" }}>
+                            {res.position < 999 ? res.positionText : res.positionText || "DNF"}
+                          </span>
+                        </td>
+                        {/* Pos change */}
+                        <td className="py-1.5 px-2 text-center">
+                          {posChange !== null ? (
+                            <span className={`text-[10px] font-bold ${posChange > 0 ? "text-green-500" : posChange < 0 ? "text-red-500" : "text-gray-500"}`}>
+                              {posChange > 0 ? `▲${posChange}` : posChange < 0 ? `▼${Math.abs(posChange)}` : "—"}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-[#A1A1AA]">—</span>
+                          )}
+                        </td>
+                        {/* Grand Prix */}
+                        <td className="py-1.5 px-2">
+                          <div className="flex flex-col">
                             {relatedRace ? (
-                              <Link
-                                to={`/races/${relatedRace.id}`}
-                                className="font-semibold text-white hover:text-[#E10600] transition-all"
-                              >
+                              <Link to={`/races/${relatedRace.id}`} className="text-[11px] font-bold text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
                                 {relatedRace.name}
                               </Link>
                             ) : (
-                              <span className="text-[#A1A1AA]">Scheduled Race Run</span>
+                              <span className="text-[11px] text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Unknown Race</span>
                             )}
-                          </td>
-                          <td className="py-4 px-2 text-center text-[#A1A1AA] font-mono">
-                            {res.grid}
-                          </td>
-                          <td className="py-4 px-2 text-center font-bold">
-                            <span className={`inline-block px-2 py-0.5 border ${
-                              isWinner ? "bg-yellow-500/20 text-yellow-500 font-black border-yellow-500/10"
-                              : isPodium ? "bg-white/10 text-white font-bold border-transparent"
-                              : "text-[#A1A1AA]"
-                            }`}>
-                              {res.positionText}
+                            {relatedRace?.round && (
+                              <span className="text-[9px] text-[#A1A1AA]">Round {relatedRace.round}</span>
+                            )}
+                            {isFastestLap && (
+                              <span className="text-[9px] text-[#FFD700] font-bold flex items-center gap-0.5 mt-0.5">⚡ {res.fastestLapTime}</span>
+                            )}
+                          </div>
+                        </td>
+                        {/* Season */}
+                        {resultFilter !== "season" && (
+                          <td className="py-1.5 px-2 text-center">
+                            <span className="text-[10px] text-[#A1A1AA] font-mono tabular-nums">
+                              {relatedRace?.season || "—"}
                             </span>
                           </td>
-                          <td className="py-4 px-3 text-center text-[#E10600] font-extrabold text-sm">
-                            +{res.points}
-                          </td>
-                          <td className="py-4 px-3 text-[#A1A1AA] font-mono">
-                            {res.fastestLapTime || "-"}
-                          </td>
-                          <td className="py-4 px-3 text-right text-[#A1A1AA] uppercase tracking-wider text-[10px]">
-                            {res.status}
-                          </td>
-                          <td className="py-4 px-2 text-center">
-                            <div className="flex items-center justify-center gap-1">
-                              {isPodium && (
-                                <span
-                                  className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-black"
-                                  style={{
-                                    backgroundColor: res.position === 1 ? "#FFD700" : res.position === 2 ? "#C0C0C0" : "#CD7F32",
-                                    color: res.position === 1 ? "#000" : res.position === 2 ? "#000" : "#fff",
-                                  }}
-                                  title={res.position === 1 ? "Winner" : res.position === 2 ? "P2" : "P3"}
-                                >
-                                  {res.position === 1 ? "P1" : res.position === 2 ? "P2" : "P3"}
-                                </span>
-                              )}
-                              {isPole && (
-                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-[8px] font-black" title="Pole">
-                                  P
-                                </span>
-                              )}
-                              {isFastestLap && (
-                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#E10600]/20 text-[#E10600] text-[7px] font-black" title="Fastest Lap">
-                                  FL
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                        )}
+                        {/* Team */}
+                        <td className="py-1.5 px-2 text-center">
+                          <Link to={`/teams/${res.constructorId}`} title={teamInfo?.name}>
+                            {teamInfo?.logoUrl ? (
+                              <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-4 h-4 object-contain inline-block" />
+                            ) : (
+                              <div className="w-4 h-4 rounded-full inline-block" style={{ backgroundColor: teamColor }} />
+                            )}
+                          </Link>
+                        </td>
+                        {/* Grid */}
+                        <td className="py-1.5 px-2 text-center">
+                          <span className="text-[10px] text-[#A1A1AA] font-mono">{res.grid > 0 ? res.grid : "—"}</span>
+                        </td>
+                        {/* Time / Status */}
+                        <td className="py-1.5 px-2 text-right">
+                          <div className="flex flex-col items-end">
+                            {res.time && <span className="text-[10px] text-gray-400 font-mono">{res.time}</span>}
+                            <span className="text-[9px] text-gray-500 uppercase tracking-wider">{res.status}</span>
+                          </div>
+                        </td>
+                        {/* Pts */}
+                        <td className="py-1.5 px-2 text-right">
+                          <span className="text-[10px] font-bold text-[#E10600]" style={{ fontFamily: "var(--font-display)" }}>
+                            {res.points > 0 ? `+${res.points}` : res.points}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             ) : (
               <div className="text-center py-16">
                 <Activity className="w-10 h-10 text-gray-600 mx-auto mb-3" />
@@ -1168,152 +1188,149 @@ export default function DriverDetail() {
           </div>
 
           {/* Circuit Performance */}
-          <div className="p-5 md:p-6 border border-white/5 bg-[#111111]">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4 mb-6">
-              <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-[#E10600]" />
+          <div className="overflow-x-auto border border-white/5 bg-[#111111] mb-6">
+            <div className="p-3 border-b border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#E10600]" />
                 <span>Circuit Performance</span>
               </h2>
             </div>
 
             {circuitRecords.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left font-mono text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-white/5 text-[#A1A1AA] uppercase tracking-wider pb-3">
-                      <th className="py-3 px-2">Circuit</th>
-                      <th className="py-3 px-3 text-center">Starts</th>
-                      <th className="py-3 px-2 text-center w-16 text-[#E10600]">Wins</th>
-                      <th className="py-3 px-3 text-center">Podiums</th>
-                      <th className="py-3 px-3 text-center">Poles</th>
-                      <th className="py-3 px-3 text-center">Pts</th>
-                      <th className="py-3 px-2 text-center w-20">Badges</th>
-                      <th className="py-3 px-2 text-right w-8"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.03]">
-                    {circuitRecords.map((cr) => {
-                      const isExpanded = expandedCircuitRow === cr.circuitId;
-                      const isWinner = cr.wins > 0;
-                      const isPodium = cr.podiums > 0;
-                      const hasPole = cr.poles > 0;
-                      return (
-                        <Fragment key={cr.circuitId}>
-                          <tr
-                            className="hover:bg-white/[0.02] transition-colors cursor-pointer"
-                            onClick={() => setExpandedCircuitRow(isExpanded ? null : cr.circuitId)}
-                          >
-                            <td className="py-4 px-2 font-display">
-                              <Link to={`/circuits/${cr.circuitId}`} className="font-semibold text-white hover:text-[#E10600] transition-all" onClick={(e) => e.stopPropagation()}>
+              <table className="w-full text-xs min-w-[500px]">
+                <thead>
+                  <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                    <th className="py-1.5 px-2 text-left">Circuit</th>
+                    <th className="py-1.5 px-2 text-center">Starts</th>
+                    <th className="py-1.5 px-2 text-center text-[#E10600]">Wins</th>
+                    <th className="py-1.5 px-2 text-center">Podiums</th>
+                    <th className="py-1.5 px-2 text-center">Poles</th>
+                    <th className="py-1.5 px-2 text-right">Pts</th>
+                    <th className="py-1.5 px-2 text-center">Badges</th>
+                    <th className="py-1.5 px-2 text-right w-8"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {circuitRecords.map((cr) => {
+                    const isExpanded = expandedCircuitRow === cr.circuitId;
+                    const isWinner = cr.wins > 0;
+                    const isPodium = cr.podiums > 0;
+                    const hasPole = cr.poles > 0;
+                    return (
+                      <Fragment key={cr.circuitId}>
+                        <tr
+                          className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer"
+                          onClick={() => setExpandedCircuitRow(isExpanded ? null : cr.circuitId)}
+                        >
+                          {/* Circuit */}
+                          <td className="py-1.5 px-2">
+                            <div className="flex flex-col">
+                              <Link to={`/circuits/${cr.circuitId}`} className="text-[11px] font-bold text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
                                 {cr.circuit?.name || cr.circuitId}
                               </Link>
                               {cr.circuit?.locality && (
-                                <span className="block text-[10px] text-[#A1A1AA] mt-0.5">{cr.circuit.locality}{cr.circuit.country ? `, ${cr.circuit.country}` : ""}</span>
+                                <span className="text-[9px] text-[#A1A1AA] mt-0.5">{cr.circuit.locality}{cr.circuit.country ? `, ${cr.circuit.country}` : ""}</span>
                               )}
-                            </td>
-                            <td className="py-4 px-3 text-center text-[#A1A1AA] font-mono">
-                              {cr.starts}
-                            </td>
-                            <td className="py-4 px-2 text-center font-bold">
-                              <span className={`inline-block px-2 py-0.5 border ${
-                                isWinner ? "bg-yellow-500/20 text-yellow-500 font-black border-yellow-500/10"
-                                : "text-[#A1A1AA] border-transparent"
-                              }`}>
-                                {cr.wins}
-                              </span>
-                            </td>
-                            <td className="py-4 px-3 text-center text-[#A1A1AA] font-mono">
-                              {cr.podiums}
-                            </td>
-                            <td className="py-4 px-3 text-center text-[#A1A1AA] font-mono">
-                              {cr.poles}
-                            </td>
-                            <td className="py-4 px-3 text-center text-[#E10600] font-extrabold text-sm">
-                              {cr.points}
-                            </td>
-                            <td className="py-4 px-2 text-center">
-                              <div className="flex items-center justify-center gap-1">
-                                {isWinner && (
-                                  <span
-                                    className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-black"
-                                    style={{ backgroundColor: "#FFD700", color: "#000" }}
-                                    title="Race Winner"
-                                  >
-                                    W
-                                  </span>
-                                )}
-                                {isPodium && !isWinner && (
-                                  <span
-                                    className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-black"
-                                    style={{ backgroundColor: "#CD7F32", color: "#fff" }}
-                                    title="Podium"
-                                  >
-                                    P
-                                  </span>
-                                )}
-                                {hasPole && (
-                                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-[8px] font-black" title="Pole Position">
-                                    PP
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="py-4 px-2 text-right">
-                              {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />}
-                            </td>
-                          </tr>
-                          {isExpanded && (
-                            <tr>
-                              <td colSpan={8} className="p-0">
-                                <div className="border-t border-white/5 bg-black/40 px-6 py-4">
-                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                                    <div>
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Best Finish</span>
-                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>P{cr.bestFinish}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Worst Finish</span>
-                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.worstFinish > 0 ? `P${cr.worstFinish}` : "—"}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P2</span>
-                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.p2}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P3</span>
-                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.p3}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>DNF</span>
-                                      <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.dnf}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Pts Finishes</span>
-                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.pointsFinishes}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Avg Pts/Race</span>
-                                      <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.starts > 0 ? (cr.points / cr.starts).toFixed(1) : "0.0"}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Win Rate</span>
-                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.starts > 0 ? `${Math.round((cr.wins / cr.starts) * 100)}%` : "0%"}</p>
-                                    </div>
+                            </div>
+                          </td>
+                          {/* Starts */}
+                          <td className="py-1.5 px-2 text-center">
+                            <span className="text-[10px] text-[#A1A1AA] font-mono">{cr.starts}</span>
+                          </td>
+                          {/* Wins */}
+                          <td className="py-1.5 px-2 text-center font-bold">
+                            <span className={`inline-block px-1.5 py-0.5 text-xs font-black tabular-nums ${
+                              isWinner ? "bg-yellow-500/20 text-yellow-500 border border-yellow-500/10"
+                              : "text-[#A1A1AA] border border-transparent"
+                            }`} style={{ fontFamily: "var(--font-display)" }}>
+                              {cr.wins}
+                            </span>
+                          </td>
+                          {/* Podiums */}
+                          <td className="py-1.5 px-2 text-center">
+                            <span className="text-[10px] text-[#A1A1AA] font-mono">{cr.podiums}</span>
+                          </td>
+                          {/* Poles */}
+                          <td className="py-1.5 px-2 text-center">
+                            <span className="text-[10px] text-[#A1A1AA] font-mono">{cr.poles}</span>
+                          </td>
+                          {/* Pts */}
+                          <td className="py-1.5 px-2 text-right">
+                            <span className="text-[10px] font-bold text-[#E10600]" style={{ fontFamily: "var(--font-display)" }}>
+                              {cr.points > 0 ? `+${cr.points}` : cr.points}
+                            </span>
+                          </td>
+                          {/* Badges */}
+                          <td className="py-1.5 px-2 text-center">
+                            <div className="flex items-center justify-center gap-1">
+                              {isWinner && (
+                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-black" style={{ backgroundColor: "#FFD700", color: "#000" }} title="Race Winner">W</span>
+                              )}
+                              {isPodium && !isWinner && (
+                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-black" style={{ backgroundColor: "#CD7F32", color: "#fff" }} title="Podium">P</span>
+                              )}
+                              {hasPole && (
+                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-[8px] font-black" title="Pole Position">PP</span>
+                              )}
+                            </div>
+                          </td>
+                          {/* Expand */}
+                          <td className="py-1.5 px-2 text-right">
+                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />}
+                          </td>
+                        </tr>
+                        {isExpanded && (
+                          <tr>
+                            <td colSpan={8} className="p-0 border-b border-white/5">
+                              <div className="bg-black/40 px-4 py-3">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Best Finish</span>
+                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>P{cr.bestFinish}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Worst Finish</span>
+                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.worstFinish > 0 ? `P${cr.worstFinish}` : "—"}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P2</span>
+                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.p2}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P3</span>
+                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.p3}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>DNF</span>
+                                    <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.dnf}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Pts Finishes</span>
+                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.pointsFinishes}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Avg Pts/Race</span>
+                                    <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.starts > 0 ? (cr.points / cr.starts).toFixed(1) : "0.0"}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Win Rate</span>
+                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.starts > 0 ? `${Math.round((cr.wins / cr.starts) * 100)}%` : "0%"}</p>
                                   </div>
                                 </div>
-                              </td>
-                            </tr>
-                          )}
-                        </Fragment>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
             ) : (
-              <div className="text-center py-16">
-                <MapPin className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                <h4 className="text-[#A1A1AA] font-medium">No circuit records available for this driver.</h4>
+              <div className="text-center py-10">
+                <MapPin className="w-8 h-8 text-gray-600 mx-auto mb-2" />
+                <h4 className="text-[#A1A1AA] text-sm font-medium">No Circuit Records</h4>
+                <p className="text-[#A1A1AA] text-[11px] mt-1">Circuit performance data is not available for this driver.</p>
               </div>
             )}
           </div>
