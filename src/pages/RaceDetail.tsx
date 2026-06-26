@@ -4,7 +4,7 @@ import { db } from "../lib/db";
 import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop, SprintResult } from "../types";
 import { motion } from "motion/react";
 import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, TrendingDown, Wrench, BarChart3, BookOpen, Trophy, Flag, ChevronDown, ChevronUp, ChevronRight, Crown, Target, Sparkles, Gauge, ArrowUp, ArrowDown, Minus, Timer, Grid3x3 } from "lucide-react";
-import SearchableSelect from "../components/SearchableSelect";
+
 
 export default function RaceDetail() {
   const { id } = useParams<{ id: string }>();
@@ -19,7 +19,7 @@ export default function RaceDetail() {
   const [allResults, setAllResults] = useState<RaceResult[]>([]);
   const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
   const [allRaces, setAllRaces] = useState<Race[]>([]);
-  const [activeTab, setActiveTab] = useState<"race" | "grid" | "qualifying" | "practice" | "sprint" | "sprint-qualifying" | "schedule" | "pitstops" | "championship" | "history" | "records">("race");
+
   const [activePracticeSession, setActivePracticeSession] = useState<"FP1" | "FP2" | "FP3">("FP1");
   const [activeQualiSession, setActiveQualiSession] = useState<"q1" | "q2" | "q3">("q3");
 
@@ -589,34 +589,12 @@ export default function RaceDetail() {
 
 
 
-        {/* Tab Dropdown */}
-        <div className="mb-8">
-          <SearchableSelect
-            value={activeTab}
-            onChange={(v) => setActiveTab(v as typeof activeTab)}
-            options={[
-              { value: "race", label: "Race Results" },
-              { value: "grid", label: "Starting Grid" },
-              { value: "qualifying", label: "Qualifying" },
-              { value: "practice", label: "Practices" },
-              { value: "sprint", label: "Sprint" },
-              { value: "sprint-qualifying", label: "Sprint Quali" },
-              { value: "pitstops", label: "Pit Stops" },
-              { value: "schedule", label: "Session Plan" },
-              { value: "championship", label: "Championship" },
-              { value: "history", label: "History" },
-              { value: "records", label: "Records" },
-            ]}
-          />
-        </div>
-
         {/* Main Grid: Data & Details Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Main content Tab lists */}
           <div className="lg:col-span-8">
-            {activeTab === "race" && (
-              <div className="overflow-x-auto border border-white/5 bg-[#111111]">
+            <div className="overflow-x-auto border border-white/5 bg-[#111111] mb-6">
                 {results.length > 0 ? (
                   <>
                     <div className="p-3 border-b border-white/5">
@@ -704,25 +682,23 @@ export default function RaceDetail() {
                   </div>
                 )}
               </div>
-            )}
 
-            {activeTab === "grid" && (
-              <div className="overflow-x-auto border border-white/5 bg-[#111111]">
+              <div className="overflow-x-auto border border-white/5 bg-[#111111] mb-6">
                 {results.length > 0 ? (
                   <>
-                    <div className="p-4 border-b border-white/5">
-                      <h2 className="font-display font-semibold text-sm uppercase text-white flex items-center gap-2">
-                        <Grid3x3 className="w-4 h-4 text-[#E10600]" />
+                    <div className="p-3 border-b border-white/5">
+                      <h2 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
+                        <Grid3x3 className="w-3.5 h-3.5 text-[#E10600]" />
                         <span>Starting Grid</span>
                       </h2>
                     </div>
-                    <table className="w-full text-sm min-w-[400px]">
+                    <table className="w-full text-xs min-w-[400px]">
                       <thead>
-                        <tr className="border-b border-white/5 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                          <th className="py-3 px-3 text-left">Pos</th>
-                          <th className="py-3 px-3 text-left">Driver</th>
-                          <th className="py-3 px-3 text-center">Team</th>
-                          <th className="py-3 px-3 text-right">#</th>
+                        <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                          <th className="py-1.5 px-2 text-left">Pos</th>
+                          <th className="py-1.5 px-2 text-left">Driver</th>
+                          <th className="py-1.5 px-2 text-center">Team</th>
+                          <th className="py-1.5 px-2 text-right">#</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -734,30 +710,30 @@ export default function RaceDetail() {
                             const teamColor = tm?.colorCode || "#E10600";
                             return (
                               <tr key={`grid-${res.id}`} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                                <td className="py-3 px-3">
-                                  <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
-                                    P{res.grid}
+                                <td className="py-1.5 px-2">
+                                  <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                    {res.grid}
                                   </span>
                                 </td>
-                                <td className="py-3 px-3">
-                                  <Link to={dr ? `/drivers/${dr.id}` : "#"} className="flex items-center gap-2 group">
+                                <td className="py-1.5 px-2">
+                                  <Link to={dr ? `/drivers/${dr.id}` : "#"} className="flex items-center gap-1.5 group">
                                     {dr?.nationalityImageUrl && (
-                                      <img src={dr.nationalityImageUrl} alt="" className="w-5 h-4 object-contain shrink-0" />
+                                      <img src={dr.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />
                                     )}
-                                    <span className="text-[12px] font-black uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
-                                      {dr ? dr.familyName : "UNKNOWN"}
+                                    <span className="text-[11px] font-bold text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                      {dr ? `${dr.givenName} ${dr.familyName.toUpperCase()}` : "UNKNOWN"}
                                     </span>
                                   </Link>
                                 </td>
-                                <td className="py-3 px-3 text-center">
+                                <td className="py-1.5 px-2 text-center">
                                   {tm?.logoUrl ? (
-                                    <img src={tm.logoUrl} alt={tm.name} className="w-5 h-5 object-contain inline-block" />
+                                    <img src={tm.logoUrl} alt={tm.name} className="w-4 h-4 object-contain inline-block" />
                                   ) : (
-                                    <div className="w-5 h-5 rounded-full inline-block" style={{ backgroundColor: teamColor }} />
+                                    <div className="w-4 h-4 rounded-full inline-block" style={{ backgroundColor: teamColor }} />
                                   )}
                                 </td>
-                                <td className="py-3 px-3 text-right">
-                                  <span className="text-[11px] text-[#A1A1AA]">{dr?.permanentNumber || "—"}</span>
+                                <td className="py-1.5 px-2 text-right">
+                                  <span className="text-[10px] text-[#A1A1AA]">{dr?.permanentNumber || "—"}</span>
                                 </td>
                               </tr>
                             );
@@ -766,26 +742,24 @@ export default function RaceDetail() {
                     </table>
                   </>
                 ) : (
-                  <div className="text-center py-14 border border-white/5 bg-[#111111]">
-                    <Grid3x3 className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                    <p className="text-[#A1A1AA] font-medium">No Grid Data Available</p>
-                    <p className="text-[#A1A1AA] text-xs mt-1">Grid positions have not been recorded for this race.</p>
+                  <div className="text-center py-10 border border-white/5 bg-[#111111]">
+                    <Grid3x3 className="w-8 h-8 text-gray-600 mx-auto mb-2" />
+                    <p className="text-[#A1A1AA] text-sm font-medium">No Grid Data Available</p>
+                    <p className="text-[#A1A1AA] text-[11px] mt-1">Grid positions have not been recorded for this race.</p>
                   </div>
                 )}
               </div>
-            )}
 
-            {activeTab === "qualifying" && (
-              <div className="space-y-4">
+            <div className="border border-white/5 bg-[#111111] mb-6">
                 {results.length > 0 ? (
                   (() => {
                     const qResults = getQualifyingResults();
                     if (qResults.length === 0) {
                       return (
-                        <div className="text-center py-14 border border-white/5 bg-[#111111]">
-                          <Zap className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                          <p className="text-[#A1A1AA] font-medium">Qualifying Data Missing</p>
-                          <p className="text-[#A1A1AA] text-xs mt-1">
+                        <div className="text-center py-10 border border-white/5 bg-[#111111]">
+                          <Zap className="w-8 h-8 text-gray-600 mx-auto mb-2" />
+                          <p className="text-[#A1A1AA] text-sm font-medium">Qualifying Data Missing</p>
+                          <p className="text-[#A1A1AA] text-[11px] mt-1">
                             Shootout timers are registered during official qualifying sessions of the GP.
                           </p>
                         </div>
@@ -888,14 +862,14 @@ export default function RaceDetail() {
 
                           {/* Qualifying Timing Table */}
                           <div className="overflow-x-auto border-t border-white/5">
-                            <table className="w-full text-sm min-w-[400px]">
+                            <table className="w-full text-xs min-w-[400px]">
                               <thead>
-                                <tr className="border-b border-white/5 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                                  <th className="py-3 px-3 text-left">Pos</th>
-                                  <th className="py-3 px-3 text-left">Driver</th>
-                                  <th className="py-3 px-3 text-center">Team</th>
-                                  <th className="py-3 px-3 text-right">Time</th>
-                                  <th className="py-3 px-3 text-right">Gap</th>
+                                <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                                  <th className="py-1.5 px-2 text-left">Pos</th>
+                                  <th className="py-1.5 px-2 text-left">Driver</th>
+                                  <th className="py-1.5 px-2 text-center">Team</th>
+                                  <th className="py-1.5 px-2 text-right">Time</th>
+                                  <th className="py-1.5 px-2 text-right">Gap</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -940,49 +914,49 @@ export default function RaceDetail() {
 
                                   return (
                                     <tr key={qRes.id} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                                      <td className="py-3 px-3">
-                                        <div className="flex items-center gap-1.5">
-                                          <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                                      <td className="py-1.5 px-2">
+                                        <div className="flex items-center gap-1">
+                                          <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
                                             {sessionPos}
                                           </span>
                                           {posChange !== null && (
-                                            <span className={`text-[9px] font-bold ${posChange < 0 ? "text-green-500" : posChange > 0 ? "text-red-500" : "text-gray-500"}`}>
+                                            <span className={`text-[8px] font-bold ${posChange < 0 ? "text-green-500" : posChange > 0 ? "text-red-500" : "text-gray-500"}`}>
                                               {posChange < 0 ? `▲${Math.abs(posChange)}` : posChange > 0 ? `▼${posChange}` : "="}
                                             </span>
                                           )}
                                         </div>
                                       </td>
-                                      <td className="py-3 px-3">
-                                        <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-2 group">
+                                      <td className="py-1.5 px-2">
+                                        <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-1.5 group">
                                           {driverInfo?.nationalityImageUrl && (
-                                            <img src={driverInfo.nationalityImageUrl} alt="" className="w-5 h-4 object-contain shrink-0" />
+                                            <img src={driverInfo.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />
                                           )}
-                                          <span className="text-[12px] font-black uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
-                                            {driverInfo ? driverInfo.familyName : "UNKNOWN"}
+                                          <span className="text-[11px] font-bold text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                            {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName.toUpperCase()}` : "UNKNOWN"}
                                           </span>
                                         </Link>
                                       </td>
-                                      <td className="py-3 px-3 text-center">
+                                      <td className="py-1.5 px-2 text-center">
                                         {teamInfo?.logoUrl ? (
-                                          <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-5 h-5 object-contain inline-block" />
+                                          <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-4 h-4 object-contain inline-block" />
                                         ) : (
-                                          <div className="w-5 h-5 rounded-full inline-block" style={{ backgroundColor: teamColor }} />
+                                          <div className="w-4 h-4 rounded-full inline-block" style={{ backgroundColor: teamColor }} />
                                         )}
                                       </td>
-                                      <td className="py-3 px-3 text-right">
+                                      <td className="py-1.5 px-2 text-right">
                                         <div className="flex flex-col items-end">
-                                          <span className={`text-[11px] font-bold ${hasTime ? (activeQualiSession === "q3" ? "text-white" : activeQualiSession === "q2" ? "text-gray-300" : "text-gray-400") : "text-white/10"}`}>
+                                          <span className={`text-[10px] font-bold ${hasTime ? (activeQualiSession === "q3" ? "text-white" : activeQualiSession === "q2" ? "text-gray-300" : "text-gray-400") : "text-white/10"}`}>
                                             {hasTime ? sessionTime : "—"}
                                           </span>
                                           {eliminated && (
-                                            <span className="text-[8px] font-bold uppercase tracking-wider mt-0.5 px-1.5 py-0.5" style={{ backgroundColor: `${eliminated.color}20`, color: eliminated.color }}>
+                                            <span className="text-[7px] font-bold uppercase tracking-wider mt-0.5 px-1 py-0.5" style={{ backgroundColor: `${eliminated.color}20`, color: eliminated.color }}>
                                               {eliminated.label}
                                             </span>
                                           )}
                                         </div>
                                       </td>
-                                      <td className="py-3 px-3 text-right">
-                                        <span className="text-[10px] text-[#A1A1AA]">{timeGap || qRes.gap !== "-" ? (timeGap || qRes.gap) : "—"}</span>
+                                      <td className="py-1.5 px-2 text-right">
+                                        <span className="text-[9px] text-[#A1A1AA]">{timeGap || qRes.gap !== "-" ? (timeGap || qRes.gap) : "—"}</span>
                                       </td>
                                     </tr>
                                   );
@@ -1059,9 +1033,8 @@ export default function RaceDetail() {
                   </div>
                 )}
               </div>
-            )}
 
-            {activeTab === "practice" && (
+
               <div className="border border-white/5 bg-[#111111] p-4 md:p-6">
                 <div className="flex items-center justify-end border-b border-white/5 pb-4 mb-6">
                   <div className="flex border-b border-white/10 self-start">
@@ -1407,9 +1380,10 @@ export default function RaceDetail() {
                                     src={driverInfo.imageUrlEven || driverInfo.imageUrl}
                                     alt=""
                                     className="w-full h-full object-cover object-top"
-                                  />
+                                    />
                                 </div>
                               )}
+
                               <div className="flex items-stretch min-h-[68px] relative z-10">
                                 <div className="shrink-0 flex flex-col items-center justify-center px-3 border-r border-white/5 min-w-[52px]">
                                   <span className="text-lg font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
@@ -1448,10 +1422,8 @@ export default function RaceDetail() {
                   </div>
                 )}
               </div>
-            )}
 
-            {activeTab === "sprint" && (
-              <div className="space-y-6">
+            <div className="space-y-6 mb-6">
                 {thisRaceSprintResults.length > 0 ? (
                   <div className="overflow-x-auto border border-white/5 bg-[#111111]">
                     <div className="p-4 border-b border-white/5">
@@ -1532,10 +1504,8 @@ export default function RaceDetail() {
                   </div>
                 )}
               </div>
-            )}
 
-            {activeTab === "sprint-qualifying" && (
-              <div className="space-y-6">
+            <div className="space-y-6 mb-6">
                 {thisRaceSprintResults.length > 0 ? (
                   <div className="overflow-x-auto border border-white/5 bg-[#111111]">
                     <div className="p-4 border-b border-white/5">
@@ -1593,10 +1563,8 @@ export default function RaceDetail() {
                   </div>
                 )}
               </div>
-            )}
 
-            {activeTab === "pitstops" && (
-              <div className="border border-white/5 bg-[#111111] p-4 md:p-6">
+            <div className="border border-white/5 bg-[#111111] p-4 md:p-6 mb-6">
                 <h2 className="font-display font-semibold text-lg uppercase text-white mb-6 flex items-center gap-2">
                   <Wrench className="w-5 h-5 text-[#E10600]" />
                   <span>Pit Stops</span>
@@ -1648,10 +1616,8 @@ export default function RaceDetail() {
                   </div>
                 )}
               </div>
-            )}
 
-            {activeTab === "schedule" && (
-              <div className="border border-white/5 bg-[#111111] p-6">
+              <div className="border border-white/5 bg-[#111111] p-6 mb-6">
                 <h2 className="font-display font-semibold text-lg uppercase text-white mb-6 flex items-center gap-2">
                   <Clock className="w-5 h-5 text-[#E10600]" />
                   <span>Grand Prix Weekend Session Plan</span>
@@ -1721,9 +1687,8 @@ export default function RaceDetail() {
                   </div>
                 </div>
               </div>
-            )}
 
-            {activeTab === "championship" && race && (() => {
+            {race && (() => {
               const seasonRaces = allRaces.filter((r) => r.season === race.season).sort((a, b) => a.round - b.round);
               const currentRound = race.round;
               const beforeRaceIds = new Set<string>(seasonRaces.filter((r) => r.round < currentRound).map((r) => r.id));
@@ -2519,7 +2484,7 @@ export default function RaceDetail() {
               );
             })()}
 
-            {activeTab === "history" && circuit && (() => {
+            {circuit && (() => {
               const circuitRaces = allRaces
                 .filter((r) => r.circuitId === circuit.id)
                 .sort((a, b) => b.season - a.season || b.round - a.round);
@@ -3047,7 +3012,7 @@ export default function RaceDetail() {
               );
             })()}
 
-            {activeTab === "records" && race && results.length > 0 && (() => {
+            {race && results.length > 0 && (() => {
               const raceDate = new Date(race.date);
 
               const beforeThisRace = (driverId?: string, constructorId?: string) => {
