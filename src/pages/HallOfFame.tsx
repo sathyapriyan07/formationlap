@@ -234,7 +234,7 @@ export default function HallOfFame() {
                       <p className="text-[13px] font-bold text-white group-hover:text-[#E10600] transition-colors truncate">
                         {c.name}
                       </p>
-                      <p className="text-[9px] text-[#71717A] uppercase tracking-wider">{c.nationality}</p>
+                      <p className="text-[9px] text-[#71717A] uppercase tracking-wider">{c.nationalityImageUrl && <img src={c.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{c.nationality}</p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-xs font-black tabular-nums">{c.championships}</p>

@@ -48,7 +48,7 @@ export default function TeamCard({ constructor: team, className = "" }: TeamCard
             borderRadius: 0,
           }}
         >
-          {team.nationality}
+          {team.nationalityImageUrl && <img src={team.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{team.nationality}
         </div>
       </div>
 

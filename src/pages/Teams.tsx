@@ -190,7 +190,7 @@ export default function Teams() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <span className="text-sm font-bold text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>{team.name}</span>
-                      <span className="text-[10px] text-[#A1A1AA] ml-2">{team.nationality}</span>
+                      {team.nationalityImageUrl && <img src={team.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}<span className="text-[10px] text-[#A1A1AA]">{team.nationality}</span>
                     </div>
                     <span className="w-16 shrink-0 text-right text-sm font-bold text-white">{team.points}</span>
                     <span className="w-12 shrink-0 text-right text-sm font-bold text-white">{team.wins}</span>

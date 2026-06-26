@@ -1151,22 +1151,22 @@ export default function RaceDetail() {
                                       {/* Driver info */}
                                       <div className="flex flex-col justify-center min-w-0 pl-3">
                                         <div className="flex items-center gap-1.5 mb-0.5">
-                                          <span className="text-[10px]">{driverInfo ? getFlagEmoji(driverInfo.nationality) : "🏁"}</span>
-                                          <span className="text-[8px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
-                                            {teamInfo?.name || "—"}
-                                          </span>
-                                        </div>
-                                        <Link
-                                          to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
-                                          className="text-[12px] md:text-[13px] font-black uppercase text-white hover:text-[#E10600] transition-colors leading-tight truncate"
-                                          style={{ fontFamily: "var(--font-display)" }}
-                                          onClick={(e) => e.stopPropagation()}
-                                        >
-                                          {driverInfo?.familyName || "UNKNOWN"}
-                                        </Link>
-                                        <span className="text-[9px] font-mono text-[#A1A1AA]">
-                                          {driverInfo?.givenName || ""}
-                                        </span>
+                        <span className="text-[10px]">{driverInfo?.nationalityImageUrl ? <img src={driverInfo.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block" /> : (driverInfo ? getFlagEmoji(driverInfo.nationality) : "🏁")}</span>
+                          <span className="text-[8px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                            {teamInfo?.name || "—"}
+                          </span>
+                        </div>
+                        <Link
+                          to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
+                          className="text-[12px] md:text-[13px] font-black uppercase text-white hover:text-[#E10600] transition-colors leading-tight truncate"
+                          style={{ fontFamily: "var(--font-display)" }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {driverInfo?.familyName || "UNKNOWN"}
+                        </Link>
+                        <span className="text-[9px] font-mono text-[#A1A1AA]">
+                          {driverInfo?.givenName || ""}
+                        </span>
                                       </div>
 
                                       {/* Time column */}
@@ -1226,7 +1226,7 @@ export default function RaceDetail() {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                           <div className="flex items-center gap-1">
-                                            <span className="text-[10px]">{driverInfo ? getFlagEmoji(driverInfo.nationality) : "🏁"}</span>
+                                            <span className="text-[10px]">{driverInfo?.nationalityImageUrl ? <img src={driverInfo.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block" /> : (driverInfo ? getFlagEmoji(driverInfo.nationality) : "🏁")}</span>
                                             <span className="text-[8px] font-bold text-white/60 uppercase truncate" style={{ color: teamColor }}>
                                               {teamInfo?.name || ""}
                                             </span>
@@ -1293,7 +1293,7 @@ export default function RaceDetail() {
                                           </div>
                                           <div>
                                             <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Nationality</span>
-                                            <p className="text-sm font-black text-white mt-0.5">{getFlagEmoji(driverInfo?.nationality || "")} {driverInfo?.nationality || "—"}</p>
+                                            <p className="text-sm font-black text-white mt-0.5">{driverInfo?.nationalityImageUrl ? <img src={driverInfo.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" /> : <span className="mr-1">{getFlagEmoji(driverInfo?.nationality || "")}</span>}{driverInfo?.nationality || "—"}</p>
                                           </div>
                                         </div>
                                       </div>

@@ -142,7 +142,7 @@ export default function Search() {
                         <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none" style={{ fontFamily: "var(--font-display)" }}>
                           {d.givenName} <span className="uppercase text-white font-extrabold">{d.familyName}</span>
                         </p>
-                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">#{d.permanentNumber} &bull; {d.nationality}</p>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">#{d.permanentNumber} &bull; {d.nationalityImageUrl && <img src={d.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{d.nationality}</p>
                       </div>
                     </Link>
                   ))}
@@ -170,7 +170,7 @@ export default function Search() {
                         <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none uppercase" style={{ fontFamily: "var(--font-display)" }}>
                           {c.name}
                         </p>
-                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">{c.nationality} &bull; {c.points} Points</p>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">{c.nationalityImageUrl && <img src={c.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{c.nationality} &bull; {c.points} Points</p>
                       </div>
                     </Link>
                   ))}

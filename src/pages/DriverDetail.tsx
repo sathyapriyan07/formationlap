@@ -507,6 +507,7 @@ export default function DriverDetail() {
                   <span className="bg-[#E10600] text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
                   <span>{driver.code}</span>
                   <span className="text-[#A1A1AA]">-</span>
+                  {driver.nationalityImageUrl && <img src={driver.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block" />}
                   <span>{driver.nationality}</span>
                 </p>
               </div>

@@ -432,7 +432,7 @@ export default function DriverMarket() {
                       <div className="space-y-2 text-[11px]">
                         <div className="flex justify-between">
                           <span className="text-[#A1A1AA]">Nationality</span>
-                          <span>{compareDrivers.d1.nationality}</span>
+                          <span>{compareDrivers.d1.nationalityImageUrl && <img src={compareDrivers.d1.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{compareDrivers.d1.nationality}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-[#A1A1AA]">Championships</span>
@@ -449,7 +449,7 @@ export default function DriverMarket() {
                       <div className="space-y-2 text-[11px]">
                         <div className="flex justify-between">
                           <span className="text-[#A1A1AA]">Nationality</span>
-                          <span>{compareDrivers.d2.nationality}</span>
+                          <span>{compareDrivers.d2.nationalityImageUrl && <img src={compareDrivers.d2.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{compareDrivers.d2.nationality}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-[#A1A1AA]">Championships</span>

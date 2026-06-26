@@ -518,7 +518,10 @@ export default function TeamDetail() {
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-[#A1A1AA]">Nationality</span>
-                <span className="text-right">{team.nationality}</span>
+                <span className="text-right">
+                  {team.nationalityImageUrl && <img src={team.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}
+                  {team.nationality}
+                </span>
               </div>
               <div className="border-b border-white/5" />
               <div className="flex justify-between">
@@ -611,21 +614,24 @@ export default function TeamDetail() {
                               {dr.givenName} {dr.familyName}
                             </span>
                           </td>
-                          <td className="py-3 pr-0 pl-4 text-[11px] text-[#A1A1AA]">{dr.nationality}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                        <td className="py-3 pr-0 pl-4 text-[11px] text-[#A1A1AA]">
+                          {dr.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}
+                          {dr.nationality}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            ) : (
-              <p className="text-sm text-[#A1A1AA]">No active drivers found for this team.</p>
-            )}
-          </section>
+            </div>
+          ) : (
+            <p className="text-sm text-[#A1A1AA]">No active drivers found for this team.</p>
+          )}
+        </section>
 
-          {/* === Previous Drivers === */}
-          {previousDrivers.length > 0 && (
-            <section>
+        {/* === Previous Drivers === */}
+        {previousDrivers.length > 0 && (
+          <section>
               <h2 className="text-base font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
                 Previous Drivers
                 <span className="text-[#A1A1AA] font-normal text-xs">({previousDrivers.length})</span>
@@ -658,7 +664,10 @@ export default function TeamDetail() {
                                 {dr.givenName} {dr.familyName}
                               </span>
                             </td>
-                            <td className="py-3 px-4 text-[11px] text-[#A1A1AA]">{dr.nationality}</td>
+                            <td className="py-3 px-4 text-[11px] text-[#A1A1AA]">
+                              {dr.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}
+                              {dr.nationality}
+                            </td>
                             <td className="py-3 pr-0 pl-4 text-right">
                               <span className="text-sm font-black tabular-nums" style={{ fontFamily: "var(--font-display)", color: team.colorCode || "#E10600" }}>{pts}</span>
                             </td>

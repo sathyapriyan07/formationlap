@@ -5,6 +5,7 @@ export interface Driver {
   code: string; // e.g. "VER"
   permanentNumber: string; // e.g. "33" or "1"
   nationality: string;
+  nationalityImageUrl?: string;
   dateOfBirth: string;
   biography: string;
   imageUrl: string;
@@ -27,6 +28,7 @@ export interface Constructor {
   id: string; // e.g. "red_bull"
   name: string;
   nationality: string;
+  nationalityImageUrl?: string;
   biography: string;
   imageUrl: string;
   logoUrl: string;

@@ -302,7 +302,7 @@ export default function Standings() {
                               {tm?.name || entry.constructorId}
                             </span>
                             {tm && (
-                              <span className="text-[9px] text-[#A1A1AA]">{tm.nationality}</span>
+                              <span className="text-[9px] text-[#A1A1AA]">{tm.nationalityImageUrl && <img src={tm.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{tm.nationality}</span>
                             )}
                           </div>
 

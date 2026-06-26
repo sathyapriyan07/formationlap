@@ -133,6 +133,7 @@ export default function AdminCRUD() {
         code: "",
         permanentNumber: "0",
         nationality: "Country",
+        nationalityImageUrl: "",
         dateOfBirth: "1995-01-01",
         biography: "",
         imageUrl: "",
@@ -152,6 +153,7 @@ export default function AdminCRUD() {
         id: "team_" + Date.now().toString().substring(7),
         name: "",
         nationality: "",
+        nationalityImageUrl: "",
         biography: "",
         imageUrl: "",
         logoUrl: "",
@@ -391,6 +393,15 @@ export default function AdminCRUD() {
                   </div>
                   <div className="md:col-span-3">
                     <ImageUpload
+                      currentUrl={formDriver.nationalityImageUrl || ""}
+                      entity="nationalities"
+                      id={formDriver.id || "new"}
+                      label="Nationality Flag Image"
+                      onUrlChange={(url) => setFormDriver({ ...formDriver, nationalityImageUrl: url })}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
                       currentUrl={formDriver.imageUrl || ""}
                       entity="drivers"
                       id={formDriver.id || "new"}
@@ -474,6 +485,15 @@ export default function AdminCRUD() {
                       value={formConstructor.nationality || ""}
                       onChange={(e) => setFormConstructor({ ...formConstructor, nationality: e.target.value })}
                       className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formConstructor.nationalityImageUrl || ""}
+                      entity="nationalities"
+                      id={formConstructor.id || "new"}
+                      label="Nationality Flag Image"
+                      onUrlChange={(url) => setFormConstructor({ ...formConstructor, nationalityImageUrl: url })}
                     />
                   </div>
                   <div>
@@ -929,7 +949,14 @@ export default function AdminCRUD() {
                           {item.givenName} {item.familyName}
                         </td>
                         <td className="py-3.5 px-2 text-center">#{item.permanentNumber}</td>
-                        <td className="py-3.5 px-3">{item.nationality}</td>
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-2">
+                            {item.nationalityImageUrl && (
+                              <img src={item.nationalityImageUrl} alt="" className="w-5 h-4 object-contain" />
+                            )}
+                            <span>{item.nationality}</span>
+                          </div>
+                        </td>
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
                             onClick={() => startEditing(item)}
@@ -959,7 +986,14 @@ export default function AdminCRUD() {
                         <td className="py-3.5 px-3 font-display font-semibold text-white uppercase">
                           {item.name}
                         </td>
-                        <td className="py-3.5 px-3">{item.nationality}</td>
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-2">
+                            {item.nationalityImageUrl && (
+                              <img src={item.nationalityImageUrl} alt="" className="w-5 h-4 object-contain" />
+                            )}
+                            <span>{item.nationality}</span>
+                          </div>
+                        </td>
                         <td className="py-3.5 px-2 text-center">
                           {item.logoUrl ? (
                             <img src={item.logoUrl} alt={`${item.name} logo`} className="inline-block h-6 w-auto object-contain" />
