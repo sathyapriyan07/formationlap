@@ -44,17 +44,17 @@ export default function Navbar() {
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14">
+        <div className="flex items-center justify-between h-11">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-0.5 shrink-0" aria-label="FOneGrid Home">
             <span
-              className="text-xl font-black uppercase tracking-tight"
+              className="text-base font-black uppercase tracking-tight"
               style={{ fontFamily: "var(--font-display)", color: "#E10600" }}
             >
               F
             </span>
             <span
-              className="text-xl font-black uppercase tracking-tight text-white"
+              className="text-base font-black uppercase tracking-tight text-white"
               style={{ fontFamily: "var(--font-display)" }}
             >
               OneGrid
@@ -62,14 +62,14 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-7">
+          <div className="hidden md:flex items-center gap-5">
             {NAV_LINKS.map((link) => {
               const active = isActive(link.path);
               return (
                 <Link
                   key={link.name}
                   to={link.path}
-                  className="relative py-4 text-[13px] font-bold tracking-widest uppercase transition-colors duration-150"
+                  className="relative py-3 text-[10px] font-bold tracking-widest uppercase transition-colors duration-150"
                   style={{
                     fontFamily: "var(--font-display)",
                     color: active ? "#ffffff" : "#71717A",
@@ -96,16 +96,16 @@ export default function Navbar() {
           </div>
 
           {/* Right Actions */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-2">
             <Link
               to="/search"
               aria-label="Search"
-              className="p-2 transition-colors"
+              className="p-1.5 transition-colors"
               style={{ color: "#71717A" }}
               onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#fff")}
               onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#71717A")}
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-3.5 h-3.5" />
             </Link>
 
             {user ? (
@@ -113,7 +113,7 @@ export default function Navbar() {
                 {isAdmin && (
                   <Link
                     to="/admin"
-                    className="flex items-center gap-1.5 text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 border transition-colors"
+                    className="flex items-center gap-1 text-white text-[9px] font-bold uppercase tracking-widest px-2 py-1 border transition-colors"
                     style={{
                       fontFamily: "var(--font-display)",
                       borderColor: "#1C1C1C",
@@ -126,27 +126,27 @@ export default function Navbar() {
                       (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
                     }}
                   >
-                    <Settings className="w-3 h-3" />
+                    <Settings className="w-2.5 h-2.5" />
                     <span>Admin</span>
                   </Link>
                 )}
                 <button
                   onClick={logout}
-                  className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 transition-colors"
+                  className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-1 transition-colors"
                   style={{ fontFamily: "var(--font-display)", color: "#71717A" }}
                   onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#fff")}
                   onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#71717A")}
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-3 h-3" />
                   <span>Sign Out</span>
                 </button>
               </>
             ) : (
               <Link
                 to="/login"
-                className="btn-f1 flex items-center gap-1.5 text-[11px] px-4 py-2"
+                className="btn-f1 flex items-center gap-1 text-[9px] px-2.5 py-1"
               >
-                <LogIn className="w-3.5 h-3.5" />
+                <LogIn className="w-3 h-3" />
                 <span>Sign In</span>
               </Link>
             )}

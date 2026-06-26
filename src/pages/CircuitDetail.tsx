@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { db } from "../lib/db";
 import { Circuit, Race, RaceResult, Driver, Constructor } from "../types";
 import { motion } from "motion/react";
@@ -29,6 +29,7 @@ const getFlagEmoji = (country: string): string => {
 
 export default function CircuitDetail() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [circuit, setCircuit] = useState<Circuit | null>(null);
   const [races, setRaces] = useState<Race[]>([]);
   const [results, setResults] = useState<RaceResult[]>([]);
@@ -768,173 +769,132 @@ export default function CircuitDetail() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* Most Successful Driver */}
-          <div className="p-5 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
-              Most Successful Driver
-            </h3>
-            {topWinners.length > 0 ? (() => {
-              const [driverId, wins] = topWinners[0];
-              const dr = driverMap.get(driverId);
-              const accentColor = "#fbbf24";
-              return (
-                <Link
-                  to={`/drivers/${driverId}`}
-                  className="group flex items-center gap-3 relative overflow-hidden"
-                  style={{
-                    height: "68px",
-                    backgroundColor: "#111111",
-                    border: "1px solid #1C1C1C",
-                    borderLeftWidth: "4px",
-                    borderLeftColor: accentColor,
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.borderColor = accentColor;
-                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
-                    (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
-                  }}
-                >
-                  <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
-
-                  <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                    <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>1</span>
-                  </div>
-
-                  <div className="relative z-10 flex-1 min-w-0 pr-3">
-                    {dr ? (
-                      <>
-                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: accentColor, fontFamily: "var(--font-display)" }}>
-                          #{dr.permanentNumber} &middot; {dr.code}
-                        </span>
-                        <div style={{ fontFamily: "var(--font-display)" }}>
-                          <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
-                          <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
-                        </div>
-                      </>
-                    ) : (
-                      <span className="text-sm text-gray-500">{driverId}</span>
-            )}
-
-                  </div>
-
-                    <div className="relative z-10 shrink-0 pr-4 text-right">
-                    <span className="font-display font-black text-sm" style={{ color: accentColor }}>{wins}</span>
-                    <span className="text-[9px] text-[#A1A1AA] ml-1">{wins === 1 ? "win" : "wins"}</span>
-                  </div>
-
-                  {dr?.imageUrlEven && (
-                    <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
-                      <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
-                    </div>
-                  )}
-                </Link>
-              );
-            })() : (
-              <p className="text-xs text-[#A1A1AA]">No winners recorded.</p>
+          <div className="border border-white/5 bg-[#111111]">
+            <div className="px-3 py-2 border-b border-white/5">
+              <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Most Successful Driver</h3>
+            </div>
+            {topWinners.length > 0 ? (
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                    <th className="py-1.5 px-2 text-left">#</th>
+                    <th className="py-1.5 px-2 text-left">Driver</th>
+                    <th className="py-1.5 px-2 text-right">Wins</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topWinners.slice(0, 1).map(([driverId, wins], idx) => {
+                    const dr = driverMap.get(driverId);
+                    return (
+                      <tr key={driverId} onClick={() => navigate(`/drivers/${driverId}`)} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer">
+                        <td className="py-1.5 px-2">
+                          <span className="text-xs font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                        </td>
+                        <td className="py-1.5 px-2">
+                          <div className="flex items-center gap-2">
+                            {dr?.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80" />}
+                            <span className="text-[11px] font-black uppercase tracking-widest text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                              {dr?.familyName || driverId}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-1.5 px-2 text-right">
+                          <span className="text-xs font-black tabular-nums text-[#fbbf24]" style={{ fontFamily: "var(--font-display)" }}>{wins}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            ) : (
+              <p className="text-xs text-[#A1A1AA] py-4 px-3">No winners recorded.</p>
             )}
           </div>
 
           {/* Most Successful Team */}
-          <div className="p-5 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
-              Most Successful Team
-            </h3>
-            {topTeamWins.length > 0 ? (() => {
-              const [constructorId, wins] = topTeamWins[0];
-              const cons = constructorMap.get(constructorId);
-              return (
-                <Link to={`/teams/${constructorId}`} className="flex items-center gap-3 group">
-                  {cons?.logoUrl ? (
-                    <img src={cons.logoUrl} alt={cons.name} className="w-8 h-8 object-contain shrink-0" />
-                  ) : (
-                    <div className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: cons?.colorCode || "#E10600" }} />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-black text-white group-hover:text-[#E10600] transition-colors uppercase" style={{ fontFamily: "var(--font-display)" }}>
-                      {cons?.name || constructorId}
-                    </div>
-                    <span className="text-xs text-[#A1A1AA]">{wins} win{wins !== 1 ? "s" : ""}</span>
-                  </div>
-                </Link>
-              );
-            })() : (
-              <p className="text-xs text-[#A1A1AA]">No winners recorded.</p>
+          <div className="border border-white/5 bg-[#111111]">
+            <div className="px-3 py-2 border-b border-white/5">
+              <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Most Successful Team</h3>
+            </div>
+            {topTeamWins.length > 0 ? (
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                    <th className="py-1.5 px-2 text-left">#</th>
+                    <th className="py-1.5 px-2 text-left">Team</th>
+                    <th className="py-1.5 px-2 text-right">Wins</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topTeamWins.slice(0, 1).map(([constructorId, wins], idx) => {
+                    const cons = constructorMap.get(constructorId);
+                    const tc = cons?.colorCode || "#E10600";
+                    return (
+                      <tr key={constructorId} onClick={() => navigate(`/teams/${constructorId}`)} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer">
+                        <td className="py-1.5 px-2">
+                          <span className="text-xs font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                        </td>
+                        <td className="py-1.5 px-2">
+                          <div className="flex items-center gap-2">
+                            {cons?.logoUrl ? <img src={cons.logoUrl} alt={cons.name} className="w-4 h-4 object-contain shrink-0" /> : <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: tc }} />}
+                            <span className="text-[11px] font-black uppercase tracking-widest hover:text-[#E10600] transition-colors" style={{ color: tc, fontFamily: "var(--font-display)" }}>
+                              {cons?.name || constructorId}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-1.5 px-2 text-right">
+                          <span className="text-xs font-black tabular-nums" style={{ color: tc, fontFamily: "var(--font-display)" }}>{wins}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            ) : (
+              <p className="text-xs text-[#A1A1AA] py-4 px-3">No winners recorded.</p>
             )}
           </div>
 
           {/* Repeat Winners */}
-          <div className="p-5 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-medium text-xs uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
-              Repeat Winners
-            </h3>
+          <div className="border border-white/5 bg-[#111111]">
+            <div className="px-3 py-2 border-b border-white/5">
+              <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Repeat Winners</h3>
+            </div>
             {repeatWinners.length > 0 ? (
-              <div className="space-y-2">
-                {repeatWinners.map(([driverId, count], idx) => {
-                  const dr = driverMap.get(driverId);
-                  const accentColor = "#fbbf24";
-                  return (
-                    <Link
-                      key={driverId}
-                      to={`/drivers/${driverId}`}
-                      className="group flex items-center gap-3 relative overflow-hidden"
-                      style={{
-                        height: "68px",
-                        backgroundColor: "#111111",
-                        border: "1px solid #1C1C1C",
-                        borderLeftWidth: "4px",
-                        borderLeftColor: accentColor,
-                      }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = accentColor;
-                        (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
-                        (e.currentTarget as HTMLElement).style.borderLeftColor = accentColor;
-                      }}
-                    >
-                      <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: accentColor }} />
-
-                      <div className="relative z-10 shrink-0 flex items-center justify-center" style={{ width: "52px" }}>
-                        <span className="text-xl font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
-                          {idx + 1}
-                        </span>
-                      </div>
-
-                      <div className="relative z-10 flex-1 min-w-0 pr-3">
-                        {dr ? (
-                          <>
-                            <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: accentColor, fontFamily: "var(--font-display)" }}>
-                              #{dr.permanentNumber} &middot; {dr.code}
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                    <th className="py-1.5 px-2 text-left">#</th>
+                    <th className="py-1.5 px-2 text-left">Driver</th>
+                    <th className="py-1.5 px-2 text-right">Wins</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {repeatWinners.map(([driverId, count], idx) => {
+                    const dr = driverMap.get(driverId);
+                    return (
+                      <tr key={driverId} onClick={() => navigate(`/drivers/${driverId}`)} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer">
+                        <td className="py-1.5 px-2">
+                          <span className="text-xs font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                        </td>
+                        <td className="py-1.5 px-2">
+                          <div className="flex items-center gap-2">
+                            {dr?.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80" />}
+                            <span className="text-[11px] font-black uppercase tracking-widest text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                              {dr?.familyName || driverId}
                             </span>
-                            <div style={{ fontFamily: "var(--font-display)" }}>
-                              <span className="text-[11px] font-semibold text-white">{dr.givenName} </span>
-                              <span className="text-[13px] font-black uppercase text-white leading-tight">{dr.familyName}</span>
-                            </div>
-                          </>
-                        ) : (
-                          <span className="text-sm text-gray-500">{driverId}</span>
-                        )}
-                      </div>
-
-                      <div className="relative z-10 shrink-0 pr-4 text-right">
-                        <span className="font-display font-black text-sm" style={{ color: accentColor }}>{count}</span>
-                        <span className="text-[9px] text-[#A1A1AA] ml-1">{count === 1 ? "win" : "wins"}</span>
-                      </div>
-
-                      {dr?.imageUrlEven && (
-                        <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
-                          <img src={dr.imageUrlEven} alt={dr.familyName} className="w-full h-full object-cover object-top" />
-                        </div>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
+                          </div>
+                        </td>
+                        <td className="py-1.5 px-2 text-right">
+                          <span className="text-xs font-black tabular-nums text-[#fbbf24]" style={{ fontFamily: "var(--font-display)" }}>{count}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             ) : (
-              <p className="text-xs text-[#A1A1AA]">No repeat winners.</p>
+              <p className="text-xs text-[#A1A1AA] py-4 px-3">No repeat winners.</p>
             )}
           </div>
 
