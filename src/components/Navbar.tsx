@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, X, Search, Settings, LogIn, LogOut, User } from "lucide-react";
+import { Menu, X, Search, Settings, LogIn, LogOut, User, Sun, Moon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 
 const NAV_LINKS = [
   { name: "Home", path: "/" },
@@ -17,6 +18,7 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const { user, isAdmin, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
@@ -108,6 +110,17 @@ export default function Navbar() {
               <Search className="w-3.5 h-3.5" />
             </Link>
 
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-1.5 transition-colors"
+              style={{ color: "#71717A" }}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = theme === "dark" ? "#fff" : "#000")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#71717A")}
+            >
+              {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            </button>
+
             {user ? (
               <>
                 {isAdmin && (
@@ -157,6 +170,13 @@ export default function Navbar() {
             <Link to="/search" aria-label="Search" style={{ color: "#71717A" }}>
               <Search className="w-5 h-5" />
             </Link>
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              style={{ color: "#71717A" }}
+            >
+              {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle menu"

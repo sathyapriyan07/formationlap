@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Titillium Web", sans-serif;
-  --font-sans: "Titillium Web", sans-serif;
-  --font-mono: "Titillium Web", sans-serif;
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "Bricolage Grotesque", sans-serif;
+  --font-mono: "Bricolage Grotesque", sans-serif;
 
   --font-size-xs: 0.6875rem;
   --font-size-sm: 0.75rem;
