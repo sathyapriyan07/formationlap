@@ -1677,33 +1677,59 @@ export default function CircuitDetail() {
           </div>
 
           {/* Circuit Winners Timeline */}
-          <div className="p-6 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-medium text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
-              Circuit Winners Timeline
-            </h3>
+          <div className="border border-white/5 bg-[#111111]">
+            <div className="px-3 py-2 border-b border-white/5">
+              <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Circuit Winners Timeline</h3>
+            </div>
             {winnersTimeline.length > 0 ? (
-              <div className="space-y-1 text-xs">
-                {winnersTimeline.map(({ race, winner }) => {
-                  const dr = driverMap.get(winner!.driverId);
-                  const cons = constructorMap.get(winner!.constructorId);
-                  return (
-                    <Link
-                      key={winner!.id}
-                      to={`/races/${race.id}`}
-                      className="flex items-center gap-3 p-2.5 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all group"
-                    >
-                      <span className="text-[10px] font-black text-[#A1A1AA] w-8 shrink-0">{race.season}</span>
-                      <span className="flex-1 min-w-0 text-white font-medium group-hover:text-[#E10600] transition-colors truncate">{race.name}</span>
-                      <span className="text-white font-semibold truncate">{dr?.givenName} {dr?.familyName || winner!.driverId}</span>
-                      {cons?.logoUrl && (
-                        <img src={cons.logoUrl} alt={cons.name} className="w-4 h-4 object-contain shrink-0 opacity-60" />
-                      )}
-                    </Link>
-                  );
-                })}
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                      <th className="py-1.5 px-2 text-left">Season</th>
+                      <th className="py-1.5 px-2 text-left">Race</th>
+                      <th className="py-1.5 px-2 text-left">Winner</th>
+                      <th className="py-1.5 px-2 text-left">Team</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {winnersTimeline.map(({ race, winner }) => {
+                      const dr = driverMap.get(winner!.driverId);
+                      const cons = constructorMap.get(winner!.constructorId);
+                      return (
+                        <tr
+                          key={winner!.id}
+                          onClick={() => navigate(`/races/${race.id}`)}
+                          className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer"
+                        >
+                          <td className="py-1.5 px-2">
+                            <span className="text-xs font-black text-[#A1A1AA] tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{race.season}</span>
+                          </td>
+                          <td className="py-1.5 px-2">
+                            <span className="text-[10px] text-white hover:text-[#E10600] transition-colors">{race.name}</span>
+                          </td>
+                          <td className="py-1.5 px-2">
+                            <div className="flex items-center gap-2">
+                              {dr?.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80" />}
+                              <span className="text-[11px] font-black uppercase tracking-widest text-white" style={{ fontFamily: "var(--font-display)" }}>
+                                {dr?.familyName || winner!.driverId}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-1.5 px-2">
+                            <div className="flex items-center gap-1.5">
+                              {cons?.logoUrl && <img src={cons.logoUrl} alt={cons.name} className="w-3.5 h-3.5 object-contain shrink-0 opacity-60" />}
+                              <span className="text-[10px] text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>{cons?.name || winner!.constructorId}</span>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             ) : (
-              <p className="text-xs text-[#A1A1AA]">No completed races with winners recorded.</p>
+              <p className="text-xs text-[#A1A1AA] py-4 px-3">No completed races with winners recorded.</p>
             )}
           </div>
 
