@@ -1169,101 +1169,152 @@ export default function DriverDetail() {
 
           {/* Circuit Performance */}
           <div className="p-5 md:p-6 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
-              Circuit Performance
-            </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4 mb-6">
+              <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-[#E10600]" />
+                <span>Circuit Performance</span>
+              </h2>
+            </div>
 
             {circuitRecords.length > 0 ? (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-white/10 text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                    <th className="py-2 px-2 text-left">Circuit</th>
-                    <th className="py-2 px-2 text-right">Starts</th>
-                    <th className="py-2 px-2 text-right">Wins</th>
-                    <th className="py-2 px-2 text-right">Podiums</th>
-                    <th className="py-2 px-2 text-right"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {circuitRecords.map((cr) => {
-                    const isExpanded = expandedCircuitRow === cr.circuitId;
-                    return (
-                      <Fragment key={cr.circuitId}>
-                        <tr
-                          className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer"
-                          onClick={() => setExpandedCircuitRow(isExpanded ? null : cr.circuitId)}
-                        >
-                          <td className="py-3 px-2">
-                            <Link to={`/circuits/${cr.circuitId}`} className="flex items-center gap-2 group" onClick={(e) => e.stopPropagation()}>
-                              <span className="text-[11px] font-bold uppercase tracking-widest text-white group-hover:text-[#E10600] transition-colors">{cr.circuit?.name || cr.circuitId}</span>
-                            </Link>
-                          </td>
-                          <td className="py-3 px-2 text-right">
-                            <span className="text-sm font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{cr.starts}</span>
-                          </td>
-                          <td className="py-3 px-2 text-right">
-                            <span className="text-sm font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{cr.wins}</span>
-                          </td>
-                          <td className="py-3 px-2 text-right">
-                            <span className="text-sm font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{cr.podiums}</span>
-                          </td>
-                          <td className="py-3 px-2 text-right">
-                            {isExpanded ? <ChevronUp className="w-4 h-4 text-[#E10600]" /> : <ChevronDown className="w-4 h-4 text-[#A1A1AA]" />}
-                          </td>
-                        </tr>
-                        {isExpanded && (
-                          <tr>
-                            <td colSpan={5} className="p-0">
-                              <div className="border-t border-white/5 bg-black/40 px-6 py-4">
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Best Finish</span>
-                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>P{cr.bestFinish}</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Poles</span>
-                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.poles}</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Points</span>
-                                    <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.points}</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P2</span>
-                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.p2}</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P3</span>
-                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.p3}</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>DNF</span>
-                                    <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.dnf}</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Pts Finishes</span>
-                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.pointsFinishes}</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Avg Pts</span>
-                                    <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.starts > 0 ? (cr.points / cr.starts).toFixed(1) : "0.0"}</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Worst Finish</span>
-                                    <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.worstFinish > 0 ? `P${cr.worstFinish}` : "—"}</p>
-                                  </div>
-                                </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-mono text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/5 text-[#A1A1AA] uppercase tracking-wider pb-3">
+                      <th className="py-3 px-2">Circuit</th>
+                      <th className="py-3 px-3 text-center">Starts</th>
+                      <th className="py-3 px-2 text-center w-16 text-[#E10600]">Wins</th>
+                      <th className="py-3 px-3 text-center">Podiums</th>
+                      <th className="py-3 px-3 text-center">Poles</th>
+                      <th className="py-3 px-3 text-center">Pts</th>
+                      <th className="py-3 px-2 text-center w-20">Badges</th>
+                      <th className="py-3 px-2 text-right w-8"></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.03]">
+                    {circuitRecords.map((cr) => {
+                      const isExpanded = expandedCircuitRow === cr.circuitId;
+                      const isWinner = cr.wins > 0;
+                      const isPodium = cr.podiums > 0;
+                      const hasPole = cr.poles > 0;
+                      return (
+                        <Fragment key={cr.circuitId}>
+                          <tr
+                            className="hover:bg-white/[0.02] transition-colors cursor-pointer"
+                            onClick={() => setExpandedCircuitRow(isExpanded ? null : cr.circuitId)}
+                          >
+                            <td className="py-4 px-2 font-display">
+                              <Link to={`/circuits/${cr.circuitId}`} className="font-semibold text-white hover:text-[#E10600] transition-all" onClick={(e) => e.stopPropagation()}>
+                                {cr.circuit?.name || cr.circuitId}
+                              </Link>
+                              {cr.circuit?.locality && (
+                                <span className="block text-[10px] text-[#A1A1AA] mt-0.5">{cr.circuit.locality}{cr.circuit.country ? `, ${cr.circuit.country}` : ""}</span>
+                              )}
+                            </td>
+                            <td className="py-4 px-3 text-center text-[#A1A1AA] font-mono">
+                              {cr.starts}
+                            </td>
+                            <td className="py-4 px-2 text-center font-bold">
+                              <span className={`inline-block px-2 py-0.5 border ${
+                                isWinner ? "bg-yellow-500/20 text-yellow-500 font-black border-yellow-500/10"
+                                : "text-[#A1A1AA] border-transparent"
+                              }`}>
+                                {cr.wins}
+                              </span>
+                            </td>
+                            <td className="py-4 px-3 text-center text-[#A1A1AA] font-mono">
+                              {cr.podiums}
+                            </td>
+                            <td className="py-4 px-3 text-center text-[#A1A1AA] font-mono">
+                              {cr.poles}
+                            </td>
+                            <td className="py-4 px-3 text-center text-[#E10600] font-extrabold text-sm">
+                              {cr.points}
+                            </td>
+                            <td className="py-4 px-2 text-center">
+                              <div className="flex items-center justify-center gap-1">
+                                {isWinner && (
+                                  <span
+                                    className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-black"
+                                    style={{ backgroundColor: "#FFD700", color: "#000" }}
+                                    title="Race Winner"
+                                  >
+                                    W
+                                  </span>
+                                )}
+                                {isPodium && !isWinner && (
+                                  <span
+                                    className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-black"
+                                    style={{ backgroundColor: "#CD7F32", color: "#fff" }}
+                                    title="Podium"
+                                  >
+                                    P
+                                  </span>
+                                )}
+                                {hasPole && (
+                                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-[8px] font-black" title="Pole Position">
+                                    PP
+                                  </span>
+                                )}
                               </div>
                             </td>
+                            <td className="py-4 px-2 text-right">
+                              {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />}
+                            </td>
                           </tr>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                </tbody>
-              </table>
+                          {isExpanded && (
+                            <tr>
+                              <td colSpan={8} className="p-0">
+                                <div className="border-t border-white/5 bg-black/40 px-6 py-4">
+                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Best Finish</span>
+                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>P{cr.bestFinish}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Worst Finish</span>
+                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.worstFinish > 0 ? `P${cr.worstFinish}` : "—"}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P2</span>
+                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.p2}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P3</span>
+                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.p3}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>DNF</span>
+                                      <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.dnf}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Pts Finishes</span>
+                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.pointsFinishes}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Avg Pts/Race</span>
+                                      <p className="text-lg font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.starts > 0 ? (cr.points / cr.starts).toFixed(1) : "0.0"}</p>
+                                    </div>
+                                    <div>
+                                      <span className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Win Rate</span>
+                                      <p className="text-lg font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{cr.starts > 0 ? `${Math.round((cr.wins / cr.starts) * 100)}%` : "0%"}</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             ) : (
-              <p className="text-[#A1A1AA] text-xs text-center py-6">No circuit records available for this driver.</p>
+              <div className="text-center py-16">
+                <MapPin className="w-10 h-10 text-gray-600 mx-auto mb-3" />
+                <h4 className="text-[#A1A1AA] font-medium">No circuit records available for this driver.</h4>
+              </div>
             )}
           </div>
 
