@@ -1,6 +1,22 @@
 @import "tailwindcss";
 
 @font-face {
+  font-family: "Formula1-Bold";
+  src: url("/Formula1-Bold_web_0.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Formula1-Regular";
+  src: url("/Formula1-Regular_web_0.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Inter Tight";
   src: url("/InterTight[wght].ttf") format("truetype");
   font-weight: 100 900;
@@ -9,8 +25,8 @@
 }
 
 @theme {
-  --font-display: "Inter Tight", sans-serif;
-  --font-sans: "Inter Tight", sans-serif;
+  --font-display: "Formula1-Bold", sans-serif;
+  --font-sans: "Formula1-Regular", sans-serif;
   --font-mono: "Inter Tight", sans-serif;
 
   --font-size-xs: 0.6875rem;
@@ -45,7 +61,7 @@
   #root {
     background-color: #000000;
     color: #ffffff;
-    font-family: "Inter Tight", sans-serif;
+    font-family: var(--font-sans);
     min-height: 100vh;
     overflow-x: hidden;
     scrollbar-width: thin;
