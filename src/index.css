@@ -1,9 +1,17 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Inter Tight";
+  src: url("/InterTight[wght].ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  --font-display: "Montserrat", sans-serif;
-  --font-sans: "Montserrat", sans-serif;
-  --font-mono: "Montserrat", sans-serif;
+  --font-display: "Inter Tight", sans-serif;
+  --font-sans: "Inter Tight", sans-serif;
+  --font-mono: "Inter Tight", sans-serif;
 
   --font-size-xs: 0.6875rem;
   --font-size-sm: 0.75rem;
@@ -37,7 +45,7 @@
   #root {
     background-color: #000000;
     color: #ffffff;
-    font-family: "Montserrat", sans-serif;
+    font-family: "Inter Tight", sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
     scrollbar-width: thin;
