@@ -140,7 +140,16 @@ class OpenF1Client {
       const response = await fetch(fullUrl, { signal });
 
       if (!response.ok) {
-        return { success: false, message: `Request failed: ${response.status} ${response.statusText}`, data: [] };
+        let message = `Request failed: ${response.status} ${response.statusText}`;
+        try {
+          const json = await response.json() as Partial<OpenF1ApiResponse<T>> & { message?: string };
+          if (json?.message) {
+            message = json.message;
+          }
+        } catch {
+          // Keep the HTTP status text when the body is not JSON.
+        }
+        return { success: false, message, data: [] };
       }
 
       const json = await response.json() as OpenF1ApiResponse<T>;

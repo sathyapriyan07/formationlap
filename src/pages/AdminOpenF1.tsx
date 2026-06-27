@@ -7,7 +7,8 @@ import { RefreshCw, Globe, ChevronRight, Thermometer, Siren, CircleDot, Database
 type Tab = "weather" | "race-control" | "stints";
 
 export default function AdminOpenF1() {
-  const [year, setYear] = useState(new Date().getFullYear().toString());
+  const availableYears = [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+  const [year, setYear] = useState(String(availableYears[0]));
   const [meetings, setMeetings] = useState<MeetingData[]>([]);
   const [meetingsLoading, setMeetingsLoading] = useState(false);
   const [meetingsError, setMeetingsError] = useState("");
@@ -31,8 +32,6 @@ export default function AdminOpenF1() {
 
   const [importMsg, setImportMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [importedStatus, setImportedStatus] = useState<{ weather: boolean; raceControl: boolean; stints: boolean }>({ weather: false, raceControl: false, stints: false });
-
-  const availableYears = [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
 
   useEffect(() => {
     loadMeetings();
@@ -242,6 +241,9 @@ export default function AdminOpenF1() {
             Refresh
           </button>
         </div>
+        <p className="text-[10px] text-[#A1A1AA] mb-4">
+          Defaulting to the latest supported season. Select a future year only if your backend OpenF1 token is configured.
+        </p>
 
         {meetingsError && (
           <div className="border border-red-500/20 bg-red-500/5 p-4 mb-6 flex items-center gap-2">

@@ -10,7 +10,7 @@ function wrap(handler: Handler) {
     handler(req, res).catch((err) => {
       console.error("[OpenF1 Route]", err);
       const message = err instanceof Error ? err.message : "Internal server error";
-      const status = message.includes("OpenF1 returned 401") ? 502 : 500;
+      const status = message.includes("OpenF1 returned") ? 502 : 500;
       res.status(status).json({
         success: false,
         message,

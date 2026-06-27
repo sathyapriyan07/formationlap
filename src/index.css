@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Formula1-Bold";
-  src: url("/Formula1-Bold_web_0.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Formula1-Regular";
-  src: url("/Formula1-Regular_web_0.ttf") format("truetype");
+  font-family: "SF Pro Display";
+  src: url("/SFPRODISPLAYREGULAR.OTF") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-@theme {
-  --font-display: "Formula1-Bold", sans-serif;
-  --font-sans: "Formula1-Regular", sans-serif;
-  --font-mono: "Formula1-Regular", sans-serif;
+@font-face {
+  font-family: "SF Pro Display";
+  src: url("/SFPRODISPLAYMEDIUM.OTF") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
 
-  --font-size-xs: 0.6875rem;
-  --font-size-sm: 0.75rem;
-  --font-size-base: 0.8125rem;
-  --font-size-lg: 0.875rem;
-  --font-size-xl: 1rem;
-  --font-size-2xl: 1.125rem;
-  --font-size-3xl: 1.5rem;
-  --font-size-4xl: 1.875rem;
-  --font-size-5xl: 2.25rem;
-  --font-size-6xl: 3rem;
-  --font-size-7xl: 3.75rem;
+@theme {
+  --font-display: "SF Pro Display", sans-serif;
+  --font-sans: "SF Pro Display", sans-serif;
+  --font-mono: "SF Pro Display", sans-serif;
+
+  --font-size-xs: 0.625rem;
+  --font-size-sm: 0.6875rem;
+  --font-size-base: 0.75rem;
+  --font-size-lg: 0.8125rem;
+  --font-size-xl: 0.875rem;
+  --font-size-2xl: 1rem;
+  --font-size-3xl: 1.375rem;
+  --font-size-4xl: 1.625rem;
+  --font-size-5xl: 2rem;
+  --font-size-6xl: 2.625rem;
+  --font-size-7xl: 3.25rem;
 
   --color-f1: #E10600;
   --color-f1-hover: #cc0000;
@@ -54,6 +54,8 @@
     background-color: #000000;
     color: #ffffff;
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
     min-height: 100vh;
     overflow-x: hidden;
     scrollbar-width: thin;
