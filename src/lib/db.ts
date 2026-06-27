@@ -2,6 +2,42 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { Driver, Constructor, Circuit, Race, RaceResult, HeroBanner, SprintResult, PracticeResult, QualifyingResult, PitStop } from "../types";
 import { withTeamColor } from "./teamColors";
 
+export interface ImportedWeather {
+  raceId: string;
+  sessionKey: number;
+  temperature: number | null;
+  humidity: number | null;
+  windSpeed: number | null;
+  trackTemperature: number | null;
+  rainfall: number | null;
+  importedAt: string;
+}
+
+export interface ImportedRaceControl {
+  raceId: string;
+  sessionKey: number;
+  category: string;
+  flag: string;
+  driverNumber: number | null;
+  lapNumber: number | null;
+  message: string;
+  date: string;
+  scope: string;
+  importedAt: string;
+}
+
+export interface ImportedStint {
+  raceId: string;
+  sessionKey: number;
+  stintNumber: number;
+  driverNumber: number;
+  lapStart: number;
+  lapEnd: number;
+  compound: string;
+  tyreAgeAtStart: number;
+  importedAt: string;
+}
+
 const SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
 
@@ -35,7 +71,10 @@ const STORAGE_KEYS = {
   PRACTICE_RESULTS: "f1_db_practice_results_v1",
   QUALIFYING: "f1_db_qualifying_v1",
   HERO_BANNERS: "f1_db_hero_banners_v1",
-  PITSTOPS: "f1_db_pitstops_v1"
+  PITSTOPS: "f1_db_pitstops_v1",
+  OPENF1_WEATHER: "f1_db_openf1_weather_v1",
+  OPENF1_RACE_CONTROL: "f1_db_openf1_race_control_v1",
+  OPENF1_STINTS: "f1_db_openf1_stints_v1"
 };
 
 // Local storage helpers
@@ -839,5 +878,136 @@ export const db = {
     let list = getLocal<HeroBanner>(STORAGE_KEYS.HERO_BANNERS, [] as HeroBanner[]);
     list = list.filter((b) => b.id !== id);
     saveLocal(STORAGE_KEYS.HERO_BANNERS, list);
-  }
+  },
+
+  // ── OpenF1 Import ──
+
+  async getOpenF1Weather(raceId: string): Promise<ImportedWeather[]> {
+    if (supabase) {
+      try {
+        const data = await fetchAllSupabaseRows<ImportedWeather>("openf1_weather");
+        if (data.length > 0) return data.filter((w) => w.raceId === raceId);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const all = getLocal<ImportedWeather>(STORAGE_KEYS.OPENF1_WEATHER, []);
+    return all.filter((w) => w.raceId === raceId);
+  },
+
+  async saveOpenF1Weather(items: ImportedWeather[]): Promise<void> {
+    if (supabase) {
+      try {
+        for (const item of items) {
+          const { error } = await supabase.from("openf1_weather").upsert(item);
+          if (error) console.error("Supabase saveOpenF1Weather error:", error);
+        }
+        return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const existing = getLocal<ImportedWeather>(STORAGE_KEYS.OPENF1_WEATHER, []);
+    const filtered = existing.filter((w) => !items.some((i) => i.raceId === w.raceId && i.sessionKey === w.sessionKey));
+    saveLocal(STORAGE_KEYS.OPENF1_WEATHER, [...filtered, ...items]);
+  },
+
+  async getOpenF1RaceControl(raceId: string): Promise<ImportedRaceControl[]> {
+    if (supabase) {
+      try {
+        const data = await fetchAllSupabaseRows<ImportedRaceControl>("openf1_race_control");
+        if (data.length > 0) return data.filter((rc) => rc.raceId === raceId);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const all = getLocal<ImportedRaceControl>(STORAGE_KEYS.OPENF1_RACE_CONTROL, []);
+    return all.filter((rc) => rc.raceId === raceId);
+  },
+
+  async saveOpenF1RaceControl(items: ImportedRaceControl[]): Promise<void> {
+    if (supabase) {
+      try {
+        for (const item of items) {
+          const { error } = await supabase.from("openf1_race_control").upsert(item);
+          if (error) console.error("Supabase saveOpenF1RaceControl error:", error);
+        }
+        return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const existing = getLocal<ImportedRaceControl>(STORAGE_KEYS.OPENF1_RACE_CONTROL, []);
+    const filtered = existing.filter((rc) => !items.some((i) => i.raceId === rc.raceId && i.sessionKey === rc.sessionKey));
+    saveLocal(STORAGE_KEYS.OPENF1_RACE_CONTROL, [...filtered, ...items]);
+  },
+
+  async getOpenF1Stints(raceId: string): Promise<ImportedStint[]> {
+    if (supabase) {
+      try {
+        const data = await fetchAllSupabaseRows<ImportedStint>("openf1_stints");
+        if (data.length > 0) return data.filter((s) => s.raceId === raceId);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const all = getLocal<ImportedStint>(STORAGE_KEYS.OPENF1_STINTS, []);
+    return all.filter((s) => s.raceId === raceId);
+  },
+
+  async saveOpenF1Stints(items: ImportedStint[]): Promise<void> {
+    if (supabase) {
+      try {
+        for (const item of items) {
+          const { error } = await supabase.from("openf1_stints").upsert(item);
+          if (error) console.error("Supabase saveOpenF1Stints error:", error);
+        }
+        return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const existing = getLocal<ImportedStint>(STORAGE_KEYS.OPENF1_STINTS, []);
+    const filtered = existing.filter((s) => !items.some((i) => i.raceId === s.raceId && i.sessionKey === s.sessionKey && i.driverNumber === s.driverNumber && i.stintNumber === s.stintNumber));
+    saveLocal(STORAGE_KEYS.OPENF1_STINTS, [...filtered, ...items]);
+  },
+
+  async deleteOpenF1Weather(raceId: string): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("openf1_weather").delete().eq("raceId", raceId);
+        if (error) console.error("Supabase deleteOpenF1Weather error:", error);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const all = getLocal<ImportedWeather>(STORAGE_KEYS.OPENF1_WEATHER, []);
+    saveLocal(STORAGE_KEYS.OPENF1_WEATHER, all.filter((w) => w.raceId !== raceId));
+  },
+
+  async deleteOpenF1RaceControl(raceId: string): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("openf1_race_control").delete().eq("raceId", raceId);
+        if (error) console.error("Supabase deleteOpenF1RaceControl error:", error);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const all = getLocal<ImportedRaceControl>(STORAGE_KEYS.OPENF1_RACE_CONTROL, []);
+    saveLocal(STORAGE_KEYS.OPENF1_RACE_CONTROL, all.filter((rc) => rc.raceId !== raceId));
+  },
+
+  async deleteOpenF1Stints(raceId: string): Promise<void> {
+    if (supabase) {
+      try {
+        const { error } = await supabase.from("openf1_stints").delete().eq("raceId", raceId);
+        if (error) console.error("Supabase deleteOpenF1Stints error:", error);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const all = getLocal<ImportedStint>(STORAGE_KEYS.OPENF1_STINTS, []);
+    saveLocal(STORAGE_KEYS.OPENF1_STINTS, all.filter((s) => s.raceId !== raceId));
+  },
 };

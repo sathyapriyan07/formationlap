@@ -3,7 +3,8 @@ import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop, SprintResult } from "../types";
 import { motion } from "motion/react";
-import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, TrendingDown, Wrench, BarChart3, BookOpen, Trophy, Flag, ChevronDown, ChevronUp, ChevronRight, Crown, Target, Sparkles, Gauge, ArrowUp, ArrowDown, Minus, Timer, Grid3x3 } from "lucide-react";
+import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, TrendingDown, Wrench, BarChart3, BookOpen, Trophy, Flag, ChevronDown, ChevronUp, ChevronRight, Crown, Target, Sparkles, Gauge, ArrowUp, ArrowDown, Minus, Timer, Grid3x3, Thermometer, CloudRain, Wind, Droplets, Radio, CircleDot, Siren } from "lucide-react";
+import { openf1, type WeatherData, type RaceControlMessage, type StintData, type SessionData } from "../services/openf1";
 
 
 export default function RaceDetail() {
@@ -30,6 +31,16 @@ export default function RaceDetail() {
   const [showAllPoles, setShowAllPoles] = useState(false);
   const [showAllSuccessfulDrivers, setShowAllSuccessfulDrivers] = useState(false);
   const [showAllSuccessfulTeams, setShowAllSuccessfulTeams] = useState(false);
+
+  const [meetingKey, setMeetingKey] = useState<string>("");
+  const [sessionKey, setSessionKey] = useState<string>("");
+  const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [raceControlMessages, setRaceControlMessages] = useState<RaceControlMessage[]>([]);
+  const [raceControlLoading, setRaceControlLoading] = useState(false);
+  const [stintData, setStintData] = useState<StintData[]>([]);
+  const [stintLoading, setStintLoading] = useState(false);
+  const [openf1Error, setOpenf1Error] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadGPDetails() {
@@ -72,6 +83,131 @@ export default function RaceDetail() {
     loadGPDetails();
   }, [id]);
 
+  useEffect(() => {
+    if (!race) return;
+
+    let cancelled = false;
+    async function loadOpenF1Data() {
+      const [importedWeather, importedRC, importedStints] = await Promise.all([
+        db.getOpenF1Weather(race.id),
+        db.getOpenF1RaceControl(race.id),
+        db.getOpenF1Stints(race.id),
+      ]);
+      if (cancelled) return;
+
+      if (importedWeather.length > 0) {
+        setWeatherData({
+          temperature: importedWeather[0].temperature,
+          humidity: importedWeather[0].humidity,
+          windSpeed: importedWeather[0].windSpeed,
+          trackTemperature: importedWeather[0].trackTemperature,
+          rainfall: importedWeather[0].rainfall,
+          meetingKey: 0,
+          sessionKey: importedWeather[0].sessionKey,
+        });
+        setWeatherLoading(false);
+        setOpenf1Error(null);
+      } else {
+        setWeatherData(null);
+      }
+
+      if (importedRC.length > 0) {
+        setRaceControlMessages(importedRC.map((rc) => ({
+          category: rc.category,
+          flag: rc.flag,
+          driverNumber: rc.driverNumber,
+          lapNumber: rc.lapNumber,
+          message: rc.message,
+          date: rc.date,
+          scope: rc.scope,
+          sessionKey: rc.sessionKey,
+          meetingKey: 0,
+        })));
+        setRaceControlLoading(false);
+      } else {
+        setRaceControlMessages([]);
+      }
+
+      if (importedStints.length > 0) {
+        setStintData(importedStints.map((s) => ({
+          stintNumber: s.stintNumber,
+          driverNumber: s.driverNumber,
+          lapStart: s.lapStart,
+          lapEnd: s.lapEnd,
+          compound: s.compound,
+          tyreAgeAtStart: s.tyreAgeAtStart,
+          sessionKey: s.sessionKey,
+        })));
+        setStintLoading(false);
+      } else {
+        setStintData([]);
+      }
+
+      const hasImported = importedWeather.length > 0 || importedRC.length > 0 || importedStints.length > 0;
+      if (hasImported || !circuit) return;
+
+      async function fetchOpenF1Data() {
+        setOpenf1Error(null);
+
+        const meetingsRes = await openf1.getMeetings({ year: String(race.season) });
+        if (cancelled || !meetingsRes.success || meetingsRes.data.length === 0) {
+          if (!cancelled) setOpenf1Error("No OpenF1 meeting data for this season");
+          return;
+        }
+
+        const circuitLower = circuit.name.toLowerCase();
+        const match = meetingsRes.data.find((m) =>
+          m.circuitShortName.toLowerCase().includes(circuitLower) ||
+          circuitLower.includes(m.circuitShortName.toLowerCase()) ||
+          m.countryName.toLowerCase() === circuit.country.toLowerCase()
+        );
+        if (!match) {
+          if (!cancelled) setOpenf1Error("Could not match circuit to OpenF1 meeting");
+          return;
+        }
+
+        const mk = String(match.meetingKey);
+        if (cancelled) return;
+        setMeetingKey(mk);
+
+        const sessionsRes = await openf1.getSessions({ meeting_key: mk });
+        if (cancelled) return;
+
+        const raceSession = sessionsRes.data.find((s: SessionData) => s.sessionType === "race");
+        const sk = raceSession ? String(raceSession.sessionKey) : "";
+        setSessionKey(sk);
+
+        setWeatherLoading(true);
+        const weatherRes = await openf1.getWeather({ meeting_key: mk, session_key: sk || undefined });
+        if (!cancelled) {
+          setWeatherData(weatherRes.data.length > 0 ? weatherRes.data[0] : null);
+          setWeatherLoading(false);
+        }
+
+        setRaceControlLoading(true);
+        const rcRes = await openf1.getRaceControl({ meeting_key: mk, session_key: sk || undefined });
+        if (!cancelled) {
+          setRaceControlMessages(rcRes.data);
+          setRaceControlLoading(false);
+        }
+
+        if (sk) {
+          setStintLoading(true);
+          const stintRes = await openf1.getStints({ session_key: sk });
+          if (!cancelled) {
+            setStintData(stintRes.data);
+            setStintLoading(false);
+          }
+        }
+      }
+
+      fetchOpenF1Data();
+    }
+
+    loadOpenF1Data();
+    return () => { cancelled = true; };
+  }, [race, circuit]);
+
   // Helper to parse time string like "1:14.281" to total seconds
   const parseTimeToSeconds = (timeStr?: string): number => {
     if (!timeStr) return 82.0;
@@ -102,6 +238,10 @@ export default function RaceDetail() {
     const rSecs = (secs % 60).toFixed(3);
     return `${mins}:${rSecs.padStart(6, "0")}`;
   };
+
+  // Look up a driver by their permanent number (matches OpenF1 driver_number)
+  const getDriverByNumber = (num: number): Driver | undefined =>
+    allDrivers.find((d) => parseInt(d.permanentNumber) === num);
 
   // 1. Get Qualifying Results from the Race Results
   const getQualifyingResults = () => {
@@ -486,6 +626,63 @@ export default function RaceDetail() {
                 </motion.p>
               </div>
             </motion.div>
+
+            {/* Weather Data */}
+            {weatherLoading && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 md:mt-4">
+                <div className="flex items-center gap-2 text-[10px] text-[#A1A1AA] animate-pulse">
+                  <RefreshCw className="w-3 h-3" />
+                  Loading weather data...
+                </div>
+              </motion.div>
+            )}
+            {weatherData && !weatherLoading && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.85 }}
+                className="mt-3 md:mt-4"
+              >
+                <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Thermometer className="w-3.5 h-3.5 text-[#E10600]" />
+                    <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Race Day Weather</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div>
+                      <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Air Temp</p>
+                      <p className="text-sm font-black text-white font-mono mt-0.5">{weatherData.temperature !== null ? `${weatherData.temperature}°C` : "—"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Track Temp</p>
+                      <p className="text-sm font-black text-white font-mono mt-0.5">{weatherData.trackTemperature !== null ? `${weatherData.trackTemperature}°C` : "—"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Humidity</p>
+                      <p className="text-sm font-black text-white font-mono mt-0.5">{weatherData.humidity !== null ? `${weatherData.humidity}%` : "—"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Wind</p>
+                      <p className="text-sm font-black text-white font-mono mt-0.5">{weatherData.windSpeed !== null ? `${weatherData.windSpeed} m/s` : "—"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Rainfall</p>
+                      <p className="text-sm font-black text-white font-mono mt-0.5">
+                        {weatherData.rainfall !== null ? (weatherData.rainfall > 0 ? `${weatherData.rainfall} mm` : "Dry") : "—"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+            {openf1Error && !weatherData && !weatherLoading && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 md:mt-4">
+                <div className="flex items-center gap-2 text-[10px] text-[#A1A1AA]">
+                  <CloudRain className="w-3 h-3 text-[#A1A1AA]" />
+                  Weather data unavailable
+                </div>
+              </motion.div>
+            )}
 
             {/* Fastest Lap Premium Card */}
             {(() => {
@@ -1268,6 +1465,132 @@ export default function RaceDetail() {
                   </div>
                 </div>
               </div>
+
+            {/* Race Control Messages */}
+            {raceControlLoading && (
+              <div className="border border-white/5 bg-[#111111] p-6 mb-6">
+                <div className="flex items-center gap-2 text-xs text-[#A1A1AA] animate-pulse">
+                  <RefreshCw className="w-3 h-3" />
+                  Loading race control...
+                </div>
+              </div>
+            )}
+            {raceControlMessages.length > 0 && !raceControlLoading && (
+              <div className="border border-white/5 bg-[#111111] p-4 md:p-6 mb-6">
+                <h2 className="font-display font-semibold text-lg uppercase text-white mb-4 flex items-center gap-2">
+                  <Siren className="w-5 h-5 text-[#E10600]" />
+                  <span>Race Control Messages</span>
+                  <span className="text-xs font-normal text-[#A1A1AA]">({raceControlMessages.length})</span>
+                </h2>
+                <div className="max-h-64 overflow-y-auto space-y-1 scrollbar-thin">
+                  {raceControlMessages.slice(0, 50).map((msg, i) => {
+                    const isFlag = msg.flag && msg.flag !== "";
+                    const isSafetyCar = msg.message?.toLowerCase().includes("safety car");
+                    const isDNF = msg.message?.toLowerCase().includes("dnf") || msg.message?.toLowerCase().includes("retired");
+                    const isDRS = msg.message?.toLowerCase().includes("drs");
+                    return (
+                      <div key={i} className="flex items-start gap-3 p-2 border-b border-white/[0.02] hover:bg-white/[0.02] transition-colors">
+                        <div className="shrink-0 w-6 text-center">
+                          {isFlag && (
+                            <span className={`text-[9px] font-black uppercase tracking-wider px-1 py-0.5 rounded-sm ${
+                              msg.flag === "RED" ? "bg-red-500/20 text-red-400" :
+                              msg.flag === "YELLOW" ? "bg-yellow-500/20 text-yellow-400" :
+                              msg.flag === "GREEN" ? "bg-green-500/20 text-green-400" :
+                              msg.flag === "BLUE" ? "bg-blue-500/20 text-blue-400" :
+                              msg.flag === "CHEQUERED" ? "bg-white/10 text-white" :
+                              "bg-white/5 text-[#A1A1AA]"
+                            }`}>{msg.flag}</span>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[11px] text-white leading-relaxed">{msg.message}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            {msg.driverNumber && (
+                              <span className="text-[9px] font-mono text-[#E10600]">
+                                #{msg.driverNumber} {getDriverByNumber(msg.driverNumber)?.code || ""}
+                              </span>
+                            )}
+                            {msg.lapNumber && (
+                              <span className="text-[9px] text-[#A1A1AA]">Lap {msg.lapNumber}</span>
+                            )}
+                            <span className="text-[9px] text-[#A1A1AA]">{new Date(msg.date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+                            <span className="text-[8px] uppercase tracking-wider text-[#A1A1AA]">{msg.category}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Stints / Tire Data */}
+            {stintLoading && (
+              <div className="border border-white/5 bg-[#111111] p-6 mb-6">
+                <div className="flex items-center gap-2 text-xs text-[#A1A1AA] animate-pulse">
+                  <RefreshCw className="w-3 h-3" />
+                  Loading tire data...
+                </div>
+              </div>
+            )}
+            {stintData.length > 0 && !stintLoading && (
+              <div className="border border-white/5 bg-[#111111] p-4 md:p-6 mb-6">
+                <h2 className="font-display font-semibold text-lg uppercase text-white mb-4 flex items-center gap-2">
+                  <CircleDot className="w-5 h-5 text-[#E10600]" />
+                  <span>Tire Strategy</span>
+                  <span className="text-xs font-normal text-[#A1A1AA]">({new Set(stintData.map((s) => s.driverNumber)).size} drivers)</span>
+                </h2>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]">
+                        <th className="py-2 px-2 text-left">Driver</th>
+                        <th className="py-2 px-2 text-center">Stint</th>
+                        <th className="py-2 px-2 text-center">Laps</th>
+                        <th className="py-2 px-2 text-center">Compound</th>
+                        <th className="py-2 px-2 text-right">Tyre Age</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.03]">
+                      {stintData.slice(0, 100).map((stint, i) => {
+                        const compoundColor =
+                          stint.compound === "SOFT" ? "#E10600" :
+                          stint.compound === "MEDIUM" ? "#fbbf24" :
+                          stint.compound === "HARD" ? "#f5f5f5" :
+                          stint.compound === "INTERMEDIATE" ? "#22c55e" :
+                          stint.compound === "WET" ? "#3b82f6" : "#A1A1AA";
+                        const compoundLabel =
+                          stint.compound === "SOFT" ? "S" :
+                          stint.compound === "MEDIUM" ? "M" :
+                          stint.compound === "HARD" ? "H" :
+                          stint.compound === "INTERMEDIATE" ? "I" :
+                          stint.compound === "WET" ? "W" : stint.compound;
+                        return (
+                          <tr key={i} className="hover:bg-white/[0.02] transition-colors">
+                            <td className="py-2 px-2 font-display font-bold text-white">
+                              {(() => {
+                                const d = getDriverByNumber(stint.driverNumber);
+                                return d ? `${d.givenName} ${d.familyName.toUpperCase()}` : `#${stint.driverNumber}`;
+                              })()}
+                            </td>
+                            <td className="py-2 px-2 text-center text-white">{stint.stintNumber}</td>
+                            <td className="py-2 px-2 text-center text-white font-mono">{stint.lapStart}-{stint.lapEnd}</td>
+                            <td className="py-2 px-2 text-center">
+                              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-wider"
+                                style={{ backgroundColor: `${compoundColor}20`, color: compoundColor }}>
+                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: compoundColor }} />
+                                {compoundLabel}
+                              </span>
+                            </td>
+                            <td className="py-2 px-2 text-right text-[#A1A1AA] font-mono">{stint.tyreAgeAtStart} laps</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
 
             {race && (() => {
               const seasonRaces = allRaces.filter((r) => r.season === race.season).sort((a, b) => a.round - b.round);

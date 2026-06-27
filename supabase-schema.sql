@@ -473,3 +473,70 @@ create policy "Admin delete images"
     bucket_id = 'images'
     and (select public.is_admin())
   );
+
+-- ================================================================
+-- OPENF1 IMPORT TABLES
+-- ================================================================
+
+create table if not exists openf1_weather (
+  id uuid default gen_random_uuid() primary key,
+  raceId text not null,
+  sessionKey bigint not null,
+  temperature double precision,
+  humidity double precision,
+  windSpeed double precision,
+  trackTemperature double precision,
+  rainfall double precision,
+  importedAt text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table openf1_weather enable row level security;
+
+drop policy if exists "Admins can manage openf1_weather" on openf1_weather;
+create policy "Admins can manage openf1_weather"
+  on openf1_weather for all
+  using (select public.is_admin());
+
+create table if not exists openf1_race_control (
+  id uuid default gen_random_uuid() primary key,
+  raceId text not null,
+  sessionKey bigint not null,
+  category text not null,
+  flag text not null,
+  driverNumber bigint,
+  lapNumber bigint,
+  message text not null,
+  date text not null,
+  scope text not null,
+  importedAt text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table openf1_race_control enable row level security;
+
+drop policy if exists "Admins can manage openf1_race_control" on openf1_race_control;
+create policy "Admins can manage openf1_race_control"
+  on openf1_race_control for all
+  using (select public.is_admin());
+
+create table if not exists openf1_stints (
+  id uuid default gen_random_uuid() primary key,
+  raceId text not null,
+  sessionKey bigint not null,
+  stintNumber bigint not null,
+  driverNumber bigint not null,
+  lapStart bigint not null,
+  lapEnd bigint not null,
+  compound text not null,
+  tyreAgeAtStart bigint not null,
+  importedAt text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table openf1_stints enable row level security;
+
+drop policy if exists "Admins can manage openf1_stints" on openf1_stints;
+create policy "Admins can manage openf1_stints"
+  on openf1_stints for all
+  using (select public.is_admin());

@@ -22,6 +22,7 @@ import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminImport from "./pages/AdminImport";
 import AdminCRUD from "./pages/AdminCRUD";
+import AdminOpenF1 from "./pages/AdminOpenF1";
 
 
 function FooterAdminLink() {
@@ -67,6 +68,7 @@ function AnimatedRoutes() {
         <Route path="/admin/import" element={<ProtectedRoute><AdminImport /></ProtectedRoute>} />
         <Route path="/admin/crud" element={<ProtectedRoute><AdminCRUD /></ProtectedRoute>} />
         <Route path="/admin/bulk-import" element={<ProtectedRoute><AdminImport /></ProtectedRoute>} />
+        <Route path="/admin/openf1" element={<ProtectedRoute><AdminOpenF1 /></ProtectedRoute>} />
       </Routes>
     </AnimatePresence>
   );

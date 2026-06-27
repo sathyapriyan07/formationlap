@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap, Flag, Upload } from "lucide-react";
+import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap, Flag, Upload, Globe } from "lucide-react";
 
 export default function AdminDashboard() {
   const [counts, setCounts] = useState({
@@ -241,22 +241,23 @@ export default function AdminDashboard() {
 
           <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
             <div>
-              <span className="text-f1 text-[9px] font-black px-2 py-0.5 uppercase font-semibold border border-f1/30" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
-                DATABASE EDITOR
+              <span className="border border-[#22c55e]/30 text-[#22c55e] text-[9px] font-black px-2 py-0.5 uppercase font-semibold" style={{ backgroundColor: "rgba(34, 197, 94, 0.1)" }}>
+                LIVE DATA
               </span>
               <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
-                Manual CRUD Records Manager
+                OpenF1 Live Data Explorer
               </h3>
               <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
-                Manually append new Grand Prix schedules, register local circuits, update team standings scores, edit driver biographies, or purge specific entries cleanly using our structured visual editor.
+                Browse Formula 1 sessions, weather, race control messages, tire stints, lap times, pit stops, and driver information fetched live from the OpenF1 API through the backend proxy.
               </p>
             </div>
 
             <Link
-              to="/admin/crud"
-              className="mt-6 flex items-center justify-center space-x-1 bg-white/5 hover:bg-white/10 text-white text-xs font-bold py-3 px-4 border border-white/10 transition-all rounded-sm"
+              to="/admin/openf1"
+              className="mt-6 flex items-center justify-center space-x-1 bg-[#22c55e] hover:bg-[#16a34a] text-white text-xs font-bold py-3 px-4 transition-all rounded-sm"
             >
-              <span>Open Database CRUD Manager</span>
+              <Globe className="w-4 h-4" />
+              <span>Open OpenF1 Explorer</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

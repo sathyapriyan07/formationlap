@@ -37,6 +37,62 @@ export default function AdminCRUD() {
   const [formPitstop, setFormPitstop] = useState<Partial<PitStop>>({});
   const [tableSearch, setTableSearch] = useState("");
 
+  // Race results manager state
+  const [managerRaceId, setManagerRaceId] = useState<string | null>(null);
+  const [managerRace, setManagerRace] = useState<Race | null>(null);
+  const [managerTab, setManagerTab] = useState<"results" | "sprint_results" | "qualifying" | "pitstops" | "practices">("results");
+  const [managerResults, setManagerResults] = useState<RaceResult[]>([]);
+  const [managerSprints, setManagerSprints] = useState<SprintResult[]>([]);
+  const [managerQualifying, setManagerQualifying] = useState<QualifyingResult[]>([]);
+  const [managerPitstops, setManagerPitstops] = useState<PitStop[]>([]);
+  const [managerPractices, setManagerPractices] = useState<PracticeResult[]>([]);
+  const [managerEditingId, setManagerEditingId] = useState<string | null>(null);
+  const [managerCreating, setManagerCreating] = useState(false);
+  const [managerFormResult, setManagerFormResult] = useState<Partial<RaceResult>>({});
+  const [managerFormSprint, setManagerFormSprint] = useState<Partial<SprintResult>>({});
+  const [managerFormQualifying, setManagerFormQualifying] = useState<Partial<QualifyingResult>>({});
+  const [managerFormPitstop, setManagerFormPitstop] = useState<Partial<PitStop>>({});
+  const [managerFormPractice, setManagerFormPractice] = useState<Partial<PracticeResult>>({});
+
+  const loadManagerData = async (raceId: string) => {
+    const [race, results, sprints, qualy, pits, pracs] = await Promise.all([
+      db.getRace(raceId),
+      db.getRaceResults(raceId),
+      db.getRaceSprintResults(raceId),
+      db.getRaceQualifying(raceId),
+      db.getRacePitStops(raceId),
+      db.getRacePracticeResults(raceId, "FP1").then(async (fp1) => {
+        const [fp2, fp3] = await Promise.all([
+          db.getRacePracticeResults(raceId, "FP2"),
+          db.getRacePracticeResults(raceId, "FP3"),
+        ]);
+        return [...fp1, ...fp2, ...fp3];
+      }),
+    ]);
+    if (race) setManagerRace(race);
+    setManagerResults(results);
+    setManagerSprints(sprints);
+    setManagerQualifying(qualy);
+    setManagerPitstops(pits);
+    setManagerPractices(pracs);
+  };
+
+  const openRaceManager = async (raceId: string) => {
+    setManagerRaceId(raceId);
+    setManagerTab("results");
+    setManagerEditingId(null);
+    setManagerCreating(false);
+    await loadManagerData(raceId);
+  };
+
+  const closeRaceManager = () => {
+    setManagerRaceId(null);
+    setManagerRace(null);
+    setManagerEditingId(null);
+    setManagerCreating(false);
+    loadCurrentTableData();
+  };
+
   const loadCurrentTableData = async () => {
     try {
       setLoading(true);
@@ -408,9 +464,11 @@ export default function AdminCRUD() {
           </div>
         )}
 
+        {!managerRaceId && (
         <TableSelector activeTable={activeTable} setActiveTable={setActiveTable} />
+        )}
 
-        {(isCreatingNew || editingId) && (
+        {!managerRaceId && (isCreatingNew || editingId) && (
           <div ref={formRef} className="p-6 border border-f1/20 mb-8" style={{ backgroundColor: "#111111" }}>
             <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
               <h3 className="font-display font-extrabold text-sm text-white uppercase flex items-center space-x-2" style={{ fontFamily: "var(--font-display)" }}>
@@ -1294,6 +1352,7 @@ export default function AdminCRUD() {
           </div>
         )}
 
+        {!managerRaceId && (
         <div className="border border-white/5 p-4 md:p-6" style={{ backgroundColor: "#111111" }}>
           <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-white/5 flex-wrap">
             <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
@@ -1576,6 +1635,14 @@ export default function AdminCRUD() {
                         </td>
                         <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
                           <button
+                            onClick={() => openRaceManager(item.id)}
+                            className="p-1.5 border border-f1/30 hover:bg-f1/20 text-f1 hover:text-f1-hover transition-colors cursor-pointer rounded-sm"
+                            aria-label="Manage Race Results"
+                            title="Manage Results"
+                          >
+                            <Database className="w-3.5 h-3.5" />
+                          </button>
+                          <button
                             onClick={() => startEditing(item)}
                             className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
                             aria-label="Edit Race"
@@ -1761,6 +1828,355 @@ export default function AdminCRUD() {
             </div>
           )}
         </div>
+        )}
+
+      {managerRaceId && managerRace && (
+        <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
+          {/* Header */}
+          <div className="flex items-center justify-between p-4 border-b border-white/5">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={closeRaceManager}
+                className="p-1.5 border border-white/10 hover:border-f1/30 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                title="Back to Races"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div>
+                <h2 className="font-display font-bold text-sm text-white uppercase flex items-center gap-2">
+                  <Database className="w-4 h-4 text-f1" />
+                  <span>{managerRace.name}</span>
+                </h2>
+                <p className="text-[10px] text-[#A1A1AA] font-mono">
+                  {managerRace.id} &middot; Season {managerRace.season} &middot; Round {managerRace.round} &middot; {managerRace.status}
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] text-[#A1A1AA] uppercase tracking-wider">Results Manager</span>
+          </div>
+
+          {/* Sub-tabs */}
+          <div className="flex border-b border-white/5">
+            {([["results", "Race Results"], ["sprint_results", "Sprint"], ["qualifying", "Qualifying"], ["pitstops", "Pit Stops"], ["practices", "Practices"]] as const).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => { setManagerTab(key); setManagerEditingId(null); setManagerCreating(false); }}
+                className={`px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                  managerTab === key ? "text-f1 border-b-2 border-f1 bg-f1/5" : "text-[#A1A1AA] hover:text-white hover:bg-white/5"
+                }`}
+              >
+                {label} ({{
+                  results: managerResults.length,
+                  sprint_results: managerSprints.length,
+                  qualifying: managerQualifying.length,
+                  pitstops: managerPitstops.length,
+                  practices: managerPractices.length,
+                }[key]})
+              </button>
+            ))}
+          </div>
+
+          {/* Inline create button */}
+          <div className="flex justify-end px-4 py-2 border-b border-white/5">
+            <button
+              onClick={() => {
+                setManagerEditingId(null);
+                setManagerCreating(true);
+                const ts = Date.now().toString().substring(7);
+                if (managerTab === "results") setManagerFormResult({ id: "res_" + ts, raceId: managerRaceId, driverId: "", constructorId: "", grid: 1, position: 1, positionText: "1", points: 0, status: "Finished" });
+                else if (managerTab === "sprint_results") setManagerFormSprint({ id: "spr_" + ts, raceId: managerRaceId, driverId: "", constructorId: "", grid: 1, position: 1, positionText: "1", points: 0, status: "Finished" });
+                else if (managerTab === "qualifying") setManagerFormQualifying({ id: "qual_" + ts, raceId: managerRaceId, driverId: "", constructorId: "", position: 1, q1: "", q2: "", q3: "" });
+                else if (managerTab === "pitstops") setManagerFormPitstop({ id: "pit_" + ts, raceId: managerRaceId, driverId: "", lap: 1, stop: 1, time: "", duration: "" });
+                else if (managerTab === "practices") setManagerFormPractice({ id: "prac_" + ts, raceId: managerRaceId, session: "FP1", driverId: "", constructorId: "", position: 1, bestLap: "1:15.000", gap: "-", laps: 20 });
+              }}
+              className="flex items-center gap-1 bg-f1 hover:bg-f1-hover text-white text-[10px] font-bold px-3 py-1.5 transition-colors cursor-pointer rounded-sm"
+            >
+              <Plus className="w-3 h-3" />
+              <span>Add {managerTab.replace("_", " ")} Entry</span>
+            </button>
+          </div>
+
+          {/* Manager edit form */}
+          {(managerEditingId || managerCreating) && (
+            <div className="p-4 border-b border-white/5 bg-black/40">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold text-white uppercase">
+                  {managerCreating ? `New ${managerTab.replace("_", " ")}` : `Edit ${managerEditingId}`}
+                </span>
+                <button onClick={() => { setManagerEditingId(null); setManagerCreating(false); }} className="text-[#A1A1AA] hover:text-white cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-xs">
+                {(managerTab === "results" || managerTab === "sprint_results") && (
+                  <>
+                    <div className="col-span-2">
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">ID</span>
+                      <input type="text" disabled={!!managerEditingId} value={(managerTab === "results" ? managerFormResult : managerFormSprint).id || ""} onChange={(e) => {
+                        if (managerTab === "results") setManagerFormResult({ ...managerFormResult, id: e.target.value });
+                        else setManagerFormSprint({ ...managerFormSprint, id: e.target.value });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Driver ID</span>
+                      <input type="text" value={(managerTab === "results" ? managerFormResult : managerFormSprint).driverId || ""} onChange={(e) => {
+                        if (managerTab === "results") setManagerFormResult({ ...managerFormResult, driverId: e.target.value });
+                        else setManagerFormSprint({ ...managerFormSprint, driverId: e.target.value });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Constructor ID</span>
+                      <input type="text" value={(managerTab === "results" ? managerFormResult : managerFormSprint).constructorId || ""} onChange={(e) => {
+                        if (managerTab === "results") setManagerFormResult({ ...managerFormResult, constructorId: e.target.value });
+                        else setManagerFormSprint({ ...managerFormSprint, constructorId: e.target.value });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Grid</span>
+                      <input type="number" value={(managerTab === "results" ? managerFormResult : managerFormSprint).grid || 0} onChange={(e) => {
+                        const v = Number(e.target.value);
+                        if (managerTab === "results") setManagerFormResult({ ...managerFormResult, grid: v });
+                        else setManagerFormSprint({ ...managerFormSprint, grid: v });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Position</span>
+                      <input type="number" value={(managerTab === "results" ? managerFormResult : managerFormSprint).position || 0} onChange={(e) => {
+                        const v = Number(e.target.value);
+                        if (managerTab === "results") setManagerFormResult({ ...managerFormResult, position: v });
+                        else setManagerFormSprint({ ...managerFormSprint, position: v });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Pos Text</span>
+                      <input type="text" value={(managerTab === "results" ? managerFormResult : managerFormSprint).positionText || ""} onChange={(e) => {
+                        if (managerTab === "results") setManagerFormResult({ ...managerFormResult, positionText: e.target.value });
+                        else setManagerFormSprint({ ...managerFormSprint, positionText: e.target.value });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Points</span>
+                      <input type="number" value={(managerTab === "results" ? managerFormResult : managerFormSprint).points || 0} onChange={(e) => {
+                        const v = Number(e.target.value);
+                        if (managerTab === "results") setManagerFormResult({ ...managerFormResult, points: v });
+                        else setManagerFormSprint({ ...managerFormSprint, points: v });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Status</span>
+                      <input type="text" value={(managerTab === "results" ? managerFormResult : managerFormSprint).status || ""} onChange={(e) => {
+                        if (managerTab === "results") setManagerFormResult({ ...managerFormResult, status: e.target.value });
+                        else setManagerFormSprint({ ...managerFormSprint, status: e.target.value });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    {managerTab === "results" && (
+                      <div>
+                        <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Time</span>
+                        <input type="text" value={managerFormResult.time || ""} onChange={(e) => setManagerFormResult({ ...managerFormResult, time: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                      </div>
+                    )}
+                  </>
+                )}
+                {managerTab === "qualifying" && (
+                  <>
+                    <div className="col-span-2">
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">ID</span>
+                      <input type="text" disabled={!!managerEditingId} value={managerFormQualifying.id || ""} onChange={(e) => setManagerFormQualifying({ ...managerFormQualifying, id: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Driver ID</span>
+                      <input type="text" value={managerFormQualifying.driverId || ""} onChange={(e) => setManagerFormQualifying({ ...managerFormQualifying, driverId: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Constructor ID</span>
+                      <input type="text" value={managerFormQualifying.constructorId || ""} onChange={(e) => setManagerFormQualifying({ ...managerFormQualifying, constructorId: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Position</span>
+                      <input type="number" value={managerFormQualifying.position || 0} onChange={(e) => setManagerFormQualifying({ ...managerFormQualifying, position: Number(e.target.value) })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Q1</span>
+                      <input type="text" value={managerFormQualifying.q1 || ""} onChange={(e) => setManagerFormQualifying({ ...managerFormQualifying, q1: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Q2</span>
+                      <input type="text" value={managerFormQualifying.q2 || ""} onChange={(e) => setManagerFormQualifying({ ...managerFormQualifying, q2: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Q3</span>
+                      <input type="text" value={managerFormQualifying.q3 || ""} onChange={(e) => setManagerFormQualifying({ ...managerFormQualifying, q3: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                  </>
+                )}
+                {managerTab === "pitstops" && (
+                  <>
+                    <div className="col-span-2">
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">ID</span>
+                      <input type="text" disabled={!!managerEditingId} value={managerFormPitstop.id || ""} onChange={(e) => setManagerFormPitstop({ ...managerFormPitstop, id: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Driver ID</span>
+                      <input type="text" value={managerFormPitstop.driverId || ""} onChange={(e) => setManagerFormPitstop({ ...managerFormPitstop, driverId: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Lap</span>
+                      <input type="number" value={managerFormPitstop.lap || 0} onChange={(e) => setManagerFormPitstop({ ...managerFormPitstop, lap: Number(e.target.value) })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Stop</span>
+                      <input type="number" value={managerFormPitstop.stop || 1} onChange={(e) => setManagerFormPitstop({ ...managerFormPitstop, stop: Number(e.target.value) })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Time</span>
+                      <input type="text" value={managerFormPitstop.time || ""} onChange={(e) => setManagerFormPitstop({ ...managerFormPitstop, time: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Duration</span>
+                      <input type="text" value={managerFormPitstop.duration || ""} onChange={(e) => setManagerFormPitstop({ ...managerFormPitstop, duration: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                  </>
+                )}
+                {managerTab === "practices" && (
+                  <>
+                    <div className="col-span-2">
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">ID</span>
+                      <input type="text" disabled={!!managerEditingId} value={managerFormPractice.id || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, id: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Driver ID</span>
+                      <input type="text" value={managerFormPractice.driverId || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, driverId: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Constructor ID</span>
+                      <input type="text" value={managerFormPractice.constructorId || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, constructorId: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Session</span>
+                      <select value={managerFormPractice.session || "FP1"} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, session: e.target.value as any })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm">
+                        <option value="FP1">FP1</option>
+                        <option value="FP2">FP2</option>
+                        <option value="FP3">FP3</option>
+                      </select>
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Position</span>
+                      <input type="number" value={managerFormPractice.position || 1} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, position: Number(e.target.value) })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Best Lap</span>
+                      <input type="text" value={managerFormPractice.bestLap || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, bestLap: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Gap</span>
+                      <input type="text" value={managerFormPractice.gap || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, gap: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Laps</span>
+                      <input type="number" value={managerFormPractice.laps || 0} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, laps: Number(e.target.value) })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="flex justify-end gap-2 mt-3">
+                <button onClick={() => { setManagerEditingId(null); setManagerCreating(false); }} className="px-3 py-1.5 border border-white/10 text-[10px] text-[#A1A1AA] hover:text-white transition-colors cursor-pointer rounded-sm">Cancel</button>
+                <button onClick={async () => {
+                  try {
+                    if (managerTab === "results") {
+                      if (!managerFormResult.id || !managerFormResult.driverId) { alert("ID and Driver ID required"); return; }
+                      await db.saveResult({ ...managerFormResult, raceId: managerRaceId } as RaceResult);
+                    } else if (managerTab === "sprint_results") {
+                      if (!managerFormSprint.id || !managerFormSprint.driverId) { alert("ID and Driver ID required"); return; }
+                      await db.saveSprintResult({ ...managerFormSprint, raceId: managerRaceId } as SprintResult);
+                    } else if (managerTab === "qualifying") {
+                      if (!managerFormQualifying.id || !managerFormQualifying.driverId) { alert("ID and Driver ID required"); return; }
+                      await db.saveQualifyingResult({ ...managerFormQualifying, raceId: managerRaceId } as QualifyingResult);
+                    } else if (managerTab === "pitstops") {
+                      if (!managerFormPitstop.id || !managerFormPitstop.driverId) { alert("ID and Driver ID required"); return; }
+                      await db.savePitStop({ ...managerFormPitstop, raceId: managerRaceId } as PitStop);
+                    } else if (managerTab === "practices") {
+                      if (!managerFormPractice.id || !managerFormPractice.driverId) { alert("ID and Driver ID required"); return; }
+                      await db.savePracticeResult({ ...managerFormPractice, raceId: managerRaceId } as PracticeResult);
+                    }
+                    triggerFeedback("Record saved.");
+                    setManagerEditingId(null);
+                    setManagerCreating(false);
+                    await loadManagerData(managerRaceId);
+                  } catch (err) { console.error(err); alert("Save failed."); }
+                }} className="px-3 py-1.5 bg-f1 hover:bg-f1-hover text-white text-[10px] font-bold transition-colors cursor-pointer rounded-sm">Save</button>
+              </div>
+            </div>
+          )}
+
+          {/* Manager data table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left font-mono text-xs border-collapse font-medium">
+              <thead>
+                <tr className="border-b border-white/5 text-[#A1A1AA] uppercase tracking-widest">
+                  {managerTab === "results" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-3">Constructor</th><th className="py-2 px-2 text-center">Grid</th><th className="py-2 px-2 text-center">Pos</th><th className="py-2 px-2 text-center">Pts</th><th className="py-2 px-3">Status</th><th className="py-2 px-3">Time</th></>}
+                  {managerTab === "sprint_results" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-3">Constructor</th><th className="py-2 px-2 text-center">Grid</th><th className="py-2 px-2 text-center">Pos</th><th className="py-2 px-2 text-center">Pts</th><th className="py-2 px-3">Status</th></>}
+                  {managerTab === "qualifying" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-3">Constructor</th><th className="py-2 px-2 text-center">Pos</th><th className="py-2 px-3">Q1</th><th className="py-2 px-3">Q2</th><th className="py-2 px-3">Q3</th></>}
+                  {managerTab === "pitstops" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-2 text-center">Lap</th><th className="py-2 px-2 text-center">Stop</th><th className="py-2 px-3">Time</th><th className="py-2 px-3">Duration</th></>}
+                  {managerTab === "practices" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-3">Constructor</th><th className="py-2 px-2 text-center">Session</th><th className="py-2 px-2 text-center">Pos</th><th className="py-2 px-3">Best Lap</th><th className="py-2 px-3">Gap</th><th className="py-2 px-2 text-center">Laps</th></>}
+                  <th className="py-2 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.03]">
+                {(managerTab === "results" ? managerResults : managerTab === "sprint_results" ? managerSprints : managerTab === "qualifying" ? managerQualifying : managerTab === "pitstops" ? managerPitstops : managerPractices).map((item: any) => (
+                  <tr key={item.id} className="hover:bg-white/[0.02]">
+                    {managerTab === "results" && (
+                      <><td className="py-2 px-3 font-semibold text-white">{item.driverId}</td><td className="py-2 px-3">{item.constructorId}</td><td className="py-2 px-2 text-center">{item.grid}</td><td className="py-2 px-2 text-center">{item.position}</td><td className="py-2 px-2 text-center text-f1 font-bold">{item.points}</td><td className="py-2 px-3">{item.status}</td><td className="py-2 px-3">{item.time || "-"}</td></>
+                    )}
+                    {managerTab === "sprint_results" && (
+                      <><td className="py-2 px-3 font-semibold text-white">{item.driverId}</td><td className="py-2 px-3">{item.constructorId}</td><td className="py-2 px-2 text-center">{item.grid}</td><td className="py-2 px-2 text-center">{item.position}</td><td className="py-2 px-2 text-center text-f1 font-bold">{item.points}</td><td className="py-2 px-3">{item.status}</td></>
+                    )}
+                    {managerTab === "qualifying" && (
+                      <><td className="py-2 px-3 font-semibold text-white">{item.driverId}</td><td className="py-2 px-3">{item.constructorId}</td><td className="py-2 px-2 text-center">{item.position}</td><td className="py-2 px-3">{item.q1 || "-"}</td><td className="py-2 px-3">{item.q2 || "-"}</td><td className="py-2 px-3">{item.q3 || "-"}</td></>
+                    )}
+                    {managerTab === "pitstops" && (
+                      <><td className="py-2 px-3 font-semibold text-white">{item.driverId}</td><td className="py-2 px-2 text-center">{item.lap}</td><td className="py-2 px-2 text-center">{item.stop}</td><td className="py-2 px-3">{item.time}</td><td className="py-2 px-3">{item.duration}</td></>
+                    )}
+                    {managerTab === "practices" && (
+                      <><td className="py-2 px-3 font-semibold text-white">{item.driverId}</td><td className="py-2 px-3">{item.constructorId}</td><td className="py-2 px-2 text-center">{item.session}</td><td className="py-2 px-2 text-center">{item.position}</td><td className="py-2 px-3">{item.bestLap}</td><td className="py-2 px-3">{item.gap}</td><td className="py-2 px-2 text-center">{item.laps}</td></>
+                    )}
+                    <td className="py-2 px-3 text-right space-x-1.5 shrink-0">
+                      <button onClick={() => {
+                        setManagerCreating(false);
+                        setManagerEditingId(item.id);
+                        if (managerTab === "results") setManagerFormResult({ ...item });
+                        else if (managerTab === "sprint_results") setManagerFormSprint({ ...item });
+                        else if (managerTab === "qualifying") setManagerFormQualifying({ ...item });
+                        else if (managerTab === "pitstops") setManagerFormPitstop({ ...item });
+                        else if (managerTab === "practices") setManagerFormPractice({ ...item });
+                      }} className="p-1 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm">
+                        <Edit2 className="w-3 h-3" />
+                      </button>
+                      <button onClick={async () => {
+                        if (confirm(`Delete ${item.id}?`)) {
+                          try {
+                            if (managerTab === "results") await db.deleteResult(item.id);
+                            else if (managerTab === "sprint_results") await db.deleteSprintResult(item.id);
+                            else if (managerTab === "qualifying") await db.deleteQualifyingResult(item.id);
+                            else if (managerTab === "pitstops") await db.deletePitStop(item.id);
+                            else if (managerTab === "practices") await db.deletePracticeResult(item.id);
+                            triggerFeedback("Deleted.");
+                            await loadManagerData(managerRaceId);
+                          } catch (err) { console.error(err); }
+                        }
+                      }} className="p-1 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm">
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {(managerTab === "results" ? managerResults : managerTab === "sprint_results" ? managerSprints : managerTab === "qualifying" ? managerQualifying : managerTab === "pitstops" ? managerPitstops : managerPractices).length === 0 && (
+                  <tr><td colSpan={9} className="py-8 text-center text-[#A1A1AA] text-[10px]">No entries found for this race.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       </div>
     </div>
