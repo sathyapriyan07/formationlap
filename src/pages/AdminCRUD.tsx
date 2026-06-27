@@ -657,7 +657,7 @@ export default function AdminCRUD() {
                       currentUrl={formDriver.imageUrlEven || ""}
                       entity="driver-even"
                       id={formDriver.id || "new"}
-                      label="Even Grid Position Image"
+                      label="Table Row Image (displayed on shared/1-2 table cards)"
                       onUrlChange={(url) => setFormDriver({ ...formDriver, imageUrlEven: url })}
                     />
                   </div>
