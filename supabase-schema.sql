@@ -503,7 +503,7 @@ create table if not exists openf1_race_control (
   raceId text not null,
   sessionKey bigint not null,
   category text not null,
-  flag text not null,
+  flag text not null default '',
   driverNumber bigint,
   lapNumber bigint,
   message text not null,
@@ -540,3 +540,37 @@ drop policy if exists "Admins can manage openf1_stints" on openf1_stints;
 create policy "Admins can manage openf1_stints"
   on openf1_stints for all
   using (select public.is_admin());
+
+create table if not exists pitstops (
+  id text primary key,
+  "raceId" text not null references races(id),
+  "driverId" text not null references drivers(id),
+  lap integer not null,
+  stop integer not null,
+  time text not null default '',
+  duration text not null default ''
+);
+
+alter table pitstops enable row level security;
+
+drop policy if exists "Public read pitstops" on pitstops;
+create policy "Public read pitstops"
+  on pitstops for select
+  using (true);
+
+drop policy if exists "Admin insert pitstops" on pitstops;
+create policy "Admin insert pitstops"
+  on pitstops for insert
+  with check (public.is_admin());
+
+drop policy if exists "Admin update pitstops" on pitstops;
+create policy "Admin update pitstops"
+  on pitstops for update
+  using (public.is_admin());
+
+drop policy if exists "Admin delete pitstops" on pitstops;
+create policy "Admin delete pitstops"
+  on pitstops for delete
+  using (public.is_admin());
+
+GRANT ALL ON pitstops TO anon, authenticated;

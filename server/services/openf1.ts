@@ -14,6 +14,10 @@ import {
 } from "../types";
 
 const OPENF1_BASE_URL = process.env.OPENF1_BASE_URL || "https://api.openf1.org/v1";
+const OPENF1_TOKEN_URL = process.env.OPENF1_TOKEN_URL || "https://api.openf1.org/token";
+const OPENF1_ACCESS_TOKEN = process.env.OPENF1_ACCESS_TOKEN || "";
+const OPENF1_USERNAME = process.env.OPENF1_USERNAME || "";
+const OPENF1_PASSWORD = process.env.OPENF1_PASSWORD || "";
 const REQUEST_TIMEOUT_MS = 10000;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -25,6 +29,8 @@ interface CacheEntry<T> {
 const cache = new Map<string, CacheEntry<unknown>>();
 const inflightRequests = new Map<string, Promise<unknown[]>>();
 const rateLimitThrottle = new Map<string, number>();
+let cachedAccessToken: { token: string; expiresAt: number } | null = null;
+let tokenRequest: Promise<string | null> | null = null;
 
 function cacheKey(endpoint: string, params: Record<string, string | undefined>): string {
   const sorted = Object.entries(params)
@@ -49,11 +55,89 @@ function buildUrl(endpoint: string, params: Record<string, string | undefined>):
   return url.toString();
 }
 
-async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
+function hasOpenF1Auth(): boolean {
+  return Boolean(OPENF1_ACCESS_TOKEN || (OPENF1_USERNAME && OPENF1_PASSWORD));
+}
+
+async function getAccessToken(forceRefresh = false): Promise<string | null> {
+  if (OPENF1_ACCESS_TOKEN) {
+    return OPENF1_ACCESS_TOKEN;
+  }
+
+  if (!OPENF1_USERNAME || !OPENF1_PASSWORD) {
+    return null;
+  }
+
+  if (!forceRefresh && cachedAccessToken && Date.now() < cachedAccessToken.expiresAt) {
+    return cachedAccessToken.token;
+  }
+
+  if (!forceRefresh && tokenRequest) {
+    return tokenRequest;
+  }
+
+  tokenRequest = (async () => {
+    const body = new URLSearchParams();
+    body.set("username", OPENF1_USERNAME);
+    body.set("password", OPENF1_PASSWORD);
+
+    const response = await fetch(OPENF1_TOKEN_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        accept: "application/json",
+      },
+      body,
+    });
+
+    if (!response.ok) {
+      throw new Error(`OpenF1 token request failed: ${response.status} ${response.statusText}`);
+    }
+
+    const payload = await response.json() as { access_token?: string; expires_in?: string | number };
+    const token = payload.access_token || "";
+    const expiresIn = Number(payload.expires_in || 3600);
+
+    if (!token) {
+      throw new Error("OpenF1 token response did not include access_token");
+    }
+
+    cachedAccessToken = {
+      token,
+      expiresAt: Date.now() + Math.max(expiresIn - 60, 60) * 1000,
+    };
+
+    return token;
+  })();
+
+  try {
+    return await tokenRequest;
+  } finally {
+    tokenRequest = null;
+  }
+}
+
+async function buildHeaders(forceRefresh = false): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { accept: "application/json" };
+  const token = await getAccessToken(forceRefresh);
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  timeoutMs: number,
+  headers: Record<string, string> = {}
+): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, { signal: controller.signal });
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers,
+    });
     return response;
   } finally {
     clearTimeout(timer);
@@ -107,12 +191,13 @@ async function executeRequest<T>(
   startTime: number
 ): Promise<T[]> {
   const maxRetries = 1;
+  const canRefreshAuth = hasOpenF1Auth();
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       rateLimitThrottle.set(key, Date.now());
 
-      const response = await fetchWithTimeout(url, REQUEST_TIMEOUT_MS);
+      const response = await fetchWithTimeout(url, REQUEST_TIMEOUT_MS, await buildHeaders(attempt > 0));
 
       const elapsed = Date.now() - startTime;
       const logLine = `[OpenF1] GET /${endpoint} ${JSON.stringify(params)} ${response.status} ${elapsed}ms`;
@@ -126,6 +211,17 @@ async function executeRequest<T>(
         if (response.status === 404) {
           cache.set(key, { data: [], timestamp: Date.now() });
           return [];
+        }
+
+        if (response.status === 401) {
+          if (canRefreshAuth && attempt < maxRetries) {
+            await getAccessToken(true).catch(() => null);
+            continue;
+          }
+
+          throw new Error(
+            "OpenF1 returned 401 Unauthorized. Configure OPENF1_ACCESS_TOKEN or OPENF1_USERNAME/OPENF1_PASSWORD in the backend environment."
+          );
         }
 
         if (response.status === 429) {

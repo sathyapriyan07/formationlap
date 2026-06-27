@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap, Flag, Upload, Globe } from "lucide-react";
+import { Award, Layers, MapPin, Calendar, Flame, AlertCircle, RefreshCw, FileText, ArrowRight, Calculator, Zap, Flag, Upload, Globe, Edit } from "lucide-react";
 
 export default function AdminDashboard() {
   const [counts, setCounts] = useState({
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
 
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
           
           <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
             <div>
@@ -258,6 +258,29 @@ export default function AdminDashboard() {
             >
               <Globe className="w-4 h-4" />
               <span>Open OpenF1 Explorer</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="border border-white/5 flex flex-col justify-between" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
+            <div>
+              <span className="text-f1 text-[9px] font-black px-2 py-0.5 uppercase font-semibold border border-f1/30" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
+                DATABASE
+              </span>
+              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
+                CRUD Manager
+              </h3>
+              <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
+                Manually create, read, update, and delete individual database records for drivers, teams, circuits, races, results, qualifying, sprints, pit stops, and banners.
+              </p>
+            </div>
+
+            <Link
+              to="/admin/crud"
+              className="mt-6 flex items-center justify-center space-x-1 bg-f1 hover:bg-f1-hover text-white text-xs font-bold py-3 px-4 transition-all rounded-sm"
+            >
+              <Edit className="w-4 h-4" />
+              <span>Open CRUD Manager</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

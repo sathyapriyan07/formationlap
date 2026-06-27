@@ -146,6 +146,77 @@ export default function AdminCRUD() {
     setTimeout(() => setFeedback(""), 3000);
   };
 
+  function getRaceCardsForResults() {
+    const resultCounts = new Map<string, number>();
+    const sprintCounts = new Map<string, number>();
+    const qualifyingCounts = new Map<string, number>();
+    const pitstopCounts = new Map<string, number>();
+    const practiceCounts = new Map<string, number>();
+
+    for (const item of results) resultCounts.set(item.raceId, (resultCounts.get(item.raceId) || 0) + 1);
+    for (const item of sprintResults) sprintCounts.set(item.raceId, (sprintCounts.get(item.raceId) || 0) + 1);
+    for (const item of qualifyingResults) qualifyingCounts.set(item.raceId, (qualifyingCounts.get(item.raceId) || 0) + 1);
+    for (const item of pitstops) pitstopCounts.set(item.raceId, (pitstopCounts.get(item.raceId) || 0) + 1);
+    for (const item of practices) practiceCounts.set(item.raceId, (practiceCounts.get(item.raceId) || 0) + 1);
+
+    const raceMap = new Map<string, Race>();
+    for (const race of races) raceMap.set(race.id, race);
+
+    const raceIds = new Set<string>([
+      ...races.map((race) => race.id),
+      ...results.map((item) => item.raceId),
+      ...sprintResults.map((item) => item.raceId),
+      ...qualifyingResults.map((item) => item.raceId),
+      ...pitstops.map((item) => item.raceId),
+      ...practices.map((item) => item.raceId),
+    ]);
+
+    return Array.from(raceIds)
+      .map((raceId) => {
+        const race = raceMap.get(raceId);
+        const relatedResults = results.filter((item) => item.raceId === raceId).sort((a, b) => a.position - b.position);
+        const relatedSprints = sprintResults.filter((item) => item.raceId === raceId);
+        const relatedQualifying = qualifyingResults.filter((item) => item.raceId === raceId);
+        const relatedPitstops = pitstops.filter((item) => item.raceId === raceId);
+        const relatedPractices = practices.filter((item) => item.raceId === raceId);
+
+        const topFinishers = relatedResults
+          .filter((item) => item.position > 0 && item.position <= 3)
+          .slice(0, 3)
+          .map((item) => `${item.position}. ${item.driverId}`);
+
+        return {
+          raceId,
+          race,
+          entryCount: resultCounts.get(raceId) || relatedResults.length,
+          sprintCount: sprintCounts.get(raceId) || relatedSprints.length,
+          qualifyingCount: qualifyingCounts.get(raceId) || relatedQualifying.length,
+          pitstopCount: pitstopCounts.get(raceId) || relatedPitstops.length,
+          practiceCount: practiceCounts.get(raceId) || relatedPractices.length,
+          topFinishers,
+        };
+      })
+      .sort((a, b) => {
+        const seasonDiff = (b.race?.season || 0) - (a.race?.season || 0);
+        if (seasonDiff !== 0) return seasonDiff;
+        const roundDiff = (b.race?.round || 0) - (a.race?.round || 0);
+        if (roundDiff !== 0) return roundDiff;
+        return a.raceId.localeCompare(b.raceId);
+      })
+      .filter((card) => {
+        if (!tableSearch) return true;
+        const q = tableSearch.toLowerCase();
+        return (
+          card.raceId.toLowerCase().includes(q) ||
+          (card.race?.name?.toLowerCase() || "").includes(q) ||
+          String(card.race?.season || "").includes(q) ||
+          String(card.race?.round || "").includes(q)
+        );
+      });
+  }
+
+  const raceCards = activeTable === "results" ? getRaceCardsForResults() : [];
+
   const handleDelete = async (id: string) => {
     if (confirm(`Are you sure you want to delete record ${id}? This is irreversible.`)) {
       try {
@@ -1357,13 +1428,13 @@ export default function AdminCRUD() {
           <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-white/5 flex-wrap">
             <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
               <Database className="w-5 h-5 text-f1" />
-              <span>Table Row entries ({
+              <span>{activeTable === "results" ? "Race Cards" : "Table Row entries"} ({
                 activeTable === "drivers" ? drivers.length
                 : activeTable === "constructors" ? constructors.length
                 : activeTable === "circuits" ? circuits.length
                 : activeTable === "banners" ? banners.length
                 : activeTable === "practices" ? practices.length
-                : activeTable === "results" ? results.length
+                : activeTable === "results" ? raceCards.length
                 : activeTable === "sprint_results" ? sprintResults.length
                 : activeTable === "qualifying" ? qualifyingResults.length
                 : activeTable === "pitstops" ? pitstops.length
@@ -1373,7 +1444,7 @@ export default function AdminCRUD() {
             {(activeTable === "drivers" || activeTable === "constructors" || activeTable === "practices" || activeTable === "results" || activeTable === "sprint_results" || activeTable === "qualifying" || activeTable === "pitstops") && (
               <input
                 type="text"
-                placeholder={`Search ${activeTable}...`}
+                placeholder={activeTable === "results" ? "Search races..." : `Search ${activeTable}...`}
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 className="bg-black/40 border border-white/10 text-white text-xs font-mono px-3 py-2 rounded-sm w-64 focus:outline-none focus:border-f1/50"
@@ -1385,6 +1456,88 @@ export default function AdminCRUD() {
             <div className="text-center py-20 flex flex-col items-center justify-center space-y-3">
               <RefreshCw className="w-8 h-8 text-f1 " />
               <p className="text-xs text-[#A1A1AA] tracking-widest">LOADING SCHEMA ENTRIES...</p>
+            </div>
+          ) : activeTable === "results" ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {raceCards.map((card) => {
+                const raceLabel = card.race
+                  ? `${card.race.season} Round ${card.race.round}`
+                  : card.raceId;
+                return (
+                  <button
+                    key={card.raceId}
+                    onClick={() => openRaceManager(card.raceId)}
+                    className={`text-left border p-5 transition-all cursor-pointer rounded-sm ${
+                      managerRaceId === card.raceId
+                        ? "border-f1/40 bg-f1/10"
+                        : "border-white/5 bg-black/20 hover:border-f1/20 hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]">
+                          {raceLabel}
+                        </p>
+                        <h3 className="font-display font-extrabold text-lg text-white uppercase leading-tight mt-1">
+                          {card.race?.name || card.raceId}
+                        </h3>
+                        <p className="text-[10px] text-[#A1A1AA] mt-1">
+                          {card.race ? `${card.race.season} • ${card.race.status}` : "Unlinked race entries"}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-f1 font-black text-xl">{card.entryCount}</div>
+                        <div className="text-[9px] uppercase tracking-widest text-[#A1A1AA]">results</div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-[10px] uppercase tracking-widest text-[#A1A1AA]">
+                      <div className="bg-white/[0.03] border border-white/5 px-3 py-2 rounded-sm">
+                        <span className="block text-white text-xs font-bold">{card.sprintCount}</span>
+                        Sprint
+                      </div>
+                      <div className="bg-white/[0.03] border border-white/5 px-3 py-2 rounded-sm">
+                        <span className="block text-white text-xs font-bold">{card.qualifyingCount}</span>
+                        Qualifying
+                      </div>
+                      <div className="bg-white/[0.03] border border-white/5 px-3 py-2 rounded-sm">
+                        <span className="block text-white text-xs font-bold">{card.pitstopCount}</span>
+                        Pit Stops
+                      </div>
+                      <div className="bg-white/[0.03] border border-white/5 px-3 py-2 rounded-sm">
+                        <span className="block text-white text-xs font-bold">{card.practiceCount}</span>
+                        Practices
+                      </div>
+                    </div>
+
+                    {card.topFinishers.length > 0 && (
+                      <div className="mt-4 pt-4 border-t border-white/5">
+                        <p className="text-[9px] uppercase tracking-widest text-[#A1A1AA] mb-2">Top Finishers</p>
+                        <div className="space-y-1">
+                          {card.topFinishers.map((finisher) => (
+                            <div key={finisher} className="text-xs text-white font-medium">
+                              {finisher}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="mt-4 flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-widest text-[#A1A1AA]">
+                        Select race to edit entries
+                      </span>
+                      <span className="text-f1 text-xs font-bold">Open</span>
+                    </div>
+                  </button>
+                );
+              })}
+
+              {raceCards.length === 0 && (
+                <div className="col-span-full border border-white/5 bg-black/20 p-8 text-center text-[#A1A1AA] text-xs">
+                  No race cards found.
+                </div>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">

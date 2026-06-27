@@ -140,7 +140,7 @@ export default function AdminOpenF1() {
       raceId: selectedRaceId,
       sessionKey: selectedSession?.sessionKey || 0,
       category: rc.category,
-      flag: rc.flag,
+      flag: rc.flag ?? "",
       driverNumber: rc.driverNumber,
       lapNumber: rc.lapNumber,
       message: rc.message,

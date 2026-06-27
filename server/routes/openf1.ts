@@ -9,9 +9,11 @@ function wrap(handler: Handler) {
   return (req: Request, res: Response) => {
     handler(req, res).catch((err) => {
       console.error("[OpenF1 Route]", err);
-      res.status(500).json({
+      const message = err instanceof Error ? err.message : "Internal server error";
+      const status = message.includes("OpenF1 returned 401") ? 502 : 500;
+      res.status(status).json({
         success: false,
-        message: "Internal server error",
+        message,
         data: [],
       });
     });

@@ -929,7 +929,11 @@ export const db = {
     if (supabase) {
       try {
         for (const item of items) {
-          const { error } = await supabase.from("openf1_race_control").upsert(item);
+          const payload = {
+            ...item,
+            flag: item.flag ?? ""
+          };
+          const { error } = await supabase.from("openf1_race_control").upsert(payload);
           if (error) console.error("Supabase saveOpenF1RaceControl error:", error);
         }
         return;
