@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Driver, Constructor, Circuit, Race, HeroBanner, PracticeResult } from "../types";
+import { Driver, Constructor, Circuit, Race, HeroBanner, PracticeResult, RaceResult, SprintResult, QualifyingResult, PitStop } from "../types";
 import ImageUpload from "../components/ImageUpload";
-import { ArrowLeft, Plus, Edit2, Trash2, Save, X, RefreshCw, Layers, MapPin, Award, Calendar, Database, Flame, Search, ChevronDown } from "lucide-react";
+import { ArrowLeft, Plus, Edit2, Trash2, Save, X, RefreshCw, Layers, MapPin, Award, Calendar, Database, Flame, Search, ChevronDown, Zap, Flag, Wrench } from "lucide-react";
 
-type ActiveTable = "drivers" | "constructors" | "circuits" | "races" | "banners" | "practices";
+type ActiveTable = "drivers" | "constructors" | "circuits" | "races" | "banners" | "practices" | "results" | "sprint_results" | "qualifying" | "pitstops";
 
 export default function AdminCRUD() {
   const [activeTable, setActiveTable] = useState<ActiveTable>("drivers");
@@ -16,6 +16,10 @@ export default function AdminCRUD() {
   const [races, setRaces] = useState<Race[]>([]);
   const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [practices, setPractices] = useState<PracticeResult[]>([]);
+  const [results, setResults] = useState<RaceResult[]>([]);
+  const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
+  const [qualifyingResults, setQualifyingResults] = useState<QualifyingResult[]>([]);
+  const [pitstops, setPitstops] = useState<PitStop[]>([]);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = useState(false);
@@ -27,6 +31,10 @@ export default function AdminCRUD() {
   const [formRace, setFormRace] = useState<Partial<Race>>({});
   const [formBanner, setFormBanner] = useState<Partial<HeroBanner>>({});
   const [formPractice, setFormPractice] = useState<Partial<PracticeResult>>({});
+  const [formResult, setFormResult] = useState<Partial<RaceResult>>({});
+  const [formSprint, setFormSprint] = useState<Partial<SprintResult>>({});
+  const [formQualifying, setFormQualifying] = useState<Partial<QualifyingResult>>({});
+  const [formPitstop, setFormPitstop] = useState<Partial<PitStop>>({});
   const [tableSearch, setTableSearch] = useState("");
 
   const loadCurrentTableData = async () => {
@@ -50,6 +58,18 @@ export default function AdminCRUD() {
       } else if (activeTable === "practices") {
         const list = await db.getPracticeResults();
         setPractices(list);
+      } else if (activeTable === "results") {
+        const list = await db.getResults();
+        setResults(list);
+      } else if (activeTable === "sprint_results") {
+        const list = await db.getSprintResults();
+        setSprintResults(list);
+      } else if (activeTable === "qualifying") {
+        const list = await db.getQualifyingResults();
+        setQualifyingResults(list);
+      } else if (activeTable === "pitstops") {
+        const list = await db.getPitStops();
+        setPitstops(list);
       }
     } catch (err) {
       console.error(err);
@@ -85,6 +105,14 @@ export default function AdminCRUD() {
           await db.deleteHeroBanner(id);
         } else if (activeTable === "practices") {
           await db.deletePracticeResult(id);
+        } else if (activeTable === "results") {
+          await db.deleteResult(id);
+        } else if (activeTable === "sprint_results") {
+          await db.deleteSprintResult(id);
+        } else if (activeTable === "qualifying") {
+          await db.deleteQualifyingResult(id);
+        } else if (activeTable === "pitstops") {
+          await db.deletePitStop(id);
         }
         triggerFeedback(`Record ${id} purged successfully.`);
         loadCurrentTableData();
@@ -117,6 +145,14 @@ export default function AdminCRUD() {
       setFormBanner({ ...row });
     } else if (activeTable === "practices") {
       setFormPractice({ ...row });
+    } else if (activeTable === "results") {
+      setFormResult({ ...row });
+    } else if (activeTable === "sprint_results") {
+      setFormSprint({ ...row });
+    } else if (activeTable === "qualifying") {
+      setFormQualifying({ ...row });
+    } else if (activeTable === "pitstops") {
+      setFormPitstop({ ...row });
     }
     scrollToForm();
   };
@@ -216,6 +252,51 @@ export default function AdminCRUD() {
         gap: "-",
         laps: 20
       });
+    } else if (activeTable === "results") {
+      setFormResult({
+        id: "res_" + Date.now().toString().substring(7),
+        raceId: "",
+        driverId: "",
+        constructorId: "",
+        grid: 1,
+        position: 1,
+        positionText: "1",
+        points: 0,
+        status: "Finished"
+      });
+    } else if (activeTable === "sprint_results") {
+      setFormSprint({
+        id: "spr_" + Date.now().toString().substring(7),
+        raceId: "",
+        driverId: "",
+        constructorId: "",
+        grid: 1,
+        position: 1,
+        positionText: "1",
+        points: 0,
+        status: "Finished"
+      });
+    } else if (activeTable === "qualifying") {
+      setFormQualifying({
+        id: "qual_" + Date.now().toString().substring(7),
+        raceId: "",
+        driverId: "",
+        constructorId: "",
+        position: 1,
+        q1: "",
+        q2: "",
+        q3: ""
+      });
+    } else if (activeTable === "pitstops") {
+      setFormPitstop({
+        id: "pit_" + Date.now().toString().substring(7),
+        raceId: "",
+        driverId: "",
+        lap: 1,
+        stop: 1,
+        time: "",
+        duration: ""
+      });
     }
   };
 
@@ -257,6 +338,30 @@ export default function AdminCRUD() {
           return;
         }
         await db.savePracticeResult(formPractice as PracticeResult);
+      } else if (activeTable === "results") {
+        if (!formResult.id || !formResult.raceId || !formResult.driverId) {
+          alert("Key parameters (ID, Race ID, Driver ID) are required.");
+          return;
+        }
+        await db.saveResult(formResult as RaceResult);
+      } else if (activeTable === "sprint_results") {
+        if (!formSprint.id || !formSprint.raceId || !formSprint.driverId) {
+          alert("Key parameters (ID, Race ID, Driver ID) are required.");
+          return;
+        }
+        await db.saveSprintResult(formSprint as SprintResult);
+      } else if (activeTable === "qualifying") {
+        if (!formQualifying.id || !formQualifying.raceId || !formQualifying.driverId) {
+          alert("Key parameters (ID, Race ID, Driver ID) are required.");
+          return;
+        }
+        await db.saveQualifyingResult(formQualifying as QualifyingResult);
+      } else if (activeTable === "pitstops") {
+        if (!formPitstop.id || !formPitstop.raceId || !formPitstop.driverId) {
+          alert("Key parameters (ID, Race ID, Driver ID) are required.");
+          return;
+        }
+        await db.savePitStop(formPitstop as PitStop);
       }
 
       triggerFeedback("Records saved and synchronized successfully.");
@@ -833,12 +938,343 @@ export default function AdminCRUD() {
                       className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
                     />
                   </div>
+                  </>
+                )}
+
+              {activeTable === "results" && (
+                <>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Result ID</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formResult.id || ""}
+                      onChange={(e) => setFormResult({ ...formResult, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Race ID</span>
+                    <input
+                      type="text"
+                      value={formResult.raceId || ""}
+                      onChange={(e) => setFormResult({ ...formResult, raceId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID</span>
+                    <input
+                      type="text"
+                      value={formResult.driverId || ""}
+                      onChange={(e) => setFormResult({ ...formResult, driverId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Constructor ID</span>
+                    <input
+                      type="text"
+                      value={formResult.constructorId || ""}
+                      onChange={(e) => setFormResult({ ...formResult, constructorId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Grid Position</span>
+                    <input
+                      type="number"
+                      value={formResult.grid || 0}
+                      onChange={(e) => setFormResult({ ...formResult, grid: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Finish Position</span>
+                    <input
+                      type="number"
+                      value={formResult.position || 0}
+                      onChange={(e) => setFormResult({ ...formResult, position: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Position Text</span>
+                    <input
+                      type="text"
+                      value={formResult.positionText || ""}
+                      onChange={(e) => setFormResult({ ...formResult, positionText: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Points</span>
+                    <input
+                      type="number"
+                      value={formResult.points || 0}
+                      onChange={(e) => setFormResult({ ...formResult, points: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Time</span>
+                    <input
+                      type="text"
+                      value={formResult.time || ""}
+                      onChange={(e) => setFormResult({ ...formResult, time: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Status</span>
+                    <input
+                      type="text"
+                      value={formResult.status || ""}
+                      onChange={(e) => setFormResult({ ...formResult, status: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
                 </>
               )}
 
-            </div>
+              {activeTable === "sprint_results" && (
+                <>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Sprint Result ID</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formSprint.id || ""}
+                      onChange={(e) => setFormSprint({ ...formSprint, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Race ID</span>
+                    <input
+                      type="text"
+                      value={formSprint.raceId || ""}
+                      onChange={(e) => setFormSprint({ ...formSprint, raceId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID</span>
+                    <input
+                      type="text"
+                      value={formSprint.driverId || ""}
+                      onChange={(e) => setFormSprint({ ...formSprint, driverId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Constructor ID</span>
+                    <input
+                      type="text"
+                      value={formSprint.constructorId || ""}
+                      onChange={(e) => setFormSprint({ ...formSprint, constructorId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Grid Position</span>
+                    <input
+                      type="number"
+                      value={formSprint.grid || 0}
+                      onChange={(e) => setFormSprint({ ...formSprint, grid: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Finish Position</span>
+                    <input
+                      type="number"
+                      value={formSprint.position || 0}
+                      onChange={(e) => setFormSprint({ ...formSprint, position: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Position Text</span>
+                    <input
+                      type="text"
+                      value={formSprint.positionText || ""}
+                      onChange={(e) => setFormSprint({ ...formSprint, positionText: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Points</span>
+                    <input
+                      type="number"
+                      value={formSprint.points || 0}
+                      onChange={(e) => setFormSprint({ ...formSprint, points: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Status</span>
+                    <input
+                      type="text"
+                      value={formSprint.status || ""}
+                      onChange={(e) => setFormSprint({ ...formSprint, status: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                </>
+              )}
 
-            <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-end space-x-3">
+              {activeTable === "qualifying" && (
+                <>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Qualifying Result ID</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formQualifying.id || ""}
+                      onChange={(e) => setFormQualifying({ ...formQualifying, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Race ID</span>
+                    <input
+                      type="text"
+                      value={formQualifying.raceId || ""}
+                      onChange={(e) => setFormQualifying({ ...formQualifying, raceId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID</span>
+                    <input
+                      type="text"
+                      value={formQualifying.driverId || ""}
+                      onChange={(e) => setFormQualifying({ ...formQualifying, driverId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Constructor ID</span>
+                    <input
+                      type="text"
+                      value={formQualifying.constructorId || ""}
+                      onChange={(e) => setFormQualifying({ ...formQualifying, constructorId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Position</span>
+                    <input
+                      type="number"
+                      value={formQualifying.position || 0}
+                      onChange={(e) => setFormQualifying({ ...formQualifying, position: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Q1 Time</span>
+                    <input
+                      type="text"
+                      value={formQualifying.q1 || ""}
+                      onChange={(e) => setFormQualifying({ ...formQualifying, q1: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Q2 Time</span>
+                    <input
+                      type="text"
+                      value={formQualifying.q2 || ""}
+                      onChange={(e) => setFormQualifying({ ...formQualifying, q2: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Q3 Time</span>
+                    <input
+                      type="text"
+                      value={formQualifying.q3 || ""}
+                      onChange={(e) => setFormQualifying({ ...formQualifying, q3: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                </>
+              )}
+
+              {activeTable === "pitstops" && (
+                <>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Pit Stop ID</span>
+                    <input
+                      type="text"
+                      disabled={!!editingId}
+                      value={formPitstop.id || ""}
+                      onChange={(e) => setFormPitstop({ ...formPitstop, id: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Race ID</span>
+                    <input
+                      type="text"
+                      value={formPitstop.raceId || ""}
+                      onChange={(e) => setFormPitstop({ ...formPitstop, raceId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID</span>
+                    <input
+                      type="text"
+                      value={formPitstop.driverId || ""}
+                      onChange={(e) => setFormPitstop({ ...formPitstop, driverId: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Lap</span>
+                    <input
+                      type="number"
+                      value={formPitstop.lap || 0}
+                      onChange={(e) => setFormPitstop({ ...formPitstop, lap: Number(e.target.value) })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Stop Number</span>
+                    <input
+                      type="number"
+                      value={formPitstop.stop || 1}
+                      onChange={(e) => setFormPitstop({ ...formPitstop, stop: Number(e.target.value) })
+                    }
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Time</span>
+                    <input
+                      type="text"
+                      value={formPitstop.time || ""}
+                      onChange={(e) => setFormPitstop({ ...formPitstop, time: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Duration</span>
+                    <input
+                      type="text"
+                      value={formPitstop.duration || ""}
+                      onChange={(e) => setFormPitstop({ ...formPitstop, duration: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                </>
+              )}
+
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-end space-x-3">
               <button
                 onClick={() => {
                   setEditingId(null);
@@ -868,10 +1304,14 @@ export default function AdminCRUD() {
                 : activeTable === "circuits" ? circuits.length
                 : activeTable === "banners" ? banners.length
                 : activeTable === "practices" ? practices.length
+                : activeTable === "results" ? results.length
+                : activeTable === "sprint_results" ? sprintResults.length
+                : activeTable === "qualifying" ? qualifyingResults.length
+                : activeTable === "pitstops" ? pitstops.length
                 : races.length
               })</span>
             </h2>
-            {(activeTable === "drivers" || activeTable === "constructors" || activeTable === "practices") && (
+            {(activeTable === "drivers" || activeTable === "constructors" || activeTable === "practices" || activeTable === "results" || activeTable === "sprint_results" || activeTable === "qualifying" || activeTable === "pitstops") && (
               <input
                 type="text"
                 placeholder={`Search ${activeTable}...`}
@@ -932,6 +1372,49 @@ export default function AdminCRUD() {
                         <th className="py-3 px-3">Best Lap</th>
                         <th className="py-3 px-3">Gap</th>
                         <th className="py-3 px-2 text-center">Laps</th>
+                      </>
+                    )}
+                    {activeTable === "results" && (
+                      <>
+                        <th className="py-3 px-3">Race ID</th>
+                        <th className="py-3 px-3">Driver</th>
+                        <th className="py-3 px-3">Constructor</th>
+                        <th className="py-3 px-2 text-center">Grid</th>
+                        <th className="py-3 px-2 text-center">Pos</th>
+                        <th className="py-3 px-2 text-center">Pts</th>
+                        <th className="py-3 px-3">Status</th>
+                      </>
+                    )}
+                    {activeTable === "sprint_results" && (
+                      <>
+                        <th className="py-3 px-3">Race ID</th>
+                        <th className="py-3 px-3">Driver</th>
+                        <th className="py-3 px-3">Constructor</th>
+                        <th className="py-3 px-2 text-center">Grid</th>
+                        <th className="py-3 px-2 text-center">Pos</th>
+                        <th className="py-3 px-2 text-center">Pts</th>
+                        <th className="py-3 px-3">Status</th>
+                      </>
+                    )}
+                    {activeTable === "qualifying" && (
+                      <>
+                        <th className="py-3 px-3">Race ID</th>
+                        <th className="py-3 px-3">Driver</th>
+                        <th className="py-3 px-3">Constructor</th>
+                        <th className="py-3 px-2 text-center">Pos</th>
+                        <th className="py-3 px-3">Q1</th>
+                        <th className="py-3 px-3">Q2</th>
+                        <th className="py-3 px-3">Q3</th>
+                      </>
+                    )}
+                    {activeTable === "pitstops" && (
+                      <>
+                        <th className="py-3 px-3">Race ID</th>
+                        <th className="py-3 px-3">Driver</th>
+                        <th className="py-3 px-2 text-center">Lap</th>
+                        <th className="py-3 px-2 text-center">Stop</th>
+                        <th className="py-3 px-3">Time</th>
+                        <th className="py-3 px-3">Duration</th>
                       </>
                     )}
                     <th className="py-3 px-4 text-right">Row Actions</th>
@@ -1142,6 +1625,137 @@ export default function AdminCRUD() {
                         </td>
                       </tr>
                     ))}
+
+                  {activeTable === "results" &&
+                    results.filter((r) => {
+                      if (!tableSearch) return true;
+                      const q = tableSearch.toLowerCase();
+                      return r.raceId.toLowerCase().includes(q) || r.driverId.toLowerCase().includes(q) || r.constructorId.toLowerCase().includes(q);
+                    }).map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-3 font-mono text-f1 font-bold">{item.raceId}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">{item.driverId}</td>
+                        <td className="py-3.5 px-3">{item.constructorId}</td>
+                        <td className="py-3.5 px-2 text-center">{item.grid}</td>
+                        <td className="py-3.5 px-2 text-center">{item.position}</td>
+                        <td className="py-3.5 px-2 text-center font-bold text-f1">{item.points}</td>
+                        <td className="py-3.5 px-3">{item.status}</td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Edit Race Result"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Delete Race Result"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {activeTable === "sprint_results" &&
+                    sprintResults.filter((r) => {
+                      if (!tableSearch) return true;
+                      const q = tableSearch.toLowerCase();
+                      return r.raceId.toLowerCase().includes(q) || r.driverId.toLowerCase().includes(q) || r.constructorId.toLowerCase().includes(q);
+                    }).map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-3 font-mono text-f1 font-bold">{item.raceId}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">{item.driverId}</td>
+                        <td className="py-3.5 px-3">{item.constructorId}</td>
+                        <td className="py-3.5 px-2 text-center">{item.grid}</td>
+                        <td className="py-3.5 px-2 text-center">{item.position}</td>
+                        <td className="py-3.5 px-2 text-center font-bold text-f1">{item.points}</td>
+                        <td className="py-3.5 px-3">{item.status}</td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Edit Sprint Result"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Delete Sprint Result"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {activeTable === "qualifying" &&
+                    qualifyingResults.filter((q) => {
+                      if (!tableSearch) return true;
+                      const qry = tableSearch.toLowerCase();
+                      return q.raceId.toLowerCase().includes(qry) || q.driverId.toLowerCase().includes(qry) || q.constructorId.toLowerCase().includes(qry);
+                    }).map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-3 font-mono text-f1 font-bold">{item.raceId}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">{item.driverId}</td>
+                        <td className="py-3.5 px-3">{item.constructorId}</td>
+                        <td className="py-3.5 px-2 text-center">{item.position}</td>
+                        <td className="py-3.5 px-3 font-mono">{item.q1 || "-"}</td>
+                        <td className="py-3.5 px-3 font-mono">{item.q2 || "-"}</td>
+                        <td className="py-3.5 px-3 font-mono">{item.q3 || "-"}</td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Edit Qualifying Result"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Delete Qualifying Result"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {activeTable === "pitstops" &&
+                    pitstops.filter((p) => {
+                      if (!tableSearch) return true;
+                      const q = tableSearch.toLowerCase();
+                      return p.raceId.toLowerCase().includes(q) || p.driverId.toLowerCase().includes(q);
+                    }).map((item) => (
+                      <tr key={item.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3.5 px-3 font-mono text-f1 font-bold">{item.raceId}</td>
+                        <td className="py-3.5 px-3 font-display font-semibold text-white">{item.driverId}</td>
+                        <td className="py-3.5 px-2 text-center">{item.lap}</td>
+                        <td className="py-3.5 px-2 text-center">{item.stop}</td>
+                        <td className="py-3.5 px-3 font-mono">{item.time}</td>
+                        <td className="py-3.5 px-3 font-mono">{item.duration}</td>
+                        <td className="py-3.5 px-4 text-right space-x-2 shrink-0">
+                          <button
+                            onClick={() => startEditing(item)}
+                            className="p-1.5 border border-white/5 hover:border-f1/30 hover:bg-f1/10 text-[#A1A1AA] hover:text-f1 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Edit Pit Stop"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 border border-white/5 hover:border-red-500/20 hover:bg-red-500/5 text-[#A1A1AA] hover:text-red-500 transition-colors cursor-pointer rounded-sm"
+                            aria-label="Delete Pit Stop"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>
@@ -1160,6 +1774,10 @@ const tables: { id: ActiveTable; label: string; icon: ReactNode }[] = [
   { id: "races", label: "Races", icon: <Calendar className="w-4 h-4" /> },
   { id: "banners", label: "Banners", icon: <Flame className="w-4 h-4" /> },
   { id: "practices", label: "Practices", icon: <RefreshCw className="w-4 h-4" /> },
+  { id: "results", label: "Results", icon: <Award className="w-4 h-4" /> },
+  { id: "sprint_results", label: "Sprint Results", icon: <Zap className="w-4 h-4" /> },
+  { id: "qualifying", label: "Qualifying", icon: <Flag className="w-4 h-4" /> },
+  { id: "pitstops", label: "Pit Stops", icon: <Wrench className="w-4 h-4" /> },
 ];
 
 function TableSelector({ activeTable, setActiveTable }: { activeTable: ActiveTable; setActiveTable: (t: ActiveTable) => void }) {
