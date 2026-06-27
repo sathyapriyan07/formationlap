@@ -767,108 +767,100 @@ export default function DriverDetail() {
                   .sort((a, b) => b.shared - a.shared || b.onetwo - a.onetwo);
                 const visible = merged.slice(0, showAllShared ? undefined : INITIAL_SHARED_ROWS);
                 return (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                      <thead>
-                        <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                          <th className="py-1.5 px-2 text-left">#</th>
-                          <th className="py-1.5 px-2 text-left">Driver</th>
-                          <th className="py-1.5 px-2 text-right">Shared</th>
-                          <th className="py-1.5 px-2 text-right">1-2</th>
-                          <th className="py-1.5 px-2 text-right"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {visible.map((row, idx) => {
-                          const dr = allDrivers.find((d) => d.id === row.driverId);
-                          const isExpanded = expandedOneTwoRow === row.driverId;
-                          const myP1 = row.details.filter((d) => d.myPos === 1).length;
-                          const myP2 = row.details.filter((d) => d.myPos === 2).length;
-                          const partnerP1 = row.details.filter((d) => d.partnerPos === 1).length;
-                          const partnerP2 = row.details.filter((d) => d.partnerPos === 2).length;
-                          return (
-                            <Fragment key={row.driverId}>
-                              <tr
-                                className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer"
-                                onClick={() => row.onetwo > 0 && setExpandedOneTwoRow(isExpanded ? null : row.driverId)}
-                              >
-                                <td className="py-1.5 px-2">
-                                  <span className="text-xs font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
-                                </td>
-                                <td className="py-1.5 px-2">
-                                  <Link to={`/drivers/${row.driverId}`} className="flex items-center gap-2 group" onClick={(e) => e.stopPropagation()}>
-                                    {dr?.nationalityImageUrl && (
-                                      <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80 group-hover:opacity-100 transition-opacity" />
-                                    )}
-                                    <span className="text-[11px] font-black uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
-                                      {dr ? dr.familyName : row.driverId}
-                                    </span>
-                                  </Link>
-                                </td>
-                                <td className="py-1.5 px-2 text-right">
-                                  <span className="text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{row.shared || "—"}</span>
-                                </td>
-                                <td className="py-1.5 px-2 text-right">
-                                  <span className="text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{row.onetwo || "—"}</span>
-                                </td>
-                                <td className="py-1.5 px-2 text-right">
-                                  {row.onetwo > 0 && (isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />)}
-                                </td>
-                              </tr>
-                              {isExpanded && (
-                                <tr>
-                                  <td colSpan={5} className="p-0">
-                                    <div className="border-t border-white/5 bg-black/40 px-4 py-3">
-                                      <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                          <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA] block mb-1.5" style={{ fontFamily: "var(--font-display)" }}>{driver?.familyName || "Driver"}</span>
-                                          <div className="flex items-center gap-3">
-                                            <div>
-                                              <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P1</span>
-                                              <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{myP1}</p>
-                                            </div>
-                                            <div>
-                                              <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P2</span>
-                                              <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{myP2}</p>
-                                            </div>
-                                          </div>
-                                        </div>
-                                        <div>
-                                          <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA] block mb-1.5" style={{ fontFamily: "var(--font-display)" }}>{dr?.familyName || row.driverId}</span>
-                                          <div className="flex items-center gap-3">
-                                            <div>
-                                              <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P1</span>
-                                              <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{partnerP1}</p>
-                                            </div>
-                                            <div>
-                                              <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P2</span>
-                                              <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{partnerP2}</p>
-                                            </div>
-                                          </div>
-                                        </div>
+                  <div>
+                    {/* Header */}
+                    <div className="flex items-center px-2 py-1.5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                      <div className="w-8 shrink-0">#</div>
+                      <div className="w-16 shrink-0"></div>
+                      <div className="flex-1">Driver</div>
+                      <div className="w-16 text-right">Shared</div>
+                      <div className="w-12 text-right">1-2</div>
+                      <div className="w-8 text-right"></div>
+                    </div>
+                    {/* Card list */}
+                    <div className="space-y-2">
+                      {visible.map((row, idx) => {
+                        const dr = allDrivers.find((d) => d.id === row.driverId);
+                        const isExpanded = expandedOneTwoRow === row.driverId;
+                        const myP1 = row.details.filter((d) => d.myPos === 1).length;
+                        const myP2 = row.details.filter((d) => d.myPos === 2).length;
+                        const partnerP1 = row.details.filter((d) => d.partnerPos === 1).length;
+                        const partnerP2 = row.details.filter((d) => d.partnerPos === 2).length;
+                        return (
+                          <div key={row.driverId} className="border border-white/5 bg-[#111111] hover:bg-[#1a1a1a] transition-colors cursor-pointer overflow-hidden"
+                            onClick={() => row.onetwo > 0 && setExpandedOneTwoRow(isExpanded ? null : row.driverId)}
+                          >
+                            <div className="flex items-center">
+                              <div className="py-1.5 px-2 w-8 shrink-0">
+                                <span className="text-xs font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                              </div>
+                              <div className="py-0 px-2 w-16 shrink-0 self-end">
+                                {dr?.imageUrlEven && (
+                                  <img src={dr.imageUrlEven} alt="" className="w-16 object-contain block" style={{ maxHeight: "90px" }} />
+                                )}
+                              </div>
+                              <div className="py-1.5 px-2 flex-1 min-w-0">
+                                <Link to={`/drivers/${row.driverId}`} className="flex items-center gap-2 group" onClick={(e) => e.stopPropagation()}>
+                                  <span className="text-[11px] font-black uppercase text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                    {dr ? dr.familyName : row.driverId}
+                                  </span>
+                                </Link>
+                              </div>
+                              <div className="py-1.5 px-2 w-16 shrink-0 text-right">
+                                <span className="text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{row.shared || "—"}</span>
+                              </div>
+                              <div className="py-1.5 px-2 w-12 shrink-0 text-right">
+                                <span className="text-xs font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{row.onetwo || "—"}</span>
+                              </div>
+                              <div className="py-1.5 px-2 w-8 shrink-0 text-right">
+                                {row.onetwo > 0 && (isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />)}
+                              </div>
+                            </div>
+                            {isExpanded && (
+                              <div className="border-t border-white/5 bg-black/40 px-4 py-3">
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA] block mb-1.5" style={{ fontFamily: "var(--font-display)" }}>{driver?.familyName || "Driver"}</span>
+                                    <div className="flex items-center gap-3">
+                                      <div>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P1</span>
+                                        <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{myP1}</p>
+                                      </div>
+                                      <div>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P2</span>
+                                        <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{myP2}</p>
                                       </div>
                                     </div>
-                                  </td>
-                                </tr>
-                              )}
-                            </Fragment>
-                          );
-                        })}
-                        {merged.length > INITIAL_SHARED_ROWS && (
-                          <tr>
-                            <td colSpan={5} className="py-1.5 text-center">
-                              <button
-                                onClick={() => setShowAllShared(!showAllShared)}
-                                className="flex items-center justify-center gap-1 mx-auto text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
-                              >
-                                {showAllShared ? "Show Less" : `Show All (${merged.length})`}
-                                <ChevronDown className={`w-3 h-3 transition-transform ${showAllShared ? "rotate-180" : ""}`} />
-                              </button>
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
+                                  </div>
+                                  <div>
+                                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA] block mb-1.5" style={{ fontFamily: "var(--font-display)" }}>{dr?.familyName || row.driverId}</span>
+                                    <div className="flex items-center gap-3">
+                                      <div>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P1</span>
+                                        <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{partnerP1}</p>
+                                      </div>
+                                      <div>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>P2</span>
+                                        <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{partnerP2}</p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {merged.length > INITIAL_SHARED_ROWS && (
+                      <button
+                        onClick={() => setShowAllShared(!showAllShared)}
+                        className="flex items-center justify-center gap-1 mx-auto mt-3 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+                      >
+                        {showAllShared ? "Show Less" : `Show All (${merged.length})`}
+                        <ChevronDown className={`w-3 h-3 transition-transform ${showAllShared ? "rotate-180" : ""}`} />
+                      </button>
+                    )}
                   </div>
                 );
               }

@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "SF Pro Display";
-  src: url("/SFPRODISPLAYREGULAR.OTF") format("opentype");
-  font-weight: 400;
+  font-family: "Formula1-Bold";
+  src: url("/Formula1-Bold_web_0.ttf") format("truetype");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "SF Pro Display";
-  src: url("/SFPRODISPLAYMEDIUM.OTF") format("opentype");
-  font-weight: 500;
+  font-family: "Formula1-Regular";
+  src: url("/Formula1-Regular_web_0.ttf") format("truetype");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @theme {
-  --font-display: "SF Pro Display", sans-serif;
-  --font-sans: "SF Pro Display", sans-serif;
-  --font-mono: "SF Pro Display", sans-serif;
+  --font-display: "Formula1-Bold", sans-serif;
+  --font-sans: "Formula1-Regular", sans-serif;
+  --font-mono: "Formula1-Regular", sans-serif;
 
   --font-size-xs: 0.625rem;
   --font-size-sm: 0.6875rem;
@@ -47,12 +47,41 @@
   --color-dark-700: #1C1C1C;
 }
 
+:root,
+:root[data-theme="dark-cinema"] {
+  --app-bg: #000000;
+  --app-bg-elevated: #050505;
+  --app-surface: #111111;
+  --app-surface-2: #0c0c0c;
+  --app-border: rgba(255, 255, 255, 0.06);
+  --app-border-strong: #1C1C1C;
+  --app-text: #ffffff;
+  --app-muted: #A1A1AA;
+  --app-soft: #71717A;
+  --app-navbar: rgba(0, 0, 0, 0.78);
+  --app-footer: #000000;
+}
+
+:root[data-theme="technical-white"] {
+  --app-bg: #f5f5f5;
+  --app-bg-elevated: #ffffff;
+  --app-surface: #ffffff;
+  --app-surface-2: #f4f4f5;
+  --app-border: rgba(0, 0, 0, 0.08);
+  --app-border-strong: #d4d4d8;
+  --app-text: #111111;
+  --app-muted: #52525b;
+  --app-soft: #71717A;
+  --app-navbar: rgba(255, 255, 255, 0.86);
+  --app-footer: #ffffff;
+}
+
 @layer base {
   html,
   body,
   #root {
-    background-color: #000000;
-    color: #ffffff;
+    background-color: var(--app-bg);
+    color: var(--app-text);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.45;
@@ -90,6 +119,18 @@
   button {
     cursor: pointer;
   }
+
+  body[data-theme="technical-white"] {
+    background:
+      radial-gradient(circle at top left, rgba(225, 6, 0, 0.06), transparent 35%),
+      linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+  }
+
+  body[data-theme="dark-cinema"] {
+    background:
+      radial-gradient(circle at top left, rgba(225, 6, 0, 0.08), transparent 35%),
+      linear-gradient(180deg, #050505 0%, #000000 100%);
+  }
 }
 
 .content-rail-scroll {
@@ -121,8 +162,8 @@
 }
 
 .f1-card {
-  background: #111111;
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 0;
   transition: border-color 0.15s ease;
 }
@@ -158,7 +199,7 @@
 
 .btn-f1-secondary {
   background: transparent;
-  color: #ffffff;
+  color: var(--app-text);
   font-family: var(--font-display);
   font-weight: 700;
   text-transform: uppercase;
@@ -166,7 +207,7 @@
   font-size: 0.75rem;
   padding: 0.625rem 1.5rem;
   border-radius: 0;
-  border: 1px solid #71717A;
+  border: 1px solid var(--app-border-strong);
   transition: border-color 0.15s ease;
 }
 .btn-f1-secondary:hover {
@@ -176,17 +217,17 @@
 .f1-divider {
   width: 100%;
   height: 1px;
-  background: rgba(255,255,255,0.06);
+  background: var(--app-border);
 }
 
 .result-row-even {
-  background: #000000;
+  background: var(--app-bg);
 }
 .result-row-odd {
-  background: #111111;
+  background: var(--app-surface);
 }
 
 .glass {
-  background: #111111;
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
 }

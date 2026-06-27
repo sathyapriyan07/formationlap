@@ -41,8 +41,8 @@ export default function Navbar() {
       id="main-app-navbar"
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-200 backdrop-blur-xl"
       style={{
-        backgroundColor: "rgba(0,0,0,0.75)",
-        borderBottom: isScrolled ? "1px solid rgba(255,255,255,0.05)" : "1px solid transparent",
+        backgroundColor: "var(--app-navbar)",
+        borderBottom: isScrolled ? "1px solid var(--app-border)" : "1px solid transparent",
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -74,13 +74,13 @@ export default function Navbar() {
                   className="relative py-3 text-[10px] font-bold tracking-widest uppercase transition-colors duration-150"
                   style={{
                     fontFamily: "var(--font-display)",
-                    color: active ? "#ffffff" : "#71717A",
+                    color: active ? "var(--app-text)" : "var(--app-soft)",
                   }}
                   onMouseEnter={(e) => {
-                    if (!active) (e.currentTarget as HTMLElement).style.color = "#ffffff";
+                    if (!active) (e.currentTarget as HTMLElement).style.color = "var(--app-text)";
                   }}
                   onMouseLeave={(e) => {
-                    if (!active) (e.currentTarget as HTMLElement).style.color = "#71717A";
+                    if (!active) (e.currentTarget as HTMLElement).style.color = "var(--app-soft)";
                   }}
                 >
                   {link.name.toUpperCase()}
@@ -103,9 +103,9 @@ export default function Navbar() {
               to="/search"
               aria-label="Search"
               className="p-1.5 transition-colors"
-              style={{ color: "#71717A" }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#fff")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#71717A")}
+              style={{ color: "var(--app-soft)" }}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--app-text)")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--app-soft)")}
             >
               <Search className="w-3.5 h-3.5" />
             </Link>
@@ -114,11 +114,11 @@ export default function Navbar() {
               onClick={toggleTheme}
               aria-label="Toggle theme"
               className="p-1.5 transition-colors"
-              style={{ color: "#71717A" }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = theme === "dark" ? "#fff" : "#000")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#71717A")}
+              style={{ color: "var(--app-soft)" }}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--app-text)")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--app-soft)")}
             >
-              {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              {theme === "dark-cinema" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
 
             {user ? (
@@ -126,30 +126,30 @@ export default function Navbar() {
                 {isAdmin && (
                   <Link
                     to="/admin"
-                    className="flex items-center gap-1 text-white text-[9px] font-bold uppercase tracking-widest px-2 py-1 border transition-colors"
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      borderColor: "#1C1C1C",
-                      borderRadius: 0,
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "#E10600";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
-                    }}
-                  >
+                      className="flex items-center gap-1 text-white text-[9px] font-bold uppercase tracking-widest px-2 py-1 border transition-colors"
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        borderColor: "var(--app-border-strong)",
+                        borderRadius: 0,
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLElement).style.borderColor = "#E10600";
+                      }}
+                      onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "var(--app-border-strong)";
+                      }}
+                    >
                     <Settings className="w-2.5 h-2.5" />
                     <span>Admin</span>
                   </Link>
                 )}
-                <button
-                  onClick={logout}
-                  className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-1 transition-colors"
-                  style={{ fontFamily: "var(--font-display)", color: "#71717A" }}
-                  onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "#fff")}
-                  onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "#71717A")}
-                >
+                  <button
+                    onClick={logout}
+                    className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-1 transition-colors"
+                  style={{ fontFamily: "var(--font-display)", color: "var(--app-soft)" }}
+                  onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--app-text)")}
+                  onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--app-soft)")}
+                  >
                   <LogOut className="w-3 h-3" />
                   <span>Sign Out</span>
                 </button>
@@ -167,20 +167,20 @@ export default function Navbar() {
 
           {/* Mobile Hamburger */}
           <div className="md:hidden flex items-center gap-3">
-            <Link to="/search" aria-label="Search" style={{ color: "#71717A" }}>
+            <Link to="/search" aria-label="Search" style={{ color: "var(--app-soft)" }}>
               <Search className="w-5 h-5" />
             </Link>
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              style={{ color: "#71717A" }}
+              style={{ color: "var(--app-soft)" }}
             >
-              {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              {theme === "dark-cinema" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle menu"
-              style={{ color: "#71717A" }}
+              style={{ color: "var(--app-soft)" }}
             >
               {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -197,7 +197,7 @@ export default function Navbar() {
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="md:hidden overflow-hidden border-t"
-            style={{ backgroundColor: "rgba(0,0,0,0.75)", borderTopColor: "#1C1C1C" }}
+            style={{ backgroundColor: "var(--app-navbar)", borderTopColor: "var(--app-border)" }}
           >
             <div className="px-4 py-4 space-y-1">
               {NAV_LINKS.map((link) => {
@@ -206,24 +206,24 @@ export default function Navbar() {
                   <Link
                     key={link.name}
                     to={link.path}
-                    className="flex items-center px-4 py-3 text-[13px] font-bold uppercase tracking-widest transition-colors"
-                    style={{
+                  className="flex items-center px-4 py-3 text-[13px] font-bold uppercase tracking-widest transition-colors"
+                  style={{
                       fontFamily: "var(--font-display)",
-                      color: active ? "#ffffff" : "#71717A",
+                      color: active ? "var(--app-text)" : "var(--app-soft)",
                       borderLeft: active ? "3px solid #E10600" : "3px solid transparent",
-                    }}
-                  >
+                  }}
+                >
                     {link.name.toUpperCase()}
                   </Link>
                 );
               })}
 
-              <div className="pt-4 mt-4 border-t space-y-2" style={{ borderTopColor: "#1C1C1C" }}>
+                <div className="pt-4 mt-4 border-t space-y-2" style={{ borderTopColor: "var(--app-border)" }}>
                 {user ? (
                   <>
                     <div
                       className="flex items-center gap-2 px-4 py-2 text-xs"
-                      style={{ color: "#71717A", fontFamily: "var(--font-mono)" }}
+                      style={{ color: "var(--app-soft)", fontFamily: "var(--font-mono)" }}
                     >
                       <User className="w-3.5 h-3.5" />
                       <span>{user.email}</span>

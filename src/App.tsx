@@ -79,7 +79,7 @@ function AppLayout() {
   return (
     <div
       className="min-h-screen text-white flex flex-col antialiased"
-      style={{ backgroundColor: "#000000" }}
+      style={{ backgroundColor: "var(--app-bg)", color: "var(--app-text)" }}
     >
       <Navbar />
       <ScrollToTop />
@@ -92,8 +92,8 @@ function AppLayout() {
       <footer
         className="border-t py-10"
         style={{
-          backgroundColor: "#000000",
-          borderTopColor: "rgba(255,255,255,0.06)",
+          backgroundColor: "var(--app-footer)",
+          borderTopColor: "var(--app-border)",
           fontFamily: "var(--font-display)",
         }}
       >
@@ -112,7 +112,7 @@ function AppLayout() {
                   OneGrid
                 </span>
               </div>
-              <p className="text-[11px] uppercase tracking-widest" style={{ color: "#71717A" }}>
+              <p className="text-[11px] uppercase tracking-widest" style={{ color: "var(--app-soft)" }}>
                 Formula 1 Database
               </p>
             </div>
@@ -130,7 +130,7 @@ function AppLayout() {
                   key={to}
                   to={to}
                   className="transition-colors hover:text-f1"
-                  style={{ color: "#71717A" }}
+                  style={{ color: "var(--app-soft)" }}
                 >
                   {label}
                 </Link>
@@ -142,7 +142,7 @@ function AppLayout() {
           {/* Divider */}
           <div className="f1-divider my-6" />
 
-          <p className="text-[10px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.06)" }}>
+          <p className="text-[10px] uppercase tracking-widest" style={{ color: "var(--app-soft)" }}>
             &copy; {new Date().getFullYear()} FOneGrid — Formula 1 Database. Not affiliated with Formula 1.
           </p>
         </div>

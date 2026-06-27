@@ -50,6 +50,8 @@ function SectionHeading({
   );
 }
 
+const FALLBACK_DRIVER_IMAGE = "https://placehold.co/640x900/111111/ffffff/png?text=DRIVER";
+
 export default function Home() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [constructors, setConstructors] = useState<Constructor[]>([]);
@@ -347,22 +349,78 @@ export default function Home() {
                   const team = teamId ? constructors.find((c) => c.id === teamId) : null;
                   const pos = idx + 1;
                   const posColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
+                  const driverImage = driver?.imageUrl || driver?.bannerUrl || FALLBACK_DRIVER_IMAGE;
+                  const positionLabel = `${pos}${pos === 1 ? "ST" : pos === 2 ? "ND" : "RD"}`;
                   return (
                     <RouterLink
                       key={driverId}
                       to={`/drivers/${driverId}`}
-                      className="group relative overflow-hidden border-0 min-h-[160px]"
-                      style={{ backgroundColor: "#111820" }}
+                      className="group relative aspect-[0.82] overflow-hidden border-0 min-h-[240px] sm:min-h-[300px]"
+                      style={{
+                        background: team?.colorCode
+                          ? `linear-gradient(180deg, color-mix(in srgb, ${team.colorCode} 84%, #000 16%) 0%, #050505 100%)`
+                          : "#111820",
+                      }}
                     >
-                      {driver?.imageUrl && (
-                        <img src={driver.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105" style={{ filter: "brightness(0.5)" }} />
+                      {driverImage && (
+                        <img
+                          src={driverImage}
+                          alt=""
+                          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                          style={{ filter: "brightness(0.94) contrast(1.05)" }}
+                        />
                       )}
-                      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 20%, transparent 60%)" }} />
-                      <div className="absolute top-2 left-2 text-lg font-black leading-none" style={{ color: posColors[idx], fontFamily: "var(--font-display)" }}>P{pos}</div>
-                      <div className="absolute bottom-0 left-0 right-0 p-3">
-                        {team?.logoUrl && <img src={team.logoUrl} alt="" className="h-4 mb-1 object-contain object-left" />}
-                        <p className="text-sm font-black uppercase text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{driver?.familyName || driverId}</p>
-                        <p className="text-[11px] font-mono text-[#A1A1AA] mt-0.5">{pts} pts</p>
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          background:
+                            "linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.1) 35%, rgba(0,0,0,0.82) 100%)",
+                        }}
+                      />
+                      <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
+                        <span
+                          className="rounded-none bg-black/25 px-2 py-1 text-[8px] font-black uppercase tracking-[0.24em] text-white/85"
+                          style={{ fontFamily: "var(--font-display)" }}
+                        >
+                          {positionLabel}
+                        </span>
+                        <span
+                          className="text-sm font-black leading-none"
+                          style={{ color: posColors[idx], fontFamily: "var(--font-display)" }}
+                        >
+                          {pos}
+                        </span>
+                      </div>
+                      <div className="absolute bottom-0 left-0 right-0 p-2.5">
+                        <div className="mb-1.5 flex items-center gap-2">
+                          {team?.logoUrl && <img src={team.logoUrl} alt="" className="h-3.5 w-3.5 object-contain" />}
+                          <span
+                            className="text-[9px] font-black uppercase tracking-[0.22em]"
+                            style={{ color: team?.colorCode || "#E10600", fontFamily: "var(--font-display)" }}
+                          >
+                            {driver?.code || driverId}
+                          </span>
+                        </div>
+                        <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/75" style={{ fontFamily: "var(--font-display)" }}>
+                          {team?.name || "Unknown team"}
+                        </p>
+                        <div className="mt-2.5 flex items-center justify-between">
+                          <p className="text-[9px] font-black uppercase tracking-[0.14em] text-white/70" style={{ fontFamily: "var(--font-display)" }}>
+                            {pts} PTS
+                          </p>
+                          <div
+                            className="h-1 flex-1 ml-2.5 overflow-hidden rounded-none bg-white/10"
+                            aria-hidden="true"
+                          >
+                            <div
+                              className="h-full"
+                              style={{
+                                width: `${Math.min(100, Math.max(18, (pts / Math.max(topDrivers[0]?.[1] || pts || 1, 1)) * 100))}%`,
+                                backgroundColor: team?.colorCode || "#E10600",
+                              }}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </RouterLink>
                   );
