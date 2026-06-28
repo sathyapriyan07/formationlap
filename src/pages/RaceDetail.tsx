@@ -561,7 +561,7 @@ export default function RaceDetail() {
                             </div>
                             <div className="min-w-0">
                               <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-1.5 group">
-                                <span className="text-sm font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                <span className="text-xs font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
                                   {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : "UNKNOWN"}
                                 </span>
                               </Link>
@@ -655,7 +655,7 @@ export default function RaceDetail() {
                               </div>
                               <div className="min-w-0">
                                 <Link to={dr ? `/drivers/${dr.id}` : "#"} className="flex items-center gap-1.5 group">
-                                  <span className="text-sm font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                  <span className="text-xs font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
                                     {dr ? `${dr.givenName} ${dr.familyName}` : "UNKNOWN"}
                                   </span>
                                 </Link>
@@ -813,13 +813,12 @@ export default function RaceDetail() {
 
                           {/* Qualifying Timing Table */}
                           <div className="border-t border-white/5">
-                            <div className="grid grid-cols-[32px_28px_1fr_130px_100px_72px] gap-0 items-center px-4 py-2 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                            <div className="grid grid-cols-[32px_28px_1fr_130px_72px] gap-3 items-center px-4 py-2 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
                               <span className="text-center">Pos</span>
                               <span className="text-center"></span>
                               <span>Driver</span>
                               <span>Team</span>
-                              <span className="text-right">Time</span>
-                              <span className="text-right">Gap</span>
+                              <span className="text-right">Time / Gap</span>
                             </div>
                             <div className="divide-y divide-white/[0.04]">
                               {(() => {
@@ -866,7 +865,7 @@ export default function RaceDetail() {
                                 return (
                                   <div
                                     key={qRes.id}
-                                    className="grid grid-cols-[32px_28px_1fr_130px_100px_72px] gap-0 items-center px-4 py-3 card-hover transition-colors"
+                                    className="grid grid-cols-[32px_28px_1fr_130px_72px] gap-3 items-center px-4 py-3 card-hover transition-colors"
                                     style={{ borderLeft: `3px solid ${teamColor}` }}
                                     onMouseEnter={(e) => {
                                       (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.03)";
@@ -889,7 +888,7 @@ export default function RaceDetail() {
                                     </div>
                                     <div className="min-w-0">
                                       <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-1.5 group">
-                                        <span className="text-sm font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                        <span className="text-xs font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
                                           {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : "UNKNOWN"}
                                         </span>
                                       </Link>
@@ -901,18 +900,17 @@ export default function RaceDetail() {
                                       </span>
                                     </div>
                                     <div className="text-right">
-                                      <span className={`text-[11px] font-bold tabular-nums leading-none ${hasTime ? "text-white" : "text-white/10"}`}>
-                                        {hasTime ? sessionTime : "—"}
-                                      </span>
+                                      {isPole && hasTime ? (
+                                        <span className="text-[11px] font-bold tabular-nums leading-none text-[#fbbf24]">
+                                          {sessionTime}
+                                        </span>
+                                      ) : timeGap ? (
+                                        <span className="text-[9px] text-[#A1A1AA]">{timeGap}</span>
+                                      ) : null}
                                       {eliminated && (
                                         <div className="text-[7px] font-bold uppercase tracking-wider mt-0.5" style={{ color: eliminated.color }}>
                                           {eliminated.label}
                                         </div>
-                                      )}
-                                    </div>
-                                    <div className="text-right">
-                                      {timeGap && (
-                                        <span className="text-[9px] text-[#A1A1AA]">{timeGap}</span>
                                       )}
                                     </div>
                                   </div>
@@ -1090,7 +1088,7 @@ export default function RaceDetail() {
                               </div>
                               <div className="min-w-0">
                                 <Link to={dr ? `/drivers/${dr.id}` : "#"} className="flex items-center gap-1.5 group">
-                                  <span className="text-sm font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                  <span className="text-xs font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
                                     {dr ? `${dr.givenName} ${dr.familyName}` : "UNKNOWN"}
                                   </span>
                                 </Link>
@@ -1182,7 +1180,7 @@ export default function RaceDetail() {
                               </div>
                               <div className="min-w-0">
                                 <Link to={dr ? `/drivers/${dr.id}` : "#"} className="flex items-center gap-1.5 group">
-                                  <span className="text-sm font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                  <span className="text-xs font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
                                     {dr ? `${dr.givenName} ${dr.familyName}` : "UNKNOWN"}
                                   </span>
                                 </Link>
