@@ -265,3 +265,12 @@
       rgba(255,255,255,0.015) 4px
     );
 }
+
+.card-hover {
+  will-change: transform;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}

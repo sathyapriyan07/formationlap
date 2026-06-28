@@ -590,25 +590,18 @@ export default function TeamDetail() {
                   <Link
                     key={dr.id}
                     to={`/drivers/${dr.id}`}
-                    className="group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                    className="group relative block rounded-[20px] overflow-hidden card-hover"
                     style={{
                       backgroundColor: "#2A2B33",
                       aspectRatio: "1.4 / 1",
                       border: "1px solid rgba(255,255,255,0.06)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
+
                     }}
                     onMouseEnter={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(-4px)";
-                      el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                      el.style.borderColor = "rgba(255,255,255,0.15)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                     }}
                     onMouseLeave={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(0)";
-                      el.style.boxShadow = "none";
-                      el.style.borderColor = "rgba(255,255,255,0.06)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                     }}
                   >
                     <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -684,26 +677,19 @@ export default function TeamDetail() {
                   <Link
                     key={dr.id}
                     to={`/drivers/${dr.id}`}
-                    className="group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                    className="group relative block rounded-[20px] overflow-hidden card-hover"
                     style={{
                       backgroundColor: "#2A2B33",
                       aspectRatio: "1.4 / 1",
                       border: "1px solid rgba(255,255,255,0.06)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
+
                       opacity: 0.55,
                     }}
                     onMouseEnter={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(-4px)";
-                      el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                      el.style.borderColor = "rgba(255,255,255,0.15)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                     }}
                     onMouseLeave={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(0)";
-                      el.style.boxShadow = "none";
-                      el.style.borderColor = "rgba(255,255,255,0.06)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                     }}
                   >
                     <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -784,20 +770,12 @@ export default function TeamDetail() {
                   style={{
                     backgroundColor: "#2A2B33",
                     border: "1px solid rgba(255,255,255,0.06)",
-                    backdropFilter: "blur(8px)",
-                    WebkitBackdropFilter: "blur(8px)",
                   }}
                   onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = "translateY(-4px)";
-                    el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                    el.style.borderColor = "rgba(255,255,255,0.15)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                   }}
                   onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = "translateY(0)";
-                    el.style.boxShadow = "none";
-                    el.style.borderColor = "rgba(255,255,255,0.06)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                   }}
                 >
                   <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -963,20 +941,12 @@ export default function TeamDetail() {
                         style={{
                           backgroundColor: "#2A2B33",
                           border: "1px solid rgba(255,255,255,0.06)",
-                          backdropFilter: "blur(8px)",
-                          WebkitBackdropFilter: "blur(8px)",
                         }}
                         onMouseEnter={(e) => {
-                          const el = e.currentTarget as HTMLElement;
-                          el.style.transform = "translateY(-4px)";
-                          el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                          el.style.borderColor = "rgba(255,255,255,0.15)";
+                          (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                         }}
                         onMouseLeave={(e) => {
-                          const el = e.currentTarget as HTMLElement;
-                          el.style.transform = "translateY(0)";
-                          el.style.boxShadow = "none";
-                          el.style.borderColor = "rgba(255,255,255,0.06)";
+                          (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                         }}
                       >
                         <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -1038,20 +1008,12 @@ export default function TeamDetail() {
                   style={{
                     backgroundColor: "#2A2B33",
                     border: "1px solid rgba(255,255,255,0.06)",
-                    backdropFilter: "blur(8px)",
-                    WebkitBackdropFilter: "blur(8px)",
                   }}
                   onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = "translateY(-4px)";
-                    el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                    el.style.borderColor = "rgba(255,255,255,0.15)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                   }}
                   onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = "translateY(0)";
-                    el.style.boxShadow = "none";
-                    el.style.borderColor = "rgba(255,255,255,0.06)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                   }}
                 >
                   <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -1092,20 +1054,12 @@ export default function TeamDetail() {
                   style={{
                     backgroundColor: "#2A2B33",
                     border: "1px solid rgba(255,255,255,0.06)",
-                    backdropFilter: "blur(8px)",
-                    WebkitBackdropFilter: "blur(8px)",
                   }}
                   onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = "translateY(-4px)";
-                    el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                    el.style.borderColor = "rgba(255,255,255,0.15)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                   }}
                   onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = "translateY(0)";
-                    el.style.boxShadow = "none";
-                    el.style.borderColor = "rgba(255,255,255,0.06)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                   }}
                 >
                   <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -1146,20 +1100,12 @@ export default function TeamDetail() {
                   style={{
                     backgroundColor: "#2A2B33",
                     border: "1px solid rgba(255,255,255,0.06)",
-                    backdropFilter: "blur(8px)",
-                    WebkitBackdropFilter: "blur(8px)",
                   }}
                   onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = "translateY(-4px)";
-                    el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                    el.style.borderColor = "rgba(255,255,255,0.15)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                   }}
                   onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = "translateY(0)";
-                    el.style.boxShadow = "none";
-                    el.style.borderColor = "rgba(255,255,255,0.06)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                   }}
                 >
                   <div className="absolute inset-0 rounded-[20px] overflow-hidden">

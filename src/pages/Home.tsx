@@ -274,6 +274,10 @@ export default function Home() {
           );
         })()}
 
+        <div className="border-b border-white/5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" />
+        </div>
+
         {/* Championship Battle */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="flex items-end justify-between mb-6">
@@ -303,113 +307,65 @@ export default function Home() {
               <div className="px-5 py-3 border-b border-white/5">
                 <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>Drivers</p>
               </div>
-              {/* Top 3 podium cards */}
-              <div className="grid grid-cols-3 gap-px bg-white/5">
-                {[1, 0, 2].map((idx) => {
-                  const entry = topDrivers[idx];
-                  if (!entry) return null;
-                  const [driverId, pts] = entry;
+              <div className="divide-y divide-white/[0.03]">
+                {topDrivers.map(([driverId, pts], i) => {
                   const driver = drivers.find((d) => d.id === driverId);
                   const teamId = driver ? getDriverConstructorId(driver.id, allResults, races) : null;
                   const team = teamId ? constructors.find((c) => c.id === teamId) : null;
-                  const pos = idx + 1;
+                  const pos = i + 1;
                   const posColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
-                  const driverImage = driver?.imageUrl || driver?.bannerUrl || FALLBACK_DRIVER_IMAGE;
-                  const positionLabel = `${pos}${pos === 1 ? "ST" : pos === 2 ? "ND" : "RD"}`;
+                  const color = pos <= 3 ? posColors[i] : "#A1A1AA";
+                  const maxPts = topDrivers[0]?.[1] || 1;
                   return (
                     <RouterLink
                       key={driverId}
                       to={`/drivers/${driverId}`}
-                      className="group relative aspect-[0.82] overflow-hidden border-0 min-h-[240px] sm:min-h-[300px]"
-                      style={{
-                        background: team?.colorCode
-                          ? `linear-gradient(180deg, color-mix(in srgb, ${team.colorCode} 84%, #000 16%) 0%, #050505 100%)`
-                          : "#111820",
-                      }}
+                      className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-white/[0.02] group"
                     >
-                      {driverImage && (
-                        <img
-                          src={driverImage}
-                          alt=""
-                          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                          style={{ filter: "brightness(0.94) contrast(1.05)" }}
-                        />
-                      )}
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background:
-                            "linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.1) 35%, rgba(0,0,0,0.82) 100%)",
-                        }}
-                      />
-                      <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
-                        <span
-                          className="rounded-none bg-black/25 px-2 py-1 text-[8px] font-black uppercase tracking-[0.24em] text-white/85"
-                          style={{ fontFamily: "var(--font-display)" }}
-                        >
-                          {positionLabel}
-                        </span>
-                        <span
-                          className="text-sm font-black leading-none"
-                          style={{ color: posColors[idx], fontFamily: "var(--font-display)" }}
-                        >
-                          {pos}
-                        </span>
+                      <span
+                        className="text-sm font-black tabular-nums w-6 shrink-0 text-center leading-none"
+                        style={{ color, fontFamily: "var(--font-display)" }}
+                      >
+                        {pos}
+                      </span>
+                      <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-[#1A1A22]">
+                        {(driver?.poleImageUrl || driver?.imageUrl) && (
+                          <img
+                            src={driver.poleImageUrl || driver.imageUrl}
+                            alt=""
+                            className="w-full h-full object-cover object-top"
+                          />
+                        )}
                       </div>
-                      <div className="absolute bottom-0 left-0 right-0 p-2.5">
-                        <div className="mb-1.5 flex items-center gap-2">
-                          {team?.logoUrl && <img src={team.logoUrl} alt="" className="h-3.5 w-3.5 object-contain" />}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
                           <span
-                            className="text-[9px] font-black uppercase tracking-[0.22em]"
+                            className="text-[10px] font-bold uppercase tracking-widest truncate"
                             style={{ color: team?.colorCode || "#E10600", fontFamily: "var(--font-display)" }}
                           >
-                            {driver?.code || driverId}
+                            {team?.name || "—"}
                           </span>
                         </div>
-                        <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/75" style={{ fontFamily: "var(--font-display)" }}>
-                          {team?.name || "Unknown team"}
+                        <p className="text-sm font-black uppercase text-white leading-tight truncate group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                          {driver?.familyName || driverId}
                         </p>
-                        <div className="mt-2.5 flex items-center justify-between">
-                          <p className="text-[9px] font-black uppercase tracking-[0.14em] text-white/70" style={{ fontFamily: "var(--font-display)" }}>
-                            {pts} PTS
-                          </p>
-                          <div
-                            className="h-1 flex-1 ml-2.5 overflow-hidden rounded-none bg-white/10"
-                            aria-hidden="true"
-                          >
-                            <div
-                              className="h-full"
-                              style={{
-                                width: `${Math.min(100, Math.max(18, (pts / Math.max(topDrivers[0]?.[1] || pts || 1, 1)) * 100))}%`,
-                                backgroundColor: team?.colorCode || "#E10600",
-                              }}
-                            />
-                          </div>
-                        </div>
                       </div>
-                    </RouterLink>
-                  );
-                })}
-              </div>
-              {/* P4-P10 compact list */}
-              <div className="divide-y divide-white/[0.03]">
-                {topDrivers.slice(3).map(([driverId, pts], i) => {
-                  const driver = drivers.find((d) => d.id === driverId);
-                  const teamId = driver ? getDriverConstructorId(driver.id, allResults, races) : null;
-                  const team = teamId ? constructors.find((c) => c.id === teamId) : null;
-                  const pos = i + 4;
-                  return (
-                    <RouterLink
-                      key={driverId}
-                      to={`/drivers/${driverId}`}
-                      className="flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-white/[0.02] group"
-                    >
-                      <span className="text-[11px] font-black tabular-nums w-5 shrink-0 text-center" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>{pos}</span>
-                      {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
-                      <span className="text-[12px] font-bold uppercase text-white truncate flex-1 min-w-0 group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
-                        {driver?.familyName || driverId}
-                      </span>
-                      <span className="text-[11px] font-mono text-[#A1A1AA] shrink-0">{pts}</span>
+                      <div className="shrink-0 text-right">
+                        <p className="text-base font-black tabular-nums text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>
+                          {pts}
+                        </p>
+                        <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">PTS</p>
+                      </div>
+                      <div className="w-16 h-1 overflow-hidden rounded-none bg-white/10 shrink-0 hidden sm:block">
+                        <div
+                          className="h-full transition-all"
+                          style={{
+                            width: `${Math.max(8, (pts / maxPts) * 100)}%`,
+                            backgroundColor: color,
+                          }}
+                        />
+                      </div>
                     </RouterLink>
                   );
                 })}
@@ -421,59 +377,60 @@ export default function Home() {
               <div className="px-5 py-3 border-b border-white/5">
                 <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>Constructors</p>
               </div>
-              {/* Top 3 podium cards */}
-              <div className="grid grid-cols-3 gap-px bg-white/5">
-                {[1, 0, 2].map((idx) => {
-                  const entry = topConstructors[idx];
-                  if (!entry) return null;
-                  const [constructorId, pts] = entry;
-                  const team = constructors.find((c) => c.id === constructorId);
-                  const pos = idx + 1;
-                  const posColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
-                  return (
-                    <RouterLink
-                      key={constructorId}
-                      to={`/teams/${constructorId}`}
-                      className="group relative overflow-hidden border-0 flex flex-col items-center justify-end min-h-[160px]"
-                      style={{ backgroundColor: "#111820" }}
-                    >
-                      {team?.imageUrl && (
-                        <img src={team.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" style={{ filter: "brightness(0.4)" }} />
-                      )}
-                      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 20%, transparent 60%)" }} />
-                      <div className="absolute top-2 left-2 text-lg font-black leading-none" style={{ color: posColors[idx], fontFamily: "var(--font-display)" }}>P{pos}</div>
-                      <div className="relative z-10 p-3 text-center">
-                        {team?.logoUrl && <img src={team.logoUrl} alt="" className="h-6 mx-auto mb-1 object-contain" />}
-                        <p className="text-sm font-black uppercase text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{team?.name || constructorId}</p>
-                        <p className="text-[11px] font-mono text-[#A1A1AA] mt-0.5">{pts} pts</p>
-                      </div>
-                    </RouterLink>
-                  );
-                })}
-              </div>
-              {/* P4-P10 compact list */}
               <div className="divide-y divide-white/[0.03]">
-                {topConstructors.slice(3).map(([constructorId, pts], i) => {
+                {topConstructors.map(([constructorId, pts], i) => {
                   const team = constructors.find((c) => c.id === constructorId);
-                  const pos = i + 4;
+                  const pos = i + 1;
+                  const posColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
+                  const color = pos <= 3 ? posColors[i] : "#A1A1AA";
+                  const maxPts = topConstructors[0]?.[1] || 1;
                   return (
                     <RouterLink
                       key={constructorId}
                       to={`/teams/${constructorId}`}
-                      className="flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-white/[0.02] group"
+                      className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-white/[0.02] group"
                     >
-                      <span className="text-[11px] font-black tabular-nums w-5 shrink-0 text-center" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>{pos}</span>
-                      {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
-                      <span className="text-[12px] font-bold uppercase text-white truncate flex-1 min-w-0 group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
-                        {team?.name || constructorId}
+                      <span
+                        className="text-sm font-black tabular-nums w-6 shrink-0 text-center leading-none"
+                        style={{ color, fontFamily: "var(--font-display)" }}
+                      >
+                        {pos}
                       </span>
-                      <span className="text-[11px] font-mono text-[#A1A1AA] shrink-0">{pts}</span>
+                      {team?.logoUrl && (
+                        <div className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-white/5 overflow-hidden">
+                          <img src={team.logoUrl} alt="" className="w-6 h-6 object-contain" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-black uppercase text-white leading-tight truncate group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                          {team?.name || constructorId}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-base font-black tabular-nums text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>
+                          {pts}
+                        </p>
+                        <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">PTS</p>
+                      </div>
+                      <div className="w-16 h-1 overflow-hidden rounded-none bg-white/10 shrink-0 hidden sm:block">
+                        <div
+                          className="h-full transition-all"
+                          style={{
+                            width: `${Math.max(8, (pts / maxPts) * 100)}%`,
+                            backgroundColor: color,
+                          }}
+                        />
+                      </div>
                     </RouterLink>
                   );
                 })}
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="border-b border-white/5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" />
         </div>
 
         {/* Latest Race Results */}
@@ -623,6 +580,10 @@ export default function Home() {
           );
         })()}
 
+        <div className="border-b border-white/5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" />
+        </div>
+
         {/* Content rails */}
         <ContentRail
           eyebrow="Formula 1"
@@ -635,25 +596,18 @@ export default function Home() {
               <RouterLink
                 key={c.id}
                 to={`/teams/${c.id}`}
-                className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden card-hover"
                 style={{
                   backgroundColor: "#2A2B33",
                   aspectRatio: "1.4 / 1",
                   border: "1px solid rgba(255,255,255,0.06)",
-                  backdropFilter: "blur(8px)",
-                  WebkitBackdropFilter: "blur(8px)",
+
                 }}
                 onMouseEnter={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.transform = "translateY(-4px)";
-                  el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                  el.style.borderColor = "rgba(255,255,255,0.15)";
+                  (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                 }}
                 onMouseLeave={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.transform = "translateY(0)";
-                  el.style.boxShadow = "none";
-                  el.style.borderColor = "rgba(255,255,255,0.06)";
+                  (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                 }}
               >
                 {/* Left team color strip */}
@@ -728,7 +682,9 @@ export default function Home() {
           })}
         </ContentRail>
 
-        <div className="border-b border-white/5" />
+        <div className="border-b border-white/5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" />
+        </div>
 
         {/* Upcoming Races */}
         {races.filter((rc) => rc.season === latestYear && rc.status === "upcoming").length > 0 && (
@@ -745,25 +701,18 @@ export default function Home() {
                   <RouterLink
                     key={rc.id}
                     to={`/races/${rc.id}`}
-                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden card-hover"
                     style={{
                       backgroundColor: "#2A2B33",
                       aspectRatio: "1 / 1.15",
                       border: "1px solid rgba(255,255,255,0.06)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
+
                     }}
                     onMouseEnter={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(-4px)";
-                      el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                      el.style.borderColor = "rgba(255,255,255,0.15)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                     }}
                     onMouseLeave={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(0)";
-                      el.style.boxShadow = "none";
-                      el.style.borderColor = "rgba(255,255,255,0.06)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                     }}
                   >
                     <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -810,7 +759,9 @@ export default function Home() {
                 );
               })}
             </ContentRail>
-            <div className="border-b border-white/5" />
+            <div className="border-b border-white/5">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" />
+            </div>
           </>
         )}
 
@@ -830,26 +781,19 @@ export default function Home() {
                   <RouterLink
                     key={rc.id}
                     to={`/races/${rc.id}`}
-                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden card-hover"
                     style={{
                       backgroundColor: "#2A2B33",
                       aspectRatio: "1 / 1.15",
                       border: "1px solid rgba(255,255,255,0.06)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
+
                       opacity: 0.55,
                     }}
                     onMouseEnter={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(-4px)";
-                      el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                      el.style.borderColor = "rgba(255,255,255,0.15)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                     }}
                     onMouseLeave={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(0)";
-                      el.style.boxShadow = "none";
-                      el.style.borderColor = "rgba(255,255,255,0.06)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                     }}
                   >
                     <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -909,7 +853,9 @@ export default function Home() {
                 );
               })}
             </ContentRail>
-            <div className="border-b border-white/5" />
+            <div className="border-b border-white/5">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" />
+            </div>
           </>
         )}
 
@@ -956,25 +902,18 @@ export default function Home() {
                 return (
                   <div
                     key={stat.label}
-                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden card-hover"
                     style={{
                       backgroundColor: "#2A2B33",
                       aspectRatio: "1.4 / 1",
                       border: "1px solid rgba(255,255,255,0.06)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
+
                     }}
                     onMouseEnter={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(-4px)";
-                      el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                      el.style.borderColor = "rgba(255,255,255,0.15)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
                     }}
                     onMouseLeave={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.transform = "translateY(0)";
-                      el.style.boxShadow = "none";
-                      el.style.borderColor = "rgba(255,255,255,0.06)";
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
                     }}
                   >
                     <div className="absolute inset-0 rounded-[20px] overflow-hidden">
@@ -1021,10 +960,10 @@ export default function Home() {
                       )}
                     </div>
                     {/* Driver image - right side */}
-                    {driver?.imageUrl && (
+                    {driver && (driver.poleImageUrl || driver.imageUrl) && (
                       <div className="absolute bottom-0 right-0 h-full z-10 pointer-events-none" style={{ width: "55%" }}>
                         <img
-                          src={driver.imageUrl}
+                          src={driver.poleImageUrl || driver.imageUrl}
                           alt=""
                           className="h-full w-full transition-transform duration-250 group-hover:scale-105"
                           style={{
@@ -1041,6 +980,10 @@ export default function Home() {
             </ContentRail>
           );
         })()}
+
+        <div className="border-b border-white/5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" />
+        </div>
 
         {/* On This Day In F1 */}
         {(() => {
@@ -1133,25 +1076,17 @@ export default function Home() {
             <RouterLink
               key={circ.id}
               to={`/circuits/${circ.id}`}
-              className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+              className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden card-hover"
               style={{
                 backgroundColor: "#2A2B33",
                 aspectRatio: "1.4 / 1",
                 border: "1px solid rgba(255,255,255,0.06)",
-                backdropFilter: "blur(8px)",
-                WebkitBackdropFilter: "blur(8px)",
               }}
               onMouseEnter={(e) => {
-                const el = e.currentTarget as HTMLElement;
-                el.style.transform = "translateY(-4px)";
-                el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
-                el.style.borderColor = "rgba(255,255,255,0.15)";
+                (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
               }}
               onMouseLeave={(e) => {
-                const el = e.currentTarget as HTMLElement;
-                el.style.transform = "translateY(0)";
-                el.style.boxShadow = "none";
-                el.style.borderColor = "rgba(255,255,255,0.06)";
+                (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
               }}
             >
               <div className="absolute inset-0 rounded-[20px] overflow-hidden">

@@ -95,7 +95,7 @@ export default function ContentRail({
       </div>
 
       {/* Section divider */}
-      <div className="f1-divider mb-5" />
+      <div className="f1-divider mb-8" />
 
       {/* Scrollable rail */}
       <div className="w-full">
