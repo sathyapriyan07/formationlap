@@ -435,15 +435,6 @@ export default function RaceDetail() {
 
         {/* ===== F1 TV CINEMATIC HERO ===== */}
         <div className="relative min-h-[55vh] md:min-h-[60vh] mb-8 overflow-hidden" style={{ backgroundColor: "#0E1215" }}>
-          {/* Circuit background image */}
-          {circuit?.imageUrl && (
-            <img
-              src={circuit.imageUrl}
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover"
-              style={{ filter: "brightness(0.3) saturate(0.4)" }}
-            />
-          )}
           {/* Carbon fiber texture */}
           <div className="absolute inset-0 opacity-20" style={{
             backgroundImage: `
@@ -457,19 +448,6 @@ export default function RaceDetail() {
           <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: "linear-gradient(90deg, transparent 0%, #E10600 50%, transparent 100%)" }} />
           {/* Gradient fade to black at bottom */}
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none z-[5]" />
-
-          {/* Round number watermark */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
-            <motion.span
-              initial={{ opacity: 0, scale: 1.2 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-              className="text-[clamp(6rem,20vw,16rem)] font-black text-white/[0.04] uppercase leading-none tracking-tight whitespace-nowrap"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              R{String(race.round).padStart(2, "0")}
-            </motion.span>
-          </div>
 
           {/* Foreground */}
           <div className="relative z-10 h-full flex flex-col justify-between py-6 md:py-10">
@@ -660,7 +638,7 @@ export default function RaceDetail() {
               </motion.div>
             )}
 
-            {/* Fastest Lap Premium Card */}
+            {/* Lap Record Card */}
             {(() => {
               const record = getCircuitAllTimeRecord();
               if (!record && !circuit?.lapRecordTime) return null;
@@ -670,38 +648,52 @@ export default function RaceDetail() {
               const displayTime = record?.time || circuit?.lapRecordTime || "";
               const displayDriver = driver || (circuit?.lapRecordHolder ? { familyName: circuit.lapRecordHolder, givenName: "" } as Driver : null);
               const displayYear = record?.year || circuit?.lapRecordYear || "";
+              const teamColor = team?.colorCode || "#E10600";
               return (
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.95 }}
-                  className="relative overflow-hidden border border-white/5 mt-3 md:mt-4 rounded-[16px]"
-                  style={{ background: team?.colorCode ? `linear-gradient(135deg, ${team.colorCode}25 0%, #111 100%)` : "linear-gradient(135deg, #E10600/15 0%, #111 100%)" }}
+                  className="mt-3 md:mt-4 rounded-[12px] border p-3 md:p-4"
+                  style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}
                 >
-                  {/* Team logo watermark */}
-                  {team?.logoUrl && (
-                    <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-[0.06] pointer-events-none">
-                      <img src={team.logoUrl} alt="" className="w-20 h-20 object-contain" />
-                    </div>
-                  )}
-                  <div className="relative z-10 flex items-center gap-4 p-4 md:p-5">
-                    <div className="shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#E10600]/20 border border-[#E10600]/30 flex items-center justify-center">
-                      <Timer className="w-5 h-5 md:w-6 md:h-6 text-[#E10600]" />
-                    </div>
+                  <div className="flex items-center gap-4">
+                    {driver ? (
+                      <div className="w-14 h-14 shrink-0 rounded-full overflow-hidden bg-[#111]">
+                        <img
+                          src={driver.poleImageUrl || driver.imageUrl || ""}
+                          alt=""
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-14 h-14 shrink-0 rounded-full bg-[#E10600]/20 border border-[#E10600]/30 flex items-center justify-center">
+                        <Timer className="w-6 h-6 text-[#E10600]" />
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0">
-                      <span className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#E10600]">All-Time Lap Record</span>
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-1">
-                        <span className="text-xl md:text-2xl font-black text-white font-mono">{displayTime}</span>
+                      <p className="text-[9px] font-black uppercase tracking-widest text-[#E10600] mb-1" style={{ fontFamily: "var(--font-display)" }}>
+                        All-Time Lap Record
+                      </p>
+                      <p className="text-2xl md:text-3xl font-black text-white font-mono leading-none mb-1.5">
+                        {displayTime}
+                      </p>
+                      <div className="flex items-center gap-2">
                         {displayDriver && (
-                          <span className="text-xs md:text-sm font-black text-white/80" style={{ fontFamily: "var(--font-display)" }}>
+                          <span className="text-xs font-black uppercase text-white/80" style={{ fontFamily: "var(--font-display)" }}>
                             {displayDriver.familyName || displayDriver.givenName}
                           </span>
                         )}
                         {team && (
-                          <span className="text-[10px] text-white/40">{team.name}</span>
+                          <>
+                            {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-3.5 h-3.5 object-contain" />}
+                            <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>
+                              {team.name}
+                            </span>
+                          </>
                         )}
                         {displayYear && (
-                          <span className="text-[10px] text-white/30 font-mono">({displayYear})</span>
+                          <span className="text-[9px] text-white/40 font-mono ml-auto">{displayYear}</span>
                         )}
                       </div>
                     </div>
