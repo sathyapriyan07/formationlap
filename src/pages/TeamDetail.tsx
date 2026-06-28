@@ -1234,7 +1234,7 @@ export default function TeamDetail() {
           <section>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold uppercase tracking-wider flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
-                <Calendar className="w-4 h-4 text-[#A1A1AA]" />
+                <Calendar className="w-4 h-4 text-[#E10600]" />
                 Race Results
               </h2>
               {resultYears.length > 1 && (
@@ -1251,119 +1251,128 @@ export default function TeamDetail() {
             </div>
 
             {filteredResults.length > 0 || filteredSprintResults.length > 0 ? (
-              <div className="overflow-x-auto border border-white/5 bg-[#111111]">
-                <table className="w-full text-xs min-w-[500px]">
-                  <thead>
-                    <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                      <th className="py-1.5 px-2 text-left">Pos</th>
-                      <th className="py-1.5 px-2 text-center"></th>
-                      <th className="py-1.5 px-2 text-left">Grand Prix</th>
-                      <th className="py-1.5 px-2 text-center">Driver</th>
-                      <th className="py-1.5 px-2 text-center">Grid</th>
-                      <th className="py-1.5 px-2 text-right">Time / Status</th>
-                      <th className="py-1.5 px-2 text-right">Pts</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(() => {
-                      const allEntries: ({ type: "race" } & RaceResult)[] = filteredResults.map((r) => ({ ...r, type: "race" as const }));
-                      const sprintEntries: ({ type: "sprint" } & SprintResult)[] = filteredSprintResults.map((s) => ({ ...s, type: "sprint" as const }));
-                      const merged = [...allEntries, ...sprintEntries].sort((a, b) => {
-                        const ra = races.find((r) => r.id === a.raceId);
-                        const rb = races.find((r) => r.id === b.raceId);
-                        if ((ra?.round || 0) !== (rb?.round || 0)) return (ra?.round || 0) - (rb?.round || 0);
-                        return a.type === "sprint" ? 1 : -1;
-                      });
-                      return merged.map((res) => {
-                        const relatedRace = races.find((r) => r.id === res.raceId);
-                        const isSprint = res.type === "sprint";
-                        const posChange = res.grid > 0 && res.position < 999 ? res.grid - res.position : null;
-                        const isWinner = res.position === 1;
-                        const isPodium = res.position >= 1 && res.position <= 3;
-                        const d = allDrivers.find(drv => drv.id === res.driverId);
-                        const isFastestLap = res.type === "race" && Number((res as RaceResult).fastestLapRank) === 1;
-                        
-                        return (
-                          <tr key={res.id} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                            {/* Pos */}
-                            <td className="py-1.5 px-2">
-                              <span className={`inline-block px-1.5 py-0.5 text-xs font-black tabular-nums ${
-                                isWinner ? "bg-yellow-500/20 text-yellow-500 border border-yellow-500/10"
-                                : isPodium ? "bg-white/10 text-white border border-transparent"
-                                : "text-[#A1A1AA]"
-                              }`} style={{ fontFamily: "var(--font-display)" }}>
-                                {res.position < 999 ? res.positionText || res.position : res.positionText || "DNF"}
+              <div
+                className="rounded-[12px] overflow-hidden"
+                style={{
+                  backgroundColor: "rgba(0,0,0,0.3)",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  borderLeft: `3px solid ${team.colorCode || "#E10600"}`,
+                }}
+              >
+                <div className="grid grid-cols-[40px_28px_1fr_52px_40px_1fr_48px] gap-0 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] px-3 py-2 border-b border-white/5" style={{ fontFamily: "var(--font-display)" }}>
+                  <span>Pos</span>
+                  <span className="text-center"></span>
+                  <span>Grand Prix</span>
+                  <span className="text-center">Driver</span>
+                  <span className="text-center">Grid</span>
+                  <span className="text-right">Time / Status</span>
+                  <span className="text-right">Pts</span>
+                </div>
+                <div className="divide-y divide-white/5">
+                  {(() => {
+                    const allEntries: ({ type: "race" } & RaceResult)[] = filteredResults.map((r) => ({ ...r, type: "race" as const }));
+                    const sprintEntries: ({ type: "sprint" } & SprintResult)[] = filteredSprintResults.map((s) => ({ ...s, type: "sprint" as const }));
+                    const merged = [...allEntries, ...sprintEntries].sort((a, b) => {
+                      const ra = races.find((r) => r.id === a.raceId);
+                      const rb = races.find((r) => r.id === b.raceId);
+                      if ((ra?.round || 0) !== (rb?.round || 0)) return (ra?.round || 0) - (rb?.round || 0);
+                      return a.type === "sprint" ? 1 : -1;
+                    });
+                    return merged.map((res) => {
+                      const relatedRace = races.find((r) => r.id === res.raceId);
+                      const isSprint = res.type === "sprint";
+                      const posChange = res.grid > 0 && res.position < 999 ? res.grid - res.position : null;
+                      const isWinner = res.position === 1;
+                      const isPodium = res.position >= 1 && res.position <= 3;
+                      const d = allDrivers.find(drv => drv.id === res.driverId);
+                      const isFastestLap = res.type === "race" && Number((res as RaceResult).fastestLapRank) === 1;
+                      
+                      return (
+                        <div
+                          key={res.id}
+                          className="grid grid-cols-[40px_28px_1fr_52px_40px_1fr_48px] gap-0 items-center px-3 py-2 card-hover transition-colors"
+                          style={{ borderLeft: `2px solid transparent` }}
+                          onMouseEnter={(e) => {
+                            (e.currentTarget as HTMLElement).style.borderLeftColor = team.colorCode || "#E10600";
+                            (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.03)";
+                          }}
+                          onMouseLeave={(e) => {
+                            (e.currentTarget as HTMLElement).style.borderLeftColor = "transparent";
+                            (e.currentTarget as HTMLElement).style.backgroundColor = "transparent";
+                          }}
+                        >
+                          {/* Pos */}
+                          <span className={`inline-block px-1.5 py-0.5 text-xs font-black tabular-nums leading-none ${
+                            isWinner ? "bg-yellow-500/20 text-yellow-500 border border-yellow-500/10 rounded-[4px]"
+                            : isPodium ? "bg-white/10 text-white border border-transparent rounded-[4px]"
+                            : "text-[#A1A1AA]"
+                          }`} style={{ fontFamily: "var(--font-display)" }}>
+                            {res.position < 999 ? res.positionText || res.position : res.positionText || "DNF"}
+                          </span>
+                          {/* Pos change */}
+                          <div className="text-center">
+                            {posChange !== null ? (
+                              <span className={`text-[10px] font-bold ${posChange > 0 ? "text-green-500" : posChange < 0 ? "text-red-500" : "text-gray-500"}`}>
+                                {posChange > 0 ? `▲${posChange}` : posChange < 0 ? `▼${Math.abs(posChange)}` : "—"}
                               </span>
-                            </td>
-                            {/* Pos change */}
-                            <td className="py-1.5 px-2 text-center">
-                              {posChange !== null ? (
-                                <span className={`text-[10px] font-bold ${posChange > 0 ? "text-green-500" : posChange < 0 ? "text-red-500" : "text-gray-500"}`}>
-                                  {posChange > 0 ? `▲${posChange}` : posChange < 0 ? `▼${Math.abs(posChange)}` : "—"}
-                                </span>
-                              ) : (
-                                <span className="text-[10px] text-[#A1A1AA]">—</span>
+                            ) : (
+                              <span className="text-[10px] text-[#A1A1AA]">—</span>
+                            )}
+                          </div>
+                          {/* Grand Prix */}
+                          <div className="flex flex-col min-w-0">
+                            {relatedRace ? (
+                              <Link to={`/races/${relatedRace.id}`} className="text-[11px] font-bold text-white hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
+                                {relatedRace.name}
+                              </Link>
+                            ) : (
+                              <span className="text-[11px] text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Unknown Race</span>
+                            )}
+                            <div className="flex items-center gap-2 mt-0.5">
+                              {relatedRace?.round && (
+                                <span className="text-[9px] text-[#A1A1AA]">Round {relatedRace.round}</span>
                               )}
-                            </td>
-                            {/* Grand Prix */}
-                            <td className="py-1.5 px-2">
-                              <div className="flex flex-col">
-                                {relatedRace ? (
-                                  <Link to={`/races/${relatedRace.id}`} className="text-[11px] font-bold text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
-                                    {relatedRace.name}
-                                  </Link>
-                                ) : (
-                                  <span className="text-[11px] text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Unknown Race</span>
-                                )}
-                                <div className="flex items-center gap-2 mt-0.5">
-                                  {relatedRace?.round && (
-                                    <span className="text-[9px] text-[#A1A1AA]">Round {relatedRace.round}</span>
-                                  )}
-                                  {isSprint && (
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#A855F7] bg-[#A855F7]/10 px-1 py-0.5 rounded-sm">Sprint</span>
-                                  )}
-                                </div>
-                              </div>
-                            </td>
-                            {/* Driver */}
-                            <td className="py-1.5 px-2 text-center">
-                              {d ? (
-                                <Link to={`/drivers/${d.id}`} className="text-[10px] font-bold text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
-                                  {d.code}
-                                </Link>
-                              ) : (
-                                <span className="text-[10px] text-[#A1A1AA]">{res.driverId}</span>
+                              {isSprint && (
+                                <span className="text-[8px] font-bold uppercase tracking-widest text-[#A855F7] bg-[#A855F7]/10 px-1 py-0.5 rounded-[4px]">Sprint</span>
                               )}
-                            </td>
-                            {/* Grid */}
-                            <td className="py-1.5 px-2 text-center">
-                              <span className="text-[10px] font-mono text-[#A1A1AA]">
-                                {res.grid > 0 ? `P${res.grid}` : "Pit"}
-                              </span>
-                            </td>
-                            {/* Time/Status */}
-                            <td className="py-1.5 px-2 text-right">
-                              <div className="flex flex-col items-end">
-                                <span className="text-[10px] text-[#A1A1AA]">
-                                  {res.status && res.status !== "Finished" ? res.status : res.type === "race" ? (res as RaceResult).time || "—" : (res as SprintResult).time || "—"}
-                                </span>
-                                {isFastestLap && (
-                                  <span className="text-[9px] text-[#FFD700] font-bold flex items-center gap-0.5 mt-0.5">⚡ {(res as RaceResult).fastestLapTime}</span>
-                                )}
-                              </div>
-                            </td>
-                            {/* Pts */}
-                            <td className="py-1.5 px-2 text-right">
-                              <span className={`text-[11px] font-black tabular-nums ${isSprint ? "text-[#A855F7]" : "text-[#E10600]"}`} style={{ fontFamily: "var(--font-display)" }}>
-                                {res.points > 0 ? `+${res.points}` : "0"}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      });
-                    })()}
-                  </tbody>
-                </table>
+                            </div>
+                          </div>
+                          {/* Driver */}
+                          <div className="text-center">
+                            {d ? (
+                              <Link to={`/drivers/${d.id}`} className="text-[10px] font-bold text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                {d.code}
+                              </Link>
+                            ) : (
+                              <span className="text-[10px] text-[#A1A1AA]">{res.driverId}</span>
+                            )}
+                          </div>
+                          {/* Grid */}
+                          <div className="text-center">
+                            <span className="text-[10px] font-mono text-[#A1A1AA]">
+                              {res.grid > 0 ? `P${res.grid}` : "Pit"}
+                            </span>
+                          </div>
+                          {/* Time/Status */}
+                          <div className="flex flex-col items-end">
+                            <span className="text-[10px] text-[#A1A1AA]">
+                              {res.status && res.status !== "Finished" ? res.status : res.type === "race" ? (res as RaceResult).time || "—" : (res as SprintResult).time || "—"}
+                            </span>
+                            {isFastestLap && (
+                              <span className="text-[9px] text-[#FFD700] font-bold flex items-center gap-0.5 mt-0.5">⚡ {(res as RaceResult).fastestLapTime}</span>
+                            )}
+                          </div>
+                          {/* Pts */}
+                          <div className="text-right">
+                            <span className={`text-[11px] font-black tabular-nums ${isSprint ? "text-[#A855F7]" : "text-[#E10600]"}`} style={{ fontFamily: "var(--font-display)" }}>
+                              {res.points > 0 ? `+${res.points}` : "0"}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
               </div>
             ) : (
               <div className="text-center py-12">
