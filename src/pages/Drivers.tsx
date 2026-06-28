@@ -4,7 +4,25 @@ import { motion } from "motion/react";
 import { db } from "../lib/db";
 import { Driver, Constructor, Race, RaceResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
-import { Search, Trophy, RefreshCw } from "lucide-react";
+import { Search, Trophy, UserX } from "lucide-react";
+
+const LOAD_MORE_COUNT = 50;
+
+function hexToRgba(hex: string, alpha: number): string {
+  const c = hex.replace("#", "");
+  const r = parseInt(c.substring(0, 2), 16);
+  const g = parseInt(c.substring(2, 4), 16);
+  const b = parseInt(c.substring(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function SkeletonCard() {
+  return (
+    <div className="relative rounded-[20px] overflow-hidden" style={{ backgroundColor: "#1A1A22", aspectRatio: "1.4 / 1" }}>
+      <div className="absolute inset-0 animate-shimmer" />
+    </div>
+  );
+}
 
 export default function Drivers() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -13,6 +31,7 @@ export default function Drivers() {
   const [races, setRaces] = useState<Race[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(LOAD_MORE_COUNT);
 
   useEffect(() => {
     async function fetchDriversData() {
@@ -37,21 +56,10 @@ export default function Drivers() {
     fetchDriversData();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center" style={{ backgroundColor: "#000000" }}>
-        <RefreshCw className="w-8 h-8 text-[#E10600] " />
-        <p className="text-xs uppercase tracking-widest mt-4" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>Loading drivers...</p>
-      </div>
-    );
-  }
-
-  // Determine current season and active drivers
   const currentSeason = races.length > 0 ? Math.max(...races.map(r => r.season)) : new Date().getFullYear();
   const currentSeasonRaceIds = new Set(races.filter(r => r.season === currentSeason).map(r => r.id));
   const activeDriverIds = new Set(results.filter(r => currentSeasonRaceIds.has(r.raceId)).map(r => r.driverId));
 
-  // Filter based on queries
   const filteredDrivers = drivers
     .filter((d) => {
       const fullName = `${d.givenName} ${d.familyName}`.toLowerCase();
@@ -66,132 +74,256 @@ export default function Drivers() {
       return 0;
     });
 
-  return (
-    <div id="drivers-directory-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  const visibleDrivers = filteredDrivers.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredDrivers.length;
 
-        {/* Page header */}
-        <div className="mb-10">
-          <div className="inline-flex items-center gap-1.5 mb-3">
-            <Trophy className="w-4 h-4" style={{ color: "#E10600" }} />
-            <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
-              World Championship Standings
-            </span>
+  if (loading) {
+    return (
+      <div className="min-h-screen pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
+        <div className="max-w-7xl mx-auto px-5 lg:px-8">
+          <div className="mb-6">
+            <div className="w-48 h-9 rounded-md animate-shimmer mb-3" style={{ backgroundColor: "#1A1A22" }} />
+            <div className="w-72 h-4 rounded-md animate-shimmer" style={{ backgroundColor: "#1A1A22" }} />
           </div>
-          <h1 className="font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-3 leading-none" style={{ fontFamily: "var(--font-display)" }}>
-            F1 Driver Grid
+          <div className="w-full h-14 rounded-[9999px] animate-shimmer mb-8" style={{ backgroundColor: "#1A1A22" }} />
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-5">
+            {Array.from({ length: 20 }).map((_, i) => (
+              <SkeletonCard key={i} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className="min-h-screen pt-24 pb-20"
+      style={{ backgroundColor: "#000000" }}
+    >
+      <div className="max-w-7xl mx-auto px-5 lg:px-8">
+
+        {/* Page Header */}
+        <div className="mb-8">
+          <h1
+            className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-none mb-3"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Drivers
           </h1>
-          <p className="text-sm md:text-base leading-relaxed" style={{ color: "#A1A1AA" }}>
-            Explore the profile statistics, grand prix win records, podium classifications, and live championship telemetry points of elite Formula 1 drivers.
+          <p className="text-sm md:text-base" style={{ color: "#A1A1AA" }}>
+            Explore Formula 1 drivers from every era.
           </p>
         </div>
 
-        {/* Search controls */}
-        <div className="flex flex-col sm:flex-row items-center sm:justify-between gap-4 mb-8 p-4 border border-white/5" style={{ backgroundColor: "#111111" }}>
-          <div className="relative w-full max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#A1A1AA" }} />
-            <input
-              type="text"
-              placeholder="Search driver by name, country status, code (e.g. HAM, VER)..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full border border-white/10 text-xs font-medium text-white pl-10 pr-4 py-2.5 focus:outline-none transition-colors"
-              style={{ backgroundColor: "#0A0A0A", borderRadius: 0 }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#E10600")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
-            />
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-[10px] uppercase tracking-widest" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
-              Total Grid drivers: {filteredDrivers.length}
-            </span>
-          </div>
+        {/* Search Bar */}
+        <div className="relative mb-8" style={{ maxWidth: "480px" }}>
+          <Search
+            className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none"
+            style={{ color: "#A1A1AA" }}
+          />
+          <input
+            type="text"
+            placeholder="Search Drivers"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = "#E10600";
+              e.currentTarget.style.boxShadow = "0 0 20px rgba(225,6,0,0.15)";
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+              e.currentTarget.style.boxShadow = "none";
+            }}
+            className="w-full text-sm text-white placeholder-white/40 rounded-[9999px] outline-none transition-all duration-300"
+            style={{
+              height: "56px",
+              paddingLeft: "48px",
+              paddingRight: "20px",
+              backgroundColor: "rgba(255,255,255,0.06)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              fontFamily: "var(--font-sans)",
+            }}
+          />
         </div>
 
-        {/* Drivers Grid — horizontal bar cards */}
-        {filteredDrivers.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {filteredDrivers.map((driver, idx) => {
-              const relatedTeamId = getDriverConstructorId(driver.id, results, races);
-              const relatedTeam = constructors.find((c) => c.id === relatedTeamId);
-              const teamColor = relatedTeam?.colorCode || "#E10600";
-              const isActive = activeDriverIds.has(driver.id);
+        {/* Drivers Grid */}
+        {visibleDrivers.length > 0 ? (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-5">
+              {visibleDrivers.map((driver, idx) => {
+                const relatedTeamId = getDriverConstructorId(driver.id, results, races);
+                const relatedTeam = constructors.find((c) => c.id === relatedTeamId);
+                const teamColor = relatedTeam?.colorCode || "#E10600";
+                const isActive = activeDriverIds.has(driver.id);
 
-              return (
-                <motion.div
-                  key={driver.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, delay: idx * 0.02 }}
-                  style={{ opacity: isActive ? 1 : 0.5 }}
-                >
-                  <Link
-                    to={`/drivers/${driver.id}`}
-                    className="group flex items-center gap-3 relative overflow-hidden"
-                    style={{
-                      height: "68px",
-                      backgroundColor: "#111111",
-                      border: "1px solid #1C1C1C",
-                      transition: "all 0.2s ease",
-                      cursor: "pointer",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "#E10600";
-                      (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
-                      (e.currentTarget as HTMLElement).style.borderLeftColor = teamColor;
-                    }}
+                return (
+                  <motion.div
+                    key={driver.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: idx * 0.025, ease: "easeOut" }}
                   >
-                    <div className="absolute inset-0 opacity-[0.06] transition-opacity group-hover:opacity-[0.1]" style={{ backgroundColor: teamColor }} />
+                    <Link
+                      to={`/drivers/${driver.id}`}
+                      className="group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                      style={{
+                        backgroundColor: "#2A2B33",
+                        aspectRatio: "1.4 / 1",
+                        border: "1px solid rgba(255,255,255,0.06)",
+                        backdropFilter: "blur(8px)",
+                        WebkitBackdropFilter: "blur(8px)",
+                        opacity: isActive ? 1 : 0.55,
+                      }}
+                      onMouseEnter={(e) => {
+                        const el = e.currentTarget as HTMLElement;
+                        el.style.transform = "translateY(-4px)";
+                        el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
+                        el.style.borderColor = "rgba(255,255,255,0.15)";
+                      }}
+                      onMouseLeave={(e) => {
+                        const el = e.currentTarget as HTMLElement;
+                        el.style.transform = "translateY(0)";
+                        el.style.boxShadow = "none";
+                        el.style.borderColor = "rgba(255,255,255,0.06)";
+                      }}
+                    >
+                      {/* Background layers */}
+                      <div className="absolute inset-0 rounded-[20px] overflow-hidden">
+                        {/* Carbon fiber texture */}
+                        <div
+                          className="absolute inset-0 opacity-30"
+                          style={{
+                            backgroundImage: `
+                              repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
+                              repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px)
+                            `,
+                          }}
+                        />
+                      </div>
 
-                    <div className="relative z-10 flex-1 min-w-0 px-4">
-                      <div style={{ fontFamily: "var(--font-display)" }}>
-                        <span className="text-[13px] font-semibold text-white">{driver.givenName} </span>
-                        <span className="text-[15px] font-black uppercase text-white leading-tight">{driver.familyName}</span>
-                      </div>
-                      <div className="flex items-center gap-1 mt-1">
-                        {Array.from(
-                          new Map(
-                            results
-                              .filter(r => r.driverId === driver.id && r.constructorId)
-                              .sort((a, b) => {
-                                const raceA = races.find(ra => ra.id === a.raceId);
-                                const raceB = races.find(ra => ra.id === b.raceId);
-                                return (raceB?.season || 0) - (raceA?.season || 0);
-                              })
-                              .map(r => [r.constructorId, r.constructorId] as [string, string])
-                          ).values()
-                        ).slice(0, 4).map(cId => {
-                          const team = constructors.find(c => c.id === cId);
-                          return team?.logoUrl ? (
-                            <img key={cId} src={team.logoUrl} alt={team.name} className="h-4 object-contain" title={team.name} />
-                          ) : null;
-                        })}
-                      </div>
-                    </div>
+                      {/* Content */}
+                      <div className="relative z-10 flex flex-col justify-between h-full p-4 lg:p-5">
+                        {/* Top left: Name */}
+                        <div className="max-w-[60%]">
+                          <div style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="block text-xs md:text-sm font-semibold text-white leading-tight truncate">
+                              {driver.givenName}
+                            </span>
+                            <span className="block text-sm md:text-base lg:text-lg font-black uppercase text-white leading-tight truncate">
+                              {driver.familyName}
+                            </span>
+                          </div>
+                        </div>
 
-                    {driver.imageUrlEven && (
-                      <div className="relative z-10 shrink-0 self-end overflow-hidden" style={{ width: "48px", height: "68px" }}>
-                        <img src={driver.imageUrlEven} alt={driver.familyName} className="w-full h-full object-cover object-top" />
+                        {/* Bottom left: Number */}
+                        {driver.permanentNumber && (
+                          <div>
+                            <span
+                              className="font-black leading-none"
+                              style={{
+                                fontSize: "clamp(28px, 4vw, 40px)",
+                                opacity: 0.9,
+                                color: "#FFFFFF",
+                                fontFamily: "'JetBrains Mono', monospace",
+                              }}
+                            >
+                              {driver.permanentNumber}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </div>
+
+                      {/* Driver image - right side cutout */}
+                      <div
+                        className="absolute bottom-0 right-0 h-full z-10 pointer-events-none"
+                        style={{ width: "55%" }}
+                      >
+                        <img
+                          src={driver.poleImageUrl || driver.imageUrl || driver.imageUrlEven || driver.imageUrlOdd || ""}
+                          alt={driver.familyName}
+                          className="h-full w-full transition-transform duration-250 group-hover:scale-105"
+                          style={{
+                            objectFit: "contain",
+                            objectPosition: "right bottom",
+                            filter: isActive ? "none" : "grayscale(0.6)",
+                          }}
+                          loading="lazy"
+                        />
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Load More */}
+            {hasMore && (
+              <motion.div
+                className="flex justify-center mt-10"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <button
+                  onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_COUNT)}
+                  className="relative px-10 py-3.5 rounded-[9999px] text-sm font-bold text-white uppercase tracking-wider transition-all duration-200 active:scale-95"
+                  style={{
+                    backgroundColor: "#E10600",
+                    fontFamily: "var(--font-display)",
+                    boxShadow: "0 4px 20px rgba(225,6,0,0.25)",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "#cc0000";
+                    e.currentTarget.style.boxShadow = "0 6px 28px rgba(225,6,0,0.35)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "#E10600";
+                    e.currentTarget.style.boxShadow = "0 4px 20px rgba(225,6,0,0.25)";
+                  }}
+                >
+                  Load More
+                </button>
+              </motion.div>
+            )}
+
+            {/* Count */}
+            <div className="text-center mt-6">
+              <span className="text-[10px] uppercase tracking-widest" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
+                Showing {visibleDrivers.length} of {filteredDrivers.length} drivers
+              </span>
+            </div>
+          </>
         ) : (
-          <div className="text-center py-20 border border-white/5" style={{ backgroundColor: "#111111" }}>
-            <Trophy className="w-10 h-10 mx-auto mb-3" style={{ color: "#A1A1AA" }} />
-            <h3 className="font-bold text-lg text-white" style={{ fontFamily: "var(--font-display)" }}>No Drivers Found</h3>
-            <p className="text-sm mt-1" style={{ color: "#A1A1AA" }}>There are no drivers that match your specific query filter.</p>
-          </div>
+          <motion.div
+            className="flex flex-col items-center justify-center py-24"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <div
+              className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
+              style={{ backgroundColor: "rgba(255,255,255,0.05)" }}
+            >
+              <UserX className="w-10 h-10" style={{ color: "#A1A1AA" }} />
+            </div>
+            <h3
+              className="text-xl font-bold text-white mb-2"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              No drivers found
+            </h3>
+            <p className="text-sm" style={{ color: "#A1A1AA" }}>
+              Try another search.
+            </p>
+          </motion.div>
         )}
 
       </div>
-    </div>
+    </motion.div>
   );
 }
