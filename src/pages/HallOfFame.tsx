@@ -127,33 +127,33 @@ export default function HallOfFame() {
       .slice(0, 15);
   }, [results, raceMap]);
 
-  const rankColors = ["#FFD700", "#C0C0C0", "#CD7F32"];
+  const rankColors = ["var(--color-p1)", "var(--color-p2)", "var(--color-p3)"];
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
-        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">Loading Hall of Fame...</p>
+      <div className="min-h-screen bg-bg-base flex flex-col items-center justify-center space-y-4">
+        <p className="text-xs text-text-secondary uppercase tracking-widest">Loading Hall of Fame...</p>
       </div>
     );
   }
 
   return (
     <PageTransition>
-      <div className="bg-black min-h-screen text-white pt-24 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen pt-20 pb-20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-12">
-            <h1 className="font-display text-3xl md:text-4xl font-black uppercase flex items-center gap-3">
-              <Trophy className="w-8 h-8 text-[#FFD700]" />
+            <h1 className="text-3xl md:text-4xl font-black uppercase flex items-center gap-3">
+              <Trophy className="w-8 h-8 text-p1" />
               Hall of Fame
             </h1>
-            <p className="text-[#A1A1AA] text-sm mt-2">The greatest drivers, teams, seasons, rivalries, and races in Formula 1 history.</p>
+            <p className="text-text-secondary text-sm mt-2">The greatest drivers, teams, seasons, rivalries, and races in Formula 1 history.</p>
           </div>
 
           {/* ── 1. Greatest Drivers ── */}
           <section className="mb-16">
-            <h2 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5 flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#E10600]" />
+            <h2 className="font-bold text-sm uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-border flex items-center gap-2">
+              <Award className="w-4 h-4 text-f1-red" />
               Greatest Drivers
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -161,13 +161,13 @@ export default function HallOfFame() {
                 <Link
                   key={d.id}
                   to={`/drivers/${d.id}`}
-                  className="border border-white/5 bg-[#111111] hover:bg-[#1a1a1a] transition-colors group"
+                  className="border border-border bg-bg-surface hover:bg-bg-elevated transition-colors group"
                 >
                   <div className="flex items-center gap-3 p-3">
                     <div className="shrink-0 w-7 text-center">
                       <span
                         className="text-sm font-black"
-                        style={{ fontFamily: "var(--font-display)", color: i < 3 ? rankColors[i] : "#71717A" }}
+                        style={{ color: i < 3 ? rankColors[i] : "var(--color-text-tertiary)" }}
                       >
                         #{i + 1}
                       </span>
@@ -176,24 +176,24 @@ export default function HallOfFame() {
                       <img src={d.imageUrl} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-bold text-white group-hover:text-[#E10600] transition-colors truncate">
+                      <p className="text-[13px] font-bold text-white group-hover:text-f1-red transition-colors truncate">
                         {d.familyName}
                       </p>
-                      <p className="text-[9px] text-[#71717A] uppercase tracking-wider truncate">{d.givenName}</p>
+                      <p className="text-[9px] text-text-tertiary uppercase tracking-wider truncate">{d.givenName}</p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-xs font-black tabular-nums">{d.championships}</p>
-                      <p className="text-[8px] text-[#71717A] uppercase tracking-wider">Titles</p>
+                      <p className="text-[8px] text-text-tertiary uppercase tracking-wider">Titles</p>
                     </div>
                   </div>
-                  <div className="border-t border-white/5 flex text-[9px] text-[#A1A1AA]">
-                    <div className="flex-1 text-center py-1.5 border-r border-white/5">
+                  <div className="border-t border-border flex text-[9px] text-text-secondary">
+                    <div className="flex-1 text-center py-1.5 border-r border-border">
                       <span className="font-black text-white">{d.careerWins}</span> wins
                     </div>
-                    <div className="flex-1 text-center py-1.5 border-r border-white/5">
+                    <div className="flex-1 text-center py-1.5 border-r border-border">
                       <span className="font-black text-white">{d.careerPodiums}</span> podiums
                     </div>
-                    <div className="flex-1 text-center py-1.5 border-r border-white/5">
+                    <div className="flex-1 text-center py-1.5 border-r border-border">
                       <span className="font-black text-white">{d.careerPoles}</span> poles
                     </div>
                     <div className="flex-1 text-center py-1.5">
@@ -207,8 +207,8 @@ export default function HallOfFame() {
 
           {/* ── 2. Greatest Teams ── */}
           <section className="mb-16">
-            <h2 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5 flex items-center gap-2">
-              <Flag className="w-4 h-4 text-[#E10600]" />
+            <h2 className="font-bold text-sm uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-border flex items-center gap-2">
+              <Flag className="w-4 h-4 text-f1-red" />
               Greatest Teams
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -216,13 +216,13 @@ export default function HallOfFame() {
                 <Link
                   key={c.id}
                   to={`/teams/${c.id}`}
-                  className="border border-white/5 bg-[#111111] hover:bg-[#1a1a1a] transition-colors group"
+                  className="border border-border bg-bg-surface hover:bg-bg-elevated transition-colors group"
                 >
                   <div className="flex items-center gap-3 p-3">
                     <div className="shrink-0 w-7 text-center">
                       <span
                         className="text-sm font-black"
-                        style={{ fontFamily: "var(--font-display)", color: i < 3 ? rankColors[i] : "#71717A" }}
+                        style={{ color: i < 3 ? rankColors[i] : "var(--color-text-tertiary)" }}
                       >
                         #{i + 1}
                       </span>
@@ -231,21 +231,21 @@ export default function HallOfFame() {
                       <img src={c.logoUrl} alt="" className="w-10 h-10 object-contain shrink-0" />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-bold text-white group-hover:text-[#E10600] transition-colors truncate">
+                      <p className="text-[13px] font-bold text-white group-hover:text-f1-red transition-colors truncate">
                         {c.name}
                       </p>
-                      <p className="text-[9px] text-[#71717A] uppercase tracking-wider">{c.nationalityImageUrl && <img src={c.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{c.nationality}</p>
+                      <p className="text-[9px] text-text-tertiary uppercase tracking-wider">{c.nationalityImageUrl && <img src={c.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{c.nationality}</p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-xs font-black tabular-nums">{c.championships}</p>
-                      <p className="text-[8px] text-[#71717A] uppercase tracking-wider">Titles</p>
+                      <p className="text-[8px] text-text-tertiary uppercase tracking-wider">Titles</p>
                     </div>
                   </div>
-                  <div className="border-t border-white/5 flex text-[9px] text-[#A1A1AA]">
-                    <div className="flex-1 text-center py-1.5 border-r border-white/5">
+                  <div className="border-t border-border flex text-[9px] text-text-secondary">
+                    <div className="flex-1 text-center py-1.5 border-r border-border">
                       <span className="font-black text-white">{c.wins}</span> wins
                     </div>
-                    <div className="flex-1 text-center py-1.5 border-r border-white/5">
+                    <div className="flex-1 text-center py-1.5 border-r border-border">
                       <span className="font-black text-white">{c.poles || 0}</span> poles
                     </div>
                     <div className="flex-1 text-center py-1.5">
@@ -259,15 +259,15 @@ export default function HallOfFame() {
 
           {/* ── 3. Greatest Seasons ── */}
           <section className="mb-16">
-            <h2 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5 flex items-center gap-2">
-              <Crown className="w-4 h-4 text-[#E10600]" />
+            <h2 className="font-bold text-sm uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-border flex items-center gap-2">
+              <Crown className="w-4 h-4 text-f1-red" />
               Greatest Seasons
             </h2>
-            <div className="border border-white/5 bg-[#111111] overflow-hidden">
+            <div className="border border-border bg-bg-surface overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="text-[9px] uppercase tracking-wider text-[#71717A] border-b border-white/5">
+                    <tr className="text-[9px] uppercase tracking-wider text-text-tertiary border-b border-border">
                       <th className="py-2.5 px-3 font-bold w-8">#</th>
                       <th className="py-2.5 px-3 font-bold">Driver</th>
                       <th className="py-2.5 px-3 font-bold">Season</th>
@@ -283,29 +283,29 @@ export default function HallOfFame() {
                       const driver = driverMap.get(s.driverId);
                       const team = constructorMap.get(s.constructorId);
                       return (
-                        <tr key={`${s.driverId}_${s.season}`} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors">
+                        <tr key={`${s.driverId}_${s.season}`} className="border-b border-border last:border-0 hover:bg-white/[0.02] transition-colors">
                           <td className="py-2.5 px-3">
-                            <span className="text-xs font-black" style={{ fontFamily: "var(--font-display)", color: i < 3 ? rankColors[i] : "#71717A" }}>
+                            <span className="text-xs font-black" style={{ color: i < 3 ? rankColors[i] : "var(--color-text-tertiary)" }}>
                               #{i + 1}
                             </span>
                           </td>
                           <td className="py-2.5 px-3">
                             <Link to={`/drivers/${s.driverId}`} className="flex items-center gap-2 group">
                               {driver?.imageUrl && <img src={driver.imageUrl} alt="" className="w-7 h-7 rounded-full object-cover shrink-0" />}
-                              <span className="text-xs font-bold text-white group-hover:text-[#E10600] transition-colors">{driver?.familyName || s.driverId}</span>
+                              <span className="text-xs font-bold text-white group-hover:text-f1-red transition-colors">{driver?.familyName || s.driverId}</span>
                             </Link>
                           </td>
                           <td className="py-2.5 px-3 text-xs font-semibold">{s.season}</td>
                           <td className="py-2.5 px-3">
                             <Link to={`/teams/${s.constructorId}`} className="flex items-center gap-1.5 group">
                               {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
-                              <span className="text-[11px] text-[#A1A1AA] group-hover:text-white transition-colors">{team?.name || s.constructorId}</span>
+                              <span className="text-[11px] text-text-secondary group-hover:text-white transition-colors">{team?.name || s.constructorId}</span>
                             </Link>
                           </td>
                           <td className="py-2.5 px-3 text-xs font-black tabular-nums text-right">{s.points}</td>
                           <td className="py-2.5 px-3 text-xs font-black tabular-nums text-right text-[#22C55E]">{s.wins}</td>
                           <td className="py-2.5 px-3 text-xs font-black tabular-nums text-right">{s.podiums}</td>
-                          <td className="py-2.5 px-3 text-xs font-black tabular-nums text-right text-[#FFD700]">{s.poles}</td>
+                          <td className="py-2.5 px-3 text-xs font-black tabular-nums text-right text-p1">{s.poles}</td>
                         </tr>
                       );
                     })}
@@ -317,8 +317,8 @@ export default function HallOfFame() {
 
           {/* ── 4. Greatest Rivalries ── */}
           <section className="mb-16">
-            <h2 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5 flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#E10600]" />
+            <h2 className="font-bold text-sm uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-border flex items-center gap-2">
+              <Users className="w-4 h-4 text-f1-red" />
               Greatest Rivalries
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -326,25 +326,25 @@ export default function HallOfFame() {
                 const d1 = driverMap.get(r.d1);
                 const d2 = driverMap.get(r.d2);
                 return (
-                  <div key={`${r.d1}_${r.d2}`} className="border border-white/5 bg-[#111111] p-4">
+                  <div key={`${r.d1}_${r.d2}`} className="border border-border bg-bg-surface p-4">
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="text-[10px] font-black" style={{ fontFamily: "var(--font-display)", color: i < 3 ? rankColors[i] : "#71717A" }}>#{i + 1}</span>
+                      <span className="text-[10px] font-black" style={{ color: i < 3 ? rankColors[i] : "var(--color-text-tertiary)" }}>#{i + 1}</span>
                       <div className="h-px flex-1 bg-white/5" />
                     </div>
                     <div className="flex items-center justify-between">
                       <Link to={`/drivers/${r.d1}`} className="flex items-center gap-2 group flex-1 min-w-0">
                         {d1?.imageUrl && <img src={d1.imageUrl} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />}
-                        <span className="text-[12px] font-bold text-white group-hover:text-[#E10600] transition-colors truncate">{d1?.familyName || r.d1}</span>
+                        <span className="text-[12px] font-bold text-white group-hover:text-f1-red transition-colors truncate">{d1?.familyName || r.d1}</span>
                       </Link>
                       <div className="text-center px-3 shrink-0">
-                        <span className="text-[10px] font-black text-[#E10600] block" style={{ fontFamily: "var(--font-display)" }}>VS</span>
+                        <span className="text-[10px] font-black text-f1-red block">VS</span>
                       </div>
                       <Link to={`/drivers/${r.d2}`} className="flex items-center gap-2 group flex-1 min-w-0 justify-end">
-                        <span className="text-[12px] font-bold text-white group-hover:text-[#E10600] transition-colors truncate">{d2?.familyName || r.d2}</span>
+                        <span className="text-[12px] font-bold text-white group-hover:text-f1-red transition-colors truncate">{d2?.familyName || r.d2}</span>
                         {d2?.imageUrl && <img src={d2.imageUrl} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />}
                       </Link>
                     </div>
-                    <div className="flex items-center justify-center gap-6 mt-3 text-[10px] text-[#A1A1AA]">
+                    <div className="flex items-center justify-center gap-6 mt-3 text-[10px] text-text-secondary">
                       <div className="text-center">
                         <p className="font-black text-white text-sm tabular-nums">{r.races}</p>
                         <p className="uppercase tracking-wider">races</p>
@@ -362,8 +362,8 @@ export default function HallOfFame() {
 
           {/* ── 5. Greatest Races ── */}
           <section className="mb-16">
-            <h2 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-[#E10600]" />
+            <h2 className="font-bold text-sm uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-border flex items-center gap-2">
+              <Zap className="w-4 h-4 text-f1-red" />
               Greatest Races
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -371,19 +371,19 @@ export default function HallOfFame() {
                 <Link
                   key={race.raceId}
                   to={`/races/${race.raceId}`}
-                  className="border border-white/5 bg-[#111111] hover:bg-[#1a1a1a] transition-colors group p-4"
+                  className="border border-border bg-bg-surface hover:bg-bg-elevated transition-colors group p-4"
                 >
                   <div className="flex items-start justify-between mb-2">
                     <span
                       className="text-[10px] font-black"
-                      style={{ fontFamily: "var(--font-display)", color: i < 3 ? rankColors[i] : "#71717A" }}
+                      style={{ color: i < 3 ? rankColors[i] : "var(--color-text-tertiary)" }}
                     >
                       #{i + 1}
                     </span>
-                    <span className="text-[9px] text-[#A1A1AA] uppercase tracking-wider">{race.season} &middot; R{race.round}</span>
+                    <span className="text-[9px] text-text-secondary uppercase tracking-wider">{race.season} &middot; R{race.round}</span>
                   </div>
-                  <p className="text-[13px] font-bold text-white group-hover:text-[#E10600] transition-colors truncate">{race.name}</p>
-                  <div className="flex items-center gap-4 mt-2 text-[10px] text-[#A1A1AA]">
+                  <p className="text-[13px] font-bold text-white group-hover:text-f1-red transition-colors truncate">{race.name}</p>
+                  <div className="flex items-center gap-4 mt-2 text-[10px] text-text-secondary">
                     <div>
                       <span className="font-black text-white text-sm tabular-nums">{race.overtakes}</span>
                       <p className="uppercase tracking-wider">passes</p>

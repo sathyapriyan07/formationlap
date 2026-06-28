@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, Circuit, Race } from "../types";
-import { Search as SearchIcon, Award, Layers, MapPin, Calendar, HelpCircle, RefreshCw } from "lucide-react";
+import { Search as SearchIcon, Award, Layers, MapPin, Calendar, HelpCircle } from "lucide-react";
+import PageTransition from "../components/PageTransition";
+import PageShell from "../components/ui/PageShell";
 
 export default function Search() {
   const [query, setQuery] = useState("");
@@ -37,10 +39,14 @@ export default function Search() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center space-y-4" style={{ backgroundColor: "#000000" }}>
-        <RefreshCw className="w-8 h-8 text-f1 " />
-        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">LOADING SEARCH INDEX...</p>
-      </div>
+      <PageTransition>
+        <PageShell>
+          <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+            <div className="w-8 h-8 border-2 border-f1-red border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs text-text-secondary uppercase tracking-widest">LOADING SEARCH INDEX...</p>
+          </div>
+        </PageShell>
+      </PageTransition>
     );
   }
 
@@ -88,165 +94,169 @@ export default function Search() {
     matchedRaces.length > 0;
 
   return (
-    <div id="unified-search-view" className="min-h-screen text-white pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        
-        <div className="text-center mb-8">
-          <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2" style={{ fontFamily: "var(--font-display)" }}>
-            Global Search
-          </h1>
-          <p className="text-[#A1A1AA] text-sm font-light max-w-md mx-auto">
-            Search drivers, constructors, circuits, and races.
-          </p>
-        </div>
-
-        <div className="border border-white/5 p-4 mb-12">
-          <div className="relative">
-            <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#A1A1AA]" />
-            <input
-              type="text"
-              placeholder="Search drivers, teams, circuits, races..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 text-white pl-12 pr-4 py-3.5 font-mono text-sm focus:outline-none focus:border-f1 focus:ring-1 focus:ring-f1/30 transition-all"
-              autoFocus
-            />
-          </div>
-        </div>
-
-        {query.trim() === "" ? (
-          <div className="text-center py-16 text-[#A1A1AA]">
-            <HelpCircle className="w-10 h-10 text-[#A1A1AA] mx-auto mb-3" />
-            <p className="text-xs uppercase tracking-widest">Enter a search term to begin...</p>
-          </div>
-        ) : hasAnyMatches ? (
-          <div className="space-y-10">
+    <PageTransition>
+      <PageShell>
+        <div className="pt-8 lg:pt-12 pb-20">
+          <div className="max-w-4xl mx-auto">
             
-            {matchedDrivers.length > 0 && (
-              <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
-                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
-                  <Award className="w-4 h-4" />
-                  <span>Matching Drivers ({matchedDrivers.length})</span>
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
-                  {matchedDrivers.map((d) => (
-                    <Link
-                      key={d.id}
-                      to={`/drivers/${d.id}`}
-                      className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
-                    >
-                      <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10" style={{ backgroundColor: "#000000" }}>
-                        <img src={d.imageUrl} alt={d.familyName} className="w-full h-full object-cover" />
-                      </div>
-                      <div className="text-left">
-                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none" style={{ fontFamily: "var(--font-display)" }}>
-                          {d.givenName} <span className="uppercase text-white font-extrabold">{d.familyName}</span>
-                        </p>
-                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">#{d.permanentNumber} &bull; {d.nationalityImageUrl && <img src={d.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{d.nationality}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+            <div className="text-center mb-8">
+              <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2">
+                Global Search
+              </h1>
+              <p className="text-text-secondary text-sm font-light max-w-md mx-auto">
+                Search drivers, constructors, circuits, and races.
+              </p>
+            </div>
 
-            {matchedConstructors.length > 0 && (
-              <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
-                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
-                  <Layers className="w-4 h-4" />
-                  <span>Matching Constructors ({matchedConstructors.length})</span>
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
-                  {matchedConstructors.map((c) => (
-                    <Link
-                      key={c.id}
-                      to={`/teams/${c.id}`}
-                      className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
-                    >
-                      <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10 flex items-center justify-center p-1.5" style={{ backgroundColor: "#000000" }}>
-                        <img src={c.logoUrl || c.imageUrl} alt={c.name} className="w-full h-full object-contain" />
-                      </div>
-                      <div className="text-left">
-                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none uppercase" style={{ fontFamily: "var(--font-display)" }}>
-                          {c.name}
-                        </p>
-                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">{c.nationalityImageUrl && <img src={c.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{c.nationality} &bull; {c.points} Points</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+            <div className="border border-border p-4 mb-12">
+              <div className="relative">
+                <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary" />
+                <input
+                  type="text"
+                  placeholder="Search drivers, teams, circuits, races..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="w-full bg-black/40 border border-white/10 text-white pl-12 pr-4 py-3.5 font-mono text-sm focus:outline-none focus:border-f1-red focus:ring-1 focus:ring-f1-red/30 transition-all"
+                  autoFocus
+                />
               </div>
-            )}
+            </div>
 
-            {matchedCircuits.length > 0 && (
-              <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
-                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
-                  <MapPin className="w-4 h-4" />
-                  <span>Matching Track Circuits ({matchedCircuits.length})</span>
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
-                  {matchedCircuits.map((ci) => (
-                    <Link
-                      key={ci.id}
-                      to={`/circuits/${ci.id}`}
-                      className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
-                    >
-                      <div className="w-12 h-9 overflow-hidden shrink-0 border border-white/10" style={{ backgroundColor: "#000000" }}>
-                        <img src={ci.imageUrl} alt={ci.name} className="w-full h-full object-cover" />
-                      </div>
-                      <div className="text-left">
-                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none" style={{ fontFamily: "var(--font-display)" }}>
-                          {ci.name}
-                        </p>
-                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">{ci.locality}, {ci.country} &bull; {ci.lengthKm}km</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+            {query.trim() === "" ? (
+              <div className="text-center py-16 text-text-secondary">
+                <HelpCircle className="w-10 h-10 text-text-secondary mx-auto mb-3" />
+                <p className="text-xs uppercase tracking-widest">Enter a search term to begin...</p>
               </div>
-            )}
+            ) : hasAnyMatches ? (
+              <div className="space-y-10">
+                
+                {matchedDrivers.length > 0 && (
+                  <div className="border border-border bg-bg-surface">
+                    <h3 className="font-display font-semibold text-xs text-f1-red uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-border pb-2 px-5 pt-5">
+                      <Award className="w-4 h-4" />
+                      <span>Matching Drivers ({matchedDrivers.length})</span>
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
+                      {matchedDrivers.map((d) => (
+                        <Link
+                          key={d.id}
+                          to={`/drivers/${d.id}`}
+                          className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-border hover:border-white/10 transition-all group"
+                        >
+                          <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10 bg-bg-base">
+                            <img src={d.imageUrl} alt={d.familyName} className="w-full h-full object-cover" />
+                          </div>
+                          <div className="text-left">
+                            <p className="font-display font-bold text-xs text-white group-hover:text-f1-red transition-colors leading-none">
+                              {d.givenName} <span className="uppercase text-white font-extrabold">{d.familyName}</span>
+                            </p>
+                            <p className="text-[10px] text-text-secondary mt-1 leading-none">#{d.permanentNumber} &bull; {d.nationalityImageUrl && <img src={d.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{d.nationality}</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-            {matchedRaces.length > 0 && (
-              <div className="border border-white/5" style={{ backgroundColor: "#111111" }}>
-                <h3 className="font-display font-semibold text-xs text-f1 uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-white/5 pb-2 px-5 pt-5" style={{ fontFamily: "var(--font-display)" }}>
-                  <Calendar className="w-4 h-4" />
-                  <span>Matching Races ({matchedRaces.length})</span>
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
-                  {matchedRaces.map((ra) => (
-                    <Link
-                      key={ra.id}
-                      to={`/races/${ra.id}`}
-                      className="flex items-center justify-between p-3 bg-black/20 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
-                    >
-                      <div className="text-left">
-                        <span className="text-[9px] text-f1 font-extrabold uppercase tracking-wide">ROUND {ra.round}</span>
-                        <p className="font-display font-bold text-xs text-white group-hover:text-f1 transition-colors leading-none mt-0.5" style={{ fontFamily: "var(--font-display)" }}>
-                          {ra.name}
-                        </p>
-                        <p className="text-[10px] text-[#A1A1AA] mt-1 leading-none">{ra.season} SEASON &bull; {new Date(ra.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
-                      </div>
-                      <span className="text-[9px] uppercase px-2 py-0.5 font-bold border border-white/10 text-[#A1A1AA]">
-                        {ra.status}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
+                {matchedConstructors.length > 0 && (
+                  <div className="border border-border bg-bg-surface">
+                    <h3 className="font-display font-semibold text-xs text-f1-red uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-border pb-2 px-5 pt-5">
+                      <Layers className="w-4 h-4" />
+                      <span>Matching Constructors ({matchedConstructors.length})</span>
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
+                      {matchedConstructors.map((c) => (
+                        <Link
+                          key={c.id}
+                          to={`/teams/${c.id}`}
+                          className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-border hover:border-white/10 transition-all group"
+                        >
+                          <div className="w-10 h-10 overflow-hidden shrink-0 border border-white/10 flex items-center justify-center p-1.5 bg-bg-base">
+                            <img src={c.logoUrl || c.imageUrl} alt={c.name} className="w-full h-full object-contain" />
+                          </div>
+                          <div className="text-left">
+                            <p className="font-display font-bold text-xs text-white group-hover:text-f1-red transition-colors leading-none uppercase">
+                              {c.name}
+                            </p>
+                            <p className="text-[10px] text-text-secondary mt-1 leading-none">{c.nationalityImageUrl && <img src={c.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{c.nationality} &bull; {c.points} Points</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {matchedCircuits.length > 0 && (
+                  <div className="border border-border bg-bg-surface">
+                    <h3 className="font-display font-semibold text-xs text-f1-red uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-border pb-2 px-5 pt-5">
+                      <MapPin className="w-4 h-4" />
+                      <span>Matching Track Circuits ({matchedCircuits.length})</span>
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
+                      {matchedCircuits.map((ci) => (
+                        <Link
+                          key={ci.id}
+                          to={`/circuits/${ci.id}`}
+                          className="flex items-center space-x-3 p-3 bg-black/20 hover:bg-white/5 border border-border hover:border-white/10 transition-all group"
+                        >
+                          <div className="w-12 h-9 overflow-hidden shrink-0 border border-white/10 bg-bg-base">
+                            <img src={ci.imageUrl} alt={ci.name} className="w-full h-full object-cover" />
+                          </div>
+                          <div className="text-left">
+                            <p className="font-display font-bold text-xs text-white group-hover:text-f1-red transition-colors leading-none">
+                              {ci.name}
+                            </p>
+                            <p className="text-[10px] text-text-secondary mt-1 leading-none">{ci.locality}, {ci.country} &bull; {ci.lengthKm}km</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {matchedRaces.length > 0 && (
+                  <div className="border border-border bg-bg-surface">
+                    <h3 className="font-display font-semibold text-xs text-f1-red uppercase tracking-widest mb-4 flex items-center gap-1.5 border-b border-border pb-2 px-5 pt-5">
+                      <Calendar className="w-4 h-4" />
+                      <span>Matching Races ({matchedRaces.length})</span>
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 pb-5">
+                      {matchedRaces.map((ra) => (
+                        <Link
+                          key={ra.id}
+                          to={`/races/${ra.id}`}
+                          className="flex items-center justify-between p-3 bg-black/20 hover:bg-white/5 border border-border hover:border-white/10 transition-all group"
+                        >
+                          <div className="text-left">
+                            <span className="text-[9px] text-f1-red font-extrabold uppercase tracking-wide">ROUND {ra.round}</span>
+                            <p className="font-display font-bold text-xs text-white group-hover:text-f1-red transition-colors leading-none mt-0.5">
+                              {ra.name}
+                            </p>
+                            <p className="text-[10px] text-text-secondary mt-1 leading-none">{ra.season} SEASON &bull; {new Date(ra.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
+                          </div>
+                          <span className="text-[9px] uppercase px-2 py-0.5 font-bold border border-white/10 text-text-secondary">
+                            {ra.status}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            ) : (
+              <div className="text-center py-16 text-text-secondary">
+                <HelpCircle className="w-10 h-10 text-text-secondary mx-auto mb-3" />
+                <p className="text-xs uppercase tracking-widest">No matching results found...</p>
+                <p className="text-[10px] text-text-secondary mt-1 max-w-xs mx-auto">
+                  Try searching with different terms.
+                </p>
               </div>
             )}
 
           </div>
-        ) : (
-          <div className="text-center py-16 text-[#A1A1AA]">
-            <HelpCircle className="w-10 h-10 text-[#A1A1AA] mx-auto mb-3" />
-            <p className="text-xs uppercase tracking-widest">No matching results found...</p>
-            <p className="text-[10px] text-[#A1A1AA] mt-1 max-w-xs mx-auto">
-              Try searching with different terms.
-            </p>
-          </div>
-        )}
-
-      </div>
-    </div>
+        </div>
+      </PageShell>
+    </PageTransition>
   );
 }

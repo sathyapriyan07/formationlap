@@ -4,6 +4,10 @@ import { motion } from "motion/react";
 import { db } from "../lib/db";
 import { Constructor } from "../types";
 import { Search, Trophy, Building2, Users } from "lucide-react";
+import PageTransition from "../components/PageTransition";
+import PageShell from "../components/ui/PageShell";
+import Button from "../components/ui/Button";
+import { SkeletonCard } from "../components/ui/Skeleton";
 
 const LOAD_MORE_COUNT = 30;
 
@@ -13,14 +17,6 @@ function hexToRgba(hex: string, alpha: number): string {
   const g = parseInt(c.substring(2, 4), 16);
   const b = parseInt(c.substring(4, 6), 16);
   return `rgba(${r},${g},${b},${alpha})`;
-}
-
-function SkeletonCard() {
-  return (
-    <div className="relative rounded-[20px] overflow-hidden" style={{ backgroundColor: "#1A1A22", aspectRatio: "1.4 / 1" }}>
-      <div className="absolute inset-0 animate-shimmer" />
-    </div>
-  );
 }
 
 export default function Teams() {
@@ -65,72 +61,50 @@ export default function Teams() {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
+      <PageTransition>
+        <PageShell className="bg-bg-base">
           <div className="mb-6">
-            <div className="w-48 h-9 rounded-md animate-shimmer mb-3" style={{ backgroundColor: "#1A1A22" }} />
-            <div className="w-72 h-4 rounded-md animate-shimmer" style={{ backgroundColor: "#1A1A22" }} />
+            <div className="w-48 h-9 rounded-md animate-shimmer mb-3 bg-bg-surface" />
+            <div className="w-72 h-4 rounded-md animate-shimmer bg-bg-surface" />
           </div>
-          <div className="w-full h-14 rounded-[9999px] animate-shimmer mb-8" style={{ backgroundColor: "#1A1A22" }} />
+          <div className="w-full h-14 rounded-sm animate-shimmer mb-8 bg-bg-surface" />
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-5">
             {Array.from({ length: 20 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
           </div>
-        </div>
-      </div>
+        </PageShell>
+      </PageTransition>
     );
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4 }}
-      className="min-h-screen pt-24 pb-20"
-      style={{ backgroundColor: "#000000" }}
-    >
-      <div className="max-w-7xl mx-auto px-5 lg:px-8">
+    <PageTransition>
+      <PageShell className="bg-bg-base">
 
         {/* Page Header */}
-        <div className="mb-8">
+        <div className="mb-8 pt-8 md:pt-12">
           <h1
             className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-none mb-3"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Teams
           </h1>
-          <p className="text-sm md:text-base" style={{ color: "#A1A1AA" }}>
+          <p className="text-sm md:text-base text-text-secondary">
             Explore Formula 1 teams from every era.
           </p>
         </div>
 
         {/* Search Bar */}
-        <div className="relative mb-6" style={{ maxWidth: "480px" }}>
-          <Search
-            className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none"
-            style={{ color: "#A1A1AA" }}
-          />
+        <div className="relative mb-6 max-w-[480px]">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none text-text-secondary" />
           <input
             type="text"
             placeholder="Search Teams"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = "#E10600";
-              e.currentTarget.style.boxShadow = "0 0 20px rgba(225,6,0,0.15)";
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
-              e.currentTarget.style.boxShadow = "none";
-            }}
-            className="w-full text-sm text-white placeholder-white/40 rounded-[9999px] outline-none transition-all duration-300"
+            className="w-full h-14 text-sm text-white placeholder-white/40 rounded-sm outline-none transition-all duration-300 pl-12 pr-5 border border-border bg-white/[0.06] focus:border-f1-red"
             style={{
-              height: "56px",
-              paddingLeft: "48px",
-              paddingRight: "20px",
-              backgroundColor: "rgba(255,255,255,0.06)",
-              border: "1px solid rgba(255,255,255,0.08)",
               backdropFilter: "blur(12px)",
               WebkitBackdropFilter: "blur(12px)",
               fontFamily: "var(--font-sans)",
@@ -144,25 +118,12 @@ export default function Teams() {
             <button
               key={key}
               onClick={() => setTeamFilter(key)}
-              className="relative text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer"
-              style={{
-                fontFamily: "var(--font-display)",
-                color: teamFilter === key ? "#FFFFFF" : "#A1A1AA",
-                backgroundColor: teamFilter === key ? "rgba(225,6,0,0.15)" : "rgba(255,255,255,0.05)",
-                border: teamFilter === key ? "1px solid rgba(225,6,0,0.3)" : "1px solid rgba(255,255,255,0.06)",
-                padding: "8px 18px",
-                borderRadius: "9999px",
-              }}
-              onMouseEnter={(e) => {
-                if (teamFilter !== key) {
-                  e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (teamFilter !== key) {
-                  e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)";
-                }
-              }}
+              className={`relative text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer px-[18px] py-2 rounded-sm ${
+                teamFilter === key
+                  ? "text-white bg-f1-red/15 border border-f1-red/30"
+                  : "text-text-secondary bg-white/[0.05] border border-white/[0.06] hover:bg-white/[0.08]"
+              }`}
+              style={{ fontFamily: "var(--font-display)" }}
             >
               {label}
               <span className="ml-1.5 opacity-60">({count})</span>
@@ -187,19 +148,8 @@ export default function Teams() {
                   >
                     <Link
                       to={`/teams/${team.id}`}
-                      className="group relative block rounded-[20px] overflow-hidden card-hover"
-                      style={{
-                        backgroundColor: "#2A2B33",
-                        aspectRatio: "1.4 / 1",
-                        border: "1px solid rgba(255,255,255,0.06)",
-                        opacity: isActive ? 1 : 0.55,
-                      }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
-                      }}
+                      className={`group relative block rounded-none overflow-hidden bg-bg-surface border border-border hover:border-white/15 ${isActive ? "" : "opacity-55"}`}
+                      style={{ aspectRatio: "1.4 / 1" }}
                     >
                       {/* Left team color strip */}
                       <div
@@ -208,18 +158,7 @@ export default function Teams() {
                       />
 
                       {/* Background layers */}
-                      <div className="absolute inset-0 rounded-[20px] overflow-hidden">
-                        {/* Carbon fiber texture */}
-                        <div
-                          className="absolute inset-0 opacity-30"
-                          style={{
-                            backgroundImage: `
-                              repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
-                              repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px)
-                            `,
-                          }}
-                        />
-
+                      <div className="absolute inset-0 rounded-none overflow-hidden">
                         {/* Team color gradient wash */}
                         <div
                           className="absolute inset-0 transition-opacity duration-250 group-hover:opacity-30"
@@ -244,7 +183,7 @@ export default function Teams() {
                         {/* Top: Logo + Name */}
                         <div className="flex items-start gap-3">
                           {team.logoUrl && (
-                            <div className="w-10 h-10 lg:w-12 lg:h-12 shrink-0 rounded-xl overflow-hidden flex items-center justify-center" style={{ backgroundColor: "rgba(255,255,255,0.06)" }}>
+                            <div className="w-10 h-10 lg:w-12 lg:h-12 shrink-0 rounded-xl overflow-hidden flex items-center justify-center bg-white/[0.06]">
                               <img
                                 src={team.logoUrl}
                                 alt={team.name}
@@ -259,7 +198,7 @@ export default function Teams() {
                             >
                               {team.name}
                             </h3>
-                            <p className="text-[10px] lg:text-xs mt-0.5 truncate" style={{ color: "#A1A1AA" }}>
+                            <p className="text-[10px] lg:text-xs mt-0.5 truncate text-text-secondary">
                               {team.nationalityImageUrl && (
                                 <img src={team.nationalityImageUrl} alt="" className="w-4 h-3 object-contain inline-block align-middle mr-1" />
                               )}
@@ -276,7 +215,7 @@ export default function Teams() {
                             { label: "Titles", value: team.championships },
                           ].map(({ label, value }) => (
                             <div key={label} className="text-center">
-                              <p className="text-[9px] uppercase tracking-wider" style={{ color: "#71717A", fontFamily: "var(--font-display)" }}>
+                              <p className="text-[9px] uppercase tracking-wider text-text-secondary" style={{ fontFamily: "var(--font-display)" }}>
                                 {label}
                               </p>
                               <p className="text-sm lg:text-base font-black tabular-nums text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>
@@ -321,31 +260,19 @@ export default function Teams() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <button
+                <Button
+                  variant="primary"
+                  size="lg"
                   onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_COUNT)}
-                  className="relative px-10 py-3.5 rounded-[9999px] text-sm font-bold text-white uppercase tracking-wider transition-all duration-200 active:scale-95"
-                  style={{
-                    backgroundColor: "#E10600",
-                    fontFamily: "var(--font-display)",
-                    boxShadow: "0 4px 20px rgba(225,6,0,0.25)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "#cc0000";
-                    e.currentTarget.style.boxShadow = "0 6px 28px rgba(225,6,0,0.35)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = "#E10600";
-                    e.currentTarget.style.boxShadow = "0 4px 20px rgba(225,6,0,0.25)";
-                  }}
                 >
                   Load More
-                </button>
+                </Button>
               </motion.div>
             )}
 
             {/* Count */}
             <div className="text-center mt-6">
-              <span className="text-[10px] uppercase tracking-widest" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
+              <span className="text-[10px] uppercase tracking-widest text-text-secondary" style={{ fontFamily: "var(--font-display)" }}>
                 Showing {visibleTeams.length} of {displayTeams.length} teams
               </span>
             </div>
@@ -356,11 +283,8 @@ export default function Teams() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div
-              className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
-              style={{ backgroundColor: "rgba(255,255,255,0.05)" }}
-            >
-              <Building2 className="w-10 h-10" style={{ color: "#A1A1AA" }} />
+            <div className="w-20 h-20 rounded-full flex items-center justify-center mb-6 bg-white/[0.05]">
+              <Building2 className="w-10 h-10 text-text-secondary" />
             </div>
             <h3
               className="text-xl font-bold text-white mb-2"
@@ -368,13 +292,13 @@ export default function Teams() {
             >
               No teams found
             </h3>
-            <p className="text-sm" style={{ color: "#A1A1AA" }}>
+            <p className="text-sm text-text-secondary">
               Try another search.
             </p>
           </motion.div>
         )}
 
-      </div>
-    </motion.div>
+      </PageShell>
+    </PageTransition>
   );
 }

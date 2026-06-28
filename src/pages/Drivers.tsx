@@ -5,6 +5,10 @@ import { db } from "../lib/db";
 import { Driver, Constructor, Race, RaceResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
 import { Search, Trophy, UserX } from "lucide-react";
+import PageTransition from "../components/PageTransition";
+import PageShell from "../components/ui/PageShell";
+import Button from "../components/ui/Button";
+import { SkeletonCard } from "../components/ui/Skeleton";
 
 const LOAD_MORE_COUNT = 50;
 
@@ -14,14 +18,6 @@ function hexToRgba(hex: string, alpha: number): string {
   const g = parseInt(c.substring(2, 4), 16);
   const b = parseInt(c.substring(4, 6), 16);
   return `rgba(${r},${g},${b},${alpha})`;
-}
-
-function SkeletonCard() {
-  return (
-    <div className="relative rounded-[20px] overflow-hidden" style={{ backgroundColor: "#1A1A22", aspectRatio: "1.4 / 1" }}>
-      <div className="absolute inset-0 animate-shimmer" />
-    </div>
-  );
 }
 
 export default function Drivers() {
@@ -79,33 +75,26 @@ export default function Drivers() {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-24 pb-20" style={{ backgroundColor: "#000000" }}>
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
+      <PageTransition>
+        <PageShell>
           <div className="mb-6">
-            <div className="w-48 h-9 rounded-md animate-shimmer mb-3" style={{ backgroundColor: "#1A1A22" }} />
-            <div className="w-72 h-4 rounded-md animate-shimmer" style={{ backgroundColor: "#1A1A22" }} />
+            <div className="w-48 h-9 rounded-md animate-shimmer mb-3 bg-bg-surface" />
+            <div className="w-72 h-4 rounded-md animate-shimmer bg-bg-surface" />
           </div>
-          <div className="w-full h-14 rounded-[9999px] animate-shimmer mb-8" style={{ backgroundColor: "#1A1A22" }} />
+          <div className="w-full h-14 rounded-none animate-shimmer mb-8 bg-bg-surface" />
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-5">
             {Array.from({ length: 20 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
           </div>
-        </div>
-      </div>
+        </PageShell>
+      </PageTransition>
     );
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4 }}
-      className="min-h-screen pt-24 pb-20"
-      style={{ backgroundColor: "#000000" }}
-    >
-      <div className="max-w-7xl mx-auto px-5 lg:px-8">
-
+    <PageTransition>
+      <PageShell>
         {/* Page Header */}
         <div className="mb-8">
           <h1
@@ -114,7 +103,7 @@ export default function Drivers() {
           >
             Drivers
           </h1>
-          <p className="text-sm md:text-base" style={{ color: "#A1A1AA" }}>
+          <p className="text-sm md:text-base text-text-secondary">
             Explore Formula 1 drivers from every era.
           </p>
         </div>
@@ -122,33 +111,15 @@ export default function Drivers() {
         {/* Search Bar */}
         <div className="relative mb-8" style={{ maxWidth: "480px" }}>
           <Search
-            className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none"
-            style={{ color: "#A1A1AA" }}
+            className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none text-text-secondary"
           />
           <input
             type="text"
             placeholder="Search Drivers"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = "#E10600";
-              e.currentTarget.style.boxShadow = "0 0 20px rgba(225,6,0,0.15)";
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
-              e.currentTarget.style.boxShadow = "none";
-            }}
-            className="w-full text-sm text-white placeholder-white/40 rounded-[9999px] outline-none transition-all duration-300"
-            style={{
-              height: "56px",
-              paddingLeft: "48px",
-              paddingRight: "20px",
-              backgroundColor: "rgba(255,255,255,0.06)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              fontFamily: "var(--font-sans)",
-            }}
+            className="w-full h-14 text-sm text-white placeholder-white/40 rounded-none outline-none transition-all duration-300 bg-white/[0.06] border border-border pl-12 pr-5 backdrop-blur-md focus:border-f1-red"
+            style={{ fontFamily: "var(--font-sans)" }}
           />
         </div>
 
@@ -171,34 +142,9 @@ export default function Drivers() {
                   >
                     <Link
                       to={`/drivers/${driver.id}`}
-                      className="group relative block rounded-[20px] overflow-hidden card-hover"
-                      style={{
-                        backgroundColor: "#2A2B33",
-                        aspectRatio: "1.4 / 1",
-                        border: "1px solid rgba(255,255,255,0.06)",
-                        opacity: isActive ? 1 : 0.55,
-                      }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
-                      }}
+                      className={`group relative block rounded-none overflow-hidden border border-border bg-bg-surface ${isActive ? "" : "opacity-55"}`}
+                      style={{ aspectRatio: "1.4 / 1" }}
                     >
-                      {/* Background layers */}
-                      <div className="absolute inset-0 rounded-[20px] overflow-hidden">
-                        {/* Carbon fiber texture */}
-                        <div
-                          className="absolute inset-0 opacity-30"
-                          style={{
-                            backgroundImage: `
-                              repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
-                              repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px)
-                            `,
-                          }}
-                        />
-                      </div>
-
                       {/* Content */}
                       <div className="relative z-10 flex flex-col justify-between h-full p-4 lg:p-5">
                         {/* Top left: Name */}
@@ -217,12 +163,11 @@ export default function Drivers() {
                         {driver.permanentNumber && (
                           <div>
                             <span
-                              className="font-black leading-none"
+                              className="font-black leading-none font-mono"
                               style={{
                                 fontSize: "clamp(28px, 4vw, 40px)",
                                 opacity: 0.9,
                                 color: "#FFFFFF",
-                                fontFamily: "'Manrope', monospace",
                               }}
                             >
                               {driver.permanentNumber}
@@ -262,31 +207,19 @@ export default function Drivers() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <button
+                <Button
+                  variant="primary"
+                  size="lg"
                   onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_COUNT)}
-                  className="relative px-10 py-3.5 rounded-[9999px] text-sm font-bold text-white uppercase tracking-wider transition-all duration-200 active:scale-95"
-                  style={{
-                    backgroundColor: "#E10600",
-                    fontFamily: "var(--font-display)",
-                    boxShadow: "0 4px 20px rgba(225,6,0,0.25)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "#cc0000";
-                    e.currentTarget.style.boxShadow = "0 6px 28px rgba(225,6,0,0.35)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = "#E10600";
-                    e.currentTarget.style.boxShadow = "0 4px 20px rgba(225,6,0,0.25)";
-                  }}
                 >
                   Load More
-                </button>
+                </Button>
               </motion.div>
             )}
 
             {/* Count */}
             <div className="text-center mt-6">
-              <span className="text-[10px] uppercase tracking-widest" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
+              <span className="text-[10px] uppercase tracking-widest text-text-secondary" style={{ fontFamily: "var(--font-display)" }}>
                 Showing {visibleDrivers.length} of {filteredDrivers.length} drivers
               </span>
             </div>
@@ -298,10 +231,9 @@ export default function Drivers() {
             animate={{ opacity: 1, y: 0 }}
           >
             <div
-              className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
-              style={{ backgroundColor: "rgba(255,255,255,0.05)" }}
+              className="w-20 h-20 rounded-full flex items-center justify-center mb-6 bg-white/[0.05]"
             >
-              <UserX className="w-10 h-10" style={{ color: "#A1A1AA" }} />
+              <UserX className="w-10 h-10 text-text-secondary" />
             </div>
             <h3
               className="text-xl font-bold text-white mb-2"
@@ -309,13 +241,13 @@ export default function Drivers() {
             >
               No drivers found
             </h3>
-            <p className="text-sm" style={{ color: "#A1A1AA" }}>
+            <p className="text-sm text-text-secondary">
               Try another search.
             </p>
           </motion.div>
         )}
 
-      </div>
-    </motion.div>
+      </PageShell>
+    </PageTransition>
   );
 }

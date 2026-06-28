@@ -4,6 +4,7 @@ import { db } from "../lib/db";
 import { Circuit, Race, RaceResult, Driver, Constructor } from "../types";
 import { motion } from "motion/react";
 import { Compass, Zap, MapPin, Award, Calendar, RefreshCw, AlertTriangle, ArrowLeft, Trophy, Layers, Flag, BarChart3, Users, Building2, Medal, Timer, Crown, TrendingUp, Clock, Star, ChevronRight } from "lucide-react";
+import PageTransition from "../components/PageTransition";
 
 const getFlagEmoji = (country: string): string => {
   const map: Record<string, string> = {
@@ -28,8 +29,8 @@ const getFlagEmoji = (country: string): string => {
 };
 
 const recordTableHeadClass =
-  "border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]";
-const recordTableRowClass = "border-b border-white/5 hover:bg-white/[0.03] transition-colors";
+  "border-b border-border text-[9px] font-bold uppercase tracking-widest text-text-secondary";
+const recordTableRowClass = "border-b border-border hover:bg-white/5 transition-colors";
 
 export default function CircuitDetail() {
   const { id } = useParams<{ id: string }>();
@@ -460,21 +461,21 @@ export default function CircuitDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
-        <RefreshCw className="w-8 h-8 text-[#E10600] " />
-        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">Loading GPS geometry...</p>
+      <div className="min-h-screen bg-bg-base flex flex-col items-center justify-center space-y-4">
+        <RefreshCw className="w-8 h-8 text-f1-red" />
+        <p className="text-xs text-text-secondary uppercase tracking-widest">Loading GPS geometry...</p>
       </div>
     );
   }
 
   if (!circuit) {
     return (
-      <div className="min-h-screen bg-black text-white pt-24 pb-20 px-4">
-        <div className="max-w-md mx-auto text-center py-16 border border-white/5 bg-[#111111]">
-          <AlertTriangle className="w-12 h-12 text-[#E10600] mx-auto mb-4" />
+      <div className="min-h-screen bg-bg-base text-white pt-24 pb-20 px-4">
+        <div className="max-w-md mx-auto text-center py-16 border border-border bg-bg-surface">
+          <AlertTriangle className="w-12 h-12 text-f1-red mx-auto mb-4" />
           <h1 className="font-display font-bold text-xl uppercase mb-2">Circuit Not Found</h1>
-          <p className="text-[#A1A1AA] text-sm mb-6">The requested track parameters can't be matched with stored database records.</p>
-          <Link to="/circuits" className="bg-[#E10600] text-white text-xs font-bold px-6 py-3 rounded-sm uppercase">
+          <p className="text-text-secondary text-sm mb-6">The requested track parameters can't be matched with stored database records.</p>
+          <Link to="/circuits" className="bg-f1-red text-white text-xs font-bold px-6 py-3 rounded-sm uppercase">
             Return to Circuit List
           </Link>
         </div>
@@ -483,10 +484,11 @@ export default function CircuitDetail() {
   }
 
   return (
-    <div id="circuit-detail-view" className="bg-black min-h-screen text-white pt-20 pb-20">
-      
+    <PageTransition>
+    <div id="circuit-detail-view" className="min-h-screen pt-20 pb-20">
+
       {/* ===== F1 TV PREMIUM CIRCUIT HERO ===== */}
-      <div className="relative w-full min-h-[46vh] md:min-h-[52vh] lg:min-h-[60vh] overflow-hidden bg-black flex items-end">
+      <div className="relative w-full min-h-[46vh] md:min-h-[52vh] lg:min-h-[60vh] overflow-hidden bg-bg-base flex items-end">
         {/* Layer 1: Circuit photography */}
         <img
           src={circuit.imageUrl}
@@ -496,12 +498,12 @@ export default function CircuitDetail() {
         />
         {/* Premium background effects */}
         <div className="absolute inset-0 opacity-[0.025] pointer-events-none mix-blend-overlay" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#E10600]/08 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-f1-red/08 via-transparent to-transparent pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
         {/* Diagonal racing stripe */}
         <div className="absolute top-0 right-0 w-64 h-64 opacity-[0.03] pointer-events-none overflow-hidden">
-          <div className="absolute top-0 right-0 w-0 h-0 border-t-[200px] border-r-[200px] border-t-transparent border-r-[#E10600]" />
+          <div className="absolute top-0 right-0 w-0 h-0 border-t-[200px] border-r-[200px] border-t-transparent border-r-f1-red" />
         </div>
         {/* Vignette */}
         <div className="absolute inset-0 bg-radial-[at_50%_50%] from-transparent via-transparent to-black/60 pointer-events-none z-[2]" />
@@ -513,7 +515,6 @@ export default function CircuitDetail() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.2, ease: "easeOut" }}
             className="text-[clamp(4rem,15vw,12rem)] font-black text-white/[0.04] uppercase leading-none tracking-tight whitespace-nowrap text-center px-4"
-            style={{ fontFamily: "var(--font-display)" }}
           >
             {circuit.name}
           </motion.span>
@@ -525,7 +526,7 @@ export default function CircuitDetail() {
           {/* Top bar */}
           <div className="flex items-start justify-between mb-4 md:mb-6">
             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
-              <Link to="/circuits" className="inline-flex items-center gap-1.5 text-[9px] md:text-[10px] font-bold text-[#A1A1AA] hover:text-white uppercase tracking-[0.2em] transition-colors group">
+              <Link to="/circuits" className="inline-flex items-center gap-1.5 text-[9px] md:text-[10px] font-bold text-text-secondary hover:text-white uppercase tracking-[0.2em] transition-colors group">
                 <ArrowLeft className="w-3 h-3 group-hover:-translate-x-1 transition-transform" />
                 <span>Back to Circuits</span>
               </Link>
@@ -544,7 +545,7 @@ export default function CircuitDetail() {
                 className="flex items-center gap-2 mb-2"
               >
                 <span className="text-lg md:text-xl">{getFlagEmoji(circuit.country)}</span>
-                <span className="text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-[#E10600]">{circuit.country}</span>
+                <span className="text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-f1-red">{circuit.country}</span>
               </motion.div>
 
               {/* Circuit Name */}
@@ -564,9 +565,9 @@ export default function CircuitDetail() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
-                className="text-xs md:text-sm text-[#A1A1AA] flex items-center gap-1.5 mt-2"
+                className="text-xs md:text-sm text-text-secondary flex items-center gap-1.5 mt-2"
               >
-                <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#E10600] shrink-0" />
+                <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-f1-red shrink-0" />
                 <span>{circuit.locality}</span>
               </motion.p>
 
@@ -577,18 +578,18 @@ export default function CircuitDetail() {
                 transition={{ duration: 0.5, delay: 0.35 }}
                 className="flex flex-wrap gap-1.5 mt-3"
               >
-                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/[0.04] border border-white/5 text-white/50">
+                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/5 border border-border text-white/50">
                   <MapPin className="w-2.5 h-2.5" /> {circuit.country}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/[0.04] border border-white/5 text-white/50">
+                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/5 border border-border text-white/50">
                   <Layers className="w-2.5 h-2.5" /> Permanent Circuit
                 </span>
                 {circuit.turns > 12 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/[0.04] border border-white/5 text-white/50">
+                  <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/5 border border-border text-white/50">
                     <Zap className="w-2.5 h-2.5" /> Technical
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/[0.04] border border-white/5 text-white/50">
+                <span className="inline-flex items-center gap-1 px-2 py-1 text-[8px] font-bold uppercase tracking-wider bg-white/5 border border-border text-white/50">
                   <Calendar className="w-2.5 h-2.5" /> Since {firstRaceYear || "—"}
                 </span>
               </motion.div>
@@ -601,7 +602,7 @@ export default function CircuitDetail() {
               transition={{ duration: 0.7, delay: 0.35, ease: "easeOut" }}
               className="shrink-0 w-full lg:w-72 xl:w-80"
             >
-              <div className="relative aspect-[16/9] lg:aspect-[4/3] overflow-hidden border border-white/5 bg-black/60">
+              <div className="relative aspect-[16/9] lg:aspect-[4/3] overflow-hidden border border-border bg-bg-base/60">
                 {circuit.mapSvg ? (
                   <>
                     <div className="absolute inset-0 flex items-center justify-center p-4" dangerouslySetInnerHTML={{ __html: circuit.mapSvg }} />
@@ -612,7 +613,7 @@ export default function CircuitDetail() {
                       animate={{ opacity: [0, 0.2, 0] }}
                       transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                     >
-                      <div className="absolute inset-4 border border-[#E10600]/20 rounded-full" />
+                      <div className="absolute inset-4 border border-f1-red/20 rounded-full" />
                     </motion.div>
                   </>
                 ) : (
@@ -640,7 +641,7 @@ export default function CircuitDetail() {
                 )}
                 {/* Circuit name overlay */}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-[7px] font-black uppercase tracking-[0.3em] text-white/[0.08] text-center px-4" style={{ fontFamily: "var(--font-display)" }}>
+                  <span className="text-[7px] font-black uppercase tracking-[0.3em] text-white/[0.08] text-center px-4">
                     {circuit.name}
                   </span>
                 </div>
@@ -660,10 +661,10 @@ export default function CircuitDetail() {
             className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mt-4 md:mt-6"
           >
             {/* Track Length */}
-            <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+            <div className="bg-white/5 border border-border p-3 md:p-4 hover:bg-white/10 transition-colors group">
               <div className="flex items-center gap-2 mb-2">
-                <Compass className="w-3 h-3 text-[#E10600]" />
-                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Track Length</span>
+                <Compass className="w-3 h-3 text-f1-red" />
+                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-text-secondary">Track Length</span>
               </div>
               <motion.p
                 initial={{ opacity: 0 }}
@@ -676,10 +677,10 @@ export default function CircuitDetail() {
             </div>
 
             {/* Turns */}
-            <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+            <div className="bg-white/5 border border-border p-3 md:p-4 hover:bg-white/10 transition-colors group">
               <div className="flex items-center gap-2 mb-2">
-                <Zap className="w-3 h-3 text-[#E10600]" />
-                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Turns</span>
+                <Zap className="w-3 h-3 text-f1-red" />
+                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-text-secondary">Turns</span>
               </div>
               <motion.p
                 initial={{ opacity: 0 }}
@@ -692,10 +693,10 @@ export default function CircuitDetail() {
             </div>
 
             {/* First GP */}
-            <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+            <div className="bg-white/5 border border-border p-3 md:p-4 hover:bg-white/10 transition-colors group">
               <div className="flex items-center gap-2 mb-2">
-                <Calendar className="w-3 h-3 text-[#E10600]" />
-                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">First GP</span>
+                <Calendar className="w-3 h-3 text-f1-red" />
+                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-text-secondary">First GP</span>
               </div>
               <motion.p
                 initial={{ opacity: 0 }}
@@ -708,10 +709,10 @@ export default function CircuitDetail() {
             </div>
 
             {/* Latest GP */}
-            <div className="backdrop-blur-sm bg-white/[0.03] border border-white/5 p-3 md:p-4 hover:bg-white/[0.06] transition-colors group">
+            <div className="bg-white/5 border border-border p-3 md:p-4 hover:bg-white/10 transition-colors group">
               <div className="flex items-center gap-2 mb-2">
-                <Flag className="w-3 h-3 text-[#E10600]" />
-                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-[#A1A1AA]">Latest GP</span>
+                <Flag className="w-3 h-3 text-f1-red" />
+                <span className="text-[8px] font-bold uppercase tracking-[0.15em] text-text-secondary">Latest GP</span>
               </div>
               <motion.p
                 initial={{ opacity: 0 }}
@@ -735,7 +736,7 @@ export default function CircuitDetail() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.95 }}
-                className="relative overflow-hidden border border-white/5 mt-3 md:mt-4"
+                className="relative overflow-hidden border border-border mt-3 md:mt-4"
                 style={{ background: ftm?.colorCode ? `linear-gradient(135deg, ${ftm.colorCode}25 0%, #111 100%)` : "linear-gradient(135deg, #E10600/15 0%, #111 100%)" }}
               >
                 {ftm?.logoUrl && (
@@ -744,15 +745,15 @@ export default function CircuitDetail() {
                   </div>
                 )}
                 <div className="relative z-10 flex items-center gap-4 p-3 md:p-4">
-                  <div className="shrink-0 w-9 h-9 md:w-10 md:h-10 rounded-full bg-[#E10600]/20 border border-[#E10600]/30 flex items-center justify-center">
-                    <Timer className="w-4 h-4 md:w-5 md:h-5 text-[#E10600]" />
+                  <div className="shrink-0 w-9 h-9 md:w-10 md:h-10 rounded-full bg-f1-red/20 border border-f1-red/30 flex items-center justify-center">
+                    <Timer className="w-4 h-4 md:w-5 md:h-5 text-f1-red" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Fastest Lap</span>
+                    <span className="text-[7px] md:text-[8px] font-bold uppercase tracking-[0.2em] text-f1-red">Fastest Lap</span>
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-0.5">
                       <span className="text-lg md:text-xl font-black text-white font-mono">{fastestLap.time}</span>
                       {fd && (
-                        <span className="text-xs md:text-sm font-black text-white/80" style={{ fontFamily: "var(--font-display)" }}>
+                        <span className="text-xs md:text-sm font-black text-white/80">
                           {fd.givenName} {fd.familyName}
                         </span>
                       )}
@@ -768,19 +769,19 @@ export default function CircuitDetail() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
+
         {/* Left Column: Specs / SVGs */}
         <div className="lg:col-span-5 space-y-6">
-          
+
           {/* Most Successful Driver */}
-          <div className="border border-white/5 bg-[#111111]">
-            <div className="px-3 py-2 border-b border-white/5">
-              <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Most Successful Driver</h3>
+          <div className="border border-border bg-bg-surface">
+            <div className="px-3 py-2 border-b border-border">
+              <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary">Most Successful Driver</h3>
             </div>
             {topWinners.length > 0 ? (
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                  <tr className="border-b border-border text-[9px] font-bold uppercase tracking-widest text-text-secondary">
                     <th className="py-1.5 px-2 text-left">#</th>
                     <th className="py-1.5 px-2 text-left">Driver</th>
                     <th className="py-1.5 px-2 text-right">Wins</th>
@@ -790,20 +791,20 @@ export default function CircuitDetail() {
                   {topWinners.slice(0, 1).map(([driverId, wins], idx) => {
                     const dr = driverMap.get(driverId);
                     return (
-                      <tr key={driverId} onClick={() => navigate(`/drivers/${driverId}`)} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer">
+                      <tr key={driverId} onClick={() => navigate(`/drivers/${driverId}`)} className="border-b border-border hover:bg-white/5 transition-colors cursor-pointer">
                         <td className="py-1.5 px-2">
-                          <span className="text-xs font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                          <span className="text-xs font-black text-white tabular-nums">{idx + 1}</span>
                         </td>
                         <td className="py-1.5 px-2">
                           <div className="flex items-center gap-2">
                             {dr?.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80" />}
-                            <span className="text-[11px] font-black uppercase tracking-widest text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="text-[11px] font-black uppercase tracking-widest text-white hover:text-f1-red transition-colors">
                               {dr?.familyName || driverId}
                             </span>
                           </div>
                         </td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-xs font-black tabular-nums text-[#fbbf24]" style={{ fontFamily: "var(--font-display)" }}>{wins}</span>
+                          <span className="text-xs font-black tabular-nums text-p1">{wins}</span>
                         </td>
                       </tr>
                     );
@@ -811,19 +812,19 @@ export default function CircuitDetail() {
                 </tbody>
               </table>
             ) : (
-              <p className="text-xs text-[#A1A1AA] py-4 px-3">No winners recorded.</p>
+              <p className="text-xs text-text-secondary py-4 px-3">No winners recorded.</p>
             )}
           </div>
 
           {/* Most Successful Team */}
-          <div className="border border-white/5 bg-[#111111]">
-            <div className="px-3 py-2 border-b border-white/5">
-              <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Most Successful Team</h3>
+          <div className="border border-border bg-bg-surface">
+            <div className="px-3 py-2 border-b border-border">
+              <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary">Most Successful Team</h3>
             </div>
             {topTeamWins.length > 0 ? (
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                  <tr className="border-b border-border text-[9px] font-bold uppercase tracking-widest text-text-secondary">
                     <th className="py-1.5 px-2 text-left">#</th>
                     <th className="py-1.5 px-2 text-left">Team</th>
                     <th className="py-1.5 px-2 text-right">Wins</th>
@@ -834,20 +835,20 @@ export default function CircuitDetail() {
                     const cons = constructorMap.get(constructorId);
                     const tc = cons?.colorCode || "#E10600";
                     return (
-                      <tr key={constructorId} onClick={() => navigate(`/teams/${constructorId}`)} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer">
+                      <tr key={constructorId} onClick={() => navigate(`/teams/${constructorId}`)} className="border-b border-border hover:bg-white/5 transition-colors cursor-pointer">
                         <td className="py-1.5 px-2">
-                          <span className="text-xs font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                          <span className="text-xs font-black text-white tabular-nums">{idx + 1}</span>
                         </td>
                         <td className="py-1.5 px-2">
                           <div className="flex items-center gap-2">
                             {cons?.logoUrl ? <img src={cons.logoUrl} alt={cons.name} className="w-4 h-4 object-contain shrink-0" /> : <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: tc }} />}
-                            <span className="text-[11px] font-black uppercase tracking-widest hover:text-[#E10600] transition-colors" style={{ color: tc, fontFamily: "var(--font-display)" }}>
+                            <span className="text-[11px] font-black uppercase tracking-widest hover:text-f1-red transition-colors" style={{ color: tc }}>
                               {cons?.name || constructorId}
                             </span>
                           </div>
                         </td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-xs font-black tabular-nums" style={{ color: tc, fontFamily: "var(--font-display)" }}>{wins}</span>
+                          <span className="text-xs font-black tabular-nums" style={{ color: tc }}>{wins}</span>
                         </td>
                       </tr>
                     );
@@ -855,19 +856,19 @@ export default function CircuitDetail() {
                 </tbody>
               </table>
             ) : (
-              <p className="text-xs text-[#A1A1AA] py-4 px-3">No winners recorded.</p>
+              <p className="text-xs text-text-secondary py-4 px-3">No winners recorded.</p>
             )}
           </div>
 
           {/* Repeat Winners */}
-          <div className="border border-white/5 bg-[#111111]">
-            <div className="px-3 py-2 border-b border-white/5">
-              <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Repeat Winners</h3>
+          <div className="border border-border bg-bg-surface">
+            <div className="px-3 py-2 border-b border-border">
+              <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary">Repeat Winners</h3>
             </div>
             {repeatWinners.length > 0 ? (
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                  <tr className="border-b border-border text-[9px] font-bold uppercase tracking-widest text-text-secondary">
                     <th className="py-1.5 px-2 text-left">#</th>
                     <th className="py-1.5 px-2 text-left">Driver</th>
                     <th className="py-1.5 px-2 text-right">Wins</th>
@@ -877,20 +878,20 @@ export default function CircuitDetail() {
                   {repeatWinners.map(([driverId, count], idx) => {
                     const dr = driverMap.get(driverId);
                     return (
-                      <tr key={driverId} onClick={() => navigate(`/drivers/${driverId}`)} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer">
+                      <tr key={driverId} onClick={() => navigate(`/drivers/${driverId}`)} className="border-b border-border hover:bg-white/5 transition-colors cursor-pointer">
                         <td className="py-1.5 px-2">
-                          <span className="text-xs font-black text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                          <span className="text-xs font-black text-white tabular-nums">{idx + 1}</span>
                         </td>
                         <td className="py-1.5 px-2">
                           <div className="flex items-center gap-2">
                             {dr?.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80" />}
-                            <span className="text-[11px] font-black uppercase tracking-widest text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="text-[11px] font-black uppercase tracking-widest text-white hover:text-f1-red transition-colors">
                               {dr?.familyName || driverId}
                             </span>
                           </div>
                         </td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-xs font-black tabular-nums text-[#fbbf24]" style={{ fontFamily: "var(--font-display)" }}>{count}</span>
+                          <span className="text-xs font-black tabular-nums text-p1">{count}</span>
                         </td>
                       </tr>
                     );
@@ -898,7 +899,7 @@ export default function CircuitDetail() {
                 </tbody>
               </table>
             ) : (
-              <p className="text-xs text-[#A1A1AA] py-4 px-3">No repeat winners.</p>
+              <p className="text-xs text-text-secondary py-4 px-3">No repeat winners.</p>
             )}
           </div>
 
@@ -906,10 +907,10 @@ export default function CircuitDetail() {
 
         {/* Right Column: Narrative Biography & Host races */}
         <div className="lg:col-span-7 space-y-6">
-          
+
           {/* History Narrative and Biography */}
-          <div className="p-6 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-6 border border-border bg-bg-surface">
+            <h3 className="font-display font-bold text-sm uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-border">
               Circuit History & Heritage
             </h3>
             <p className="text-sm font-light text-gray-300 leading-relaxed tracking-wider">
@@ -918,17 +919,17 @@ export default function CircuitDetail() {
           </div>
 
           {/* Circuit Records */}
-          <div className="p-6 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-bold text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-6 border border-border bg-bg-surface">
+            <h3 className="font-display font-bold text-sm uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-border">
               Circuit Records
             </h3>
 
             {/* Tab switcher - flat underline */}
-            <div className="grid grid-cols-3 sm:grid-cols-8 border-b border-white/10 mb-5">
+            <div className="grid grid-cols-3 sm:grid-cols-8 border-b border-border mb-5">
               <button
                 onClick={() => setRecordTab("wins")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "wins" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                  recordTab === "wins" ? "text-f1-red border-f1-red" : "text-text-secondary border-transparent hover:text-white"
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5" />
@@ -937,7 +938,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("podiums")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "podiums" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                  recordTab === "podiums" ? "text-f1-red border-f1-red" : "text-text-secondary border-transparent hover:text-white"
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -946,7 +947,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("poles")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "poles" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                  recordTab === "poles" ? "text-f1-red border-f1-red" : "text-text-secondary border-transparent hover:text-white"
                 }`}
               >
                 <Flag className="w-3.5 h-3.5" />
@@ -955,7 +956,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("analytics")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "analytics" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                  recordTab === "analytics" ? "text-f1-red border-f1-red" : "text-text-secondary border-transparent hover:text-white"
                 }`}
               >
                 <BarChart3 className="w-3.5 h-3.5" />
@@ -964,7 +965,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("specialists")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "specialists" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                  recordTab === "specialists" ? "text-f1-red border-f1-red" : "text-text-secondary border-transparent hover:text-white"
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -973,7 +974,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("teams")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "teams" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                  recordTab === "teams" ? "text-f1-red border-f1-red" : "text-text-secondary border-transparent hover:text-white"
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
@@ -982,7 +983,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("master")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "master" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                  recordTab === "master" ? "text-f1-red border-f1-red" : "text-text-secondary border-transparent hover:text-white"
                 }`}
               >
                 <Medal className="w-3.5 h-3.5" />
@@ -991,7 +992,7 @@ export default function CircuitDetail() {
               <button
                 onClick={() => setRecordTab("prestige")}
                 className={`py-2 px-3 text-[10px] uppercase font-bold tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer border-b-2 ${
-                  recordTab === "prestige" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                  recordTab === "prestige" ? "text-f1-red border-f1-red" : "text-text-secondary border-transparent hover:text-white"
                 }`}
               >
                 <Award className="w-3.5 h-3.5" />
@@ -1005,7 +1006,7 @@ export default function CircuitDetail() {
                 {topWinners.length > 0 ? (
                   <table className="w-full text-xs min-w-[400px]">
                     <thead>
-                      <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                      <tr className={recordTableHeadClass}>
                         <th className="py-1.5 px-2 text-left">#</th>
                         <th className="py-1.5 px-2 text-center"></th>
                         <th className="py-1.5 px-2 text-left">Driver</th>
@@ -1018,25 +1019,25 @@ export default function CircuitDetail() {
                         return (
                           <tr key={driverId} className={recordTableRowClass}>
                             <td className="py-1.5 px-2">
-                              <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                              <span className="text-xs text-white tabular-nums">
                                 {idx + 1}
                               </span>
                             </td>
                             <td className="py-1.5 px-2 text-center">
-                              <span className="text-[10px] text-[#A1A1AA]">—</span>
+                              <span className="text-[10px] text-text-secondary">—</span>
                             </td>
                             <td className="py-1.5 px-2">
                               <Link to={`/drivers/${driverId}`} className="flex items-center gap-1.5 group">
                                 {dr?.nationalityImageUrl && (
                                   <img src={dr.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />
                                 )}
-                                <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                <span className="text-[11px] font-bold uppercase text-white group-hover:text-f1-red transition-colors">
                                   {dr ? dr.familyName : driverId}
                                 </span>
                               </Link>
                             </td>
                             <td className="py-1.5 px-2 text-right">
-                              <span className="text-[10px] font-bold text-[#E10600]">{count}</span>
+                              <span className="text-[10px] font-bold text-f1-red">{count}</span>
                             </td>
                           </tr>
                         );
@@ -1044,7 +1045,7 @@ export default function CircuitDetail() {
                     </tbody>
                   </table>
                 ) : (
-                  <p className="text-[#A1A1AA] text-xs text-center py-6">No win records logged for this circuit.</p>
+                  <p className="text-text-secondary text-xs text-center py-6">No win records logged for this circuit.</p>
                 )}
               </div>
             )}
@@ -1055,7 +1056,7 @@ export default function CircuitDetail() {
                 {topPodiums.length > 0 ? (
                   <table className="w-full text-xs min-w-[400px]">
                     <thead>
-                      <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                      <tr className={recordTableHeadClass}>
                         <th className="py-1.5 px-2 text-left">#</th>
                         <th className="py-1.5 px-2 text-center"></th>
                         <th className="py-1.5 px-2 text-left">Driver</th>
@@ -1068,25 +1069,25 @@ export default function CircuitDetail() {
                         return (
                           <tr key={driverId} className={recordTableRowClass}>
                             <td className="py-1.5 px-2">
-                              <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                              <span className="text-xs text-white tabular-nums">
                                 {idx + 1}
                               </span>
                             </td>
                             <td className="py-1.5 px-2 text-center">
-                              <span className="text-[10px] text-[#A1A1AA]">—</span>
+                              <span className="text-[10px] text-text-secondary">—</span>
                             </td>
                             <td className="py-1.5 px-2">
                               <Link to={`/drivers/${driverId}`} className="flex items-center gap-1.5 group">
                                 {dr?.nationalityImageUrl && (
                                   <img src={dr.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />
                                 )}
-                                <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                <span className="text-[11px] font-bold uppercase text-white group-hover:text-f1-red transition-colors">
                                   {dr ? dr.familyName : driverId}
                                 </span>
                               </Link>
                             </td>
                             <td className="py-1.5 px-2 text-right">
-                              <span className="text-[10px] font-bold text-[#E10600]">{count}</span>
+                              <span className="text-[10px] font-bold text-f1-red">{count}</span>
                             </td>
                           </tr>
                         );
@@ -1094,7 +1095,7 @@ export default function CircuitDetail() {
                     </tbody>
                   </table>
                 ) : (
-                  <p className="text-[#A1A1AA] text-xs text-center py-6">No podium records logged for this circuit.</p>
+                  <p className="text-text-secondary text-xs text-center py-6">No podium records logged for this circuit.</p>
                 )}
               </div>
             )}
@@ -1105,7 +1106,7 @@ export default function CircuitDetail() {
                 {topPoles.length > 0 ? (
                   <table className="w-full text-xs min-w-[400px]">
                     <thead>
-                      <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                      <tr className={recordTableHeadClass}>
                         <th className="py-1.5 px-2 text-left">#</th>
                         <th className="py-1.5 px-2 text-center"></th>
                         <th className="py-1.5 px-2 text-left">Driver</th>
@@ -1118,25 +1119,25 @@ export default function CircuitDetail() {
                         return (
                           <tr key={driverId} className={recordTableRowClass}>
                             <td className="py-1.5 px-2">
-                              <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
+                              <span className="text-xs text-white tabular-nums">
                                 {idx + 1}
                               </span>
                             </td>
                             <td className="py-1.5 px-2 text-center">
-                              <span className="text-[10px] text-[#A1A1AA]">—</span>
+                              <span className="text-[10px] text-text-secondary">—</span>
                             </td>
                             <td className="py-1.5 px-2">
                               <Link to={`/drivers/${driverId}`} className="flex items-center gap-1.5 group">
                                 {dr?.nationalityImageUrl && (
                                   <img src={dr.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />
                                 )}
-                                <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                <span className="text-[11px] font-bold uppercase text-white group-hover:text-f1-red transition-colors">
                                   {dr ? dr.familyName : driverId}
                                 </span>
                               </Link>
                             </td>
                             <td className="py-1.5 px-2 text-right">
-                              <span className="text-[10px] font-bold text-[#E10600]">{count}</span>
+                              <span className="text-[10px] font-bold text-f1-red">{count}</span>
                             </td>
                           </tr>
                         );
@@ -1144,7 +1145,7 @@ export default function CircuitDetail() {
                     </tbody>
                   </table>
                 ) : (
-                  <p className="text-[#A1A1AA] text-xs text-center py-6">No pole records logged for this circuit.</p>
+                  <p className="text-text-secondary text-xs text-center py-6">No pole records logged for this circuit.</p>
                 )}
               </div>
             )}
@@ -1154,7 +1155,7 @@ export default function CircuitDetail() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs min-w-[400px]">
                   <thead>
-                    <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                    <tr className={recordTableHeadClass}>
                       <th className="py-1.5 px-2 text-left">Metric</th>
                       <th className="py-1.5 px-2 text-left">Value</th>
                       <th className="py-1.5 px-2 text-right">Detail</th>
@@ -1162,25 +1163,25 @@ export default function CircuitDetail() {
                   </thead>
                   <tbody>
                     <tr className={recordTableRowClass}>
-                      <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Avg Winning Grid</td>
+                      <td className="py-1.5 px-2 text-[11px] font-bold text-white">Avg Winning Grid</td>
                       <td className="py-1.5 px-2">
-                        <span className="text-[10px] font-bold text-[#E10600]">
+                        <span className="text-[10px] font-bold text-f1-red">
                           {avgWinningGrid !== null ? `P${avgWinningGrid.toFixed(1)}` : "N/A"}
                         </span>
                       </td>
                       <td className="py-1.5 px-2 text-right text-[9px] text-gray-500">Average grid position of race winners</td>
                     </tr>
                     <tr className={recordTableRowClass}>
-                      <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Pole → Win</td>
+                      <td className="py-1.5 px-2 text-[11px] font-bold text-white">Pole → Win</td>
                       <td className="py-1.5 px-2">
-                        <span className="text-[10px] font-bold text-[#E10600]">
+                        <span className="text-[10px] font-bold text-f1-red">
                           {poleToWinConversion !== null ? `${poleToWinConversion.toFixed(1)}%` : "N/A"}
                         </span>
                       </td>
                       <td className="py-1.5 px-2 text-right text-[9px] text-gray-500">Pole-sitter wins the race</td>
                     </tr>
                     <tr className={recordTableRowClass}>
-                      <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Most Winning Team</td>
+                      <td className="py-1.5 px-2 text-[11px] font-bold text-white">Most Winning Team</td>
                       <td className="py-1.5 px-2">
                         <span className="text-[10px] text-white font-bold">
                           {mostCommonTeam
@@ -1193,7 +1194,7 @@ export default function CircuitDetail() {
                       </td>
                     </tr>
                     <tr className={recordTableRowClass}>
-                      <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Most Winning Driver</td>
+                      <td className="py-1.5 px-2 text-[11px] font-bold text-white">Most Winning Driver</td>
                       <td className="py-1.5 px-2">
                         <span className="text-[10px] text-white font-bold">
                           {mostCommonDriver
@@ -1206,27 +1207,27 @@ export default function CircuitDetail() {
                       </td>
                     </tr>
                     <tr className={recordTableRowClass}>
-                      <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Avg DNFs</td>
+                      <td className="py-1.5 px-2 text-[11px] font-bold text-white">Avg DNFs</td>
                       <td className="py-1.5 px-2">
-                        <span className="text-[10px] font-bold text-[#E10600]">
+                        <span className="text-[10px] font-bold text-f1-red">
                           {avgDNFs !== null ? avgDNFs.toFixed(1) : "N/A"}
                         </span>
                       </td>
                       <td className="py-1.5 px-2 text-right text-[9px] text-gray-500">Average retirements per race</td>
                     </tr>
                     <tr className={recordTableRowClass}>
-                      <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Avg Winner Margin</td>
+                      <td className="py-1.5 px-2 text-[11px] font-bold text-white">Avg Winner Margin</td>
                       <td className="py-1.5 px-2">
-                        <span className="text-[10px] font-bold text-[#E10600]">
+                        <span className="text-[10px] font-bold text-f1-red">
                           {avgWinnerMargin !== null ? `${avgWinnerMargin.toFixed(1)}s` : "N/A"}
                         </span>
                       </td>
                       <td className="py-1.5 px-2 text-right text-[9px] text-gray-500">Average winning gap to P2</td>
                     </tr>
                     <tr className={recordTableRowClass}>
-                      <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Avg Safety Cars</td>
+                      <td className="py-1.5 px-2 text-[11px] font-bold text-white">Avg Safety Cars</td>
                       <td className="py-1.5 px-2">
-                        <span className="text-[10px] font-bold text-[#E10600]">N/A</span>
+                        <span className="text-[10px] font-bold text-f1-red">N/A</span>
                       </td>
                       <td className="py-1.5 px-2 text-right text-[9px] text-gray-500">Data not tracked historically</td>
                     </tr>
@@ -1239,12 +1240,12 @@ export default function CircuitDetail() {
             {recordTab === "specialists" && (
               <div className="space-y-6">
                 <div>
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Best Qualifiers</h4>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-text-secondary mb-3">Best Qualifiers</h4>
                   {bestQualifiers.length > 0 ? (
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs min-w-[400px]">
                         <thead>
-                          <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                          <tr className={recordTableHeadClass}>
                             <th className="py-1.5 px-2 text-left">#</th>
                             <th className="py-1.5 px-2 text-center"></th>
                             <th className="py-1.5 px-2 text-left">Driver</th>
@@ -1257,23 +1258,23 @@ export default function CircuitDetail() {
                             return (
                               <tr key={item.driverId} className={recordTableRowClass}>
                                 <td className="py-1.5 px-2">
-                                  <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                                  <span className="text-xs text-white tabular-nums">{idx + 1}</span>
                                 </td>
                                 <td className="py-1.5 px-2 text-center">
-                                  <span className="text-[10px] text-[#A1A1AA]">—</span>
+                                  <span className="text-[10px] text-text-secondary">—</span>
                                 </td>
                                 <td className="py-1.5 px-2">
                                   <Link to={`/drivers/${item.driverId}`} className="flex items-center gap-1.5 group">
                                     {dr?.nationalityImageUrl && (
                                       <img src={dr.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />
                                     )}
-                                    <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                    <span className="text-[11px] font-bold uppercase text-white group-hover:text-f1-red transition-colors">
                                       {dr ? dr.familyName : item.driverId}
                                     </span>
                                   </Link>
                                 </td>
                                 <td className="py-1.5 px-2 text-right">
-                                  <span className="text-[10px] font-bold text-[#E10600]">P{item.avgGrid.toFixed(1)}</span>
+                                  <span className="text-[10px] font-bold text-f1-red">P{item.avgGrid.toFixed(1)}</span>
                                 </td>
                               </tr>
                             );
@@ -1282,17 +1283,17 @@ export default function CircuitDetail() {
                       </table>
                     </div>
                   ) : (
-                    <p className="text-[#A1A1AA] text-xs">Insufficient data</p>
+                    <p className="text-text-secondary text-xs">Insufficient data</p>
                   )}
                 </div>
 
                 <div>
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Best Podium Conversion</h4>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-text-secondary mb-3">Best Podium Conversion</h4>
                   {podiumConversion.length > 0 ? (
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs min-w-[400px]">
                         <thead>
-                          <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                          <tr className={recordTableHeadClass}>
                             <th className="py-1.5 px-2 text-left">#</th>
                             <th className="py-1.5 px-2 text-center"></th>
                             <th className="py-1.5 px-2 text-left">Driver</th>
@@ -1305,23 +1306,23 @@ export default function CircuitDetail() {
                             return (
                               <tr key={item.driverId} className={recordTableRowClass}>
                                 <td className="py-1.5 px-2">
-                                  <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                                  <span className="text-xs text-white tabular-nums">{idx + 1}</span>
                                 </td>
                                 <td className="py-1.5 px-2 text-center">
-                                  <span className="text-[10px] text-[#A1A1AA]">—</span>
+                                  <span className="text-[10px] text-text-secondary">—</span>
                                 </td>
                                 <td className="py-1.5 px-2">
                                   <Link to={`/drivers/${item.driverId}`} className="flex items-center gap-1.5 group">
                                     {dr?.nationalityImageUrl && (
                                       <img src={dr.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />
                                     )}
-                                    <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                    <span className="text-[11px] font-bold uppercase text-white group-hover:text-f1-red transition-colors">
                                       {dr ? dr.familyName : item.driverId}
                                     </span>
                                   </Link>
                                 </td>
                                 <td className="py-1.5 px-2 text-right">
-                                  <span className="text-[10px] font-bold text-[#E10600]">{item.conversion.toFixed(1)}x</span>
+                                  <span className="text-[10px] font-bold text-f1-red">{item.conversion.toFixed(1)}x</span>
                                 </td>
                               </tr>
                             );
@@ -1330,14 +1331,14 @@ export default function CircuitDetail() {
                       </table>
                     </div>
                   ) : (
-                    <p className="text-[#A1A1AA] text-xs">Insufficient data</p>
+                    <p className="text-text-secondary text-xs">Insufficient data</p>
                   )}
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs min-w-[400px]">
                     <thead>
-                      <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                      <tr className={recordTableHeadClass}>
                         <th className="py-1.5 px-2 text-left">Record</th>
                         <th className="py-1.5 px-2 text-left">Driver</th>
                         <th className="py-1.5 px-2 text-right">Streak</th>
@@ -1345,57 +1346,57 @@ export default function CircuitDetail() {
                     </thead>
                     <tbody>
                       <tr className={recordTableRowClass}>
-                        <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Most Consecutive Wins</td>
+                        <td className="py-1.5 px-2 text-[11px] font-bold text-white">Most Consecutive Wins</td>
                         <td className="py-1.5 px-2">
                           {mostConsecutiveWins ? (() => {
                             const dr = driverMap.get(mostConsecutiveWins.driverId);
                             return (
-                              <Link to={`/drivers/${mostConsecutiveWins.driverId}`} className="text-[11px] font-bold uppercase text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                              <Link to={`/drivers/${mostConsecutiveWins.driverId}`} className="text-[11px] font-bold uppercase text-white hover:text-f1-red transition-colors">
                                 {dr ? `${dr.givenName} ${dr.familyName}` : mostConsecutiveWins.driverId}
                               </Link>
                             );
                           })() : (
-                            <span className="text-[10px] text-[#A1A1AA]">—</span>
+                            <span className="text-[10px] text-text-secondary">—</span>
                           )}
                         </td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-[10px] font-bold text-[#E10600]">{mostConsecutiveWins?.streak ?? "—"}</span>
+                          <span className="text-[10px] font-bold text-f1-red">{mostConsecutiveWins?.streak ?? "—"}</span>
                         </td>
                       </tr>
                       <tr className={recordTableRowClass}>
-                        <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Most Consecutive Poles</td>
+                        <td className="py-1.5 px-2 text-[11px] font-bold text-white">Most Consecutive Poles</td>
                         <td className="py-1.5 px-2">
                           {mostConsecutivePoles ? (() => {
                             const dr = driverMap.get(mostConsecutivePoles.driverId);
                             return (
-                              <Link to={`/drivers/${mostConsecutivePoles.driverId}`} className="text-[11px] font-bold uppercase text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                              <Link to={`/drivers/${mostConsecutivePoles.driverId}`} className="text-[11px] font-bold uppercase text-white hover:text-f1-red transition-colors">
                                 {dr ? `${dr.givenName} ${dr.familyName}` : mostConsecutivePoles.driverId}
                               </Link>
                             );
                           })() : (
-                            <span className="text-[10px] text-[#A1A1AA]">—</span>
+                            <span className="text-[10px] text-text-secondary">—</span>
                           )}
                         </td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-[10px] font-bold text-[#E10600]">{mostConsecutivePoles?.streak ?? "—"}</span>
+                          <span className="text-[10px] font-bold text-f1-red">{mostConsecutivePoles?.streak ?? "—"}</span>
                         </td>
                       </tr>
                       <tr className={recordTableRowClass}>
-                        <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Most Consecutive Podiums</td>
+                        <td className="py-1.5 px-2 text-[11px] font-bold text-white">Most Consecutive Podiums</td>
                         <td className="py-1.5 px-2">
                           {mostConsecutivePodiums ? (() => {
                             const dr = driverMap.get(mostConsecutivePodiums.driverId);
                             return (
-                              <Link to={`/drivers/${mostConsecutivePodiums.driverId}`} className="text-[11px] font-bold uppercase text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                              <Link to={`/drivers/${mostConsecutivePodiums.driverId}`} className="text-[11px] font-bold uppercase text-white hover:text-f1-red transition-colors">
                                 {dr ? `${dr.givenName} ${dr.familyName}` : mostConsecutivePodiums.driverId}
                               </Link>
                             );
                           })() : (
-                            <span className="text-[10px] text-[#A1A1AA]">—</span>
+                            <span className="text-[10px] text-text-secondary">—</span>
                           )}
                         </td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-[10px] font-bold text-[#E10600]">{mostConsecutivePodiums?.streak ?? "—"}</span>
+                          <span className="text-[10px] font-bold text-f1-red">{mostConsecutivePodiums?.streak ?? "—"}</span>
                         </td>
                       </tr>
                     </tbody>
@@ -1408,12 +1409,12 @@ export default function CircuitDetail() {
             {recordTab === "teams" && (
               <div className="space-y-6">
                 <div>
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Team Dominance Ranking</h4>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-text-secondary mb-3">Team Dominance Ranking</h4>
                   {teamDominance.length > 0 ? (
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs min-w-[400px]">
                         <thead>
-                          <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                          <tr className={recordTableHeadClass}>
                             <th className="py-1.5 px-2 text-left">#</th>
                             <th className="py-1.5 px-2 text-center"></th>
                             <th className="py-1.5 px-2 text-left">Team</th>
@@ -1428,10 +1429,10 @@ export default function CircuitDetail() {
                             return (
                               <tr key={item.constructorId} className={recordTableRowClass}>
                                 <td className="py-1.5 px-2">
-                                  <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                                  <span className="text-xs text-white tabular-nums">{idx + 1}</span>
                                 </td>
                                 <td className="py-1.5 px-2 text-center">
-                                  <span className="text-[10px] text-[#A1A1AA]">—</span>
+                                  <span className="text-[10px] text-text-secondary">—</span>
                                 </td>
                                 <td className="py-1.5 px-2">
                                   <Link to={`/teams/${item.constructorId}`} className="flex items-center gap-1.5 group">
@@ -1440,13 +1441,13 @@ export default function CircuitDetail() {
                                     ) : (
                                       <div className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: teamColor }} />
                                     )}
-                                    <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                    <span className="text-[11px] font-bold uppercase text-white group-hover:text-f1-red transition-colors">
                                       {cons?.name || item.constructorId}
                                     </span>
                                   </Link>
                                 </td>
                                 <td className="py-1.5 px-2 text-right">
-                                  <span className="text-[10px] font-bold text-[#E10600]">{item.wins}</span>
+                                  <span className="text-[10px] font-bold text-f1-red">{item.wins}</span>
                                 </td>
                                 <td className="py-1.5 px-2 text-right">
                                   <span className="text-[10px] text-gray-400">{item.winPct.toFixed(0)}%</span>
@@ -1458,14 +1459,14 @@ export default function CircuitDetail() {
                       </table>
                     </div>
                   ) : (
-                    <p className="text-[#A1A1AA] text-xs">No team data available</p>
+                    <p className="text-text-secondary text-xs">No team data available</p>
                   )}
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs min-w-[400px]">
                     <thead>
-                      <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                      <tr className={recordTableHeadClass}>
                         <th className="py-1.5 px-2 text-left">Record</th>
                         <th className="py-1.5 px-2 text-left">Team</th>
                         <th className="py-1.5 px-2 text-right">Streak</th>
@@ -1473,39 +1474,39 @@ export default function CircuitDetail() {
                     </thead>
                     <tbody>
                       <tr className={recordTableRowClass}>
-                        <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Most Consecutive Team Wins</td>
+                        <td className="py-1.5 px-2 text-[11px] font-bold text-white">Most Consecutive Team Wins</td>
                         <td className="py-1.5 px-2">
                           {mostConsecutiveTeamWins ? (() => {
                             const cons = constructorMap.get(mostConsecutiveTeamWins.constructorId);
                             return (
-                              <Link to={`/teams/${mostConsecutiveTeamWins.constructorId}`} className="text-[11px] font-bold uppercase text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                              <Link to={`/teams/${mostConsecutiveTeamWins.constructorId}`} className="text-[11px] font-bold uppercase text-white hover:text-f1-red transition-colors">
                                 {cons?.name || mostConsecutiveTeamWins.constructorId}
                               </Link>
                             );
                           })() : (
-                            <span className="text-[10px] text-[#A1A1AA]">—</span>
+                            <span className="text-[10px] text-text-secondary">—</span>
                           )}
                         </td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-[10px] font-bold text-[#E10600]">{mostConsecutiveTeamWins?.streak ?? "—"}</span>
+                          <span className="text-[10px] font-bold text-f1-red">{mostConsecutiveTeamWins?.streak ?? "—"}</span>
                         </td>
                       </tr>
                       <tr className={recordTableRowClass}>
-                        <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Most Consecutive Team Poles</td>
+                        <td className="py-1.5 px-2 text-[11px] font-bold text-white">Most Consecutive Team Poles</td>
                         <td className="py-1.5 px-2">
                           {mostConsecutiveTeamPoles ? (() => {
                             const cons = constructorMap.get(mostConsecutiveTeamPoles.constructorId);
                             return (
-                              <Link to={`/teams/${mostConsecutiveTeamPoles.constructorId}`} className="text-[11px] font-bold uppercase text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                              <Link to={`/teams/${mostConsecutiveTeamPoles.constructorId}`} className="text-[11px] font-bold uppercase text-white hover:text-f1-red transition-colors">
                                 {cons?.name || mostConsecutiveTeamPoles.constructorId}
                               </Link>
                             );
                           })() : (
-                            <span className="text-[10px] text-[#A1A1AA]">—</span>
+                            <span className="text-[10px] text-text-secondary">—</span>
                           )}
                         </td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-[10px] font-bold text-[#E10600]">{mostConsecutiveTeamPoles?.streak ?? "—"}</span>
+                          <span className="text-[10px] font-bold text-f1-red">{mostConsecutiveTeamPoles?.streak ?? "—"}</span>
                         </td>
                       </tr>
                     </tbody>
@@ -1513,7 +1514,7 @@ export default function CircuitDetail() {
                 </div>
 
                 <div>
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Team Era Breakdown</h4>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-text-secondary mb-3">Team Era Breakdown</h4>
                   {teamEraBreakdown.length > 0 ? (
                     <div className="space-y-4">
                       {teamEraBreakdown.map((era) => (
@@ -1522,7 +1523,7 @@ export default function CircuitDetail() {
                           <div className="overflow-x-auto">
                             <table className="w-full text-xs min-w-[400px]">
                               <thead>
-                                <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                                <tr className={recordTableHeadClass}>
                                   <th className="py-1.5 px-2 text-left">Team</th>
                                   <th className="py-1.5 px-2 text-center"></th>
                                   <th className="py-1.5 px-2 text-right">Wins</th>
@@ -1541,16 +1542,16 @@ export default function CircuitDetail() {
                                           ) : (
                                             <div className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: teamColor }} />
                                           )}
-                                          <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                          <span className="text-[11px] font-bold uppercase text-white group-hover:text-f1-red transition-colors">
                                             {cons?.name || t.constructorId}
                                           </span>
                                         </Link>
                                       </td>
                                       <td className="py-1.5 px-2 text-center">
-                                        <span className="text-[10px] text-[#A1A1AA]">—</span>
+                                        <span className="text-[10px] text-text-secondary">—</span>
                                       </td>
                                       <td className="py-1.5 px-2 text-right">
-                                        <span className="text-[10px] font-bold text-[#E10600]">{t.wins}</span>
+                                        <span className="text-[10px] font-bold text-f1-red">{t.wins}</span>
                                       </td>
                                     </tr>
                                   );
@@ -1562,7 +1563,7 @@ export default function CircuitDetail() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[#A1A1AA] text-xs">No era data available</p>
+                    <p className="text-text-secondary text-xs">No era data available</p>
                   )}
                 </div>
               </div>
@@ -1574,7 +1575,7 @@ export default function CircuitDetail() {
                 {masterRankings.length > 0 ? (
                   <table className="w-full text-xs min-w-[400px]">
                     <thead>
-                      <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                      <tr className={recordTableHeadClass}>
                         <th className="py-1.5 px-2 text-left">#</th>
                         <th className="py-1.5 px-2 text-center"></th>
                         <th className="py-1.5 px-2 text-left">Driver</th>
@@ -1589,17 +1590,17 @@ export default function CircuitDetail() {
                         return (
                           <tr key={item.driverId} className={recordTableRowClass}>
                             <td className="py-1.5 px-2">
-                              <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                              <span className="text-xs text-white tabular-nums">{idx + 1}</span>
                             </td>
                             <td className="py-1.5 px-2 text-center">
-                              <span className="text-[10px] text-[#A1A1AA]">—</span>
+                              <span className="text-[10px] text-text-secondary">—</span>
                             </td>
                             <td className="py-1.5 px-2">
                               <Link to={`/drivers/${item.driverId}`} className="flex items-center gap-1.5 group">
                                 {dr?.nationalityImageUrl && (
                                   <img src={dr.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />
                                 )}
-                                <span className="text-[11px] font-bold uppercase text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                                <span className="text-[11px] font-bold uppercase text-white group-hover:text-f1-red transition-colors">
                                   {dr ? dr.familyName : item.driverId}
                                 </span>
                               </Link>
@@ -1611,7 +1612,7 @@ export default function CircuitDetail() {
                               <span className="text-[10px] text-gray-400">{item.podiums}</span>
                             </td>
                             <td className="py-1.5 px-2 text-right">
-                              <span className="text-[10px] font-bold text-[#E10600]">{Math.round(item.score)}</span>
+                              <span className="text-[10px] font-bold text-f1-red">{Math.round(item.score)}</span>
                             </td>
                           </tr>
                         );
@@ -1619,7 +1620,7 @@ export default function CircuitDetail() {
                     </tbody>
                   </table>
                 ) : (
-                  <p className="text-[#A1A1AA] text-xs text-center py-6">No ranking data available.</p>
+                  <p className="text-text-secondary text-xs text-center py-6">No ranking data available.</p>
                 )}
               </div>
             )}
@@ -1630,30 +1631,30 @@ export default function CircuitDetail() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs min-w-[400px]">
                     <thead>
-                      <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                      <tr className={recordTableHeadClass}>
                         <th className="py-1.5 px-2 text-left">Metric</th>
                         <th className="py-1.5 px-2 text-right">Value</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr className={recordTableRowClass}>
-                        <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Years on Calendar</td>
+                        <td className="py-1.5 px-2 text-[11px] font-bold text-white">Years on Calendar</td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-[10px] font-bold text-[#E10600]">{yearsOnCalendar}</span>
+                          <span className="text-[10px] font-bold text-f1-red">{yearsOnCalendar}</span>
                           <span className="text-[9px] text-gray-500 ml-2">since {Math.min(...races.map((r) => r.season))}</span>
                         </td>
                       </tr>
                       <tr className={recordTableRowClass}>
-                        <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Champions Won Here</td>
+                        <td className="py-1.5 px-2 text-[11px] font-bold text-white">Champions Won Here</td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-[10px] font-bold text-[#E10600]">{championsHere}</span>
+                          <span className="text-[10px] font-bold text-f1-red">{championsHere}</span>
                           <span className="text-[9px] text-gray-500 ml-2">race won by eventual WDC</span>
                         </td>
                       </tr>
                       <tr className={recordTableRowClass}>
-                        <td className="py-1.5 px-2 text-[11px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>Circuit Prestige Score</td>
+                        <td className="py-1.5 px-2 text-[11px] font-bold text-white">Circuit Prestige Score</td>
                         <td className="py-1.5 px-2 text-right">
-                          <span className="text-[10px] font-bold text-[#E10600]">{prestigeScore}</span>
+                          <span className="text-[10px] font-bold text-f1-red">{prestigeScore}</span>
                           <span className="text-[9px] text-gray-500 ml-2">{yearsOnCalendar} × 5 + {championsHere} × 25</span>
                         </td>
                       </tr>
@@ -1662,11 +1663,11 @@ export default function CircuitDetail() {
                 </div>
 
                 <div>
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3">Seasons on Calendar</h4>
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-text-secondary mb-3">Seasons on Calendar</h4>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs min-w-[400px]">
                       <thead>
-                        <tr className={recordTableHeadClass} style={{ fontFamily: "var(--font-display)" }}>
+                        <tr className={recordTableHeadClass}>
                           <th className="py-1.5 px-2 text-left">Season</th>
                           <th className="py-1.5 px-2 text-center"></th>
                           <th className="py-1.5 px-2 text-right">Champion Won</th>
@@ -1691,14 +1692,14 @@ export default function CircuitDetail() {
                           return (
                             <tr key={season} className={recordTableRowClass}>
                               <td className="py-1.5 px-2">
-                                <span className="text-xs text-white tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{season}</span>
+                                <span className="text-xs text-white tabular-nums">{season}</span>
                               </td>
                               <td className="py-1.5 px-2 text-center">
-                                <span className="text-[10px] text-[#A1A1AA]">—</span>
+                                <span className="text-[10px] text-text-secondary">—</span>
                               </td>
                               <td className="py-1.5 px-2 text-right">
                                 {isChampionYear ? (
-                                  <span className="text-[10px] font-bold text-[#E10600]">Yes</span>
+                                  <span className="text-[10px] font-bold text-f1-red">Yes</span>
                                 ) : (
                                   <span className="text-[10px] text-gray-500">—</span>
                                 )}
@@ -1713,8 +1714,8 @@ export default function CircuitDetail() {
               </div>
             )}
           </div>
-          <div className="p-6 border border-white/5 bg-[#111111]">
-            <h3 className="font-display font-medium text-sm uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
+          <div className="p-6 border border-border bg-bg-surface">
+            <h3 className="font-display font-medium text-sm uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-border">
               Grands Prix Hosted
             </h3>
 
@@ -1730,12 +1731,12 @@ export default function CircuitDetail() {
                     <Link
                       key={rc.id}
                       to={`/races/${rc.id}`}
-                      className="flex items-center justify-between p-3 bg-black/30 border border-white/5 hover:border-white/10 hover:bg-white/5 transition-all text-left group"
+                      className="flex items-center justify-between p-3 bg-bg-base/30 border border-border hover:border-border hover:bg-white/5 transition-all text-left group"
                     >
                       <div className="min-w-0">
-                        <span className="text-[9px] text-[#E10600] font-bold uppercase tracking-widest">ROUND {rc.round}</span>
-                        <h4 className="font-display font-semibold text-sm text-white mt-0.5 group-hover:text-[#E10600] transition-colors">{rc.name}</h4>
-                        <p className="text-[10px] text-[#A1A1AA] mt-1">{new Date(rc.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+                        <span className="text-[9px] text-f1-red font-bold uppercase tracking-widest">ROUND {rc.round}</span>
+                        <h4 className="font-display font-semibold text-sm text-white mt-0.5 group-hover:text-f1-red transition-colors">{rc.name}</h4>
+                        <p className="text-[10px] text-text-secondary mt-1">{new Date(rc.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
                         {isCompleted && top3.length === 3 && (
                           <div className="flex items-center gap-2 mt-2">
                             {top3.map((r) => {
@@ -1744,7 +1745,7 @@ export default function CircuitDetail() {
                               const pos = r.position;
                               const medal = pos === 1 ? "text-yellow-500" : pos === 2 ? "text-gray-300" : "text-amber-600";
                               return (
-                                <div key={r.id} className="flex items-center gap-1 text-[10px] bg-black/40 px-2 py-0.5 border border-white/5">
+                                <div key={r.id} className="flex items-center gap-1 text-[10px] bg-bg-base/40 px-2 py-0.5 border border-border">
                                   <span className={`font-black ${medal}`}>P{pos}</span>
                                   <span className="text-white font-semibold">{dr?.code || r.driverId}</span>
                                   {cons?.logoUrl && (
@@ -1758,7 +1759,7 @@ export default function CircuitDetail() {
                       </div>
 
                       <span className={`text-[10px] uppercase px-2.5 py-1 font-bold border shrink-0 ml-3 ${
-                        isCompleted ? "bg-[#111111] text-[#A1A1AA] border-white/5" : "bg-[#E10600] text-white border-[#E10600]/20 animate-pulse"
+                        isCompleted ? "bg-bg-surface text-text-secondary border-border" : "bg-f1-red text-white border-f1-red/20 animate-pulse"
                       }`}>
                         {rc.status}
                       </span>
@@ -1767,20 +1768,20 @@ export default function CircuitDetail() {
                 })}
               </div>
             ) : (
-              <p className="text-[#A1A1AA] text-xs">No actively scheduled races mapped to this track venue.</p>
+              <p className="text-text-secondary text-xs">No actively scheduled races mapped to this track venue.</p>
             )}
           </div>
 
           {/* Circuit Winners Timeline */}
-          <div className="border border-white/5 bg-[#111111]">
-            <div className="px-3 py-2 border-b border-white/5">
-              <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Circuit Winners Timeline</h3>
+          <div className="border border-border bg-bg-surface">
+            <div className="px-3 py-2 border-b border-border">
+              <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary">Circuit Winners Timeline</h3>
             </div>
             {winnersTimeline.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                    <tr className="border-b border-border text-[9px] font-bold uppercase tracking-widest text-text-secondary">
                       <th className="py-1.5 px-2 text-left">Season</th>
                       <th className="py-1.5 px-2 text-left">Race</th>
                       <th className="py-1.5 px-2 text-left">Winner</th>
@@ -1793,18 +1794,18 @@ export default function CircuitDetail() {
                         <tr
                           key={winner!.id}
                           onClick={() => navigate(`/races/${race.id}`)}
-                          className="border-b border-white/5 hover:bg-white/[0.03] transition-colors cursor-pointer"
+                          className="border-b border-border hover:bg-white/5 transition-colors cursor-pointer"
                         >
                           <td className="py-1.5 px-2">
-                            <span className="text-xs font-black text-[#A1A1AA] tabular-nums" style={{ fontFamily: "var(--font-display)" }}>{race.season}</span>
+                            <span className="text-xs font-black text-text-secondary tabular-nums">{race.season}</span>
                           </td>
                           <td className="py-1.5 px-2">
-                            <span className="text-[10px] text-white hover:text-[#E10600] transition-colors">{race.name}</span>
+                            <span className="text-[10px] text-white hover:text-f1-red transition-colors">{race.name}</span>
                           </td>
                           <td className="py-1.5 px-2">
                             <div className="flex items-center gap-2">
                               {dr?.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt={dr.nationality} className="w-3.5 h-auto rounded-[1px] opacity-80" />}
-                              <span className="text-[11px] font-black uppercase tracking-widest text-white" style={{ fontFamily: "var(--font-display)" }}>
+                              <span className="text-[11px] font-black uppercase tracking-widest text-white">
                                 {dr?.familyName || winner!.driverId}
                               </span>
                             </div>
@@ -1816,7 +1817,7 @@ export default function CircuitDetail() {
                 </table>
               </div>
             ) : (
-              <p className="text-xs text-[#A1A1AA] py-4 px-3">No completed races with winners recorded.</p>
+              <p className="text-xs text-text-secondary py-4 px-3">No completed races with winners recorded.</p>
             )}
           </div>
 
@@ -1824,5 +1825,6 @@ export default function CircuitDetail() {
 
       </div>
     </div>
+    </PageTransition>
   );
 }
