@@ -1,6 +1,8 @@
+import { type ReactNode } from "react";
+
 interface BadgeProps {
   variant: "live" | "upcoming" | "completed" | "sprint" | "default";
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }
 

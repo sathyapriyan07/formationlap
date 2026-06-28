@@ -17,6 +17,8 @@ const variantStyles: Record<string, string> = {
   ghost: "bg-transparent text-text-secondary hover:text-white border-0",
 };
 
+const baseStyle = "font-bold uppercase tracking-widest transition-all duration-150 rounded-none";
+
 const sizeStyles: Record<string, string> = {
   sm: "px-4 py-2 text-[10px]",
   md: "px-6 py-3 text-[11px]",
@@ -35,7 +37,7 @@ export default function Button({
   const isDisabled = disabled || loading;
   return (
     <button
-      className={`font-bold uppercase tracking-widest transition-all duration-150 ${variantStyles[variant]} ${sizeStyles[size]} ${isDisabled ? "opacity-40 cursor-not-allowed" : ""} ${className}`}
+      className={`${baseStyle} ${variantStyles[variant]} ${sizeStyles[size]} ${isDisabled ? "opacity-40 cursor-not-allowed" : ""} ${className}`}
       disabled={isDisabled}
       {...props}
     >

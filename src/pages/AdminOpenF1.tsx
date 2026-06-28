@@ -210,24 +210,24 @@ export default function AdminOpenF1() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="border border-white/5 bg-[#111111] p-6 md:p-8 mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <Database className="w-5 h-5 text-[#E10600]" />
+            <Database className="w-5 h-5 text-f1-red" />
             <h1 className="font-display font-black text-xl uppercase">OpenF1 Database Importer</h1>
           </div>
-          <p className="text-xs text-[#A1A1AA] max-w-xl">
+          <p className="text-xs text-text-secondary max-w-xl">
             Browse OpenF1 sessions, then import weather, race control, and stint data into the database. Imported data displays on race detail pages.
           </p>
         </div>
 
         {/* Year selector */}
         <div className="flex flex-wrap items-center gap-2 mb-6">
-          <Calendar className="w-4 h-4 text-[#A1A1AA]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA] mr-2">Season</span>
+          <Calendar className="w-4 h-4 text-text-secondary" />
+          <span className="text-xs font-bold uppercase tracking-wider text-text-secondary mr-2">Season</span>
           {availableYears.map((y) => (
             <button
               key={y}
               onClick={() => setYear(String(y))}
               className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                year === String(y) ? "bg-[#E10600] text-white" : "bg-white/5 text-[#A1A1AA] hover:text-white hover:bg-white/10"
+                year === String(y) ? "bg-[#E10600] text-white" : "bg-white/5 text-text-secondary hover:text-white hover:bg-white/10"
               }`}
             >
               {y}
@@ -235,13 +235,13 @@ export default function AdminOpenF1() {
           ))}
           <button
             onClick={loadMeetings}
-            className="ml-auto flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider bg-white/5 text-[#A1A1AA] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="ml-auto flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider bg-white/5 text-text-secondary hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${meetingsLoading ? "animate-spin" : ""}`} />
             Refresh
           </button>
         </div>
-        <p className="text-[10px] text-[#A1A1AA] mb-4">
+        <p className="text-[10px] text-text-secondary mb-4">
           Defaulting to the latest supported season. Select a future year only if your backend OpenF1 token is configured.
         </p>
 
@@ -253,7 +253,7 @@ export default function AdminOpenF1() {
         )}
 
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-[#A1A1AA] mb-4">
+        <div className="flex items-center gap-2 text-xs text-text-secondary mb-4">
           <span className="text-white font-bold">{year} Season</span>
           {selectedMeeting && (
             <>
@@ -271,7 +271,7 @@ export default function AdminOpenF1() {
 
         {meetingsLoading && (
           <div className="flex items-center justify-center py-20">
-            <RefreshCw className="w-6 h-6 text-[#E10600] animate-spin" />
+            <RefreshCw className="w-6 h-6 text-f1-red animate-spin" />
           </div>
         )}
 
@@ -286,12 +286,12 @@ export default function AdminOpenF1() {
               >
                 <div className="flex items-start justify-between mb-2">
                   <div>
-                    <p className="text-xs font-bold text-white group-hover:text-[#E10600] transition-colors">{m.meetingName}</p>
-                    <p className="text-[10px] text-[#A1A1AA] mt-0.5">{m.circuitShortName}</p>
+                    <p className="text-xs font-bold text-white group-hover:text-f1-red transition-colors">{m.meetingName}</p>
+                    <p className="text-[10px] text-text-secondary mt-0.5">{m.circuitShortName}</p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-white transition-colors shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-text-secondary group-hover:text-white transition-colors shrink-0" />
                 </div>
-                <div className="flex items-center gap-3 text-[9px] text-[#A1A1AA] mt-2 pt-2 border-t border-white/5">
+                <div className="flex items-center gap-3 text-[9px] text-text-secondary mt-2 pt-2 border-t border-white/5">
                   <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{m.countryName}</span>
                   <span>{new Date(m.dateStart).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
                 </div>
@@ -303,7 +303,7 @@ export default function AdminOpenF1() {
         {!meetingsLoading && meetings.length === 0 && !meetingsError && !selectedMeeting && (
           <div className="border border-white/5 bg-[#111111] p-10 text-center">
             <Calendar className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-            <p className="text-sm text-[#A1A1AA]">No meetings found for {year}</p>
+            <p className="text-sm text-text-secondary">No meetings found for {year}</p>
           </div>
         )}
 
@@ -312,12 +312,12 @@ export default function AdminOpenF1() {
           <>
             <div className="border border-white/5 bg-[#111111] p-4 mb-4">
               <h2 className="font-display font-bold text-base text-white">{selectedMeeting.meetingName}</h2>
-              <p className="text-xs text-[#A1A1AA] mt-1">{selectedMeeting.circuitShortName} — {selectedMeeting.countryName}</p>
+              <p className="text-xs text-text-secondary mt-1">{selectedMeeting.circuitShortName} — {selectedMeeting.countryName}</p>
             </div>
 
             {/* Race linker dropdown */}
             <div className="border border-white/5 bg-[#111111] p-4 mb-4">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA] block mb-2">Link to Database Race</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-text-secondary block mb-2">Link to Database Race</label>
               <select
                 value={selectedRaceId}
                 onChange={(e) => setSelectedRaceId(e.target.value)}
@@ -330,12 +330,12 @@ export default function AdminOpenF1() {
                   </option>
                 ))}
               </select>
-              <p className="text-[9px] text-[#A1A1AA] mt-1">Select which database race this OpenF1 meeting corresponds to before importing data.</p>
+              <p className="text-[9px] text-text-secondary mt-1">Select which database race this OpenF1 meeting corresponds to before importing data.</p>
             </div>
 
             {sessionsLoading ? (
               <div className="flex items-center justify-center py-10">
-                <RefreshCw className="w-5 h-5 text-[#E10600] animate-spin" />
+                <RefreshCw className="w-5 h-5 text-f1-red animate-spin" />
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -352,16 +352,16 @@ export default function AdminOpenF1() {
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm ${
-                          isRace ? "bg-[#E10600]/20 text-[#E10600]" :
+                          isRace ? "bg-[#E10600]/20 text-f1-red" :
                           isQuali ? "bg-purple-500/20 text-purple-400" :
                           isPractice ? "bg-blue-500/20 text-blue-400" :
                           isSprint ? "bg-amber-500/20 text-amber-400" :
-                          "bg-white/10 text-[#A1A1AA]"
+                          "bg-white/10 text-text-secondary"
                         }`}>{s.sessionType}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#A1A1AA] group-hover:text-white transition-colors ml-auto shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-text-secondary group-hover:text-white transition-colors ml-auto shrink-0" />
                       </div>
                       <p className="text-xs font-bold text-white">{s.sessionName}</p>
-                      <p className="text-[9px] text-[#A1A1AA] mt-1">
+                      <p className="text-[9px] text-text-secondary mt-1">
                         {new Date(s.dateStart).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
                       </p>
                     </button>
@@ -377,10 +377,10 @@ export default function AdminOpenF1() {
           <div>
             <div className="border border-white/5 bg-[#111111] p-4 mb-4">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#E10600]/20 text-[#E10600]">{selectedSession.sessionType}</span>
+                <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#E10600]/20 text-f1-red">{selectedSession.sessionType}</span>
               </div>
               <h2 className="font-display font-bold text-base text-white">{selectedSession.sessionName}</h2>
-              <p className="text-xs text-[#A1A1AA] mt-0.5">{new Date(selectedSession.dateStart).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+              <p className="text-xs text-text-secondary mt-0.5">{new Date(selectedSession.dateStart).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
             </div>
 
             {/* Tab bar */}
@@ -393,8 +393,8 @@ export default function AdminOpenF1() {
                     onClick={() => handleTabSwitch(tab.id)}
                     className={`flex items-center gap-1.5 px-3 py-2 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                       activeTab === tab.id
-                        ? "text-[#E10600] border-b-2 border-[#E10600]"
-                        : "text-[#A1A1AA] hover:text-white"
+                        ? "text-f1-red border-b-2 border-[#E10600]"
+                        : "text-text-secondary hover:text-white"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -462,29 +462,29 @@ export default function AdminOpenF1() {
 }
 
 function renderWeatherData(data: WeatherData[], loading: boolean) {
-  if (loading) return <div className="flex items-center justify-center py-10"><RefreshCw className="w-5 h-5 text-[#E10600] animate-spin" /></div>;
-  if (data.length === 0) return <div className="py-10 text-center text-xs text-[#A1A1AA]"><Thermometer className="w-6 h-6 mx-auto mb-2 opacity-50" />No weather data for this session</div>;
+  if (loading) return <div className="flex items-center justify-center py-10"><RefreshCw className="w-5 h-5 text-f1-red animate-spin" /></div>;
+  if (data.length === 0) return <div className="py-10 text-center text-xs text-text-secondary"><Thermometer className="w-6 h-6 mx-auto mb-2 opacity-50" />No weather data for this session</div>;
   const w = data[0];
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
       <div className="border border-white/5 bg-black/30 p-3">
-        <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Air Temp</p>
+        <p className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Air Temp</p>
         <p className="text-sm font-black text-white font-mono mt-1">{w.temperature !== null ? `${w.temperature}°C` : "—"}</p>
       </div>
       <div className="border border-white/5 bg-black/30 p-3">
-        <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Track Temp</p>
+        <p className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Track Temp</p>
         <p className="text-sm font-black text-white font-mono mt-1">{w.trackTemperature !== null ? `${w.trackTemperature}°C` : "—"}</p>
       </div>
       <div className="border border-white/5 bg-black/30 p-3">
-        <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Humidity</p>
+        <p className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Humidity</p>
         <p className="text-sm font-black text-white font-mono mt-1">{w.humidity !== null ? `${w.humidity}%` : "—"}</p>
       </div>
       <div className="border border-white/5 bg-black/30 p-3">
-        <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Wind</p>
+        <p className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Wind</p>
         <p className="text-sm font-black text-white font-mono mt-1">{w.windSpeed !== null ? `${w.windSpeed} m/s` : "—"}</p>
       </div>
       <div className="border border-white/5 bg-black/30 p-3">
-        <p className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Rainfall</p>
+        <p className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Rainfall</p>
         <p className="text-sm font-black text-white font-mono mt-1">{w.rainfall !== null ? (w.rainfall > 0 ? `${w.rainfall} mm` : "Dry") : "—"}</p>
       </div>
     </div>
@@ -492,8 +492,8 @@ function renderWeatherData(data: WeatherData[], loading: boolean) {
 }
 
 function renderRaceControlData(data: RaceControlMessage[], loading: boolean) {
-  if (loading) return <div className="flex items-center justify-center py-10"><RefreshCw className="w-5 h-5 text-[#E10600] animate-spin" /></div>;
-  if (data.length === 0) return <div className="py-10 text-center text-xs text-[#A1A1AA]"><Siren className="w-6 h-6 mx-auto mb-2 opacity-50" />No race control messages</div>;
+  if (loading) return <div className="flex items-center justify-center py-10"><RefreshCw className="w-5 h-5 text-f1-red animate-spin" /></div>;
+  if (data.length === 0) return <div className="py-10 text-center text-xs text-text-secondary"><Siren className="w-6 h-6 mx-auto mb-2 opacity-50" />No race control messages</div>;
   return (
     <div className="max-h-80 overflow-y-auto space-y-1">
       {data.slice(0, 100).map((msg, i) => (
@@ -505,33 +505,33 @@ function renderRaceControlData(data: RaceControlMessage[], loading: boolean) {
                 msg.flag === "YELLOW" ? "bg-yellow-500/20 text-yellow-400" :
                 msg.flag === "GREEN" ? "bg-green-500/20 text-green-400" :
                 msg.flag === "BLUE" ? "bg-blue-500/20 text-blue-400" :
-                msg.flag === "CHEQUERED" ? "bg-white/10 text-white" : "bg-white/5 text-[#A1A1AA]"
+                msg.flag === "CHEQUERED" ? "bg-white/10 text-white" : "bg-white/5 text-text-secondary"
               }`}>{msg.flag}</span>
             )}
           </div>
           <div className="flex-1">
             <p className="text-white">{msg.message}</p>
-            <p className="text-[9px] text-[#A1A1AA] mt-0.5">
-              {msg.driverNumber && <span className="mr-2 text-[#E10600]">#{msg.driverNumber}</span>}
+            <p className="text-[9px] text-text-secondary mt-0.5">
+              {msg.driverNumber && <span className="mr-2 text-f1-red">#{msg.driverNumber}</span>}
               {msg.lapNumber && <span className="mr-2">Lap {msg.lapNumber}</span>}
             </p>
           </div>
-          <span className="text-[9px] text-[#A1A1AA] shrink-0">{new Date(msg.date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+          <span className="text-[9px] text-text-secondary shrink-0">{new Date(msg.date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
         </div>
       ))}
-      {data.length > 100 && <p className="text-[9px] text-[#A1A1AA] text-center pt-2">Showing 100 of {data.length} messages</p>}
+      {data.length > 100 && <p className="text-[9px] text-text-secondary text-center pt-2">Showing 100 of {data.length} messages</p>}
     </div>
   );
 }
 
 function renderStintData(data: StintData[], loading: boolean) {
-  if (loading) return <div className="flex items-center justify-center py-10"><RefreshCw className="w-5 h-5 text-[#E10600] animate-spin" /></div>;
-  if (data.length === 0) return <div className="py-10 text-center text-xs text-[#A1A1AA]"><CircleDot className="w-6 h-6 mx-auto mb-2 opacity-50" />No stint data for this session</div>;
+  if (loading) return <div className="flex items-center justify-center py-10"><RefreshCw className="w-5 h-5 text-f1-red animate-spin" /></div>;
+  if (data.length === 0) return <div className="py-10 text-center text-xs text-text-secondary"><CircleDot className="w-6 h-6 mx-auto mb-2 opacity-50" />No stint data for this session</div>;
   return (
     <div className="overflow-x-auto max-h-80 overflow-y-auto">
       <table className="w-full text-xs">
         <thead>
-          <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA]">
+          <tr className="border-b border-white/5 text-[9px] font-bold uppercase tracking-widest text-text-secondary">
             <th className="py-2 px-2 text-left">Driver</th>
             <th className="py-2 px-2 text-center">Stint</th>
             <th className="py-2 px-2 text-center">Laps</th>
@@ -565,7 +565,7 @@ function renderStintData(data: StintData[], loading: boolean) {
                     {compoundLabel}
                   </span>
                 </td>
-                <td className="py-2 px-2 text-right text-[#A1A1AA] font-mono">{s.tyreAgeAtStart} laps</td>
+                <td className="py-2 px-2 text-right text-text-secondary font-mono">{s.tyreAgeAtStart} laps</td>
               </tr>
             );
           })}

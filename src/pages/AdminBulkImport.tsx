@@ -571,7 +571,7 @@ export default function AdminBulkImport() {
                 <Upload className="w-3.5 h-3.5" />
                 <span>Bulk File Import</span>
               </span>
-              <h1 className="font-display font-bold text-2xl text-white mt-3 uppercase tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+              <h1 className="font-display font-bold text-2xl text-white mt-3 uppercase tracking-tight">
                 Bulk Data Import
               </h1>
               <p className="text-[#A1A1AA] text-xs mt-2 tracking-wide font-light max-w-lg">

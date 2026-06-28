@@ -84,10 +84,7 @@ export default function Teams() {
 
         {/* Page Header */}
         <div className="mb-8 pt-8 md:pt-12">
-          <h1
-            className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-none mb-3"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-none mb-3 font-display">
             Teams
           </h1>
           <p className="text-sm md:text-base text-text-secondary">
@@ -103,12 +100,7 @@ export default function Teams() {
             placeholder="Search Teams"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-14 text-sm text-white placeholder-white/40 rounded-sm outline-none transition-all duration-300 pl-12 pr-5 border border-border bg-white/[0.06] focus:border-f1-red"
-            style={{
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              fontFamily: "var(--font-sans)",
-            }}
+            className="w-full h-14 text-sm text-white placeholder-white/40 rounded-none outline-none transition-all duration-300 pl-12 pr-5 border border-border bg-white/[0.06] backdrop-blur-md focus:border-f1-red font-sans"
           />
         </div>
 
@@ -118,12 +110,11 @@ export default function Teams() {
             <button
               key={key}
               onClick={() => setTeamFilter(key)}
-              className={`relative text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer px-[18px] py-2 rounded-sm ${
+              className={`relative text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer px-[18px] py-2 rounded-none font-display ${
                 teamFilter === key
                   ? "text-white bg-f1-red/15 border border-f1-red/30"
                   : "text-text-secondary bg-white/[0.05] border border-white/[0.06] hover:bg-white/[0.08]"
               }`}
-              style={{ fontFamily: "var(--font-display)" }}
             >
               {label}
               <span className="ml-1.5 opacity-60">({count})</span>
@@ -192,10 +183,7 @@ export default function Teams() {
                             </div>
                           )}
                           <div className="min-w-0 flex-1">
-                            <h3
-                              className="text-sm lg:text-base font-black uppercase text-white leading-tight truncate"
-                              style={{ fontFamily: "var(--font-display)" }}
-                            >
+                            <h3 className="text-sm lg:text-base font-black uppercase text-white leading-tight truncate font-display">
                               {team.name}
                             </h3>
                             <p className="text-[10px] lg:text-xs mt-0.5 truncate text-text-secondary">
@@ -215,10 +203,10 @@ export default function Teams() {
                             { label: "Titles", value: team.championships },
                           ].map(({ label, value }) => (
                             <div key={label} className="text-center">
-                              <p className="text-[9px] uppercase tracking-wider text-text-secondary" style={{ fontFamily: "var(--font-display)" }}>
+                              <p className="text-[9px] uppercase tracking-wider text-text-secondary font-display">
                                 {label}
                               </p>
-                              <p className="text-sm lg:text-base font-black tabular-nums text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>
+                              <p className="text-sm lg:text-base font-black tabular-nums text-white mt-0.5 font-display">
                                 {value}
                               </p>
                             </div>
@@ -272,7 +260,7 @@ export default function Teams() {
 
             {/* Count */}
             <div className="text-center mt-6">
-              <span className="text-[10px] uppercase tracking-widest text-text-secondary" style={{ fontFamily: "var(--font-display)" }}>
+              <span className="text-[10px] uppercase tracking-widest text-text-secondary font-display">
                 Showing {visibleTeams.length} of {displayTeams.length} teams
               </span>
             </div>
@@ -286,10 +274,7 @@ export default function Teams() {
             <div className="w-20 h-20 rounded-full flex items-center justify-center mb-6 bg-white/[0.05]">
               <Building2 className="w-10 h-10 text-text-secondary" />
             </div>
-            <h3
-              className="text-xl font-bold text-white mb-2"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h3 className="text-xl font-bold text-white mb-2 font-display">
               No teams found
             </h3>
             <p className="text-sm text-text-secondary">

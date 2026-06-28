@@ -125,7 +125,7 @@ export default function DriverMarket() {
   if (dataLoading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
-        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">Loading market data...</p>
+        <p className="text-xs text-text-secondary uppercase tracking-widest">Loading market data...</p>
       </div>
     );
   }
@@ -138,7 +138,7 @@ export default function DriverMarket() {
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
             <div>
               <h1 className="font-display text-2xl md:text-3xl font-black uppercase">Driver Market</h1>
-              <p className="text-[#A1A1AA] text-sm mt-1">Movement, comparisons, and career milestones across the grid.</p>
+              <p className="text-text-secondary text-sm mt-1">Movement, comparisons, and career milestones across the grid.</p>
             </div>
           </div>
 
@@ -147,7 +147,7 @@ export default function DriverMarket() {
             <button
               onClick={() => setTab("market")}
               className={`py-3 px-5 text-[10px] uppercase font-bold tracking-wider flex items-center gap-2 transition-all cursor-pointer border-b-2 ${
-                tab === "market" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                tab === "market" ? "text-f1-red border-[#E10600]" : "text-text-secondary border-transparent hover:text-white"
               }`}
             >
               <Users className="w-4 h-4" />
@@ -156,7 +156,7 @@ export default function DriverMarket() {
             <button
               onClick={() => setTab("compare")}
               className={`py-3 px-5 text-[10px] uppercase font-bold tracking-wider flex items-center gap-2 transition-all cursor-pointer border-b-2 ${
-                tab === "compare" ? "text-[#E10600] border-[#E10600]" : "text-[#A1A1AA] border-transparent hover:text-white"
+                tab === "compare" ? "text-f1-red border-[#E10600]" : "text-text-secondary border-transparent hover:text-white"
               }`}
             >
               <GitCompare className="w-4 h-4" />
@@ -168,14 +168,14 @@ export default function DriverMarket() {
             <div className="space-y-10">
               {/* Year selector */}
               <div className="flex items-center gap-3">
-                <span className="text-[10px] uppercase tracking-wider text-[#A1A1AA] font-bold">Season:</span>
+                <span className="text-[10px] uppercase tracking-wider text-text-secondary font-bold">Season:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {years.slice(0, 15).map((y) => (
                     <button
                       key={y}
                       onClick={() => setSelectedYear(y)}
                       className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                        selectedYear === y ? "bg-[#E10600] text-white" : "bg-[#111111] text-[#A1A1AA] border border-white/5 hover:border-white/20"
+                        selectedYear === y ? "bg-[#E10600] text-white" : "bg-[#111111] text-text-secondary border border-white/5 hover:border-white/20"
                       }`}
                     >
                       {y}
@@ -190,7 +190,7 @@ export default function DriverMarket() {
                   <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/5">
                     <UserPlus className="w-4 h-4 text-[#22C55E]" />
                     <h3 className="font-display font-bold text-sm uppercase">Debuts</h3>
-                    <span className="text-[10px] text-[#A1A1AA] ml-auto">{debutsThisYear.length}</span>
+                    <span className="text-[10px] text-text-secondary ml-auto">{debutsThisYear.length}</span>
                   </div>
                   {debutsThisYear.length > 0 ? (
                     <div className="space-y-2">
@@ -206,14 +206,14 @@ export default function DriverMarket() {
                               <img src={driver.imageUrl} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
                             )}
                             <div className="flex-1 min-w-0">
-                              <span className="text-[11px] font-bold text-white group-hover:text-[#E10600] transition-colors block truncate">
+                              <span className="text-[11px] font-bold text-white group-hover:text-f1-red transition-colors block truncate">
                                 {driver?.familyName || d.driverId}
                               </span>
-                              <span className="text-[8px] text-[#71717A] uppercase tracking-wider">
+                              <span className="text-[8px] text-text-tertiary uppercase tracking-wider">
                                 Round #{d.round}
                               </span>
                             </div>
-                            <span className="text-[8px] text-[#A1A1AA] text-right leading-tight max-w-[120px] truncate">
+                            <span className="text-[8px] text-text-secondary text-right leading-tight max-w-[120px] truncate">
                               {d.raceName}
                             </span>
                           </Link>
@@ -221,16 +221,16 @@ export default function DriverMarket() {
                       })}
                     </div>
                   ) : (
-                    <p className="text-[#71717A] text-xs text-center py-6">No debuts in {selectedYear}</p>
+                    <p className="text-text-tertiary text-xs text-center py-6">No debuts in {selectedYear}</p>
                   )}
                 </div>
 
                 {/* Not Participating */}
                 <div className="border border-white/5 bg-[#111111] p-5">
                   <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/5">
-                    <UserMinus className="w-4 h-4 text-[#E10600]" />
+                    <UserMinus className="w-4 h-4 text-f1-red" />
                     <h3 className="font-display font-bold text-sm uppercase">Not Participating</h3>
-                    <span className="text-[10px] text-[#A1A1AA] ml-auto">{retirementsThisYear.length}</span>
+                    <span className="text-[10px] text-text-secondary ml-auto">{retirementsThisYear.length}</span>
                   </div>
                   {retirementsThisYear.length > 0 ? (
                     <div className="space-y-2">
@@ -246,14 +246,14 @@ export default function DriverMarket() {
                               <img src={driver.imageUrl} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
                             )}
                             <div className="flex-1 min-w-0">
-                              <span className="text-[11px] font-bold text-white group-hover:text-[#E10600] transition-colors block truncate">
+                              <span className="text-[11px] font-bold text-white group-hover:text-f1-red transition-colors block truncate">
                                 {driver?.familyName || d.driverId}
                               </span>
-                              <span className="text-[8px] text-[#71717A] uppercase tracking-wider">
+                              <span className="text-[8px] text-text-tertiary uppercase tracking-wider">
                                 Round #{d.round}
                               </span>
                             </div>
-                            <span className="text-[8px] text-[#A1A1AA] text-right leading-tight max-w-[120px] truncate">
+                            <span className="text-[8px] text-text-secondary text-right leading-tight max-w-[120px] truncate">
                               {d.raceName}
                             </span>
                           </Link>
@@ -261,7 +261,7 @@ export default function DriverMarket() {
                       })}
                     </div>
                   ) : (
-                    <p className="text-[#71717A] text-xs text-center py-6">Everyone from {selectedYear - 1} is back in {selectedYear}</p>
+                    <p className="text-text-tertiary text-xs text-center py-6">Everyone from {selectedYear - 1} is back in {selectedYear}</p>
                   )}
                 </div>
 
@@ -270,7 +270,7 @@ export default function DriverMarket() {
                   <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/5">
                     <ArrowRightLeft className="w-4 h-4 text-[#FFD700]" />
                     <h3 className="font-display font-bold text-sm uppercase">Transfers</h3>
-                    <span className="text-[10px] text-[#A1A1AA] ml-auto">{transfersThisYear.length}</span>
+                    <span className="text-[10px] text-text-secondary ml-auto">{transfersThisYear.length}</span>
                   </div>
                   {transfersThisYear.length > 0 ? (
                     <div className="space-y-2">
@@ -286,10 +286,10 @@ export default function DriverMarket() {
                               <img src={driver.imageUrl} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
                             )}
                             <div className="flex-1 min-w-0">
-                              <span className="text-[11px] font-bold text-white group-hover:text-[#E10600] transition-colors block truncate">
+                              <span className="text-[11px] font-bold text-white group-hover:text-f1-red transition-colors block truncate">
                                 {driver?.familyName || t.driverId}
                               </span>
-                              <div className="flex items-center gap-1 mt-0.5 text-[8px] text-[#A1A1AA]">
+                              <div className="flex items-center gap-1 mt-0.5 text-[8px] text-text-secondary">
                                 <span className="truncate max-w-[60px]">{t.fromTeam}</span>
                                 <ArrowRightLeft className="w-2.5 h-2.5 shrink-0 text-[#FFD700]" />
                                 <span className="truncate max-w-[60px]">{t.toTeam}</span>
@@ -300,7 +300,7 @@ export default function DriverMarket() {
                       })}
                     </div>
                   ) : (
-                    <p className="text-[#71717A] text-xs text-center py-6">No transfers in {selectedYear}</p>
+                    <p className="text-text-tertiary text-xs text-center py-6">No transfers in {selectedYear}</p>
                   )}
                 </div>
               </div>
@@ -312,7 +312,7 @@ export default function DriverMarket() {
               {/* Driver selectors */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="text-[10px] uppercase tracking-wider text-[#A1A1AA] font-bold block mb-2">Driver 1</label>
+                  <label className="text-[10px] uppercase tracking-wider text-text-secondary font-bold block mb-2">Driver 1</label>
                   <select
                     value={driver1Id}
                     onChange={(e) => setDriver1Id(e.target.value)}
@@ -325,7 +325,7 @@ export default function DriverMarket() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] uppercase tracking-wider text-[#A1A1AA] font-bold block mb-2">Driver 2</label>
+                  <label className="text-[10px] uppercase tracking-wider text-text-secondary font-bold block mb-2">Driver 2</label>
                   <select
                     value={driver2Id}
                     onChange={(e) => setDriver2Id(e.target.value)}
@@ -348,17 +348,17 @@ export default function DriverMarket() {
                         <img src={compareDrivers.d1.imageUrl} alt="" className="w-16 h-16 rounded-full object-cover mx-auto mb-2" />
                       )}
                       <h3 className="font-display font-black text-lg uppercase">{compareDrivers.d1.familyName}</h3>
-                      <p className="text-[10px] text-[#A1A1AA]">{compareDrivers.d1.givenName}</p>
+                      <p className="text-[10px] text-text-secondary">{compareDrivers.d1.givenName}</p>
                     </div>
                     <div className="flex items-center justify-center">
-                      <span className="text-2xl font-black text-[#E10600]">VS</span>
+                      <span className="text-2xl font-black text-f1-red">VS</span>
                     </div>
                     <div className="text-center">
                       {compareDrivers.d2.imageUrl && (
                         <img src={compareDrivers.d2.imageUrl} alt="" className="w-16 h-16 rounded-full object-cover mx-auto mb-2" />
                       )}
                       <h3 className="font-display font-black text-lg uppercase">{compareDrivers.d2.familyName}</h3>
-                      <p className="text-[10px] text-[#A1A1AA]">{compareDrivers.d2.givenName}</p>
+                      <p className="text-[10px] text-text-secondary">{compareDrivers.d2.givenName}</p>
                     </div>
                   </div>
 
@@ -378,12 +378,12 @@ export default function DriverMarket() {
                       return (
                         <div key={key} className="mb-4 last:mb-0">
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#A1A1AA]">{label}</span>
+                            <span className="text-[9px] font-bold uppercase tracking-wider text-text-secondary">{label}</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="w-10 text-right text-sm font-black tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
-                              {v1}
-                            </span>
+<span className="w-10 text-right text-sm font-black tabular-nums font-display">
+  {v1}
+</span>
                             <div className="flex-1 h-4 bg-black/60 relative overflow-hidden flex">
                               <div
                                 className="h-full transition-all duration-500"
@@ -394,9 +394,9 @@ export default function DriverMarket() {
                                 style={{ width: `${100 - pct1}%`, backgroundColor: "#FFD700", opacity: 0.6 }}
                               />
                             </div>
-                            <span className="w-10 text-left text-sm font-black tabular-nums" style={{ fontFamily: "var(--font-display)" }}>
-                              {v2}
-                            </span>
+<span className="w-10 text-left text-sm font-black tabular-nums font-display">
+  {v2}
+</span>
                           </div>
                         </div>
                       );
@@ -414,11 +414,11 @@ export default function DriverMarket() {
                           {winner ? (
                             <>
                               <Trophy className="w-6 h-6 text-[#FFD700] mx-auto mb-2" />
-                              <p className="text-xs text-[#A1A1AA] uppercase tracking-wider">Edge</p>
+                              <p className="text-xs text-text-secondary uppercase tracking-wider">Edge</p>
                               <p className="font-display font-black text-xl uppercase text-[#FFD700] mt-1">{winner.familyName}</p>
                             </>
                           ) : (
-                            <p className="text-xs text-[#A1A1AA] uppercase tracking-wider">Perfectly matched across categories</p>
+                            <p className="text-xs text-text-secondary uppercase tracking-wider">Perfectly matched across categories</p>
                           )}
                         </>
                       );
@@ -428,35 +428,35 @@ export default function DriverMarket() {
                   {/* At a glance */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="border border-white/5 bg-[#111111] p-4">
-                      <h4 className="text-[9px] font-bold uppercase tracking-wider text-[#A1A1AA] mb-2">At a Glance</h4>
+                      <h4 className="text-[9px] font-bold uppercase tracking-wider text-text-secondary mb-2">At a Glance</h4>
                       <div className="space-y-2 text-[11px]">
                         <div className="flex justify-between">
-                          <span className="text-[#A1A1AA]">Nationality</span>
+                          <span className="text-text-secondary">Nationality</span>
                           <span>{compareDrivers.d1.nationalityImageUrl && <img src={compareDrivers.d1.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{compareDrivers.d1.nationality}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#A1A1AA]">Championships</span>
+                          <span className="text-text-secondary">Championships</span>
                           <span className="font-bold">{compareDrivers.d1.championships}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#A1A1AA]">Best Season</span>
+                          <span className="text-text-secondary">Best Season</span>
                           <span>{compareDrivers.d1.position ? `P${compareDrivers.d1.position}` : "—"}</span>
                         </div>
                       </div>
                     </div>
                     <div className="border border-white/5 bg-[#111111] p-4">
-                      <h4 className="text-[9px] font-bold uppercase tracking-wider text-[#A1A1AA] mb-2">At a Glance</h4>
+                      <h4 className="text-[9px] font-bold uppercase tracking-wider text-text-secondary mb-2">At a Glance</h4>
                       <div className="space-y-2 text-[11px]">
                         <div className="flex justify-between">
-                          <span className="text-[#A1A1AA]">Nationality</span>
+                          <span className="text-text-secondary">Nationality</span>
                           <span>{compareDrivers.d2.nationalityImageUrl && <img src={compareDrivers.d2.nationalityImageUrl} alt="" className="w-5 h-4 object-contain inline-block align-middle mr-1" />}{compareDrivers.d2.nationality}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#A1A1AA]">Championships</span>
+                          <span className="text-text-secondary">Championships</span>
                           <span className="font-bold">{compareDrivers.d2.championships}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#A1A1AA]">Best Season</span>
+                          <span className="text-text-secondary">Best Season</span>
                           <span>{compareDrivers.d2.position ? `P${compareDrivers.d2.position}` : "—"}</span>
                         </div>
                       </div>
@@ -465,8 +465,8 @@ export default function DriverMarket() {
                 </div>
               ) : (
                 <div className="border border-white/5 bg-[#111111] p-12 text-center">
-                  <GitCompare className="w-10 h-10 text-[#A1A1AA] mx-auto mb-3" />
-                  <p className="text-[#A1A1AA] text-sm">Select two drivers to compare their career stats.</p>
+                  <GitCompare className="w-10 h-10 text-text-secondary mx-auto mb-3" />
+                  <p className="text-text-secondary text-sm">Select two drivers to compare their career stats.</p>
                 </div>
               )}
             </div>

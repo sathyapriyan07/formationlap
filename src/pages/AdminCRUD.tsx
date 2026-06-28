@@ -512,7 +512,7 @@ export default function AdminCRUD() {
 
         <div className="border border-white/5 mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6" style={{ backgroundColor: "#111111", padding: "1.5rem" }}>
           <div>
-            <h1 className="font-display font-black text-2xl text-white uppercase tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+            <h1 className="font-display font-black text-2xl text-white uppercase tracking-tight">
               Manual Records Editor
             </h1>
             <p className="text-[#A1A1AA] text-xs mt-2 tracking-wide font-light max-w-sm">
@@ -542,7 +542,7 @@ export default function AdminCRUD() {
         {!managerRaceId && (isCreatingNew || editingId) && (
           <div ref={formRef} className="p-6 border border-f1/20 mb-8" style={{ backgroundColor: "#111111" }}>
             <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
-              <h3 className="font-display font-extrabold text-sm text-white uppercase flex items-center space-x-2" style={{ fontFamily: "var(--font-display)" }}>
+              <h3 className="font-display font-extrabold text-sm text-white uppercase flex items-center space-x-2">
                 <Save className="w-4 h-4 text-f1" />
                 <span>{isCreatingNew ? `Add New ${activeTable.slice(0, -1)} Record` : `Edit Record ID: ${editingId}`}</span>
               </h3>
@@ -1426,7 +1426,7 @@ export default function AdminCRUD() {
         {!managerRaceId && (
         <div className="border border-white/5 p-4 md:p-6" style={{ backgroundColor: "#111111" }}>
           <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-white/5 flex-wrap">
-            <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
+            <h2 className="font-display font-bold text-lg text-white uppercase flex items-center gap-2">
               <Database className="w-5 h-5 text-f1" />
               <span>{activeTable === "results" ? "Race Cards" : "Table Row entries"} ({
                 activeTable === "drivers" ? drivers.length

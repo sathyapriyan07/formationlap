@@ -108,7 +108,7 @@ export default function Search() {
               </p>
             </div>
 
-            <div className="border border-border p-4 mb-12">
+                <div className="border border-border bg-bg-surface p-4 mb-12">
               <div className="relative">
                 <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary" />
                 <input
@@ -116,7 +116,8 @@ export default function Search() {
                   placeholder="Search drivers, teams, circuits, races..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 text-white pl-12 pr-4 py-3.5 font-mono text-sm focus:outline-none focus:border-f1-red focus:ring-1 focus:ring-f1-red/30 transition-all"
+                  className="w-full bg-bg-elevated border border-border text-text-primary pl-12 pr-4 py-3.5 font-mono text-sm outline-none transition-all duration-150 focus:border-f1-red"
+                  style={{ borderRadius: 2 }}
                   autoFocus
                 />
               </div>

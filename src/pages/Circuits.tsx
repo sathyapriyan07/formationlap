@@ -83,10 +83,7 @@ export default function Circuits() {
       <PageShell>
         {/* Page Header */}
         <div className="mb-8">
-          <h1
-            className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-none mb-3"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-none mb-3 font-display">
             Circuits
           </h1>
           <p className="text-sm md:text-base text-text-secondary">
@@ -102,8 +99,7 @@ export default function Circuits() {
             placeholder="Search Circuits"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-14 text-sm text-white placeholder-white/40 rounded-none outline-none transition-all duration-300 bg-white/5 border border-border focus:border-f1-red pl-12 pr-5 backdrop-blur-md"
-            style={{ fontFamily: "var(--font-sans)" }}
+            className="w-full h-14 text-sm text-white placeholder-white/40 rounded-none outline-none transition-all duration-300 bg-white/5 border border-border focus:border-f1-red pl-12 pr-5 backdrop-blur-md font-sans"
           />
         </div>
 
@@ -127,7 +123,7 @@ export default function Circuits() {
                     <div className="relative z-10 flex flex-col justify-between h-full p-4 lg:p-5">
                       {/* Top: Circuit name (overlays image) */}
                       <div className="max-w-[75%]">
-                        <div style={{ fontFamily: "var(--font-display)" }}>
+                        <div className="font-display">
                           <span className="block text-xs md:text-sm lg:text-base font-black uppercase text-white leading-tight line-clamp-3">
                             {circuit.name}
                           </span>
@@ -175,7 +171,7 @@ export default function Circuits() {
 
             {/* Count */}
             <div className="text-center mt-6">
-              <span className="text-[10px] uppercase tracking-widest text-text-secondary" style={{ fontFamily: "var(--font-display)" }}>
+              <span className="text-[10px] uppercase tracking-widest text-text-secondary font-display">
                 Showing {visibleCircuits.length} of {filteredCircuits.length} circuits
               </span>
             </div>
@@ -185,10 +181,7 @@ export default function Circuits() {
             <div className="w-20 h-20 rounded-full flex items-center justify-center mb-6 bg-white/5">
               <Map className="w-10 h-10 text-text-secondary" />
             </div>
-            <h3
-              className="text-xl font-bold text-white mb-2"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h3 className="text-xl font-bold text-white mb-2 font-display">
               No circuits found
             </h3>
             <p className="text-sm text-text-secondary">

@@ -83,11 +83,11 @@ export default function Standings() {
   const driverMap = new Map(drivers.map((d) => [d.id, d]));
   const constructorMap = new Map(constructors.map((c) => [c.id, c]));
 
-  if (loading) return <div className="min-h-screen" style={{ backgroundColor: "var(--app-bg)" }} />;
+  if (loading) return <div className="min-h-screen bg-bg-base" />;
 
   return (
     <PageTransition>
-      <div className="min-h-screen pt-20 pb-20" style={{ backgroundColor: "var(--app-bg)" }}>
+      <div className="min-h-screen pt-20 pb-20 bg-bg-base">
         <div className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12">
           {/* Page header */}
           <div className="pt-8 mb-10">
@@ -106,8 +106,7 @@ export default function Standings() {
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="appearance-none text-white font-bold text-sm pr-8 pl-4 h-11 focus:outline-none"
-                style={{ backgroundColor: "var(--app-bg-elevated)", border: "1px solid var(--app-border)" }}
+                className="appearance-none text-white font-bold text-sm pr-8 pl-4 h-11 focus:outline-none bg-bg-elevated border border-border"
               >
                 {years.map((y) => (
                   <option key={y} value={y}>{y} Season</option>

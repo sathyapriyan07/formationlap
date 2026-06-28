@@ -42,13 +42,9 @@ export default function CircuitCard({ circuit, topWinner, topTeam, className = "
   return (
     <Link
       to={`/circuits/${circuit.id}`}
-      className={`content-rail-item flex-none w-64 md:w-72 group flex flex-col overflow-hidden border transition-colors duration-150 ${className}`}
-      style={{ borderColor: "#1C1C1C", borderRadius: 0, backgroundColor: "#111111" }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#E10600")}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C")}
+      className={`content-rail-item flex-none w-64 md:w-72 group flex flex-col overflow-hidden border border-border bg-[#111111] transition-colors duration-150 hover:border-f1-red ${className}`}
     >
-      {/* Banner image */}
-      <div className="relative h-36 overflow-hidden" style={{ backgroundColor: "#000" }}>
+      <div className="relative h-36 overflow-hidden bg-black">
         <img
           src={circuit.imageUrl}
           alt={circuit.name}
@@ -56,109 +52,67 @@ export default function CircuitCard({ circuit, topWinner, topTeam, className = "
           className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
           style={{ filter: "brightness(0.55)" }}
         />
-        <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 60%)" }}
-        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
 
-        {/* Country with flag */}
-        <div
-          className="absolute top-3 right-3 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 flex items-center gap-1"
-          style={{
-            fontFamily: "var(--font-display)",
-            backgroundColor: "rgba(0,0,0,0.75)",
-            color: "#E10600",
-            border: "1px solid #E10600",
-            borderRadius: 0,
-          }}
-        >
-          <span style={{ fontSize: "12px" }}>{getFlag(circuit.country)}</span>
+        <div className="absolute top-3 right-3 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 flex items-center gap-1 bg-black/75 text-f1-red border border-f1-red rounded-none font-display">
+          <span style={{ fontSize: 12 }}>{getFlag(circuit.country)}</span>
           <span>{circuit.country}</span>
         </div>
 
-        {/* Location overlay */}
         <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
-          <MapPin className="w-3 h-3 shrink-0" style={{ color: "#E10600" }} />
-          <span
-            className="text-[10px] font-medium"
-            style={{ color: "#A1A1AA" }}
-          >
+          <MapPin className="w-3 h-3 shrink-0 text-f1-red" />
+          <span className="text-[10px] font-medium text-text-secondary">
             {circuit.locality}
           </span>
         </div>
       </div>
 
-      {/* Info panel */}
       <div className="p-4 flex-grow flex flex-col justify-between">
-        <h3
-          className="text-base font-black uppercase text-white leading-tight tracking-tight"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
+        <h3 className="text-base font-black uppercase text-white leading-tight tracking-tight font-display">
           {circuit.name}
         </h3>
 
-        {/* Metrics */}
-        <div
-          className="mt-3 pt-3 grid grid-cols-2 gap-3"
-          style={{ borderTop: "1px solid #1C1C1C" }}
-        >
+        <div className="mt-3 pt-3 grid grid-cols-2 gap-3 border-t border-border">
           <div className="flex items-center gap-2">
-            <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: "#E10600" }} />
+            <MapPin className="w-3.5 h-3.5 shrink-0 text-f1-red" />
             <div>
-              <p className="text-[9px] uppercase tracking-wider" style={{ color: "#71717A" }}>
+              <p className="text-[9px] uppercase tracking-wider text-text-tertiary">
                 Length
               </p>
-              <p
-                className="text-[11px] font-black text-white"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <p className="text-[11px] font-black text-white font-display">
                 {circuit.lengthKm} km
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: "#E10600" }} />
+            <Zap className="w-3.5 h-3.5 shrink-0 text-f1-red" />
             <div>
-              <p className="text-[9px] uppercase tracking-wider" style={{ color: "#71717A" }}>
+              <p className="text-[9px] uppercase tracking-wider text-text-tertiary">
                 Turns
               </p>
-              <p
-                className="text-[11px] font-black text-white"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <p className="text-[11px] font-black text-white font-display">
                 {circuit.turns}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Most Successful Driver */}
         <div className="mt-3">
-          <p
-            className="text-[9px] uppercase tracking-widest font-bold mb-1"
-            style={{ color: "#71717A", fontFamily: "var(--font-display)" }}
-          >
+          <p className="text-[9px] uppercase tracking-widest font-bold mb-1 text-text-tertiary font-display">
             Most Successful Driver
           </p>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] truncate max-w-[140px]" style={{ color: "#A1A1AA" }}>
+            <span className="text-[11px] truncate max-w-[140px] text-text-secondary">
               {topWinner ? topWinner.name : "\u2014"}
             </span>
-            <span
-              className="text-[12px] font-black tabular-nums"
-              style={{ color: "#E10600", fontFamily: "var(--font-display)" }}
-            >
+            <span className="text-[12px] font-black tabular-nums text-f1-red font-display">
               {topWinner ? `${topWinner.wins} ${topWinner.wins === 1 ? "win" : "wins"}` : "\u2014"}
             </span>
           </div>
         </div>
 
-        {/* Most Successful Team */}
         <div className="mt-2">
-          <p
-            className="text-[9px] uppercase tracking-widest font-bold mb-1"
-            style={{ color: "#71717A", fontFamily: "var(--font-display)" }}
-          >
+          <p className="text-[9px] uppercase tracking-widest font-bold mb-1 text-text-tertiary font-display">
             Most Successful Team
           </p>
           <div className="flex items-center justify-between">
@@ -166,14 +120,11 @@ export default function CircuitCard({ circuit, topWinner, topTeam, className = "
               {topTeam?.logoUrl && (
                 <img src={topTeam.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />
               )}
-              <span className="text-[11px] truncate" style={{ color: "#A1A1AA" }}>
+              <span className="text-[11px] truncate text-text-secondary">
                 {topTeam ? topTeam.name : "\u2014"}
               </span>
             </div>
-            <span
-              className="text-[12px] font-black tabular-nums shrink-0"
-              style={{ color: "#E10600", fontFamily: "var(--font-display)" }}
-            >
+            <span className="text-[12px] font-black tabular-nums shrink-0 text-f1-red font-display">
               {topTeam ? `${topTeam.wins} ${topTeam.wins === 1 ? "win" : "wins"}` : "\u2014"}
             </span>
           </div>

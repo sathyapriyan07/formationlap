@@ -31,8 +31,7 @@ function FooterAdminLink() {
   return (
     <Link
       to="/admin"
-      className="text-f1 hover:text-white transition-colors uppercase tracking-widest text-[11px] font-bold"
-      style={{ fontFamily: "var(--font-display)" }}
+      className="text-f1-red hover:text-white transition-colors uppercase tracking-widest text-[11px] font-bold font-display"
     >
       Admin
     </Link>
@@ -89,35 +88,17 @@ function AppLayout() {
       </main>
 
       {/* F1 Footer */}
-      <footer
-        className="border-t py-10"
-        style={{
-          backgroundColor: "var(--app-footer)",
-          borderTopColor: "var(--app-border)",
-          fontFamily: "var(--font-display)",
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <footer className="border-t border-border py-10 bg-bg-base font-display">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            {/* Brand */}
             <div>
               <div className="flex items-center gap-1 mb-2">
-                <span
-                  className="text-lg font-black uppercase tracking-widest"
-                  style={{ color: "#E10600" }}
-                >
-                  F
-                </span>
-                <span className="text-lg font-black uppercase tracking-widest text-white">
-                  OneGrid
-                </span>
+                <span className="text-lg font-black uppercase tracking-widest text-f1-red">F</span>
+                <span className="text-lg font-black uppercase tracking-widest text-white">OneGrid</span>
               </div>
-              <p className="text-[11px] uppercase tracking-widest" style={{ color: "var(--app-soft)" }}>
-                Formula 1 Database
-              </p>
+              <p className="text-[11px] uppercase tracking-widest text-text-tertiary">Formula 1 Database</p>
             </div>
 
-            {/* Nav links */}
             <div className="flex flex-wrap gap-6 text-[11px] uppercase tracking-widest font-bold">
               {[
                 { label: "Drivers", to: "/drivers" },
@@ -126,12 +107,7 @@ function AppLayout() {
                 { label: "Races", to: "/races" },
                 { label: "Standings", to: "/standings" },
               ].map(({ label, to }) => (
-                <Link
-                  key={to}
-                  to={to}
-                  className="transition-colors hover:text-f1"
-                  style={{ color: "var(--app-soft)" }}
-                >
+                <Link key={to} to={to} className="transition-colors hover:text-f1-red text-text-tertiary">
                   {label}
                 </Link>
               ))}
@@ -139,10 +115,9 @@ function AppLayout() {
             </div>
           </div>
 
-          {/* Divider */}
           <div className="f1-divider my-6" />
 
-          <p className="text-[10px] uppercase tracking-widest" style={{ color: "var(--app-soft)" }}>
+          <p className="text-[10px] uppercase tracking-widest text-text-tertiary">
             &copy; {new Date().getFullYear()} FOneGrid — Formula 1 Database. Not affiliated with Formula 1.
           </p>
         </div>

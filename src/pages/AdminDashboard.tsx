@@ -103,7 +103,7 @@ export default function AdminDashboard() {
                 <Flame className="w-4 h-4" />
                 <span>Admin Management Suite</span>
               </div>
-              <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2 leading-none" style={{ fontFamily: "var(--font-display)" }}>
+              <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-white mb-2 leading-none">
                 Admin Hub
               </h1>
               <p className="text-[#A1A1AA] text-sm md:text-base font-light max-w-lg">
@@ -137,7 +137,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <h2 className="font-display font-bold text-lg text-white mb-4 uppercase tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
+        <h2 className="font-display font-bold text-lg text-white mb-4 uppercase tracking-wide">
           Database Records Counts
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
@@ -199,7 +199,7 @@ export default function AdminDashboard() {
               <span className="text-f1 text-[9px] font-black px-2 py-0.5 uppercase font-semibold border border-f1/30" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
                 IMPORT TOOL
               </span>
-              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
+              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none">
                 Jolpica / Ergast API Importer
               </h3>
               <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
@@ -221,7 +221,7 @@ export default function AdminDashboard() {
               <span className="text-f1 text-[9px] font-black px-2 py-0.5 uppercase font-semibold border border-f1/30" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
                 BULK API IMPORT
               </span>
-              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
+              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none">
                 Bulk Jolpica API Importer
               </h3>
               <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
@@ -244,7 +244,7 @@ export default function AdminDashboard() {
               <span className="border border-[#22c55e]/30 text-[#22c55e] text-[9px] font-black px-2 py-0.5 uppercase font-semibold" style={{ backgroundColor: "rgba(34, 197, 94, 0.1)" }}>
                 LIVE DATA
               </span>
-              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
+              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none">
                 OpenF1 Live Data Explorer
               </h3>
               <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
@@ -267,7 +267,7 @@ export default function AdminDashboard() {
               <span className="text-f1 text-[9px] font-black px-2 py-0.5 uppercase font-semibold border border-f1/30" style={{ backgroundColor: "rgba(232, 0, 45, 0.1)" }}>
                 DATABASE
               </span>
-              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>
+              <h3 className="font-display font-extrabold text-xl text-white mt-3 uppercase leading-none">
                 CRUD Manager
               </h3>
               <p className="text-[#A1A1AA] text-xs font-light leading-relaxed mt-2.5">
@@ -294,7 +294,7 @@ export default function AdminDashboard() {
                 <Calculator className="w-4 h-4 text-blue-400 shrink-0" />
                 <span>Points Engine</span>
               </span>
-              <h4 className="font-display font-bold text-sm text-white uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>Recalculate Standings</h4>
+              <h4 className="font-display font-bold text-sm text-white uppercase leading-none">Recalculate Standings</h4>
               <p className="text-[#A1A1AA] text-[10px] mt-1.5 leading-relaxed max-w-lg">
                 Sums points from all race results and sprint results to recompute driver and constructor totals.
               </p>
@@ -313,7 +313,7 @@ export default function AdminDashboard() {
                 <AlertCircle className="w-4 h-4 text-f1 shrink-0" />
                 <span>Diagnostic Utilities</span>
               </span>
-              <h4 className="font-display font-bold text-sm text-white uppercase leading-none" style={{ fontFamily: "var(--font-display)" }}>Clear Local Storage Data</h4>
+              <h4 className="font-display font-bold text-sm text-white uppercase leading-none">Clear Local Storage Data</h4>
               <p className="text-[#A1A1AA] text-[10px] mt-1.5 leading-relaxed max-w-lg">
                 Removes all locally cached records. Data will be fetched from Supabase on next load.
               </p>

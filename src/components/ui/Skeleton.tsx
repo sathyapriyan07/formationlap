@@ -1,22 +1,21 @@
-interface SkeletonProps {
-  className?: string;
-  variant?: "card" | "row" | "hero" | "text";
-}
+import { type ComponentPropsWithoutRef } from "react";
 
-export function SkeletonCard({ className = "" }: SkeletonProps) {
+type DivProps = ComponentPropsWithoutRef<"div">;
+
+export function SkeletonCard({ className, ...props }: DivProps) {
   return (
-    <div className={`animate-shimmer rounded-none ${className}`} style={{ aspectRatio: "16 / 9" }} />
+    <div className={`animate-shimmer rounded-none ${className ?? ""}`} style={{ aspectRatio: "16 / 9" }} {...props} />
   );
 }
 
-export function SkeletonRow({ className = "" }: SkeletonProps) {
-  return <div className={`animate-shimmer h-11 ${className}`} />;
+export function SkeletonRow({ className, ...props }: DivProps) {
+  return <div className={`animate-shimmer h-11 ${className ?? ""}`} {...props} />;
 }
 
-export function SkeletonHero({ className = "" }: SkeletonProps) {
-  return <div className={`animate-shimmer ${className}`} style={{ height: "100svh" }} />;
+export function SkeletonHero({ className, ...props }: DivProps) {
+  return <div className={`animate-shimmer ${className ?? ""}`} style={{ height: "100svh" }} {...props} />;
 }
 
-export function SkeletonText({ className = "" }: SkeletonProps) {
-  return <div className={`animate-shimmer h-4 w-3/4 ${className}`} />;
+export function SkeletonText({ className, ...props }: DivProps) {
+  return <div className={`animate-shimmer h-4 w-3/4 ${className ?? ""}`} {...props} />;
 }

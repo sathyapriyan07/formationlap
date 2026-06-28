@@ -600,7 +600,7 @@ export default function AdminImport() {
               <Globe className="w-3.5 h-3.5" />
               <span>Jolpica/Ergast API Connection</span>
             </span>
-            <h1 className="font-display font-bold text-2xl text-white mt-3 uppercase tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+            <h1 className="font-display font-bold text-2xl text-white mt-3 uppercase tracking-tight">
               Ingest API Data
             </h1>
             <p className="text-[#A1A1AA] text-xs mt-2 tracking-wide font-light max-w-md">
@@ -626,7 +626,7 @@ export default function AdminImport() {
         </div>
 
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display font-semibold text-xs text-[#A1A1AA] uppercase tracking-widest" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className="font-display font-semibold text-xs text-[#A1A1AA] uppercase tracking-widest">
             Data Entities
           </h2>
           <div className="flex items-center space-x-3">

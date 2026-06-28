@@ -420,8 +420,8 @@ export default function DriverDetail() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center space-y-4">
-        <RefreshCw className="w-8 h-8 text-[#E10600] " />
-        <p className="text-xs text-[#A1A1AA] uppercase tracking-widest">Gathering racer data...</p>
+        <RefreshCw className="w-8 h-8 text-f1-red " />
+        <p className="text-xs text-text-secondary uppercase tracking-widest">Gathering racer data...</p>
       </div>
     );
   }
@@ -430,10 +430,10 @@ export default function DriverDetail() {
     return (
       <div className="min-h-screen bg-black text-white pt-24 pb-20 px-4">
         <div className="max-w-md mx-auto text-center py-16 border border-white/5 bg-[#111111]">
-          <AlertTriangle className="w-12 h-12 text-[#E10600] mx-auto mb-4" />
+          <AlertTriangle className="w-12 h-12 text-f1-red mx-auto mb-4" />
           <h1 className="font-display font-bold text-xl uppercase mb-2">Driver Not Found</h1>
-          <p className="text-[#A1A1AA] text-sm mb-6">The requested driver profile cannot be matched with stored database records.</p>
-          <Link to="/drivers" className="bg-[#E10600] text-white text-xs font-bold px-6 py-3 rounded-sm uppercase">
+          <p className="text-text-secondary text-sm mb-6">The requested driver profile cannot be matched with stored database records.</p>
+          <Link to="/drivers" className="bg-f1-red text-white text-xs font-bold px-6 py-3 rounded-sm uppercase">
             Return to Grid
           </Link>
         </div>
@@ -500,7 +500,7 @@ export default function DriverDetail() {
               </div>
 
               <div className="text-left">
-                <Link to="/drivers" className="inline-flex items-center gap-1.5 text-[10px] text-[#A1A1AA] hover:text-white mb-2 uppercase tracking-widest transition-colors group">
+                <Link to="/drivers" className="inline-flex items-center gap-1.5 text-[10px] text-text-secondary hover:text-white mb-2 uppercase tracking-widest transition-colors group">
                   <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
                   <span>Drivers Directory</span>
                 </Link>
@@ -508,8 +508,8 @@ export default function DriverDetail() {
                   {driver.givenName}{" "}
                   <span className="uppercase text-white block md:inline">{driver.familyName}</span>
                 </h1>
-                <p className="text-[11px] tracking-widest text-[#A1A1AA] uppercase mt-2.5 flex items-center gap-2 font-semibold">
-                  <span className="bg-[#E10600] text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
+                <p className="text-[11px] tracking-widest text-text-secondary uppercase mt-2.5 flex items-center gap-2 font-semibold">
+                  <span className="bg-f1-red text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
                   <span>{driver.code}</span>
                   <span className="w-1 h-1 rounded-full bg-[#A1A1AA]" />
                   {driver.nationalityImageUrl && <img src={driver.nationalityImageUrl} alt="" className="w-5 h-4 object-contain" />}
@@ -538,8 +538,8 @@ export default function DriverDetail() {
                     <img src={team.logoUrl || team.imageUrl} alt={team.name} className="w-6 h-6 object-contain" />
                   </div>
                   <div>
-                    <p className="text-[8px] text-[#A1A1AA] uppercase tracking-widest font-bold">Active Driver For</p>
-                    <p className="text-[11px] font-black uppercase tracking-wider" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>
+                    <p className="text-[8px] text-text-secondary uppercase tracking-widest font-bold">Active Driver For</p>
+                    <p className="text-[11px] font-black uppercase tracking-wider" style={{ color: team.colorCode || "#E10600" }}>
                       {team.name}
                     </p>
                   </div>
@@ -553,20 +553,20 @@ export default function DriverDetail() {
             {/* First / Latest Win */}
             {firstWin && (
               <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] font-bold" style={{ fontFamily: "var(--font-display)" }}>First Win</p>
-                <Link to={`/races/${firstWin.id}`} className="text-xs font-bold text-white hover:text-[#E10600] transition-colors block mt-1 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">First Win</p>
+                <Link to={`/races/${firstWin.id}`} className="text-xs font-bold text-white hover:text-f1-red transition-colors block mt-1 leading-tight font-display">
                   {firstWin.name}
                 </Link>
-                <p className="text-[9px] text-[#A1A1AA] mt-0.5">{firstWin.season}</p>
+                <p className="text-[9px] text-text-secondary mt-0.5">{firstWin.season}</p>
               </div>
             )}
             {lastWin && lastWin.id !== firstWin?.id && (
               <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] font-bold" style={{ fontFamily: "var(--font-display)" }}>Latest Win</p>
-                <Link to={`/races/${lastWin.id}`} className="text-xs font-bold text-white hover:text-[#E10600] transition-colors block mt-1 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">Latest Win</p>
+                <Link to={`/races/${lastWin.id}`} className="text-xs font-bold text-white hover:text-f1-red transition-colors block mt-1 leading-tight font-display">
                   {lastWin.name}
                 </Link>
-                <p className="text-[9px] text-[#A1A1AA] mt-0.5">{lastWin.season}</p>
+                <p className="text-[9px] text-text-secondary mt-0.5">{lastWin.season}</p>
               </div>
             )}
 
@@ -590,7 +590,7 @@ export default function DriverDetail() {
 
               return (
                 <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                  <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Career Timeline</p>
+                  <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Career Timeline</p>
                   <div className="flex items-center gap-2 flex-wrap">
                     {teamTimeline.map((entry, idx) => {
                       const tm = constructors.find((c) => c.id === entry.constructorId);
@@ -618,10 +618,10 @@ export default function DriverDetail() {
                             {tm?.logoUrl && (
                               <img src={tm.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />
                             )}
-                            <span className="text-[10px] font-bold uppercase text-white" style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="text-[10px] font-bold uppercase text-white font-display">
                               {tm?.name || entry.constructorId}
                             </span>
-                            <span className="text-[8px] text-[#A1A1AA] ml-0.5">
+                            <span className="text-[8px] text-text-secondary ml-0.5">
                               {entry.seasonFrom}{entry.seasonTo !== entry.seasonFrom ? `-${entry.seasonTo}` : ""}
                             </span>
                           </Link>
@@ -660,8 +660,8 @@ export default function DriverDetail() {
                 ["Best Finish", seasonBestFinish < 999 ? `P${seasonBestFinish}` : "-", seasonBestFinish === 1 ? "#fbbf24" : "#A1A1AA"],
               ].map(([label, value, accentColor]) => (
                 <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                  <p className="text-lg md:text-xl font-black tabular-nums leading-none" style={{ color: accentColor as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                  <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                  <p className="text-lg md:text-xl font-black tabular-nums leading-none" style={{ color: accentColor as string }}>{value}</p>
+                  <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                 </div>
               ))}
             </div>
@@ -686,7 +686,7 @@ export default function DriverDetail() {
                     <div key={constructorId} className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors" style={{ borderLeft: `3px solid ${teamColor}` }}>
                       <Link to={`/teams/${constructorId}`} className="flex items-center gap-2 min-w-0 flex-1">
                         {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-5 h-5 object-contain shrink-0" /> : <div className="w-5 h-5 shrink-0 rounded-full" style={{ backgroundColor: teamColor }} />}
-                        <span className="text-[11px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>{tm?.name || constructorId}</span>
+                        <span className="text-[11px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor }}>{tm?.name || constructorId}</span>
                       </Link>
                       <div className="flex items-center gap-4 shrink-0">
                         {[
@@ -696,8 +696,8 @@ export default function DriverDetail() {
                           { label: "Pts", val: stats.points },
                         ].map((s) => (
                           <div key={s.label} className="text-center min-w-[32px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: teamColor, fontFamily: "var(--font-display)" }}>{s.val}</p>
-                            <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">{s.label}</p>
+                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: teamColor }}>{s.val}</p>
+                            <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">{s.label}</p>
                           </div>
                         ))}
                       </div>
@@ -705,7 +705,7 @@ export default function DriverDetail() {
                   );
                 })}
               {Object.entries(teamStats).filter(([, s]) => s.wins > 0 || s.podiums > 0 || s.poles > 0 || s.points > 0).length === 0 && (
-                <div className="py-6 text-center text-[#A1A1AA] text-xs">No performance data recorded for this driver.</div>
+                <div className="py-6 text-center text-text-secondary text-xs">No performance data recorded for this driver.</div>
               )}
             </div>
 
@@ -715,12 +715,11 @@ export default function DriverDetail() {
                 <button
                   key={tab}
                   onClick={() => setTeamTab(tab)}
-                  className={`px-4 py-2.5 text-[9px] font-bold uppercase tracking-widest transition-all cursor-pointer ${
+                  className={`px-4 py-2.5 text-[9px] font-bold uppercase tracking-widest transition-all cursor-pointer font-display ${
                     teamTab === tab
-                      ? "text-[#E10600] border-b-2 border-[#E10600] -mb-px"
-                      : "text-[#A1A1AA] hover:text-white hover:bg-white/[0.02]"
+                      ? "text-f1-red border-b-2 border-f1-red -mb-px"
+                      : "text-text-secondary hover:text-white hover:bg-white/[0.02]"
                   }`}
-                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   {tab === "shared" ? "Shared / 1-2" : "H2H"}
                 </button>
@@ -745,7 +744,7 @@ export default function DriverDetail() {
                 if (allDriverIds.length === 0) return (
                   <div className="py-8 text-center">
                     <Users className="w-6 h-6 text-gray-600 mx-auto mb-2" />
-                    <p className="text-[#A1A1AA] text-xs">No shared podiums or 1-2 finishes recorded.</p>
+                    <p className="text-text-secondary text-xs">No shared podiums or 1-2 finishes recorded.</p>
                   </div>
                 );
                 const merged = allDriverIds
@@ -773,55 +772,55 @@ export default function DriverDetail() {
                             onClick={() => row.onetwo > 0 && setExpandedOneTwoRow(isExpanded ? null : row.driverId)}
                           >
                             <div className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors">
-                              <span className="text-sm font-black tabular-nums w-6 shrink-0 text-center leading-none" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>{idx + 1}</span>
+                              <span className="text-sm font-black tabular-nums w-6 shrink-0 text-center leading-none text-text-secondary font-display">{idx + 1}</span>
                               <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-[#1A1A22]">
                                 {(dr?.poleImageUrl || dr?.imageUrl) && (
                                   <img src={dr.poleImageUrl || dr.imageUrl} alt="" className="w-full h-full object-cover object-top" />
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <Link to={`/drivers/${row.driverId}`} className="text-sm font-black uppercase text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
+                                <Link to={`/drivers/${row.driverId}`} className="text-sm font-black uppercase text-white group-hover:text-f1-red transition-colors truncate font-display" onClick={(e) => e.stopPropagation()}>
                                   {dr ? dr.familyName : row.driverId}
                                 </Link>
                               </div>
                               <div className="text-right min-w-[48px]">
-                                <p className="text-sm font-black tabular-nums leading-none text-white" style={{ fontFamily: "var(--font-display)" }}>{row.shared || "—"}</p>
-                                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Shared</p>
+                                <p className="text-sm font-black tabular-nums leading-none text-white font-display">{row.shared || "—"}</p>
+                                <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">Shared</p>
                               </div>
                               <div className="text-right min-w-[48px]">
-                                <p className="text-sm font-black tabular-nums leading-none text-white" style={{ fontFamily: "var(--font-display)" }}>{row.onetwo || "—"}</p>
-                                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">1-2</p>
+                                <p className="text-sm font-black tabular-nums leading-none text-white font-display">{row.onetwo || "—"}</p>
+                                <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">1-2</p>
                               </div>
                               <div className="w-6 shrink-0 text-right">
-                                {row.onetwo > 0 && (isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />)}
+                                {row.onetwo > 0 && (isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-f1-red" /> : <ChevronDown className="w-3.5 h-3.5 text-text-secondary" />)}
                               </div>
                             </div>
                             {isExpanded && (
                               <div className="border-t border-white/5 px-4 py-3 ml-[72px]">
                                 <div className="grid grid-cols-2 gap-4">
                                   <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA] block mb-1.5" style={{ fontFamily: "var(--font-display)" }}>{driver?.familyName || "Driver"}</span>
+                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary block mb-1.5 font-display">{driver?.familyName || "Driver"}</span>
                                     <div className="flex items-center gap-3">
                                       <div>
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">P1</span>
-                                        <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{myP1}</p>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">P1</span>
+                                        <p className="text-sm font-black text-white mt-0.5 font-display">{myP1}</p>
                                       </div>
                                       <div>
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">P2</span>
-                                        <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{myP2}</p>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">P2</span>
+                                        <p className="text-sm font-black text-f1-red mt-0.5 font-display">{myP2}</p>
                                       </div>
                                     </div>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA] block mb-1.5" style={{ fontFamily: "var(--font-display)" }}>{dr?.familyName || row.driverId}</span>
+                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary block mb-1.5 font-display">{dr?.familyName || row.driverId}</span>
                                     <div className="flex items-center gap-3">
                                       <div>
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">P1</span>
-                                        <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{partnerP1}</p>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">P1</span>
+                                        <p className="text-sm font-black text-white mt-0.5 font-display">{partnerP1}</p>
                                       </div>
                                       <div>
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">P2</span>
-                                        <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{partnerP2}</p>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">P2</span>
+                                        <p className="text-sm font-black text-f1-red mt-0.5 font-display">{partnerP2}</p>
                                       </div>
                                     </div>
                                   </div>
@@ -835,8 +834,8 @@ export default function DriverDetail() {
                     {merged.length > INITIAL_SHARED_ROWS && (
                       <button
                         onClick={() => setShowAllShared(!showAllShared)}
-                        className="flex items-center justify-center gap-1.5 mx-auto mt-3 px-4 py-2 rounded-[12px] border text-[9px] font-bold uppercase tracking-widest transition-all cursor-pointer"
-                        style={{ borderColor: "rgba(255,255,255,0.06)", color: "#A1A1AA" }}
+                        className="flex items-center justify-center gap-1.5 mx-auto mt-3 px-4 py-2 rounded-[12px] border text-[9px] font-bold uppercase tracking-widest transition-all cursor-pointer text-text-secondary"
+                        style={{ borderColor: "rgba(255,255,255,0.06)" }}
                         onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "#E10600"; (e.currentTarget as HTMLElement).style.color = "#fff"; }}
                         onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)"; (e.currentTarget as HTMLElement).style.color = "#A1A1AA"; }}
                       >
@@ -851,7 +850,7 @@ export default function DriverDetail() {
                 if (teammateRanking.length === 0) return (
                   <div className="py-8 text-center">
                     <Users className="w-6 h-6 text-gray-600 mx-auto mb-2" />
-                    <p className="text-[#A1A1AA] text-xs">No teammate head-to-head data available.</p>
+                    <p className="text-text-secondary text-xs">No teammate head-to-head data available.</p>
                   </div>
                 );
                 return (
@@ -878,36 +877,36 @@ export default function DriverDetail() {
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <Link to={`/drivers/${driverId}`} className="text-sm font-black uppercase text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
+                                <Link to={`/drivers/${driverId}`} className="text-sm font-black uppercase text-white group-hover:text-f1-red transition-colors truncate font-display" onClick={(e) => e.stopPropagation()}>
                                   {dr ? dr.familyName : driverId}
                                 </Link>
                               </div>
                               <div className="text-right min-w-[48px]">
-                                <p className="text-sm font-black tabular-nums leading-none text-white" style={{ fontFamily: "var(--font-display)" }}>{h2h.qualifying.won}<span className="text-[#A1A1AA] font-normal">-</span>{h2h.qualifying.lost}</p>
-                                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Quali</p>
+                                <p className="text-sm font-black tabular-nums leading-none text-white font-display">{h2h.qualifying.won}<span className="text-text-secondary font-normal">-</span>{h2h.qualifying.lost}</p>
+                                <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">Quali</p>
                               </div>
                               <div className="text-right min-w-[48px]">
-                                <p className="text-sm font-black tabular-nums leading-none text-[#E10600]" style={{ fontFamily: "var(--font-display)" }}>{h2h.race.won}<span className="text-[#A1A1AA] font-normal">-</span>{h2h.race.lost}</p>
-                                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Race</p>
+                                <p className="text-sm font-black tabular-nums leading-none text-f1-red font-display">{h2h.race.won}<span className="text-text-secondary font-normal">-</span>{h2h.race.lost}</p>
+                                <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">Race</p>
                               </div>
                               <div className="w-6 shrink-0 text-right">
-                                {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />}
+                                {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-f1-red" /> : <ChevronDown className="w-3.5 h-3.5 text-text-secondary" />}
                               </div>
                             </div>
                             {isExpanded && (
                               <div className="border-t border-white/5 px-4 py-3 ml-[52px]">
                                 <div className="flex items-center gap-6">
                                   <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Qualifying %</span>
-                                    <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{qualiPct}%</p>
+                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Qualifying %</span>
+                                    <p className="text-sm font-black text-white mt-0.5 font-display">{qualiPct}%</p>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Race %</span>
-                                    <p className="text-sm font-black text-[#E10600] mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{racePct}%</p>
+                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Race %</span>
+                                    <p className="text-sm font-black text-f1-red mt-0.5 font-display">{racePct}%</p>
                                   </div>
                                   <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-[#A1A1AA]">Races Together</span>
-                                    <p className="text-sm font-black text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{qualiTotal}</p>
+                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Races Together</span>
+                                    <p className="text-sm font-black text-white mt-0.5 font-display">{qualiTotal}</p>
                                   </div>
                                 </div>
                               </div>
@@ -940,13 +939,13 @@ export default function DriverDetail() {
                         <img src={team.logoUrl || team.imageUrl} alt={team.name} className="w-6 h-6 object-contain" />
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[8px] text-[#E10600] uppercase tracking-widest font-bold leading-tight" style={{ fontFamily: "var(--font-display)" }}>Current</span>
-                        <span className="text-sm font-black uppercase tracking-wider truncate" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{team.name}</span>
+                        <span className="text-[8px] text-f1-red uppercase tracking-widest font-bold leading-tight font-display">Current</span>
+                        <span className="text-sm font-black uppercase tracking-wider truncate" style={{ color: team.colorCode || "#E10600" }}>{team.name}</span>
                       </div>
                     </Link>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-black tabular-nums leading-none" style={{ color: team.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>{teamStats[team.id]?.points || 0}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">PTS</p>
+                      <p className="text-sm font-black tabular-nums leading-none" style={{ color: team.colorCode || "#E10600" }}>{teamStats[team.id]?.points || 0}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">PTS</p>
                     </div>
                   </div>
                 )}
@@ -960,13 +959,13 @@ export default function DriverDetail() {
                           {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-6 h-6 object-contain" /> : <div className="w-6 h-6 rounded-full" style={{ backgroundColor: tc }} />}
                         </div>
                         <div className="min-w-0">
-                          <span className="text-[8px] text-[#A1A1AA] uppercase tracking-widest font-bold leading-tight" style={{ fontFamily: "var(--font-display)" }}>Previous</span>
-                          <span className="text-sm font-black uppercase tracking-wider truncate block" style={{ color: tc, fontFamily: "var(--font-display)" }}>{tm?.name || tid}</span>
+                          <span className="text-[8px] text-text-secondary uppercase tracking-widest font-bold leading-tight font-display">Previous</span>
+                          <span className="text-sm font-black uppercase tracking-wider truncate block" style={{ color: tc }}>{tm?.name || tid}</span>
                         </div>
                       </Link>
                       <div className="text-right shrink-0">
-                        <p className="text-sm font-black tabular-nums leading-none" style={{ color: tc, fontFamily: "var(--font-display)" }}>{teamStats[tid]?.points || 0}</p>
-                        <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">PTS</p>
+                        <p className="text-sm font-black tabular-nums leading-none" style={{ color: tc }}>{teamStats[tid]?.points || 0}</p>
+                        <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">PTS</p>
                       </div>
                     </div>
                   );
@@ -975,7 +974,7 @@ export default function DriverDetail() {
             ) : (
               <div className="py-8 text-center">
                 <Users className="w-6 h-6 text-gray-600 mx-auto mb-2" />
-                <p className="text-[#A1A1AA] text-xs">No team data available for this driver.</p>
+                <p className="text-text-secondary text-xs">No team data available for this driver.</p>
               </div>
             )}
           </div>
@@ -983,7 +982,7 @@ export default function DriverDetail() {
           <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
             <div className="p-3 border-b border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-[#E10600]" />
+                <Clock className="w-3.5 h-3.5 text-f1-red" />
                 <span>Results Log</span>
               </h2>
               <div className="flex items-center gap-2 flex-wrap">
@@ -994,8 +993,8 @@ export default function DriverDetail() {
                     onClick={() => setResultFilter(mode)}
                     className={`text-[9px] uppercase font-bold tracking-wider px-3 py-1.5 border rounded-[12px] transition-all cursor-pointer ${
                       resultFilter === mode
-                        ? "text-[#E10600] border-[#E10600]/40"
-                        : "text-[#A1A1AA] border-white/5 hover:border-white/20"
+                        ? "text-f1-red border-f1-red/40"
+                        : "text-text-secondary border-white/5 hover:border-white/20"
                     }`}
                   >
                     {mode === "career" ? "Career" : mode === "season" ? "Season" : "Team"}
@@ -1047,7 +1046,7 @@ export default function DriverDetail() {
                     <div key={res.id} className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors" style={{ borderLeft: `3px solid ${teamColor}` }}>
                       {/* Pos */}
                       <div className="w-8 shrink-0 text-center">
-                        <span className="text-sm font-black tabular-nums leading-none" style={{ color: posColor, fontFamily: "var(--font-display)" }}>
+                        <span className="text-sm font-black tabular-nums leading-none" style={{ color: posColor }}>
                           {res.position < 999 ? res.position : res.positionText || "DNF"}
                         </span>
                       </div>
@@ -1058,7 +1057,7 @@ export default function DriverDetail() {
                             {posChange > 0 ? `▲${posChange}` : posChange < 0 ? `▼${Math.abs(posChange)}` : "—"}
                           </span>
                         ) : (
-                          <span className="text-[10px] text-[#A1A1AA]">—</span>
+                          <span className="text-[10px] text-text-secondary">—</span>
                         )}
                       </div>
                       {/* Driver headshot */}
@@ -1071,22 +1070,22 @@ export default function DriverDetail() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           {relatedRace ? (
-                            <Link to={`/races/${relatedRace.id}`} className="text-[11px] font-bold text-white hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>
+                            <Link to={`/races/${relatedRace.id}`} className="text-[11px] font-bold text-white hover:text-f1-red transition-colors truncate font-display">
                               {relatedRace.name}
                             </Link>
                           ) : (
-                            <span className="text-[11px] text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Unknown Race</span>
+                            <span className="text-[11px] text-text-secondary font-display">Unknown Race</span>
                           )}
                           {isFastestLap && (
-                            <span className="text-[7px] bg-yellow-500/20 text-yellow-500 font-bold px-1 rounded-[4px] uppercase leading-none py-1 shrink-0" style={{ fontFamily: "var(--font-display)" }}>FL</span>
+                            <span className="text-[7px] bg-yellow-500/20 text-yellow-500 font-bold px-1 rounded-[4px] uppercase leading-none py-1 shrink-0 font-display">FL</span>
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
                           {relatedRace?.round && (
-                            <span className="text-[8px] text-[#A1A1AA]">R{relatedRace.round}</span>
+                            <span className="text-[8px] text-text-secondary">R{relatedRace.round}</span>
                           )}
                           {resultFilter !== "season" && relatedRace?.season && (
-                            <span className="text-[8px] text-[#A1A1AA]">{relatedRace.season}</span>
+                            <span className="text-[8px] text-text-secondary">{relatedRace.season}</span>
                           )}
                           <Link to={`/teams/${res.constructorId}`} className="flex items-center gap-1" title={teamInfo?.name}>
                             {teamInfo?.logoUrl ? (
@@ -1099,8 +1098,8 @@ export default function DriverDetail() {
                       </div>
                       {/* Grid */}
                       <div className="shrink-0 text-center min-w-[20px]">
-                        <p className="text-[10px] font-black tabular-nums leading-none text-white" style={{ fontFamily: "var(--font-display)" }}>{res.grid > 0 ? res.grid : "—"}</p>
-                        <p className="text-[6px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Grid</p>
+                        <p className="text-[10px] font-black tabular-nums leading-none text-white font-display">{res.grid > 0 ? res.grid : "—"}</p>
+                        <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Grid</p>
                       </div>
                       {/* Time / Status */}
                       <div className="shrink-0 text-right min-w-[60px]">
@@ -1113,8 +1112,8 @@ export default function DriverDetail() {
                       </div>
                       {/* Pts */}
                       <div className="shrink-0 text-right min-w-[40px]">
-                        <p className="text-xs font-black tabular-nums leading-none" style={{ color: "#E10600", fontFamily: "var(--font-display)" }}>{res.points > 0 ? `+${res.points}` : res.points}</p>
-                        <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">PTS</p>
+                        <p className="text-xs font-black tabular-nums leading-none text-f1-red font-display">{res.points > 0 ? `+${res.points}` : res.points}</p>
+                        <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">PTS</p>
                       </div>
                     </div>
                   );
@@ -1123,7 +1122,7 @@ export default function DriverDetail() {
             ) : (
               <div className="py-12 text-center">
                 <Activity className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-                <p className="text-[#A1A1AA] text-xs">No results recorded for this driver.</p>
+                <p className="text-text-secondary text-xs">No results recorded for this driver.</p>
               </div>
             )}
           </div>
@@ -1132,7 +1131,7 @@ export default function DriverDetail() {
           <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
             <div className="p-3 border-b border-white/5">
               <h2 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#E10600]" />
+                <MapPin className="w-3.5 h-3.5 text-f1-red" />
                 <span>Circuit Performance</span>
               </h2>
             </div>
@@ -1148,36 +1147,36 @@ export default function DriverDetail() {
                         onClick={() => setExpandedCircuitRow(isExpanded ? null : cr.circuitId)}
                       >
                         <div className="flex-1 min-w-0">
-                          <Link to={`/circuits/${cr.circuitId}`} className="text-[11px] font-bold text-white hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }} onClick={(e) => e.stopPropagation()}>
+                          <Link to={`/circuits/${cr.circuitId}`} className="text-[11px] font-bold text-white hover:text-f1-red transition-colors font-display" onClick={(e) => e.stopPropagation()}>
                             {cr.circuit?.name || cr.circuitId}
                           </Link>
                           {cr.circuit?.locality && (
-                            <p className="text-[8px] text-[#A1A1AA] mt-0.5">{cr.circuit.locality}{cr.circuit.country ? `, ${cr.circuit.country}` : ""}</p>
+                            <p className="text-[8px] text-text-secondary mt-0.5">{cr.circuit.locality}{cr.circuit.country ? `, ${cr.circuit.country}` : ""}</p>
                           )}
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
                           <div className="text-center min-w-[24px]">
-                            <p className="text-xs font-black tabular-nums leading-none text-white" style={{ fontFamily: "var(--font-display)" }}>{cr.starts}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Races</p>
+                            <p className="text-xs font-black tabular-nums leading-none text-white font-display">{cr.starts}</p>
+                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Races</p>
                           </div>
                           <div className="text-center min-w-[24px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.wins > 0 ? "#fbbf24" : "#A1A1AA", fontFamily: "var(--font-display)" }}>{cr.wins}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Wins</p>
+                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.wins > 0 ? "#fbbf24" : "#A1A1AA" }}>{cr.wins}</p>
+                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Wins</p>
                           </div>
                           <div className="text-center min-w-[24px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.podiums > 0 ? "#C4C4C4" : "#A1A1AA", fontFamily: "var(--font-display)" }}>{cr.podiums}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Pod</p>
+                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.podiums > 0 ? "#C4C4C4" : "#A1A1AA" }}>{cr.podiums}</p>
+                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Pod</p>
                           </div>
                           <div className="text-center min-w-[24px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.poles > 0 ? "#E10600" : "#A1A1AA", fontFamily: "var(--font-display)" }}>{cr.poles}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Pol</p>
+                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.poles > 0 ? "#E10600" : "#A1A1AA" }}>{cr.poles}</p>
+                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Pol</p>
                           </div>
                           <div className="text-center min-w-[32px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: "#E10600", fontFamily: "var(--font-display)" }}>{cr.points > 0 ? `+${cr.points}` : cr.points}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">Pts</p>
+                            <p className="text-xs font-black tabular-nums leading-none text-f1-red font-display">{cr.points > 0 ? `+${cr.points}` : cr.points}</p>
+                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Pts</p>
                           </div>
                           <div className="shrink-0">
-                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#E10600]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />}
+                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-f1-red" /> : <ChevronDown className="w-3.5 h-3.5 text-text-secondary" />}
                           </div>
                         </div>
                       </div>
@@ -1195,8 +1194,8 @@ export default function DriverDetail() {
                               ["Win Rate", cr.starts > 0 ? `${Math.round((cr.wins / cr.starts) * 100)}%` : "0%", "#22C55E"],
                             ].map(([label, value, color]) => (
                               <div key={label as string} className="rounded-[12px] border p-2 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                                <p className="text-xs font-black tabular-nums leading-none" style={{ color: color as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                                <p className="text-[6px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                                <p className="text-xs font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
+                                <p className="text-[6px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                               </div>
                             ))}
                           </div>
@@ -1209,7 +1208,7 @@ export default function DriverDetail() {
             ) : (
               <div className="py-10 text-center">
                 <MapPin className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-                <p className="text-[#A1A1AA] text-xs">No circuit performance data available for this driver.</p>
+                <p className="text-text-secondary text-xs">No circuit performance data available for this driver.</p>
               </div>
             )}
           </div>
@@ -1225,33 +1224,33 @@ export default function DriverDetail() {
             <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {/* Best Circuit */}
               <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-1.5" style={{ fontFamily: "var(--font-display)" }}>Best Circuit</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Best Circuit</p>
                 {bestCircuit ? (
                   <>
-                    <p className="text-sm font-black text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{bestCircuit.circuit?.name || bestCircuit.circuitId}</p>
-                    <p className="text-[10px] text-[#22C55E] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{bestCircuit.wins}/{bestCircuit.starts} wins</p>
+                    <p className="text-sm font-black text-white leading-tight font-display">{bestCircuit.circuit?.name || bestCircuit.circuitId}</p>
+                    <p className="text-[10px] text-[#22C55E] font-bold mt-1 font-display">{bestCircuit.wins}/{bestCircuit.starts} wins</p>
                   </>
                 ) : (
-                  <p className="text-xs text-[#A1A1AA]">--</p>
+                  <p className="text-xs text-text-secondary">--</p>
                 )}
               </div>
 
               {/* Worst Circuit */}
               <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-1.5" style={{ fontFamily: "var(--font-display)" }}>Worst Circuit</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Worst Circuit</p>
                 {worstCircuit ? (
                   <>
-                    <p className="text-sm font-black text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{worstCircuit.circuit?.name || worstCircuit.circuitId}</p>
-                    <p className="text-[10px] text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>Avg finish P{worstCircuit.starts > 0 ? Math.round(worstCircuit.bestFinish / worstCircuit.starts) : "-"}</p>
+                    <p className="text-sm font-black text-white leading-tight font-display">{worstCircuit.circuit?.name || worstCircuit.circuitId}</p>
+                    <p className="text-[10px] text-text-secondary font-bold mt-1 font-display">Avg finish P{worstCircuit.starts > 0 ? Math.round(worstCircuit.bestFinish / worstCircuit.starts) : "-"}</p>
                   </>
                 ) : (
-                  <p className="text-xs text-[#A1A1AA]">--</p>
+                  <p className="text-xs text-text-secondary">--</p>
                 )}
               </div>
 
               {/* Favorite Team */}
               <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-1.5" style={{ fontFamily: "var(--font-display)" }}>Favorite Team</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Favorite Team</p>
                 {favoriteTeam ? (
                   <>{(() => { const tm = teamMap.get(favoriteTeam[0]); return (
                     <div className="flex items-center gap-2">
@@ -1259,32 +1258,32 @@ export default function DriverDetail() {
                         {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-5 h-5 object-contain" /> : <div className="w-5 h-5 rounded-full" style={{ backgroundColor: tm?.colorCode || "#E10600" }} />}
                       </div>
                       <div>
-                        <p className="text-sm font-black text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{tm?.name || favoriteTeam[0]}</p>
-                        <p className="text-[9px] text-[#E10600] font-bold mt-0.5" style={{ fontFamily: "var(--font-display)" }}>{favoriteTeam[1].points} pts</p>
+                        <p className="text-sm font-black text-white leading-tight font-display">{tm?.name || favoriteTeam[0]}</p>
+                        <p className="text-[9px] text-f1-red font-bold mt-0.5 font-display">{favoriteTeam[1].points} pts</p>
                       </div>
                     </div>
                   ); })()}</>
                 ) : (
-                  <p className="text-xs text-[#A1A1AA]">--</p>
+                  <p className="text-xs text-text-secondary">--</p>
                 )}
               </div>
 
               {/* Career Peak Season */}
               <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-1.5" style={{ fontFamily: "var(--font-display)" }}>Peak Season</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Peak Season</p>
                 {careerPeakSeason ? (
                   <>
-                    <p className="text-sm font-black text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>{careerPeakSeason[0]}</p>
-                    <p className="text-[10px] text-[#fbbf24] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{careerPeakSeason[1].wins} wins</p>
+                    <p className="text-sm font-black text-white leading-tight font-display">{careerPeakSeason[0]}</p>
+                    <p className="text-[10px] text-[#fbbf24] font-bold mt-1 font-display">{careerPeakSeason[1].wins} wins</p>
                   </>
                 ) : (
-                  <p className="text-xs text-[#A1A1AA]">--</p>
+                  <p className="text-xs text-text-secondary">--</p>
                 )}
               </div>
 
               {/* Points by Team */}
               <div className="rounded-[12px] border p-3 sm:col-span-2" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Points by Team</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Points by Team</p>
                 <div className="flex flex-col gap-1.5">
                   {Object.entries(teamStats).sort(([, a], [, b]) => b.points - a.points).slice(0, 3).map(([tid, stats]) => {
                     const tm = teamMap.get(tid);
@@ -1293,8 +1292,8 @@ export default function DriverDetail() {
                         <div className="w-6 h-6 shrink-0 rounded-full overflow-hidden bg-white/5 flex items-center justify-center">
                           {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-4 h-4 object-contain" /> : <div className="w-4 h-4 rounded-full" style={{ backgroundColor: tm?.colorCode || "#E10600" }} />}
                         </div>
-                        <span className="text-[11px] font-bold text-white truncate flex-1" style={{ fontFamily: "var(--font-display)" }}>{tm?.name || tid}</span>
-                        <span className="text-[11px] font-black text-[#E10600]" style={{ fontFamily: "var(--font-display)" }}>{stats.points}</span>
+                        <span className="text-[11px] font-bold text-white truncate flex-1 font-display">{tm?.name || tid}</span>
+                        <span className="text-[11px] font-black text-f1-red font-display">{stats.points}</span>
                       </div>
                     );
                   })}
@@ -1305,16 +1304,16 @@ export default function DriverDetail() {
             <div className="border-t border-white/5 p-3 grid grid-cols-2 gap-2">
               {/* Consistency Score */}
               <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-lg font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{consistencyScore}%</p>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>Consistency</p>
-                <p className="text-[6px] text-[#A1A1AA] mt-0.5">points finish rate</p>
+                <p className="text-lg font-black text-white leading-none font-display">{consistencyScore}%</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Consistency</p>
+                <p className="text-[6px] text-text-secondary mt-0.5">points finish rate</p>
               </div>
 
               {/* Clutch Score */}
               <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-lg font-black text-[#22C55E] leading-none" style={{ fontFamily: "var(--font-display)" }}>{clutchWins}</p>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>Clutch Score</p>
-                <p className="text-[6px] text-[#A1A1AA] mt-0.5">wins from P{4}+</p>
+                <p className="text-lg font-black text-[#22C55E] leading-none font-display">{clutchWins}</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Clutch Score</p>
+                <p className="text-[6px] text-text-secondary mt-0.5">wins from P{4}+</p>
               </div>
             </div>
           </div>
@@ -1353,27 +1352,27 @@ export default function DriverDetail() {
               <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
                 <div className="p-3 border-b border-white/5">
                   <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                    <Trophy className="w-3.5 h-3.5 text-[#E10600]" />
+                    <Trophy className="w-3.5 h-3.5 text-f1-red" />
                     <span>Championship Performance</span>
                   </h3>
                 </div>
                 <div className="grid grid-cols-2 gap-2 p-3">
                   <div className="rounded-[12px] border p-3 text-center sm:col-span-2" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <p className="text-xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{runnerUps}</p>
-                    <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>Runner-Up Finishes</p>
+                    <p className="text-xl font-black text-white leading-none font-display">{runnerUps}</p>
+                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Runner-Up Finishes</p>
                   </div>
                   <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <p className="text-xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{top3Finishes}</p>
-                    <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>Top 3 Finishes</p>
-                    <p className="text-[7px] text-[#71717A] mt-0.5">{seasonsRaced > 0 ? Math.round((top3Finishes / seasonsRaced) * 100) : 0}% rate</p>
+                    <p className="text-xl font-black text-white leading-none font-display">{top3Finishes}</p>
+                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Top 3 Finishes</p>
+                    <p className="text-[7px] text-text-tertiary mt-0.5">{seasonsRaced > 0 ? Math.round((top3Finishes / seasonsRaced) * 100) : 0}% rate</p>
                   </div>
                   <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <p className="text-xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{seasonsLed}</p>
-                    <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>Seasons Led WDC</p>
+                    <p className="text-xl font-black text-white leading-none font-display">{seasonsLed}</p>
+                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Seasons Led WDC</p>
                   </div>
                   <div className="rounded-[12px] border p-3 text-center sm:col-span-2" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <p className="text-xl font-black text-white leading-none" style={{ fontFamily: "var(--font-display)" }}>{roundsLed}</p>
-                    <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>Rounds Led WDC</p>
+                    <p className="text-xl font-black text-white leading-none font-display">{roundsLed}</p>
+                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Rounds Led WDC</p>
                   </div>
                 </div>
               </div>
@@ -1434,7 +1433,7 @@ export default function DriverDetail() {
               <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
                 <div className="p-3 border-b border-white/5">
                   <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                    <Zap className="w-3.5 h-3.5 text-[#E10600]" />
+                    <Zap className="w-3.5 h-3.5 text-f1-red" />
                     <span>Driver DNA</span>
                   </h3>
                 </div>
@@ -1503,8 +1502,8 @@ export default function DriverDetail() {
                     {scores.map((s) => (
                       <div key={s.label} className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[8px] uppercase tracking-widest text-[#A1A1AA] font-bold" style={{ fontFamily: "var(--font-display)" }}>{s.label}</span>
-                          <span className="text-sm font-black tabular-nums" style={{ fontFamily: "var(--font-display)", color: s.color }}>{s.value}</span>
+                          <span className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">{s.label}</span>
+                          <span className="text-sm font-black tabular-nums" style={{ color: s.color }}>{s.value}</span>
                         </div>
                         <div className="w-full h-1.5 bg-black/60 rounded-full overflow-hidden">
                           <div className="h-full rounded-full transition-all" style={{ width: `${s.value}%`, backgroundColor: s.color }} />
@@ -1548,18 +1547,18 @@ export default function DriverDetail() {
               <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
                 <div className="p-3 border-b border-white/5">
                   <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                    <Trophy className="w-3.5 h-3.5 text-[#E10600]" />
+                    <Trophy className="w-3.5 h-3.5 text-f1-red" />
                     <span>Hall of Fame</span>
                   </h3>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-3">
                   {ranks.map((r) => (
                     <div key={r.label} className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold" style={{ fontFamily: "var(--font-display)" }}>All-Time {r.label}</p>
-                      <p className="text-2xl font-black mt-1" style={{ fontFamily: "var(--font-display)", color: r.color }}>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">All-Time {r.label}</p>
+                      <p className="text-2xl font-black mt-1" style={{ color: r.color }}>
                         #{r.rank}
                       </p>
-                      <p className="text-[8px] text-[#71717A] mt-0.5">{r.value} &middot; {totalDrivers} drivers</p>
+                      <p className="text-[8px] text-text-tertiary mt-0.5">{r.value} &middot; {totalDrivers} drivers</p>
                     </div>
                   ))}
                 </div>
@@ -1586,15 +1585,15 @@ export default function DriverDetail() {
               <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
                 <div className="p-3 border-b border-white/5">
                   <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                    <Award className="w-3.5 h-3.5 text-[#E10600]" />
+                    <Award className="w-3.5 h-3.5 text-f1-red" />
                     <span>Race Achievement Hub</span>
                   </h3>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3">
                   {achievements.map((a) => (
                     <div key={a.label} className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-xl sm:text-2xl font-black leading-none" style={{ fontFamily: "var(--font-display)", color: a.color }}>{a.value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1.5" style={{ fontFamily: "var(--font-display)" }}>{a.label}</p>
+                      <p className="text-xl sm:text-2xl font-black leading-none" style={{ color: a.color }}>{a.value}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1.5 font-display">{a.label}</p>
                     </div>
                   ))}
                 </div>
@@ -1630,7 +1629,7 @@ export default function DriverDetail() {
               <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
                 <div className="p-3 border-b border-white/5">
                   <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                    <Trophy className="w-3.5 h-3.5 text-[#E10600]" />
+                    <Trophy className="w-3.5 h-3.5 text-f1-red" />
                     <span>Season Records</span>
                   </h3>
                 </div>
@@ -1645,11 +1644,11 @@ export default function DriverDetail() {
                     { label: "Most Fastest Laps in a Season", season: mostFLs[0], points: mostFLs[1].fastestLaps, suffix: "fastest laps", color: "#A855F7" },
                   ].map((rec) => (
                     <div key={rec.label} className="rounded-[12px] border p-2.5" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold" style={{ fontFamily: "var(--font-display)" }}>{rec.label}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{rec.label}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-sm font-black tabular-nums" style={{ fontFamily: "var(--font-display)", color: rec.color }}>{rec.points}</span>
-                        <span className="text-[8px] text-[#71717A] font-normal normal-case">{rec.suffix}</span>
-                        <span className="text-[9px] text-[#A1A1AA] font-normal ml-auto">{rec.season}</span>
+                        <span className="text-sm font-black tabular-nums" style={{ color: rec.color }}>{rec.points}</span>
+                        <span className="text-[8px] text-text-tertiary font-normal normal-case">{rec.suffix}</span>
+                        <span className="text-[9px] text-text-secondary font-normal ml-auto">{rec.season}</span>
                       </div>
                     </div>
                   ))}
@@ -1695,7 +1694,7 @@ export default function DriverDetail() {
               <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
                 <div className="p-3 border-b border-white/5">
                   <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                    <Award className="w-3.5 h-3.5 text-[#E10600]" />
+                    <Award className="w-3.5 h-3.5 text-f1-red" />
                     <span>Career Milestones</span>
                   </h3>
                 </div>
@@ -1711,9 +1710,9 @@ export default function DriverDetail() {
                         <Link key={`${m.label}-${m.raceId}`} to={`/races/${m.raceId}`} className="relative flex items-start gap-3 py-2.5 group">
                           <div className="absolute left-[-18px] top-[13px] w-[11px] h-[11px] rounded-full border-2 border-black shrink-0" style={{ backgroundColor: dotColor }} />
                           <div className="flex-1 min-w-0">
-                            <span className="block text-[11px] font-bold text-white group-hover:text-[#E10600] transition-colors" style={{ fontFamily: "var(--font-display)" }}>{m.label}</span>
-                            <span className="block text-[8px] text-[#A1A1AA] mt-0.5 truncate">{m.raceName}</span>
-                            <span className="block text-[7px] text-[#71717A] uppercase tracking-wider mt-0.5">{m.season} &middot; Round #{m.round}</span>
+                            <span className="block text-[11px] font-bold text-white group-hover:text-f1-red transition-colors font-display">{m.label}</span>
+                            <span className="block text-[8px] text-text-secondary mt-0.5 truncate">{m.raceName}</span>
+                            <span className="block text-[7px] text-text-tertiary uppercase tracking-wider mt-0.5">{m.season} &middot; Round #{m.round}</span>
                           </div>
                         </Link>
                       );
@@ -1787,8 +1786,8 @@ export default function DriverDetail() {
 
                 {/* ===== SECTION 1: RIVAL CATEGORIES ===== */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.15 }}>
-                  <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
-                    <Layers className="w-3.5 h-3.5 text-[#E10600]" />
+                  <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary mb-3 flex items-center gap-2 font-display">
+                    <Layers className="w-3.5 h-3.5 text-f1-red" />
                     Rival Categories
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
@@ -1810,10 +1809,10 @@ export default function DriverDetail() {
                           >
                             <div className="flex items-center gap-2 mb-2">
                               <Icon className="w-3 h-3" style={{ color: cat.accent }} />
-                              <span className="text-[7px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>{cat.label}</span>
+                              <span className="text-[7px] font-bold uppercase tracking-widest text-text-secondary font-display">{cat.label}</span>
                             </div>
-                            <p className="text-sm font-black text-white group-hover:text-[#E10600] transition-colors truncate" style={{ fontFamily: "var(--font-display)" }}>{driverFamily(cat.data.driverId)}</p>
-                            <p className="text-[7px] text-[#A1A1AA] mt-1">{cat.sub}</p>
+                            <p className="text-sm font-black text-white group-hover:text-f1-red transition-colors truncate font-display">{driverFamily(cat.data.driverId)}</p>
+                            <p className="text-[7px] text-text-secondary mt-1">{cat.sub}</p>
                           </Link>
                         </motion.div>
                       );
@@ -1825,8 +1824,8 @@ export default function DriverDetail() {
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.3 }}>
                   <div className="rounded-[12px] border overflow-hidden" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
                     <div className="p-3 border-b border-white/5">
-                      <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
-                        <Activity className="w-3.5 h-3.5 text-[#E10600]" />
+                      <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary flex items-center gap-2 font-display">
+                        <Activity className="w-3.5 h-3.5 text-f1-red" />
                         Head-to-Head vs {driverFamily(greatestRival.driverId)}
                         <span className="text-white/20 text-[8px] font-normal ml-auto">{greatestRival.races} races</span>
                       </h3>
@@ -1835,11 +1834,11 @@ export default function DriverDetail() {
                       {/* Win comparison bar */}
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[8px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>{driverFamily(id || "")}</span>
-                          <span className="text-[8px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>{driverFamily(greatestRival.driverId)}</span>
+                          <span className="text-[8px] font-bold text-white font-display">{driverFamily(id || "")}</span>
+                          <span className="text-[8px] font-bold text-white font-display">{driverFamily(greatestRival.driverId)}</span>
                         </div>
                         <div className="flex items-center gap-0 h-5 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#E10600] flex items-center justify-end pr-1.5 text-[7px] font-bold text-white" style={{ width: `${h2hWinRate}%` }}>
+                          <div className="h-full bg-f1-red flex items-center justify-end pr-1.5 text-[7px] font-bold text-white" style={{ width: `${h2hWinRate}%` }}>
                             {h2hWinRate > 15 ? greatestRival.won : ""}
                           </div>
                           <div className="h-full bg-[#FF8C00] flex items-center pl-1.5 text-[7px] font-bold text-white" style={{ width: `${100 - h2hWinRate}%` }}>
@@ -1847,20 +1846,20 @@ export default function DriverDetail() {
                           </div>
                         </div>
                         <div className="flex justify-between mt-1">
-                          <span className="text-[7px] text-[#A1A1AA]">{h2hWinRate}% win rate</span>
-                          <span className="text-[7px] text-[#A1A1AA]">{100 - h2hWinRate}% loss rate</span>
+                          <span className="text-[7px] text-text-secondary">{h2hWinRate}% win rate</span>
+                          <span className="text-[7px] text-text-secondary">{100 - h2hWinRate}% loss rate</span>
                         </div>
                       </div>
 
                       {/* Stats grid */}
                       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/5">
                         <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                          <p className="text-[7px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Close Battles</p>
+                          <p className="text-[7px] font-bold uppercase tracking-widest text-text-secondary font-display">Close Battles</p>
                           <p className="font-display font-black text-lg text-white mt-1">{greatestRival.battles}</p>
                           <p className="text-[7px] text-white/40">within 2 positions</p>
                         </div>
                         <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                          <p className="text-[7px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Avg Finish Gap</p>
+                          <p className="text-[7px] font-bold uppercase tracking-widest text-text-secondary font-display">Avg Finish Gap</p>
                           <p className="font-display font-black text-lg text-white mt-1">{greatestRival.avgGap.toFixed(1)}</p>
                           <p className="text-[7px] text-white/40">positions apart</p>
                         </div>
@@ -1889,8 +1888,8 @@ export default function DriverDetail() {
                 {/* ===== SECTION 4: QUICK INSIGHTS ===== */}
                 {insights.length > 0 && (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.4 }}>
-                    <h3 className="text-[9px] font-bold uppercase tracking-widest text-[#A1A1AA] mb-3 flex items-center gap-2" style={{ fontFamily: "var(--font-display)" }}>
-                      <Star className="w-3.5 h-3.5 text-[#E10600]" />
+                    <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary mb-3 flex items-center gap-2 font-display">
+                      <Star className="w-3.5 h-3.5 text-f1-red" />
                       Rivalry Insights
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1906,12 +1905,12 @@ export default function DriverDetail() {
                             className="rounded-[12px] border p-3 flex items-start gap-3"
                             style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}
                           >
-                            <div className="w-8 h-8 rounded-[8px] bg-[#E10600]/10 flex items-center justify-center shrink-0">
-                              <InsIcon className="w-4 h-4 text-[#E10600]" />
+                            <div className="w-8 h-8 rounded-[8px] bg-f1-red/10 flex items-center justify-center shrink-0">
+                              <InsIcon className="w-4 h-4 text-f1-red" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[10px] font-bold text-white" style={{ fontFamily: "var(--font-display)" }}>{ins.label}</p>
-                              <p className="text-[8px] text-[#A1A1AA] mt-0.5">{ins.desc}</p>
+                              <p className="text-[10px] font-bold text-white font-display">{ins.label}</p>
+                              <p className="text-[8px] text-text-secondary mt-0.5">{ins.desc}</p>
                             </div>
                           </motion.div>
                         );
@@ -1945,9 +1944,9 @@ export default function DriverDetail() {
                         </div>
                       </div>
                       <div className="text-center md:text-left">
-                        <p className="text-[7px] font-bold uppercase tracking-widest text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>Rivalry Intensity</p>
+                        <p className="text-[7px] font-bold uppercase tracking-widest text-text-secondary font-display">Rivalry Intensity</p>
                         <p className="font-display font-black text-xl md:text-2xl text-white mt-1">{intensityLabel}</p>
-                        <p className="text-[8px] text-[#A1A1AA] mt-1">
+                        <p className="text-[8px] text-text-secondary mt-1">
                           Based on {greatestRival.battles} close battles, {greatestRival.races} races, {h2hWinRate}% win rate
                         </p>
                       </div>
@@ -1968,14 +1967,14 @@ export default function DriverDetail() {
             <div className="p-3 border-b border-white/5">
               <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
                 <span>Career Stats</span>
-                <span className="text-[8px] text-[#A1A1AA] font-normal normal-case">(all seasons)</span>
+                <span className="text-[8px] text-text-secondary font-normal normal-case">(all seasons)</span>
               </h3>
             </div>
 
             <div className="p-3 space-y-4">
               {/* Championship */}
               <div>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Championship</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Championship</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     ["Titles", driver.championships, "#FFD700"],
@@ -1984,8 +1983,8 @@ export default function DriverDetail() {
                     ["Podium %", `${careerPodiumPct}%`, "#3B82F6"],
                   ].map(([label, value, color]) => (
                     <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                     </div>
                   ))}
                 </div>
@@ -1993,7 +1992,7 @@ export default function DriverDetail() {
 
               {/* Race Results */}
               <div>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Race Results</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Race Results</p>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                   {[
                     ["Wins", careerWins, "#fbbf24"],
@@ -2007,8 +2006,8 @@ export default function DriverDetail() {
                     ["DNFs", careerDNFs, "#EF4444"],
                   ].map(([label, value, color]) => (
                     <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                     </div>
                   ))}
                 </div>
@@ -2016,7 +2015,7 @@ export default function DriverDetail() {
 
               {/* Season Averages */}
               <div>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Averages</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Averages</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     ["Races", careerRaces, "#A1A1AA"],
@@ -2025,8 +2024,8 @@ export default function DriverDetail() {
                     ["Avg Grid Pos", avgGridPos.toFixed(1), "#3B82F6"],
                   ].map(([label, value, color]) => (
                     <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                     </div>
                   ))}
                 </div>
@@ -2034,7 +2033,7 @@ export default function DriverDetail() {
 
               {/* Qualifying */}
               <div>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Qualifying</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Qualifying</p>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {[
                     ["Front Row", frontRow, "#3B82F6"],
@@ -2044,8 +2043,8 @@ export default function DriverDetail() {
                     ["Win from Pole %", `${careerWinFromPolePct}%`, "#FFD700"],
                   ].map(([label, value, color]) => (
                     <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                     </div>
                   ))}
                 </div>
@@ -2053,7 +2052,7 @@ export default function DriverDetail() {
 
               {/* Streaks */}
               <div>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Streaks</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Streaks</p>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     ["Longest Win Streak", longestWinStreak, "#fbbf24"],
@@ -2061,8 +2060,8 @@ export default function DriverDetail() {
                     ["Longest Points Streak", longestPointsStreak, "#22C55E"],
                   ].map(([label, value, color]) => (
                     <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                     </div>
                   ))}
                 </div>
@@ -2070,7 +2069,7 @@ export default function DriverDetail() {
 
               {/* Recovery */}
               <div>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Recovery</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Recovery</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     ["Wins from P10+", winsFromOutsideT10, "#22C55E"],
@@ -2079,8 +2078,8 @@ export default function DriverDetail() {
                     ["Avg Gain/Recovery", `+${avgGain}`, "#22C55E"],
                   ].map(([label, value, color]) => (
                     <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                     </div>
                   ))}
                 </div>
@@ -2088,7 +2087,7 @@ export default function DriverDetail() {
 
               {/* Misc */}
               <div>
-                <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Other</p>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Other</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     ["Races Led (est)", careerRacesLed, "#FFD700"],
@@ -2097,8 +2096,8 @@ export default function DriverDetail() {
                     ["Top 10 Finishes", top10FinishesCount, "#A1A1AA"],
                   ].map(([label, value, color]) => (
                     <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string, fontFamily: "var(--font-display)" }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mt-1" style={{ fontFamily: "var(--font-display)" }}>{label as string}</p>
+                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
                     </div>
                   ))}
                 </div>
@@ -2111,10 +2110,10 @@ export default function DriverDetail() {
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "#A855F7"; }}
                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)"; }}
                   >
-                    <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-1" style={{ fontFamily: "var(--font-display)" }}>Biggest Grid Gain</p>
-                    <Link to={`/races/${biggestGain.raceId}`} className="text-lg font-black text-white hover:text-[#A855F7] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1 font-display">Biggest Grid Gain</p>
+                    <Link to={`/races/${biggestGain.raceId}`} className="text-lg font-black text-white hover:text-[#A855F7] transition-colors font-display">
                       +{biggestGain.gain}
-                      <span className="block text-[9px] text-[#A1A1AA] font-normal">P{biggestGain.grid} &rarr; P{biggestGain.position}</span>
+                      <span className="block text-[9px] text-text-secondary font-normal">P{biggestGain.grid} &rarr; P{biggestGain.position}</span>
                     </Link>
                   </div>
                 )}
@@ -2123,10 +2122,10 @@ export default function DriverDetail() {
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "#fbbf24"; }}
                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)"; }}
                   >
-                    <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-1" style={{ fontFamily: "var(--font-display)" }}>First Win</p>
-                    <Link to={`/races/${firstWin.id}`} className="text-sm font-black text-white hover:text-[#fbbf24] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1 font-display">First Win</p>
+                    <Link to={`/races/${firstWin.id}`} className="text-sm font-black text-white hover:text-[#fbbf24] transition-colors font-display">
                       {firstWin.name}
-                      <span className="block text-[9px] text-[#A1A1AA] font-normal">{firstWin.season}</span>
+                      <span className="block text-[9px] text-text-secondary font-normal">{firstWin.season}</span>
                     </Link>
                   </div>
                 )}
@@ -2135,10 +2134,10 @@ export default function DriverDetail() {
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "#fbbf24"; }}
                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)"; }}
                   >
-                    <p className="text-[7px] uppercase tracking-widest text-[#A1A1AA] font-bold mb-1" style={{ fontFamily: "var(--font-display)" }}>Latest Win</p>
-                    <Link to={`/races/${lastWin.id}`} className="text-sm font-black text-white hover:text-[#fbbf24] transition-colors" style={{ fontFamily: "var(--font-display)" }}>
+                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1 font-display">Latest Win</p>
+                    <Link to={`/races/${lastWin.id}`} className="text-sm font-black text-white hover:text-[#fbbf24] transition-colors font-display">
                       {lastWin.name}
-                      <span className="block text-[9px] text-[#A1A1AA] font-normal">{lastWin.season}</span>
+                      <span className="block text-[9px] text-text-secondary font-normal">{lastWin.season}</span>
                     </Link>
                   </div>
                 )}
@@ -2148,7 +2147,7 @@ export default function DriverDetail() {
 
           {/* Biography and Metadata */}
           <div className="rounded-[12px] border p-5" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-            <h3 className="font-display font-semibold text-xs uppercase text-[#A1A1AA] tracking-wider mb-4 pb-2 border-b border-white/5">
+            <h3 className="font-display font-semibold text-xs uppercase text-text-secondary tracking-wider mb-4 pb-2 border-b border-white/5">
               Athlete Biography
             </h3>
             <p className="text-xs md:text-sm font-light text-gray-300 leading-relaxed tracking-wide">
@@ -2157,7 +2156,7 @@ export default function DriverDetail() {
             {driver.biography.length > 200 && (
               <button
                 onClick={() => setBioExpanded(!bioExpanded)}
-                className="mt-2 text-[10px] font-bold uppercase tracking-widest text-[#E10600] hover:text-white transition-colors cursor-pointer"
+                className="mt-2 text-[10px] font-bold uppercase tracking-widest text-f1-red hover:text-white transition-colors cursor-pointer"
               >
                 {bioExpanded ? "Show Less" : "Read More"}
               </button>
@@ -2165,12 +2164,12 @@ export default function DriverDetail() {
 
             <div className="mt-6 pt-4 border-t border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] font-bold" style={{ fontFamily: "var(--font-display)" }}>Date of Birth</p>
-                <p className="text-xs font-black text-white mt-1" style={{ fontFamily: "var(--font-display)" }}>{new Date(driver.dateOfBirth).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+                <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">Date of Birth</p>
+                <p className="text-xs font-black text-white mt-1 font-display">{new Date(driver.dateOfBirth).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
               </div>
               <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] font-bold" style={{ fontFamily: "var(--font-display)" }}>Active Rank</p>
-                <p className="text-xs font-black mt-1" style={{ fontFamily: "var(--font-display)", color: "#E10600" }}>P{activeRank || "-"} in {latestYear} Standings</p>
+                <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">Active Rank</p>
+                <p className="text-xs font-black mt-1 text-f1-red">P{activeRank || "-"} in {latestYear} Standings</p>
               </div>
             </div>
           </div>

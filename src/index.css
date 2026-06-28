@@ -1,10 +1,24 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Formula1";
+  src: url("/Formula1-Regular_web_0.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Formula1";
+  src: url("/Formula1-Bold_web_0.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+
 @theme {
   /* Typography */
-  --font-display: "Titillium Web", "Formula1 Display", system-ui, sans-serif;
-  --font-sans: "Titillium Web", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Roboto Mono", monospace;
+  --font-display: "Formula1", system-ui, sans-serif;
+  --font-sans: "Formula1", system-ui, sans-serif;
+  --font-mono: "Formula1", system-ui, sans-serif;
 
   /* Font sizes — broadcast scale */
   --text-caption: 0.6875rem;
@@ -73,8 +87,7 @@
   --color-dark-700: #1C1C1C;
 }
 
-:root,
-:root[data-theme="dark-cinema"] {
+:root {
   --app-bg: #0A0A0A;
   --app-bg-elevated: #050505;
   --app-surface: #141414;
