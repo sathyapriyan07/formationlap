@@ -189,7 +189,8 @@ export const db = {
   async saveDriver(driver: Driver): Promise<void> {
     if (supabase) {
       try {
-        const { error } = await supabase.from("drivers").upsert(driver);
+        const payload = { ...driver, points: Math.round(driver.points || 0) };
+        const { error } = await supabase.from("drivers").upsert(payload);
         if (!error) return;
         console.error("Supabase saveDriver error, writing to local too:", error);
       } catch (err) {
@@ -252,7 +253,8 @@ export const db = {
   async saveConstructor(team: Constructor): Promise<void> {
     if (supabase) {
       try {
-        const { error } = await supabase.from("constructors").upsert(team);
+        const payload = { ...team, points: Math.round(team.points || 0) };
+        const { error } = await supabase.from("constructors").upsert(payload);
         if (!error) return;
         console.error("Supabase saveConstructor error, writing to local too:", error);
       } catch (err) {
@@ -705,7 +707,8 @@ export const db = {
     for (const driver of drivers) {
       let changed = false;
       const pts = driverPoints[driver.id] || 0;
-      if (driver.points !== pts) { driver.points = pts; changed = true; }
+      const roundedPts = Math.round(pts);
+      if (driver.points !== roundedPts) { driver.points = roundedPts; changed = true; }
       const w = driverWins[driver.id] || 0;
       if (driver.wins !== w) { driver.wins = w; changed = true; }
       const p = driverPodiums[driver.id] || 0;
@@ -733,7 +736,8 @@ export const db = {
     for (const c of constructors) {
       let changed = false;
       const pts = constructorPoints[c.id] || 0;
-      if (c.points !== pts) { c.points = pts; changed = true; }
+      const roundedPts = Math.round(pts);
+      if (c.points !== roundedPts) { c.points = roundedPts; changed = true; }
       const w = constructorWins[c.id] || 0;
       if (c.wins !== w) { c.wins = w; changed = true; }
       const po = constructorPoles[c.id] || 0;

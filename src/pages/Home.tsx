@@ -5,10 +5,6 @@ import { db } from "../lib/db";
 import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
 import ContentRail from "../components/ContentRail";
-import DriverCard from "../components/DriverCard";
-import TeamCard from "../components/TeamCard";
-import RaceCard from "../components/RaceCard";
-import CircuitCard from "../components/CircuitCard";
 import PageTransition from "../components/PageTransition";
 import { ChevronRight } from "lucide-react";
 
@@ -170,37 +166,6 @@ export default function Home() {
       const team = constructors.find(c => c.id === r.constructorId);
       return { code: d?.code || r.driverId, teamLogo: team?.logoUrl };
     });
-  }
-
-  // Circuit records — top winner per circuit
-  const circuitTopWinners: Record<string, { driverId: string; wins: number }> = {};
-  const circuitWinsCount: Record<string, Record<string, number>> = {};
-  for (const race of races) {
-    const circuitId = race.circuitId;
-    if (!circuitWinsCount[circuitId]) circuitWinsCount[circuitId] = {};
-    const raceResults = allResults.filter(r => r.raceId === race.id && r.position === 1);
-    for (const res of raceResults) {
-      circuitWinsCount[circuitId][res.driverId] = (circuitWinsCount[circuitId][res.driverId] || 0) + 1;
-    }
-  }
-  for (const [circuitId, driverWins] of Object.entries(circuitWinsCount)) {
-    const top = Object.entries(driverWins).sort(([, a], [, b]) => b - a)[0];
-    if (top) circuitTopWinners[circuitId] = { driverId: top[0], wins: top[1] };
-  }
-
-  const circuitTopConstructors: Record<string, { constructorId: string; wins: number }> = {};
-  const circuitConstructorWinsCount: Record<string, Record<string, number>> = {};
-  for (const race of races) {
-    const circuitId = race.circuitId;
-    if (!circuitConstructorWinsCount[circuitId]) circuitConstructorWinsCount[circuitId] = {};
-    const raceResults = allResults.filter(r => r.raceId === race.id && r.position === 1);
-    for (const res of raceResults) {
-      circuitConstructorWinsCount[circuitId][res.constructorId] = (circuitConstructorWinsCount[circuitId][res.constructorId] || 0) + 1;
-    }
-  }
-  for (const [circuitId, teamWins] of Object.entries(circuitConstructorWinsCount)) {
-    const top = Object.entries(teamWins).sort(([, a], [, b]) => b - a)[0];
-    if (top) circuitTopConstructors[circuitId] = { constructorId: top[0], wins: top[1] };
   }
 
   return (
@@ -661,34 +626,106 @@ export default function Home() {
         {/* Content rails */}
         <ContentRail
           eyebrow="Formula 1"
-          title="Featured Drivers"
-          subtitle="Championship contenders on the grid"
-        >
-          {drivers.filter((d) => d.featured).map((driver) => {
-            const teamId = getDriverConstructorId(driver.id, allResults, races);
-            const team = constructors.find((c) => c.id === teamId);
-            return (
-              <DriverCard
-                key={driver.id}
-                driver={driver}
-                teamColor={team?.colorCode}
-                teamName={team?.name}
-                teamLogo={team?.logoUrl}
-              />
-            );
-          })}
-        </ContentRail>
-
-        <div className="border-b border-white/5" />
-
-        <ContentRail
-          eyebrow="Formula 1"
           title="Constructors"
           subtitle="Engineering dynasties defining the sport"
         >
-          {constructors.map((c) => (
-            <TeamCard key={c.id} constructor={c} />
-          ))}
+          {constructors.map((c) => {
+            const color = c.colorCode || "#E10600";
+            return (
+              <RouterLink
+                key={c.id}
+                to={`/teams/${c.id}`}
+                className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                style={{
+                  backgroundColor: "#2A2B33",
+                  aspectRatio: "1.4 / 1",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  backdropFilter: "blur(8px)",
+                  WebkitBackdropFilter: "blur(8px)",
+                }}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.transform = "translateY(-4px)";
+                  el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
+                  el.style.borderColor = "rgba(255,255,255,0.15)";
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.transform = "translateY(0)";
+                  el.style.boxShadow = "none";
+                  el.style.borderColor = "rgba(255,255,255,0.06)";
+                }}
+              >
+                {/* Left team color strip */}
+                <div className="absolute left-0 top-0 bottom-0 z-20" style={{ width: "4px", backgroundColor: color }} />
+
+                <div className="absolute inset-0 rounded-[20px] overflow-hidden">
+                  <div
+                    className="absolute inset-0 opacity-30"
+                    style={{
+                      backgroundImage: `
+                        repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
+                        repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px)
+                      `,
+                    }}
+                  />
+                </div>
+
+                <div className="relative z-10 flex flex-col justify-between h-full p-4 lg:p-5">
+                  <div className="flex items-start gap-3">
+                    {c.logoUrl && (
+                      <img src={c.logoUrl} alt={c.name} className="w-10 h-10 lg:w-12 lg:h-12 object-contain shrink-0" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm lg:text-base font-black uppercase text-white leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
+                        {c.name}
+                      </h3>
+                      <p className="text-[10px] lg:text-xs mt-0.5 truncate" style={{ color: "#A1A1AA" }}>
+                        {c.nationalityImageUrl && (
+                          <img src={c.nationalityImageUrl} alt="" className="w-4 h-3 object-contain inline-block align-middle mr-1" />
+                        )}
+                        {c.nationality}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1">
+                    {[
+                      { label: "Pts", value: c.points },
+                      { label: "Wins", value: c.wins },
+                      { label: "Titles", value: c.championships },
+                    ].map(({ label, value }) => (
+                      <div key={label} className="text-center">
+                        <p className="text-[9px] uppercase tracking-wider" style={{ color: "#71717A", fontFamily: "var(--font-display)" }}>
+                          {label}
+                        </p>
+                        <p className="text-sm lg:text-base font-black tabular-nums text-white mt-0.5" style={{ fontFamily: "var(--font-display)" }}>
+                          {value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {c.bannerUrl && (
+                  <div className="absolute bottom-0 right-0 h-full z-[5] pointer-events-none opacity-40" style={{ width: "50%" }}>
+                    <img
+                      src={c.bannerUrl}
+                      alt=""
+                      className="h-full w-full transition-transform duration-250 group-hover:scale-105"
+                      style={{
+                        objectFit: "cover",
+                        objectPosition: "right center",
+                        maskImage: "linear-gradient(to left, black 40%, transparent 100%)",
+                        WebkitMaskImage: "linear-gradient(to left, black 40%, transparent 100%)",
+                      }}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+              </RouterLink>
+            );
+          })}
         </ContentRail>
 
         <div className="border-b border-white/5" />
@@ -703,7 +740,74 @@ export default function Home() {
             >
               {races.filter((rc) => rc.season === latestYear && rc.status === "upcoming").sort((a, b) => a.round - b.round).map((rc) => {
                 const circuit = circuits.find((ci) => ci.id === rc.circuitId);
-                return <RaceCard key={rc.id} race={rc} circuit={circuit} podium={racePodiums[rc.id]} />;
+                const formattedDate = new Date(rc.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+                return (
+                  <RouterLink
+                    key={rc.id}
+                    to={`/races/${rc.id}`}
+                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                    style={{
+                      backgroundColor: "#2A2B33",
+                      aspectRatio: "1 / 1.15",
+                      border: "1px solid rgba(255,255,255,0.06)",
+                      backdropFilter: "blur(8px)",
+                      WebkitBackdropFilter: "blur(8px)",
+                    }}
+                    onMouseEnter={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = "translateY(-4px)";
+                      el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
+                      el.style.borderColor = "rgba(255,255,255,0.15)";
+                    }}
+                    onMouseLeave={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = "translateY(0)";
+                      el.style.boxShadow = "none";
+                      el.style.borderColor = "rgba(255,255,255,0.06)";
+                    }}
+                  >
+                    <div className="absolute inset-0 rounded-[20px] overflow-hidden">
+                      <div
+                        className="absolute inset-0 opacity-30"
+                        style={{
+                          backgroundImage: `
+                            repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
+                            repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px)
+                          `,
+                        }}
+                      />
+                    </div>
+                    <div className="relative z-10 flex flex-col justify-between h-full p-4 lg:p-5">
+                      <div className="max-w-[70%]">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span
+                            className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5"
+                            style={{ fontFamily: "var(--font-display)", backgroundColor: "#E10600", color: "#ffffff", borderRadius: "4px" }}
+                          >
+                            R{rc.round}
+                          </span>
+                          <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: "#22c55e", fontFamily: "var(--font-display)" }}>
+                            ● Upcoming
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-medium" style={{ color: "#A1A1AA" }}>{formattedDate}</span>
+                      </div>
+                      <div className="max-w-[70%]">
+                        <div style={{ fontFamily: "var(--font-display)" }}>
+                          <span className="block text-xs md:text-sm lg:text-base font-black uppercase text-white leading-tight line-clamp-2">{rc.name}</span>
+                          {circuit && (
+                            <span className="block text-[10px] md:text-xs mt-0.5 truncate" style={{ color: "#A1A1AA" }}>{circuit.locality}, {circuit.country}</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {circuit?.imageUrl && (
+                      <div className="absolute bottom-0 right-0 h-full z-[5] pointer-events-none opacity-40" style={{ width: "50%" }}>
+                        <img src={circuit.imageUrl} alt="" className="h-full w-full transition-transform duration-250 group-hover:scale-105" style={{ objectFit: "cover", objectPosition: "right center", maskImage: "linear-gradient(to left, black 40%, transparent 100%)", WebkitMaskImage: "linear-gradient(to left, black 40%, transparent 100%)" }} loading="lazy" />
+                      </div>
+                    )}
+                  </RouterLink>
+                );
               })}
             </ContentRail>
             <div className="border-b border-white/5" />
@@ -720,7 +824,89 @@ export default function Home() {
             >
               {races.filter((rc) => rc.season === latestYear && rc.status === "completed").sort((a, b) => b.round - a.round).map((rc) => {
                 const circuit = circuits.find((ci) => ci.id === rc.circuitId);
-                return <RaceCard key={rc.id} race={rc} circuit={circuit} podium={racePodiums[rc.id]} />;
+                const formattedDate = new Date(rc.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+                const podium = racePodiums[rc.id] || [];
+                return (
+                  <RouterLink
+                    key={rc.id}
+                    to={`/races/${rc.id}`}
+                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                    style={{
+                      backgroundColor: "#2A2B33",
+                      aspectRatio: "1 / 1.15",
+                      border: "1px solid rgba(255,255,255,0.06)",
+                      backdropFilter: "blur(8px)",
+                      WebkitBackdropFilter: "blur(8px)",
+                      opacity: 0.55,
+                    }}
+                    onMouseEnter={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = "translateY(-4px)";
+                      el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
+                      el.style.borderColor = "rgba(255,255,255,0.15)";
+                    }}
+                    onMouseLeave={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = "translateY(0)";
+                      el.style.boxShadow = "none";
+                      el.style.borderColor = "rgba(255,255,255,0.06)";
+                    }}
+                  >
+                    <div className="absolute inset-0 rounded-[20px] overflow-hidden">
+                      <div
+                        className="absolute inset-0 opacity-30"
+                        style={{
+                          backgroundImage: `
+                            repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
+                            repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px)
+                          `,
+                        }}
+                      />
+                    </div>
+                    <div className="relative z-10 flex flex-col justify-between h-full p-4 lg:p-5">
+                      <div className="max-w-[70%]">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span
+                            className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5"
+                            style={{ fontFamily: "var(--font-display)", backgroundColor: "#E10600", color: "#ffffff", borderRadius: "4px" }}
+                          >
+                            R{rc.round}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-medium" style={{ color: "#A1A1AA" }}>{formattedDate}</span>
+                      </div>
+                      <div>
+                        <div className="max-w-[70%] mb-2">
+                          <div style={{ fontFamily: "var(--font-display)" }}>
+                            <span className="block text-xs md:text-sm lg:text-base font-black uppercase text-white leading-tight line-clamp-2">{rc.name}</span>
+                            {circuit && (
+                              <span className="block text-[10px] md:text-xs mt-0.5 truncate" style={{ color: "#A1A1AA" }}>{circuit.locality}, {circuit.country}</span>
+                            )}
+                          </div>
+                        </div>
+                        {podium.length > 0 && (
+                          <div className="border-t border-white/10 pt-2">
+                            {podium.map((entry: { code: string; teamLogo?: string }, i: number) => {
+                              const podiumColors = ["#fbbf24", "#A1A1AA", "#cd7f32"];
+                              return (
+                                <div key={i} className="flex items-center gap-1.5 py-0.5">
+                                  <span className="text-[10px] font-black tabular-nums w-4 shrink-0 leading-none" style={{ fontFamily: "var(--font-display)", color: podiumColors[i] }}>{i + 1}</span>
+                                  {entry.teamLogo && <img src={entry.teamLogo} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
+                                  <span className="text-[11px] font-bold uppercase text-white tracking-wider truncate" style={{ fontFamily: "var(--font-display)" }}>{entry.code}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    {circuit?.imageUrl && (
+                      <div className="absolute bottom-0 right-0 h-full z-[5] pointer-events-none opacity-40" style={{ width: "50%" }}>
+                        <img src={circuit.imageUrl} alt="" className="h-full w-full transition-transform duration-250 group-hover:scale-105" style={{ objectFit: "cover", objectPosition: "right center", maskImage: "linear-gradient(to left, black 40%, transparent 100%)", WebkitMaskImage: "linear-gradient(to left, black 40%, transparent 100%)", filter: "grayscale(0.6)" }} loading="lazy" />
+                      </div>
+                    )}
+                  </RouterLink>
+                );
               })}
             </ContentRail>
             <div className="border-b border-white/5" />
@@ -770,35 +956,84 @@ export default function Home() {
                 return (
                   <div
                     key={stat.label}
-                    className="content-rail-item flex-none w-56 group block overflow-hidden border border-white/5 bg-[#111111] p-5"
+                    className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+                    style={{
+                      backgroundColor: "#2A2B33",
+                      aspectRatio: "1.4 / 1",
+                      border: "1px solid rgba(255,255,255,0.06)",
+                      backdropFilter: "blur(8px)",
+                      WebkitBackdropFilter: "blur(8px)",
+                    }}
+                    onMouseEnter={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = "translateY(-4px)";
+                      el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
+                      el.style.borderColor = "rgba(255,255,255,0.15)";
+                    }}
+                    onMouseLeave={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = "translateY(0)";
+                      el.style.boxShadow = "none";
+                      el.style.borderColor = "rgba(255,255,255,0.06)";
+                    }}
                   >
-                    <p className="text-[9px] font-black uppercase tracking-widest text-[#A1A1AA] mb-3" style={{ fontFamily: "var(--font-display)" }}>
-                      {stat.icon} {stat.label}
-                    </p>
-                    {driver ? (
-                      <>
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="shrink-0 w-10 h-10 overflow-hidden bg-[#111820]">
-                            {driver.imageUrl ? (
-                              <img src={driver.imageUrl} alt="" className="w-full h-full object-cover object-top" />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-sm font-black text-white/20">{driver.code}</div>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            {team?.logoUrl && <img src={team.logoUrl} alt="" className="h-4 mb-0.5 object-contain object-left" />}
-                            <p className="text-sm font-black uppercase text-white leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
-                              {driver.familyName}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="text-2xl font-black tabular-nums text-white" style={{ fontFamily: "var(--font-display)" }}>
-                          {count}
+                    <div className="absolute inset-0 rounded-[20px] overflow-hidden">
+                      <div
+                        className="absolute inset-0 opacity-30"
+                        style={{
+                          backgroundImage: `
+                            repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
+                            repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px)
+                          `,
+                        }}
+                      />
+                    </div>
+                    <div className="relative z-10 flex flex-col justify-between h-full p-4 lg:p-5">
+                      {/* Top: Stat label */}
+                      <div className="max-w-[60%]">
+                        <p className="text-[9px] font-black uppercase tracking-widest" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
+                          {stat.icon} {stat.label}
                         </p>
-                        <p className="text-[9px] text-[#A1A1AA] mt-0.5">{count === 1 ? stat.label.replace("Most ", "").slice(0, -1) : stat.label.replace("Most ", "")}</p>
-                      </>
-                    ) : (
-                      <p className="text-sm text-[#A1A1AA]">No data</p>
+                      </div>
+                      {/* Bottom: Driver info + count */}
+                      {driver ? (
+                        <div className="max-w-[60%]">
+                          <div className="flex items-center gap-1.5 mb-0.5">
+                            {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
+                            <span className="text-[10px] font-bold uppercase tracking-wider truncate" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
+                              {team?.name || "—"}
+                            </span>
+                          </div>
+                          <p className="text-sm md:text-base lg:text-lg font-black uppercase text-white leading-tight truncate" style={{ fontFamily: "var(--font-display)" }}>
+                            {driver.familyName}
+                          </p>
+                          <p className="text-2xl font-black tabular-nums text-white mt-1" style={{ fontFamily: "var(--font-display)" }}>
+                            {count}
+                          </p>
+                          <p className="text-[9px] mt-0.5" style={{ color: "#A1A1AA" }}>
+                            {count === 1 ? stat.label.replace("Most ", "").slice(0, -1) : stat.label.replace("Most ", "")}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="max-w-[60%]">
+                          <p className="text-sm" style={{ color: "#A1A1AA" }}>No data</p>
+                        </div>
+                      )}
+                    </div>
+                    {/* Driver image - right side */}
+                    {driver?.imageUrl && (
+                      <div className="absolute bottom-0 right-0 h-full z-10 pointer-events-none" style={{ width: "55%" }}>
+                        <img
+                          src={driver.imageUrl}
+                          alt=""
+                          className="h-full w-full transition-transform duration-250 group-hover:scale-105"
+                          style={{
+                            objectFit: "contain",
+                            objectPosition: "right bottom",
+                          }}
+                          loading="lazy"
+                        />
+                      </div>
                     )}
                   </div>
                 );
@@ -894,15 +1129,75 @@ export default function Home() {
           title="F1 Circuits"
           subtitle="Host tracks for the Formula 1 World Championship"
         >
-          {circuits.map((circ) => {
-            const topWinner = circuitTopWinners[circ.id];
-            const topWinnerDriver = topWinner ? drivers.find(d => d.id === topWinner.driverId) : null;
-            const topTeam = circuitTopConstructors[circ.id];
-            const topTeamInfo = topTeam ? constructors.find(c => c.id === topTeam.constructorId) : null;
-            return (
-              <CircuitCard key={circ.id} circuit={circ} topWinner={topWinnerDriver ? { name: `${topWinnerDriver.givenName} ${topWinnerDriver.familyName}`, wins: topWinner.wins } : undefined} topTeam={topTeamInfo ? { name: topTeamInfo.name, wins: topTeam.wins, logoUrl: topTeamInfo.logoUrl } : undefined} />
-            );
-          })}
+          {circuits.map((circ) => (
+            <RouterLink
+              key={circ.id}
+              to={`/circuits/${circ.id}`}
+              className="content-rail-item flex-none w-64 md:w-72 group relative block rounded-[20px] overflow-hidden transition-all duration-250"
+              style={{
+                backgroundColor: "#2A2B33",
+                aspectRatio: "1.4 / 1",
+                border: "1px solid rgba(255,255,255,0.06)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+              }}
+              onMouseEnter={(e) => {
+                const el = e.currentTarget as HTMLElement;
+                el.style.transform = "translateY(-4px)";
+                el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.3)";
+                el.style.borderColor = "rgba(255,255,255,0.15)";
+              }}
+              onMouseLeave={(e) => {
+                const el = e.currentTarget as HTMLElement;
+                el.style.transform = "translateY(0)";
+                el.style.boxShadow = "none";
+                el.style.borderColor = "rgba(255,255,255,0.06)";
+              }}
+            >
+              <div className="absolute inset-0 rounded-[20px] overflow-hidden">
+                <div
+                  className="absolute inset-0 opacity-30"
+                  style={{
+                    backgroundImage: `
+                      repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
+                      repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px)
+                    `,
+                  }}
+                />
+              </div>
+              <div className="relative z-10 flex flex-col justify-between h-full p-4 lg:p-5">
+                <div className="max-w-[75%]">
+                  <div style={{ fontFamily: "var(--font-display)" }}>
+                    <span className="block text-xs md:text-sm lg:text-base font-black uppercase text-white leading-tight line-clamp-3">
+                      {circ.name}
+                    </span>
+                    <span className="block text-[10px] md:text-xs mt-0.5 truncate" style={{ color: "#A1A1AA" }}>
+                      {circ.locality}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {circ.imageUrl && (
+                <div
+                  className="absolute bottom-0 right-0 h-full z-[5] pointer-events-none opacity-50"
+                  style={{ width: "50%" }}
+                >
+                  <img
+                    src={circ.imageUrl}
+                    alt=""
+                    className="h-full w-full transition-transform duration-250 group-hover:scale-105"
+                    style={{
+                      objectFit: "cover",
+                      objectPosition: "right center",
+                      maskImage: "linear-gradient(to left, black 40%, transparent 100%)",
+                      WebkitMaskImage: "linear-gradient(to left, black 40%, transparent 100%)",
+                    }}
+                    loading="lazy"
+                  />
+                </div>
+              )}
+            </RouterLink>
+          ))}
         </ContentRail>
 
         <div className="pb-12" />

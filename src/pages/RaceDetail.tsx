@@ -243,9 +243,9 @@ export default function RaceDetail() {
   const getDriverByNumber = (num: number): Driver | undefined =>
     allDrivers.find((d) => parseInt(d.permanentNumber) === num);
 
-  // 1. Get Qualifying Results from the Race Results
+  // 1. Get Qualifying Results from the Race Results or stored qualifying rows
   const getQualifyingResults = () => {
-    if (results.length === 0) return [];
+    if (results.length === 0 && qualifyingResults.length === 0) return [];
 
     const formatGap = (time: string, reference: number | null): string => {
       const seconds = parseQualifyingTimeToSeconds(time);
