@@ -222,7 +222,7 @@ export default function Drivers() {
                                 fontSize: "clamp(28px, 4vw, 40px)",
                                 opacity: 0.9,
                                 color: "#FFFFFF",
-                                fontFamily: "'Space Grotesk', monospace",
+                                fontFamily: "'Manrope', monospace",
                               }}
                             >
                               {driver.permanentNumber}

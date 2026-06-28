@@ -533,17 +533,12 @@ export default function RaceDetail() {
                         return (
                           <div key={res.id}>
                             <div
-                              className="grid grid-cols-[32px_1fr_130px_56px] gap-3 items-center px-4 py-3 card-hover transition-colors cursor-pointer"
+                              className="grid grid-cols-[32px_1fr_130px_56px] gap-3 items-center px-4 py-3  cursor-pointer"
                               style={{
                                 borderLeft: `3px solid ${teamColor}`,
                               }}
                               onClick={() => setExpandedRow(isExpanded ? null : res.id)}
-                              onMouseEnter={(e) => {
-                                (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.03)";
-                              }}
-                              onMouseLeave={(e) => {
-                                (e.currentTarget as HTMLElement).style.backgroundColor = "transparent";
-                              }}
+
                             >
                               <div className="text-center">
                                 <span className="text-sm font-black tabular-nums leading-none" style={{ color: posColor, fontFamily: "var(--font-display)" }}>
@@ -656,14 +651,9 @@ export default function RaceDetail() {
                           return (
                             <div
                               key={`grid-${res.id}`}
-                              className="grid grid-cols-[32px_1fr_130px_48px] gap-0 items-center px-4 py-3 card-hover transition-colors"
+                              className="grid grid-cols-[32px_1fr_130px_48px] gap-0 items-center px-4 py-3 "
                               style={{ borderLeft: `3px solid ${teamColor}` }}
-                              onMouseEnter={(e) => {
-                                (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.03)";
-                              }}
-                              onMouseLeave={(e) => {
-                                (e.currentTarget as HTMLElement).style.backgroundColor = "transparent";
-                              }}
+
                             >
                               <div className="text-center">
                                 <span className="text-sm font-black tabular-nums leading-none" style={{ color: isPole ? "#fbbf24" : "#A1A1AA", fontFamily: "var(--font-display)" }}>
@@ -677,9 +667,9 @@ export default function RaceDetail() {
                                   </span>
                                 </Link>
                               </div>
-                              <div className="flex items-center gap-1.5">
-                                {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
-                                <span className="text-[9px] font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                              <div className="flex items-center gap-2">
+                                {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                                <span className="text-xs font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
                                   {tm?.name || "—"}
                                 </span>
                               </div>
@@ -876,14 +866,8 @@ export default function RaceDetail() {
                                 return (
                                   <div
                                     key={qRes.id}
-                                    className="grid grid-cols-[32px_1fr_130px_72px] gap-3 items-center px-4 py-3 card-hover transition-colors"
+                                    className="grid grid-cols-[32px_1fr_130px_72px] gap-3 items-center px-4 py-3 "
                                     style={{ borderLeft: `3px solid ${teamColor}` }}
-                                    onMouseEnter={(e) => {
-                                      (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.03)";
-                                    }}
-                                    onMouseLeave={(e) => {
-                                      (e.currentTarget as HTMLElement).style.backgroundColor = "transparent";
-                                    }}
                                   >
                                     <div className="text-center">
                                       <span className="text-sm font-black tabular-nums leading-none" style={{ color: isPole ? "#fbbf24" : "#A1A1AA", fontFamily: "var(--font-display)" }}>
@@ -897,14 +881,14 @@ export default function RaceDetail() {
                                         </span>
                                       </Link>
                                     </div>
-                                    <div className="flex items-center gap-1.5">
-                                      {teamInfo?.logoUrl && <img src={teamInfo.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
-                                      <span className="text-[9px] font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                                        {teamInfo?.name || "—"}
-                                      </span>
-                                    </div>
-                                    <div className="text-right">
-                                      {isPole && hasTime ? (
+                                     <div className="flex items-center gap-2">
+                                       {teamInfo?.logoUrl && <img src={teamInfo.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                                       <span className="text-xs font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                                         {teamInfo?.name || "—"}
+                                       </span>
+                                     </div>
+                                     <div className="text-right">
+                                       {isPole && hasTime ? (
                                         <span className="text-[11px] font-bold tabular-nums leading-none text-[#fbbf24]">
                                           {sessionTime}
                                         </span>
@@ -1067,14 +1051,9 @@ export default function RaceDetail() {
                           return (
                             <div
                               key={res.id}
-                              className="grid grid-cols-[32px_28px_1fr_130px_1fr_56px] gap-0 items-center px-4 py-3 card-hover transition-colors"
+                              className="grid grid-cols-[32px_28px_1fr_130px_1fr_56px] gap-0 items-center px-4 py-3 "
                               style={{ borderLeft: `3px solid ${teamColor}` }}
-                              onMouseEnter={(e) => {
-                                (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.03)";
-                              }}
-                              onMouseLeave={(e) => {
-                                (e.currentTarget as HTMLElement).style.backgroundColor = "transparent";
-                              }}
+
                             >
                               <div className="text-center">
                                 <span className="text-sm font-black tabular-nums leading-none" style={{ color: posColor, fontFamily: "var(--font-display)" }}>
@@ -1097,9 +1076,9 @@ export default function RaceDetail() {
                                   </span>
                                 </Link>
                               </div>
-                              <div className="flex items-center gap-1.5">
-                                {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
-                                <span className="text-[9px] font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                              <div className="flex items-center gap-2">
+                                {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                                <span className="text-xs font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
                                   {tm?.name || "—"}
                                 </span>
                               </div>
@@ -1168,14 +1147,9 @@ export default function RaceDetail() {
                           return (
                             <div
                               key={`q-${res.id}`}
-                              className="grid grid-cols-[32px_1fr_130px] gap-0 items-center px-4 py-3 card-hover transition-colors"
+                              className="grid grid-cols-[32px_1fr_130px] gap-0 items-center px-4 py-3 "
                               style={{ borderLeft: `3px solid ${teamColor}` }}
-                              onMouseEnter={(e) => {
-                                (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.03)";
-                              }}
-                              onMouseLeave={(e) => {
-                                (e.currentTarget as HTMLElement).style.backgroundColor = "transparent";
-                              }}
+
                             >
                               <div className="text-center">
                                 <span className="text-sm font-black tabular-nums leading-none" style={{ color: isPole ? "#fbbf24" : "#A1A1AA", fontFamily: "var(--font-display)" }}>
@@ -1189,9 +1163,9 @@ export default function RaceDetail() {
                                   </span>
                                 </Link>
                               </div>
-                              <div className="flex items-center gap-1.5">
-                                {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
-                                <span className="text-[9px] font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                              <div className="flex items-center gap-2">
+                                {tm?.logoUrl && <img src={tm.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                                <span className="text-xs font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
                                   {tm?.name || "—"}
                                 </span>
                               </div>
@@ -1209,9 +1183,9 @@ export default function RaceDetail() {
                     }}
                   >
                     <Zap className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-                    <p className="text-[#A1A1AA] text-sm font-medium">No Sprint Qualifying Data</p>
+                    <p className="text-[#A1A1AA] text-sm font-medium">Sprint Qualifying Results Missing</p>
                     <p className="text-[#A1A1AA] text-[11px] mt-1">
-                      This Grand Prix weekend did not feature a Sprint event.
+                      Sprint qualifying data was not recorded for this race weekend.
                     </p>
                   </div>
                 )}

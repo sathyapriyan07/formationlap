@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Inter", sans-serif;
-  --font-sans: "Inter", sans-serif;
-  --font-mono: "Space Grotesk", "Inter", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --font-sans: "Manrope", sans-serif;
+  --font-mono: "Manrope", sans-serif;
 
   --font-size-xs: 0.625rem;
   --font-size-sm: 0.6875rem;

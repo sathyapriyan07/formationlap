@@ -623,7 +623,7 @@ export default function TeamDetail() {
                               fontSize: "clamp(28px, 4vw, 40px)",
                               opacity: 0.9,
                               color: "#FFFFFF",
-                              fontFamily: "'Space Grotesk', monospace",
+                              fontFamily: "'Manrope', monospace",
                             }}
                           >
                             {dr.permanentNumber}
@@ -711,7 +711,7 @@ export default function TeamDetail() {
                               fontSize: "clamp(28px, 4vw, 40px)",
                               opacity: 0.9,
                               color: "#FFFFFF",
-                              fontFamily: "'Space Grotesk', monospace",
+                              fontFamily: "'Manrope', monospace",
                             }}
                           >
                             {dr.permanentNumber}
