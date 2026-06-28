@@ -176,98 +176,179 @@ export default function Home() {
           const circuit = circuits.find((c) => c.id === upcomingRace.circuitId);
           const raceDate = new Date(upcomingRace.date + "T" + (upcomingRace.time || "00:00:00Z"));
           const formattedDate = raceDate.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+          const championEntry = topDrivers[0];
+          const championDriver = championEntry ? drivers.find((d) => d.id === championEntry[0]) : null;
+          const championTeamId = championDriver ? getDriverConstructorId(championDriver.id, allResults, races) : null;
+          const championTeam = championTeamId ? constructors.find((c) => c.id === championTeamId) : null;
           return (
-            <div className="relative overflow-hidden border-b border-white/5" style={{ minHeight: "70vh", backgroundColor: "#0E1215" }}>
+            <div className="relative overflow-hidden border-b border-white/5" style={{ minHeight: "80vh", backgroundColor: "#0E1215" }}>
               {/* Circuit background image */}
               {circuit?.imageUrl && (
                 <img
                   src={circuit.imageUrl}
                   alt=""
                   className="absolute inset-0 w-full h-full object-cover"
-                  style={{ filter: "brightness(0.3) saturate(0.4)" }}
+                  style={{ filter: "brightness(0.25) saturate(0.35)" }}
                 />
               )}
+              {/* Carbon fiber texture */}
+              <div className="absolute inset-0 opacity-20" style={{
+                backgroundImage: `
+                  repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px),
+                  repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px)
+                `,
+              }} />
               {/* Dark gradient overlay */}
-              <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(14,18,21,0.6) 0%, rgba(14,18,21,0.9) 50%, #000000 100%)" }} />
-              {/* Team color accents */}
-              <div className="absolute inset-0 opacity-[0.04]" style={{ background: "linear-gradient(135deg, #E10600 0%, transparent 40%, transparent 60%, #E10600 100%)" }} />
-              <div className="absolute top-0 left-0 right-0 h-1" style={{ background: "linear-gradient(90deg, transparent 0%, #E10600 50%, transparent 100%)" }} />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.7) 100%)" }} />
+              {/* F1 red accent strip */}
+              <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: "linear-gradient(90deg, transparent 0%, #E10600 50%, transparent 100%)" }} />
 
-              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center text-center" style={{ minHeight: "70vh" }}>
-                <p className="text-[10px] uppercase tracking-widest font-bold mb-4" style={{ color: "#E10600", fontFamily: "var(--font-display)" }}>
-                  {upcomingRace.status === "upcoming" ? "Next Grand Prix" : "Latest Race"}
-                </p>
+              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center" style={{ minHeight: "80vh" }}>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                  {/* Left: Race info */}
+                  <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 mb-6 rounded-full border" style={{ borderColor: "rgba(225,6,0,0.3)", backgroundColor: "rgba(225,6,0,0.1)" }}>
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "#E10600" }} />
+                      <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: "#E10600", fontFamily: "var(--font-display)" }}>
+                        {upcomingRace.status === "upcoming" ? "Next Grand Prix" : "Latest Race"}
+                      </span>
+                    </div>
 
-                <h1 className="text-3xl md:text-5xl lg:text-6xl font-black uppercase text-white leading-none mb-3" style={{ fontFamily: "var(--font-display)" }}>
-                  {upcomingRace.name}
-                </h1>
+                    <h1 className="text-4xl md:text-6xl lg:text-7xl font-black uppercase text-white leading-none mb-4" style={{ fontFamily: "var(--font-display)" }}>
+                      {upcomingRace.name}
+                    </h1>
 
-                <p className="text-sm md:text-base uppercase tracking-wider mb-1" style={{ color: "#A1A1AA" }}>
-                  {circuit?.name || upcomingRace.circuitId.replace(/-/g, " ")}
-                </p>
-                <p className="text-sm font-bold mb-8" style={{ color: "#C4C4C4" }}>
-                  {formattedDate}
-                </p>
+                    <div className="flex items-center gap-3 mb-2">
+                      <p className="text-base md:text-lg font-bold uppercase tracking-wider" style={{ color: "#C4C4C4" }}>
+                        {circuit?.name || upcomingRace.circuitId.replace(/-/g, " ")}
+                      </p>
+                      <span className="w-1 h-1 rounded-full" style={{ backgroundColor: "#A1A1AA" }} />
+                      <p className="text-base md:text-lg font-bold" style={{ color: "#A1A1AA" }}>
+                        {formattedDate}
+                      </p>
+                    </div>
+                    {circuit?.locality && (
+                      <p className="text-sm mb-8" style={{ color: "#71717A" }}>
+                        {circuit.locality}, {circuit.country}
+                      </p>
+                    )}
 
-                {/* Countdown */}
-                {upcomingRace.status === "upcoming" && (
-                  <div className="flex justify-center gap-4 md:gap-8 mb-10">
-                    {[
-                      { label: "Days", value: countdown.days },
-                      { label: "Hours", value: countdown.hours },
-                      { label: "Minutes", value: countdown.minutes },
-                      { label: "Seconds", value: countdown.seconds },
-                    ].map((unit) => (
-                      <div key={unit.label} className="text-center">
-                        <div className="text-3xl md:text-5xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>
-                          {String(unit.value).padStart(2, "0")}
+                    {/* Championship leader card */}
+                    {championDriver && (
+                      <div className="inline-flex items-center gap-4 px-5 py-3 mb-10 rounded-[16px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.04)" }}>
+                        <div className="w-14 h-14 rounded-full overflow-hidden shrink-0" style={{ backgroundColor: "#1A1A22" }}>
+                          {(championDriver.poleImageUrl || championDriver.imageUrl) && (
+                            <img src={championDriver.poleImageUrl || championDriver.imageUrl} alt="" className="w-full h-full object-cover object-top" />
+                          )}
                         </div>
-                        <div className="text-[9px] uppercase tracking-widest mt-1.5" style={{ color: "#A1A1AA", fontFamily: "var(--font-display)" }}>
-                          {unit.label}
+                        <div>
+                          <p className="text-[9px] uppercase tracking-widest text-[#A1A1AA] mb-0.5" style={{ fontFamily: "var(--font-display)" }}>Championship Leader</p>
+                          <p className="text-lg font-black uppercase text-white leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                            {championDriver.familyName}
+                          </p>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            {championTeam?.logoUrl && <img src={championTeam.logoUrl} alt="" className="w-3 h-3 object-contain" />}
+                            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: championTeam?.colorCode || "#E10600", fontFamily: "var(--font-display)" }}>
+                              {championTeam?.name || "—"}
+                            </span>
+                            <span className="text-[10px] font-mono text-[#A1A1AA] ml-1">
+                              {championEntry![1]} pts
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
+                    )}
 
-                {/* Action buttons */}
-                <div className="flex items-center gap-4">
-                  <RouterLink
-                    to={`/races/${upcomingRace.id}`}
-                    className="inline-flex items-center gap-2 px-6 py-3 text-[11px] font-black uppercase tracking-widest transition-all"
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      backgroundColor: "#E10600",
-                      color: "#ffffff",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.backgroundColor = "#CC0028";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.backgroundColor = "#E10600";
-                    }}
-                  >
-                    Race Centre
-                  </RouterLink>
-                  <RouterLink
-                    to="/standings"
-                    className="inline-flex items-center gap-2 px-6 py-3 text-[11px] font-black uppercase tracking-widest transition-all border"
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      borderColor: "#1C1C1C",
-                      color: "#C4C4C4",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "#E10600";
-                      (e.currentTarget as HTMLElement).style.color = "#ffffff";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "#1C1C1C";
-                      (e.currentTarget as HTMLElement).style.color = "#C4C4C4";
-                    }}
-                  >
-                    Standings
-                  </RouterLink>
+                    {/* Countdown */}
+                    {upcomingRace.status === "upcoming" && (
+                      <div className="flex gap-5 mb-10">
+                        {[
+                          { label: "Days", value: countdown.days },
+                          { label: "Hours", value: countdown.hours },
+                          { label: "Minutes", value: countdown.minutes },
+                          { label: "Seconds", value: countdown.seconds },
+                        ].map((unit) => (
+                          <div key={unit.label} className="text-center">
+                            <div className="min-w-[72px] px-3 py-3 rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
+                              <div className="text-2xl md:text-3xl font-black text-white tabular-nums leading-none" style={{ fontFamily: "var(--font-display)" }}>
+                                {String(unit.value).padStart(2, "0")}
+                              </div>
+                            </div>
+                            <div className="text-[8px] uppercase tracking-widest mt-2" style={{ color: "#71717A", fontFamily: "var(--font-display)" }}>
+                              {unit.label}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Action buttons */}
+                    <div className="flex items-center gap-4">
+                      <RouterLink
+                        to={`/races/${upcomingRace.id}`}
+                        className="inline-flex items-center gap-2 px-7 py-3.5 text-[11px] font-black uppercase tracking-widest transition-all rounded-[9999px]"
+                        style={{
+                          fontFamily: "var(--font-display)",
+                          backgroundColor: "#E10600",
+                          color: "#ffffff",
+                        }}
+                        onMouseEnter={(e) => {
+                          (e.currentTarget as HTMLElement).style.backgroundColor = "#CC0028";
+                        }}
+                        onMouseLeave={(e) => {
+                          (e.currentTarget as HTMLElement).style.backgroundColor = "#E10600";
+                        }}
+                      >
+                        Race Centre
+                      </RouterLink>
+                      <RouterLink
+                        to="/standings"
+                        className="inline-flex items-center gap-2 px-7 py-3.5 text-[11px] font-black uppercase tracking-widest transition-all border rounded-[9999px]"
+                        style={{
+                          fontFamily: "var(--font-display)",
+                          borderColor: "rgba(255,255,255,0.15)",
+                          color: "#C4C4C4",
+                        }}
+                        onMouseEnter={(e) => {
+                          (e.currentTarget as HTMLElement).style.borderColor = "#E10600";
+                          (e.currentTarget as HTMLElement).style.color = "#ffffff";
+                        }}
+                        onMouseLeave={(e) => {
+                          (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.15)";
+                          (e.currentTarget as HTMLElement).style.color = "#C4C4C4";
+                        }}
+                      >
+                        Standings
+                      </RouterLink>
+                    </div>
+                  </div>
+
+                  {/* Right: Driver hero image */}
+                  <div className="hidden lg:flex items-end justify-end h-full">
+                    {championDriver?.poleImageUrl || championDriver?.imageUrl ? (
+                      <div className="relative w-full max-w-md">
+                        <img
+                          src={championDriver.poleImageUrl || championDriver.imageUrl}
+                          alt=""
+                          className="w-full h-auto object-contain"
+                          style={{
+                            filter: "brightness(0.95) contrast(1.1)",
+                            maskImage: "linear-gradient(to top, transparent 5%, black 30%)",
+                            WebkitMaskImage: "linear-gradient(to top, transparent 5%, black 30%)",
+                          }}
+                        />
+                      </div>
+                    ) : circuit?.imageUrl ? (
+                      <div className="relative w-full rounded-[20px] overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                        <img src={circuit.imageUrl} alt="" className="w-full h-full object-cover" style={{ filter: "brightness(0.6)" }} />
+                        <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 50%)" }} />
+                        <div className="absolute bottom-4 left-4 right-4">
+                          <p className="text-xs font-black uppercase text-white" style={{ fontFamily: "var(--font-display)" }}>{circuit.name}</p>
+                          <p className="text-[10px] text-[#A1A1AA]">{circuit.locality}, {circuit.country}</p>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               </div>
             </div>
