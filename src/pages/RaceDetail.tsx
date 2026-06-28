@@ -558,20 +558,20 @@ export default function RaceDetail() {
                                   {isFastestLap && <span className="text-[9px] text-[#FFD700]" title="Fastest Lap">⚡</span>}
                                 </Link>
                               </div>
-                              <div className="flex items-center gap-1.5">
-                                {teamInfo?.logoUrl && <img src={teamInfo.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
-                                <span className="text-[9px] font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
-                                  {teamInfo?.name || "—"}
-                                </span>
+                              <div className="flex items-center gap-2">
+                                  {teamInfo?.logoUrl && <img src={teamInfo.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                                  <span className="text-xs font-bold tracking-wider truncate text-[#A1A1AA]" style={{ fontFamily: "var(--font-display)" }}>
+                                    {teamInfo?.name || "—"}
+                                  </span>
+                                </div>
+                                <div className="text-right">
+                                  <span className="text-sm font-black tabular-nums leading-none" style={{ color: "#E10600", fontFamily: "var(--font-display)" }}>
+                                    +{res.points}
+                                  </span>
+                                  <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">PTS</p>
+                                </div>
                               </div>
-                              <div className="text-right">
-                                <span className="text-sm font-black tabular-nums leading-none" style={{ color: "#E10600", fontFamily: "var(--font-display)" }}>
-                                  +{res.points}
-                                </span>
-                                <p className="text-[8px] uppercase tracking-widest text-[#A1A1AA] mt-0.5">PTS</p>
-                              </div>
-                            </div>
-                            {isExpanded && (
+                              {isExpanded && (
                               <div
                                 className="px-4 py-3 grid grid-cols-[32px_1fr_130px_56px] gap-3 items-center"
                                 style={{
@@ -591,6 +591,12 @@ export default function RaceDetail() {
                                     <p className="text-[8px] uppercase tracking-widest text-[#71717A]">Status</p>
                                     <p className="text-[11px] font-bold text-white">{res.status}</p>
                                   </div>
+                                  {res.fastestLapTime && (
+                                    <div>
+                                      <p className="text-[8px] uppercase tracking-widest text-[#71717A]">Fastest Lap</p>
+                                      <p className="text-[11px] font-bold tabular-nums text-[#FFD700] font-mono">{res.fastestLapTime}{res.fastestLapSpeed ? ` / ${res.fastestLapSpeed} km/h` : ""}</p>
+                                    </div>
+                                  )}
                                 </div>
                                 <div></div>
                                 <div></div>
