@@ -481,7 +481,7 @@ export default function DriverDetail() {
         </Link>
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="flex flex-col md:flex-row md:items-center md:space-x-6">
-            <div className="relative w-40 h-40 md:w-52 md:h-52 shrink-0 mx-auto md:mx-0 overflow-hidden leading-none">
+            <div className="relative w-48 h-48 md:w-72 md:h-72 shrink-0 mx-auto md:mx-0 overflow-hidden leading-none">
               <img
                 src={driver.poleImageUrl || driver.imageUrl}
                 alt={driver.familyName}
@@ -885,7 +885,7 @@ export default function DriverDetail() {
             </div>
 
             {filteredResults.length > 0 ? (
-              <div className="divide-y divide-white/[0.04]">
+              <div className="flex flex-col p-3 gap-1">
                 {[...filteredResults].sort((a, b) => {
                   const ra = races.find((r) => r.id === a.raceId);
                   const rb = races.find((r) => r.id === b.raceId);
@@ -904,77 +904,62 @@ export default function DriverDetail() {
                   const posColor = res.position <= 3 ? podiumColors[res.position - 1] : res.position < 999 ? "#A1A1AA" : "#EF4444";
 
                   return (
-                    <div key={res.id} className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors" style={{ borderLeft: `3px solid ${teamColor}` }}>
+                    <div key={res.id} className="rounded-[12px] px-3 py-2.5 flex items-center gap-3" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
                       {/* Pos */}
-                      <div className="w-8 shrink-0 text-center">
+                      <div className="w-7 shrink-0 text-center">
                         <span className="text-sm font-black tabular-nums leading-none" style={{ color: posColor }}>
                           {res.position < 999 ? res.position : res.positionText || "DNF"}
                         </span>
                       </div>
-                      {/* Pos change */}
-                      <div className="w-8 shrink-0 text-center">
-                        {posChange !== null ? (
-                          <span className={`text-[10px] font-bold ${posChange > 0 ? "text-green-500" : posChange < 0 ? "text-red-500" : "text-gray-500"}`}>
-                            {posChange > 0 ? `▲${posChange}` : posChange < 0 ? `▼${Math.abs(posChange)}` : "—"}
-                          </span>
-                        ) : (
-                          <span className="text-[10px] text-text-secondary">—</span>
-                        )}
-                      </div>
-                      {/* Driver headshot */}
-                      <div className="w-9 h-9 shrink-0 rounded-full overflow-hidden bg-[#1A1A22]">
-                        {(currentDriver?.poleImageUrl || currentDriver?.imageUrl) && (
-                          <img src={currentDriver.poleImageUrl || currentDriver.imageUrl} alt="" className="w-full h-full object-cover object-top" />
-                        )}
-                      </div>
+
                       {/* Grand Prix */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           {relatedRace ? (
-                            <Link to={`/races/${relatedRace.id}`} className="text-[11px] font-bold text-white hover:text-f1-red transition-colors truncate font-display">
+                            <Link to={`/races/${relatedRace.id}`} className="text-[10px] font-bold text-white hover:text-f1-red transition-colors truncate font-display">
                               {relatedRace.name}
                             </Link>
                           ) : (
-                            <span className="text-[11px] text-text-secondary font-display">Unknown Race</span>
+                            <span className="text-[10px] text-text-secondary font-display">Unknown Race</span>
                           )}
                           {isFastestLap && (
-                            <span className="text-[7px] bg-yellow-500/20 text-yellow-500 font-bold px-1 rounded-[4px] uppercase leading-none py-1 shrink-0 font-display">FL</span>
+                            <span className="text-[6px] bg-yellow-500/20 text-yellow-500 font-bold px-1 rounded-[3px] uppercase leading-none py-0.5 shrink-0 font-display">FL</span>
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
                           {relatedRace?.round && (
-                            <span className="text-[8px] text-text-secondary">R{relatedRace.round}</span>
+                            <span className="text-[7px] text-text-secondary">R{relatedRace.round}</span>
                           )}
                           {resultFilter !== "season" && relatedRace?.season && (
-                            <span className="text-[8px] text-text-secondary">{relatedRace.season}</span>
+                            <span className="text-[7px] text-text-secondary">{relatedRace.season}</span>
                           )}
                           <Link to={`/teams/${res.constructorId}`} className="flex items-center gap-1" title={teamInfo?.name}>
                             {teamInfo?.logoUrl ? (
-                              <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-3 h-3 object-contain inline-block" />
+                              <img src={teamInfo.logoUrl} alt={teamInfo.name} className="w-2.5 h-2.5 object-contain inline-block" />
                             ) : (
-                              <div className="w-3 h-3 rounded-full inline-block shrink-0" style={{ backgroundColor: teamColor }} />
+                              <div className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: teamColor }} />
                             )}
                           </Link>
                         </div>
                       </div>
                       {/* Grid */}
-                      <div className="shrink-0 text-center min-w-[20px]">
-                        <p className="text-[10px] font-black tabular-nums leading-none text-white font-display">{res.grid > 0 ? res.grid : "—"}</p>
-                        <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Grid</p>
+                      <div className="shrink-0 text-center min-w-[18px]">
+                        <p className="text-[9px] font-black tabular-nums leading-none text-white font-display">{res.grid > 0 ? res.grid : "—"}</p>
+                        <p className="text-[5px] uppercase tracking-widest text-text-secondary mt-0.5">Grid</p>
                       </div>
                       {/* Time / Status */}
-                      <div className="shrink-0 text-right min-w-[60px]">
+                      <div className="shrink-0 text-right min-w-[50px]">
                         {res.time ? (
-                          <p className="text-[10px] text-gray-400 font-mono leading-tight truncate max-w-[60px]">{res.time}</p>
+                          <p className="text-[9px] text-gray-400 font-mono leading-tight truncate max-w-[50px]">{res.time}</p>
                         ) : null}
                         {res.status ? (
-                          <p className="text-[7px] text-gray-500 uppercase tracking-wider truncate max-w-[60px] leading-tight">{res.status}</p>
+                          <p className="text-[6px] text-gray-500 uppercase tracking-wider truncate max-w-[50px] leading-tight">{res.status}</p>
                         ) : null}
                       </div>
                       {/* Pts */}
-                      <div className="shrink-0 text-right min-w-[40px]">
-                        <p className="text-xs font-black tabular-nums leading-none text-f1-red font-display">{res.points > 0 ? `+${res.points}` : res.points}</p>
-                        <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">PTS</p>
+                      <div className="shrink-0 text-right min-w-[30px]">
+                        <p className="text-[10px] font-black tabular-nums leading-none text-f1-red font-display">{res.points > 0 ? `+${res.points}` : res.points}</p>
+                        <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">PTS</p>
                       </div>
                     </div>
                   );
@@ -998,68 +983,65 @@ export default function DriverDetail() {
             </div>
 
             {circuitRecords.length > 0 ? (
-              <div className="divide-y divide-white/[0.04]">
+              <div className="flex flex-col p-3 gap-1">
                 {circuitRecords.map((cr) => {
                   const isExpanded = expandedCircuitRow === cr.circuitId;
                   return (
-                    <div key={cr.circuitId}>
-                      <div
-                        className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors cursor-pointer"
-                        onClick={() => setExpandedCircuitRow(isExpanded ? null : cr.circuitId)}
-                      >
+                    <div key={cr.circuitId} className="rounded-[12px] cursor-pointer" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}
+                      onClick={() => setExpandedCircuitRow(isExpanded ? null : cr.circuitId)}
+                    >
+                      <div className="flex items-center gap-3 px-3 py-2.5">
                         <div className="flex-1 min-w-0">
-                          <Link to={`/circuits/${cr.circuitId}`} className="text-[11px] font-bold text-white hover:text-f1-red transition-colors font-display" onClick={(e) => e.stopPropagation()}>
+                          <Link to={`/circuits/${cr.circuitId}`} className="text-[10px] font-bold text-white hover:text-f1-red transition-colors font-display" onClick={(e) => e.stopPropagation()}>
                             {cr.circuit?.name || cr.circuitId}
                           </Link>
                           {cr.circuit?.locality && (
-                            <p className="text-[8px] text-text-secondary mt-0.5">{cr.circuit.locality}{cr.circuit.country ? `, ${cr.circuit.country}` : ""}</p>
+                            <p className="text-[7px] text-text-secondary mt-0.5">{cr.circuit.locality}{cr.circuit.country ? `, ${cr.circuit.country}` : ""}</p>
                           )}
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
-                          <div className="text-center min-w-[24px]">
-                            <p className="text-xs font-black tabular-nums leading-none text-white font-display">{cr.starts}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Races</p>
+                          <div className="text-center min-w-[22px]">
+                            <p className="text-[10px] font-black tabular-nums leading-none text-white font-display">{cr.starts}</p>
+                            <p className="text-[5px] uppercase tracking-widest text-text-secondary mt-0.5">Races</p>
                           </div>
-                          <div className="text-center min-w-[24px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.wins > 0 ? "#fbbf24" : "#A1A1AA" }}>{cr.wins}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Wins</p>
+                          <div className="text-center min-w-[22px]">
+                            <p className="text-[10px] font-black tabular-nums leading-none" style={{ color: cr.wins > 0 ? "#fbbf24" : "#A1A1AA" }}>{cr.wins}</p>
+                            <p className="text-[5px] uppercase tracking-widest text-text-secondary mt-0.5">Wins</p>
                           </div>
-                          <div className="text-center min-w-[24px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.podiums > 0 ? "#C4C4C4" : "#A1A1AA" }}>{cr.podiums}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Pod</p>
+                          <div className="text-center min-w-[22px]">
+                            <p className="text-[10px] font-black tabular-nums leading-none" style={{ color: cr.podiums > 0 ? "#C4C4C4" : "#A1A1AA" }}>{cr.podiums}</p>
+                            <p className="text-[5px] uppercase tracking-widest text-text-secondary mt-0.5">Pod</p>
                           </div>
-                          <div className="text-center min-w-[24px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: cr.poles > 0 ? "#E10600" : "#A1A1AA" }}>{cr.poles}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Pol</p>
+                          <div className="text-center min-w-[22px]">
+                            <p className="text-[10px] font-black tabular-nums leading-none" style={{ color: cr.poles > 0 ? "#E10600" : "#A1A1AA" }}>{cr.poles}</p>
+                            <p className="text-[5px] uppercase tracking-widest text-text-secondary mt-0.5">Pol</p>
                           </div>
-                          <div className="text-center min-w-[32px]">
-                            <p className="text-xs font-black tabular-nums leading-none text-f1-red font-display">{cr.points > 0 ? `+${cr.points}` : cr.points}</p>
-                            <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Pts</p>
+                          <div className="text-center min-w-[28px]">
+                            <p className="text-[10px] font-black tabular-nums leading-none text-f1-red font-display">{cr.points > 0 ? `+${cr.points}` : cr.points}</p>
+                            <p className="text-[5px] uppercase tracking-widest text-text-secondary mt-0.5">Pts</p>
                           </div>
                           <div className="shrink-0">
-                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-f1-red" /> : <ChevronDown className="w-3.5 h-3.5 text-text-secondary" />}
+                            {isExpanded ? <ChevronUp className="w-3 h-3 text-f1-red" /> : <ChevronDown className="w-3 h-3 text-text-secondary" />}
                           </div>
                         </div>
                       </div>
                       {isExpanded && (
-                        <div className="border-t border-white/5 px-4 py-3 ml-0">
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            {[
-                              ["Best Finish", `P${cr.bestFinish}`, cr.bestFinish === 1 ? "#fbbf24" : "#fff"],
-                              ["Worst Finish", cr.worstFinish > 0 ? `P${cr.worstFinish}` : "—", "#A1A1AA"],
-                              ["P2", cr.p2, "#C4C4C4"],
-                              ["P3", cr.p3, "#CD7F32"],
-                              ["DNF", cr.dnf, "#EF4444"],
-                              ["Pts Finishes", cr.pointsFinishes, "#3B82F6"],
-                              ["Avg Pts/Race", cr.starts > 0 ? (cr.points / cr.starts).toFixed(1) : "0.0", "#E10600"],
-                              ["Win Rate", cr.starts > 0 ? `${Math.round((cr.wins / cr.starts) * 100)}%` : "0%", "#22C55E"],
-                            ].map(([label, value, color]) => (
-                              <div key={label as string} className="rounded-[12px] border p-2 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                                <p className="text-xs font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
-                                <p className="text-[6px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
-                              </div>
-                            ))}
-                          </div>
+                        <div className="border-t border-white/5 px-3 py-2 ml-0 flex flex-col gap-0.5">
+                          {[
+                            ["Best Finish", `P${cr.bestFinish}`],
+                            ["Worst Finish", cr.worstFinish > 0 ? `P${cr.worstFinish}` : "—"],
+                            ["P2", cr.p2],
+                            ["P3", cr.p3],
+                            ["DNF", cr.dnf],
+                            ["Pts Finishes", cr.pointsFinishes],
+                            ["Avg Pts/Race", cr.starts > 0 ? (cr.points / cr.starts).toFixed(1) : "0.0"],
+                            ["Win Rate", cr.starts > 0 ? `${Math.round((cr.wins / cr.starts) * 100)}%` : "0%"],
+                          ].map(([label, value]) => (
+                            <div key={label as string} className="flex items-center justify-between py-1">
+                              <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                              <p className="text-[10px] font-black tabular-nums leading-none text-white">{value}</p>
+                            </div>
+                          ))}
                         </div>
                       )}
                     </div>
@@ -1075,109 +1057,7 @@ export default function DriverDetail() {
           </div>
 
 
-          {/* Career Insights */}
-          <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-            <div className="p-3 border-b border-white/5">
-              <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                <span>Career Insights</span>
-              </h3>
-            </div>
-            <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {/* Best Circuit */}
-              <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Best Circuit</p>
-                {bestCircuit ? (
-                  <>
-                    <p className="text-sm font-black text-white leading-tight font-display">{bestCircuit.circuit?.name || bestCircuit.circuitId}</p>
-                    <p className="text-[10px] text-[#22C55E] font-bold mt-1 font-display">{bestCircuit.wins}/{bestCircuit.starts} wins</p>
-                  </>
-                ) : (
-                  <p className="text-xs text-text-secondary">--</p>
-                )}
-              </div>
 
-              {/* Worst Circuit */}
-              <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Worst Circuit</p>
-                {worstCircuit ? (
-                  <>
-                    <p className="text-sm font-black text-white leading-tight font-display">{worstCircuit.circuit?.name || worstCircuit.circuitId}</p>
-                    <p className="text-[10px] text-text-secondary font-bold mt-1 font-display">Avg finish P{worstCircuit.starts > 0 ? Math.round(worstCircuit.bestFinish / worstCircuit.starts) : "-"}</p>
-                  </>
-                ) : (
-                  <p className="text-xs text-text-secondary">--</p>
-                )}
-              </div>
-
-              {/* Favorite Team */}
-              <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Favorite Team</p>
-                {favoriteTeam ? (
-                  <>{(() => { const tm = teamMap.get(favoriteTeam[0]); return (
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 shrink-0 rounded-full overflow-hidden bg-white/5 flex items-center justify-center">
-                        {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-5 h-5 object-contain" /> : <div className="w-5 h-5 rounded-full" style={{ backgroundColor: tm?.colorCode || "#E10600" }} />}
-                      </div>
-                      <div>
-                        <p className="text-sm font-black text-white leading-tight font-display">{tm?.name || favoriteTeam[0]}</p>
-                        <p className="text-[9px] text-f1-red font-bold mt-0.5 font-display">{favoriteTeam[1].points} pts</p>
-                      </div>
-                    </div>
-                  ); })()}</>
-                ) : (
-                  <p className="text-xs text-text-secondary">--</p>
-                )}
-              </div>
-
-              {/* Career Peak Season */}
-              <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Peak Season</p>
-                {careerPeakSeason ? (
-                  <>
-                    <p className="text-sm font-black text-white leading-tight font-display">{careerPeakSeason[0]}</p>
-                    <p className="text-[10px] text-[#fbbf24] font-bold mt-1 font-display">{careerPeakSeason[1].wins} wins</p>
-                  </>
-                ) : (
-                  <p className="text-xs text-text-secondary">--</p>
-                )}
-              </div>
-
-              {/* Points by Team */}
-              <div className="rounded-[12px] border p-3 sm:col-span-2" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Points by Team</p>
-                <div className="flex flex-col gap-1.5">
-                  {Object.entries(teamStats).sort(([, a], [, b]) => b.points - a.points).slice(0, 3).map(([tid, stats]) => {
-                    const tm = teamMap.get(tid);
-                    return (
-                      <div key={tid} className="flex items-center gap-2">
-                        <div className="w-6 h-6 shrink-0 rounded-full overflow-hidden bg-white/5 flex items-center justify-center">
-                          {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-4 h-4 object-contain" /> : <div className="w-4 h-4 rounded-full" style={{ backgroundColor: tm?.colorCode || "#E10600" }} />}
-                        </div>
-                        <span className="text-[11px] font-bold text-white truncate flex-1 font-display">{tm?.name || tid}</span>
-                        <span className="text-[11px] font-black text-f1-red font-display">{stats.points}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-white/5 p-3 grid grid-cols-2 gap-2">
-              {/* Consistency Score */}
-              <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-lg font-black text-white leading-none font-display">{consistencyScore}%</p>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Consistency</p>
-                <p className="text-[6px] text-text-secondary mt-0.5">points finish rate</p>
-              </div>
-
-              {/* Clutch Score */}
-              <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-lg font-black text-[#22C55E] leading-none font-display">{clutchWins}</p>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Clutch Score</p>
-                <p className="text-[6px] text-text-secondary mt-0.5">wins from P{4}+</p>
-              </div>
-            </div>
-          </div>
 
           {/* Championship Performance */}
           {(() => {
@@ -1234,143 +1114,6 @@ export default function DriverDetail() {
                   <div className="rounded-[12px] border p-3 text-center sm:col-span-2" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
                     <p className="text-xl font-black text-white leading-none font-display">{roundsLed}</p>
                     <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Rounds Led WDC</p>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
-
-          {/* Driver DNA */}
-          {(() => {
-            const classified = results.filter((r) => r.position > 0 && r.position < 999);
-            const total = classified.length;
-            if (total === 0 || !driver) return null;
-            const validGrids = results.filter((r) => Number(r.grid) > 0);
-            const avgGrid = validGrids.length > 0 ? validGrids.reduce((s, r) => s + Number(r.grid), 0) / validGrids.length : 15;
-            const avgFinish = classified.reduce((s, r) => s + r.position, 0) / total;
-            const posGained = validGrids.reduce((s, r) => s + Math.max(0, Number(r.grid) - r.position), 0);
-            const avgGain = validGrids.length > 0 ? posGained / validGrids.length : 0;
-            const stdDev = Math.sqrt(classified.reduce((s, r) => s + (r.position - avgFinish) ** 2, 0) / total);
-            const bestChampPos = seasonFinishes.length > 0 ? Math.min(...seasonFinishes.map((f) => f.position)) : 99;
-            const runnerUps = seasonFinishes.filter((f) => f.position === 2).length;
-            const top3Finishes = seasonFinishes.filter((f) => f.position <= 3).length;
-            const seasonsRaced = seasonFinishes.length;
-            const bestSeasonWins = Math.max(...[...seasonStatsMap.values()].map((s) => s.wins), 0);
-            const bestSeasonRaces = Math.max(...[...seasonStatsMap.values()].map((s) => {
-              const seasonRaces = results.filter((r) => raceSeasonMap.get(r.raceId) === [...seasonStatsMap.keys()].find((k) => seasonStatsMap.get(k) === s));
-              return seasonRaces.length;
-            }), 1);
-            const bestSeasonWinPct = bestSeasonRaces > 0 ? (bestSeasonWins / bestSeasonRaces) * 100 : 0;
-            const overtaking = Math.min(100, Math.max(0, Math.round(avgGain * 12)));
-            const consistency = Math.max(0, Math.min(100, Math.round(100 - stdDev * 8)));
-            const qualifying = Math.min(100, Math.max(0, Math.round(100 - (avgGrid - 1) * 5.5)));
-            const racecraftBase = Math.max(0, 100 - (avgFinish - 1) * 5.5);
-            const racecraftBonus = Math.min(20, avgGain * 3);
-            const racecraft = Math.min(100, Math.round(racecraftBase + racecraftBonus));
-            const championship = Math.min(100, Math.round(
-              (driver.championships || 0) * 35 + runnerUps * 15 + Math.max(0, top3Finishes - (driver.championships || 0) - runnerUps) * 5
-            ));
-            const peakChampBonus = bestChampPos === 1 ? 40 : bestChampPos === 2 ? 25 : bestChampPos === 3 ? 15 : 0;
-            const peakWinBonus = Math.min(40, Math.round(bestSeasonWinPct * 0.8));
-            const peakFinishBonus = Math.min(20, classified.some((r) => r.position === 1) ? 20 : 0);
-            const peak = Math.min(100, Math.round(peakChampBonus + peakWinBonus + peakFinishBonus));
-            const scores = [
-              { label: "Overtaking", value: overtaking, color: "#FF6B35" },
-              { label: "Consistency", value: consistency, color: "#22C55E" },
-              { label: "Qualifying", value: qualifying, color: "#3B82F6" },
-              { label: "Racecraft", value: racecraft, color: "#E10600" },
-              { label: "Championship", value: championship, color: "#FFD700" },
-              { label: "Peak", value: peak, color: "#A855F7" },
-            ];
-            const cx = 120, cy = 120, radius = 80;
-            const angles = [-90, -30, 30, 90, 150, 210];
-            const toPoint = (value: number, angleDeg: number) => {
-              const rad = (angleDeg * Math.PI) / 180;
-              const r = radius * (value / 100);
-              return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
-            };
-            const gridLevels = [25, 50, 75];
-            return (
-              <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                <div className="p-3 border-b border-white/5">
-                  <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
-                    <Zap className="w-3.5 h-3.5 text-f1-red" />
-                    <span>Driver DNA</span>
-                  </h3>
-                </div>
-                <div className="flex flex-col md:flex-row items-start gap-6 p-4">
-                  <svg viewBox="0 0 240 240" className="w-64 h-64 shrink-0 mx-auto md:mx-0">
-                    {/* Grid rings */}
-                    {gridLevels.map((level) => (
-                      <polygon
-                        key={level}
-                        points={angles.map((a) => {
-                          const p = toPoint(level, a);
-                          return `${p.x},${p.y}`;
-                        }).join(" ")}
-                        fill="none"
-                        stroke="rgba(255,255,255,0.06)"
-                        strokeWidth="1"
-                      />
-                    ))}
-                    {/* Axes */}
-                    {angles.map((a, i) => {
-                      const end = toPoint(100, a);
-                      return (
-                        <line key={i} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-                      );
-                    })}
-                    {/* Data polygon */}
-                    <polygon
-                      points={scores.map((s, i) => {
-                        const p = toPoint(s.value, angles[i]);
-                        return `${p.x},${p.y}`;
-                      }).join(" ")}
-                      fill="rgba(225,6,0,0.15)"
-                      stroke="#E10600"
-                      strokeWidth="2"
-                      strokeLinejoin="round"
-                    />
-                    {/* Data points */}
-                    {scores.map((s, i) => {
-                      const p = toPoint(s.value, angles[i]);
-                      return <circle key={i} cx={p.x} cy={p.y} r="3.5" fill={s.color} stroke="#000" strokeWidth="1.5" />;
-                    })}
-                    {/* Labels */}
-                    {scores.map((s, i) => {
-                      const p = toPoint(120, angles[i]);
-                      const anchor = angles[i] === -90 ? "middle" : angles[i] < 90 && angles[i] > -90 ? "start" : "end";
-                      return (
-                        <text
-                          key={i}
-                          x={p.x}
-                          y={p.y}
-                          textAnchor={anchor}
-                          dominantBaseline="middle"
-                          fill="#A1A1AA"
-                          fontSize="7"
-                          fontFamily="var(--font-display)"
-                          fontWeight="700"
-                        >
-                          {s.label}
-                        </text>
-                      );
-                    })}
-                    {/* Center dot */}
-                    <circle cx={cx} cy={cy} r="2" fill="#fff" opacity="0.3" />
-                  </svg>
-                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-                    {scores.map((s) => (
-                      <div key={s.label} className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">{s.label}</span>
-                          <span className="text-sm font-black tabular-nums" style={{ color: s.color }}>{s.value}</span>
-                        </div>
-                        <div className="w-full h-1.5 bg-black/60 rounded-full overflow-hidden">
-                          <div className="h-full rounded-full transition-all" style={{ width: `${s.value}%`, backgroundColor: s.color }} />
-                        </div>
-                      </div>
-                    ))}
                   </div>
                 </div>
               </div>
