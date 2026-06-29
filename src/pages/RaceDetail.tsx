@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../lib/db";
-import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop, SprintResult } from "../types";
+import { Race, Circuit, RaceResult, Driver, Constructor, QualifyingResult, PitStop, SprintResult, PracticeResult } from "../types";
 import PageTransition from "../components/PageTransition";
 import { motion } from "motion/react";
 import { Calendar, Clock, MapPin, Compass, Award, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Zap, TrendingUp, TrendingDown, Wrench, BarChart3, BookOpen, Trophy, Flag, ChevronDown, ChevronUp, ChevronRight, Crown, Target, Sparkles, Gauge, ArrowUp, ArrowDown, Minus, Timer, Grid3x3, Thermometer, CloudRain, Wind, Droplets, Radio, CircleDot, Siren } from "lucide-react";
@@ -21,7 +21,9 @@ export default function RaceDetail() {
   const [allResults, setAllResults] = useState<RaceResult[]>([]);
   const [sprintResults, setSprintResults] = useState<SprintResult[]>([]);
   const [allRaces, setAllRaces] = useState<Race[]>([]);
+  const [practiceResults, setPracticeResults] = useState<PracticeResult[]>([]);
 
+  const [activePracticeSession, setActivePracticeSession] = useState<"FP1" | "FP2" | "FP3">("FP1");
 
   const [activeQualiSession, setActiveQualiSession] = useState<"q1" | "q2" | "q3">("q3");
 
@@ -72,8 +74,14 @@ export default function RaceDetail() {
           setSprintResults(loadedSprints);
           setAllRaces(loadedRaces);
 
-          const loadedPitStops = await db.getRacePitStops(id);
+          const [loadedPitStops, fp1, fp2, fp3] = await Promise.all([
+            db.getRacePitStops(id),
+            db.getRacePracticeResults(id, "FP1"),
+            db.getRacePracticeResults(id, "FP2"),
+            db.getRacePracticeResults(id, "FP3"),
+          ]);
           setPitStops(loadedPitStops);
+          setPracticeResults([...fp1, ...fp2, ...fp3]);
         }
       } catch (err) {
         console.error("Error loading Grand Prix details page:", err);
@@ -1246,6 +1254,103 @@ export default function RaceDetail() {
                     </span>
                   </div>
                 </div>
+              </div>
+
+              {/* Practice Results */}
+              <div className="border border-border bg-bg-surface p-6 mb-6">
+                <h2 className="font-display font-semibold text-lg uppercase text-white mb-4 flex items-center gap-2">
+                  <RefreshCw className="w-5 h-5 text-f1-red" />
+                  <span>Practice Results</span>
+                </h2>
+
+                {practiceResults.length > 0 ? (
+                  <>
+                    <div className="flex gap-1 mb-4">
+                      {(["FP1", "FP2", "FP3"] as const).map((session) => (
+                        <button
+                          key={session}
+                          onClick={() => setActivePracticeSession(session)}
+                          className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                            activePracticeSession === session
+                              ? "text-f1 border-b-2 border-f1 bg-f1/5"
+                              : "text-text-secondary hover:text-white"
+                          }`}
+                        >
+                          {session}
+                        </button>
+                      ))}
+                    </div>
+
+                    {(() => {
+                      const sessionResults = practiceResults
+                        .filter((r) => r.session === activePracticeSession)
+                        .sort((a, b) => a.position - b.position);
+
+                      if (sessionResults.length === 0) {
+                        return (
+                          <p className="text-text-secondary text-xs text-center py-6">
+                            No results for {activePracticeSession}
+                          </p>
+                        );
+                      }
+
+                      return (
+                        <>
+                          <div className="grid grid-cols-[32px_1fr_1fr_80px_80px_56px] gap-3 items-center px-4 py-1.5 text-[9px] font-bold uppercase tracking-widest text-text-secondary border-b border-border">
+                            <span className="text-center">Pos</span>
+                            <span>Driver</span>
+                            <span>Team</span>
+                            <span className="text-right">Best Lap</span>
+                            <span className="text-right">Gap</span>
+                            <span className="text-right">Laps</span>
+                          </div>
+                          <div className="divide-y divide-white/10">
+                            {sessionResults.map((res) => {
+                              const driverInfo = allDrivers.find((d) => d.id === res.driverId);
+                              const teamInfo = allTeams.find((t) => t.id === res.constructorId);
+                              const teamColor = teamInfo?.colorCode || "#666";
+                              return (
+                                <div
+                                  key={res.id}
+                                  className="grid grid-cols-[32px_1fr_1fr_80px_80px_56px] gap-3 items-center px-4 py-2.5 hover:bg-white/[0.02] transition-colors"
+                                >
+                                  <span className="text-center text-xs font-bold text-white">
+                                    {res.position}
+                                  </span>
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className="w-0.5 h-5 rounded-full shrink-0"
+                                      style={{ backgroundColor: teamColor }}
+                                    />
+                                    <span className="text-xs font-semibold text-white truncate">
+                                      {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : res.driverId}
+                                    </span>
+                                  </div>
+                                  <span className="text-xs text-text-secondary truncate">
+                                    {teamInfo?.name || res.constructorId}
+                                  </span>
+                                  <span className="text-xs text-right font-mono text-white">
+                                    {res.bestLap}
+                                  </span>
+                                  <span className="text-xs text-right font-mono text-text-secondary">
+                                    {res.gap}
+                                  </span>
+                                  <span className="text-xs text-right font-mono text-text-secondary">
+                                    {res.laps}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </>
+                ) : (
+                  <p className="text-text-secondary text-xs text-center py-6">
+                    No practice data available for this Grand Prix
+                  </p>
+                )}
               </div>
 
             {/* Race Control Messages */}

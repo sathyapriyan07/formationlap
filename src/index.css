@@ -1,24 +1,10 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Formula1";
-  src: url("/Formula1-Regular_web_0.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "Formula1";
-  src: url("/Formula1-Bold_web_0.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-}
-
 @theme {
   /* Typography */
-  --font-display: "Formula1", system-ui, sans-serif;
-  --font-sans: "Formula1", system-ui, sans-serif;
-  --font-mono: "Formula1", system-ui, sans-serif;
+  --font-display: "Stack Sans Text", system-ui, sans-serif;
+  --font-sans: "Stack Sans Text", system-ui, sans-serif;
+  --font-mono: "Stack Sans Text", system-ui, sans-serif;
 
   /* Font sizes — broadcast scale */
   --text-caption: 0.6875rem;

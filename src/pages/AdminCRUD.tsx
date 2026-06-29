@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { db } from "../lib/db";
 import { Driver, Constructor, Circuit, Race, HeroBanner, PracticeResult, RaceResult, SprintResult, QualifyingResult, PitStop } from "../types";
 import ImageUpload from "../components/ImageUpload";
+import SearchableSelect from "../components/SearchableSelect";
 import { ArrowLeft, Plus, Edit2, Trash2, Save, X, RefreshCw, Layers, MapPin, Award, Calendar, Database, Flame, Search, ChevronDown, Zap, Flag, Wrench } from "lucide-react";
 
 type ActiveTable = "drivers" | "constructors" | "circuits" | "races" | "banners" | "practices" | "results" | "sprint_results" | "qualifying" | "pitstops";
@@ -82,6 +83,12 @@ export default function AdminCRUD() {
     setManagerTab("results");
     setManagerEditingId(null);
     setManagerCreating(false);
+    const [driverList, constructorList] = await Promise.all([
+      db.getDrivers(),
+      db.getConstructors(),
+    ]);
+    setDrivers(driverList);
+    setConstructors(constructorList);
     await loadManagerData(raceId);
   };
 
@@ -112,8 +119,14 @@ export default function AdminCRUD() {
         const list = await db.getHeroBanners();
         setBanners(list);
       } else if (activeTable === "practices") {
-        const list = await db.getPracticeResults();
+        const [list, driverList, constructorList] = await Promise.all([
+          db.getPracticeResults(),
+          db.getDrivers(),
+          db.getConstructors(),
+        ]);
         setPractices(list);
+        setDrivers(driverList);
+        setConstructors(constructorList);
       } else if (activeTable === "results") {
         const list = await db.getResults();
         setResults(list);
@@ -133,6 +146,11 @@ export default function AdminCRUD() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    db.getDrivers().then(setDrivers);
+    db.getConstructors().then(setConstructors);
+  }, []);
 
   useEffect(() => {
     loadCurrentTableData();
@@ -1014,21 +1032,19 @@ export default function AdminCRUD() {
                     </select>
                   </div>
                   <div>
-                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver ID</span>
-                    <input
-                      type="text"
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Driver</span>
+                    <SearchableSelect
                       value={formPractice.driverId || ""}
-                      onChange={(e) => setFormPractice({ ...formPractice, driverId: e.target.value })}
-                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                      onChange={(v) => setFormPractice({ ...formPractice, driverId: v })}
+                      options={drivers.map((d) => ({ value: d.id, label: `${d.code || d.familyName} — ${d.givenName} ${d.familyName}` }))}
                     />
                   </div>
                   <div>
-                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Constructor ID</span>
-                    <input
-                      type="text"
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Constructor</span>
+                    <SearchableSelect
                       value={formPractice.constructorId || ""}
-                      onChange={(e) => setFormPractice({ ...formPractice, constructorId: e.target.value })}
-                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                      onChange={(v) => setFormPractice({ ...formPractice, constructorId: v })}
+                      options={constructors.map((c) => ({ value: c.id, label: c.name }))}
                     />
                   </div>
                   <div>
@@ -2197,12 +2213,20 @@ export default function AdminCRUD() {
                       <input type="text" disabled={!!managerEditingId} value={managerFormPractice.id || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, id: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
                     </div>
                     <div>
-                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Driver ID</span>
-                      <input type="text" value={managerFormPractice.driverId || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, driverId: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Driver</span>
+                      <SearchableSelect
+                        value={managerFormPractice.driverId || ""}
+                        onChange={(v) => setManagerFormPractice({ ...managerFormPractice, driverId: v })}
+                        options={drivers.map((d) => ({ value: d.id, label: `${d.code || d.familyName} — ${d.givenName} ${d.familyName}` }))}
+                      />
                     </div>
                     <div>
-                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Constructor ID</span>
-                      <input type="text" value={managerFormPractice.constructorId || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, constructorId: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                      <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Constructor</span>
+                      <SearchableSelect
+                        value={managerFormPractice.constructorId || ""}
+                        onChange={(v) => setManagerFormPractice({ ...managerFormPractice, constructorId: v })}
+                        options={constructors.map((c) => ({ value: c.id, label: c.name }))}
+                      />
                     </div>
                     <div>
                       <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Session</span>
