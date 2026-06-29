@@ -485,20 +485,20 @@ export default function DriverDetail() {
                 src={driver.poleImageUrl || driver.imageUrl}
                 alt={driver.familyName}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-top block"
+                className="w-full h-full object-cover object-top block brightness-125"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
             </div>
 
             <div className="text-center md:text-left">
+              <div className="flex justify-center md:justify-start mb-2">
+                <span className="bg-f1-red text-white text-sm font-black px-2.5 py-1 leading-none rounded">#{driver.permanentNumber}</span>
+              </div>
               <h1 className="font-display text-2xl md:text-4xl font-black text-white leading-none tracking-tight">
                 {driver.givenName}{" "}
                 <span className="uppercase text-white block md:inline">{driver.familyName}</span>
               </h1>
-              <p className="text-[11px] tracking-widest text-text-secondary uppercase mt-2.5 flex items-center gap-2 font-semibold">
-                <span className="bg-f1-red text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
-                <span>{driver.code}</span>
-                <span className="w-1 h-1 rounded-full bg-[#A1A1AA]" />
+              <p className="text-[11px] tracking-widest text-text-secondary uppercase mt-2.5 flex items-center justify-center md:justify-start gap-2 font-semibold">
                 {driver.nationalityImageUrl && <img src={driver.nationalityImageUrl} alt="" className="w-5 h-4 object-contain" />}
                 <span>{driver.nationality}</span>
               </p>
@@ -1422,7 +1422,7 @@ export default function DriverDetail() {
 
             <div className="flex flex-col p-3 gap-1">
               <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Championship</p>
+                <p className="text-[7px] uppercase tracking-widest text-f1-red font-bold mb-1.5 font-display">Championship</p>
                 <div className="flex flex-col gap-0.5">
                   {[
                     ["Titles", driver.championships],
@@ -1438,8 +1438,10 @@ export default function DriverDetail() {
                 </div>
               </div>
 
+              <div className="border-t border-white/5 pt-2.5 mt-0.5"></div>
+
               <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Race Results</p>
+                <p className="text-[7px] uppercase tracking-widest text-f1-red font-bold mb-1.5 font-display">Race Results</p>
                 <div className="flex flex-col gap-0.5">
                   {[
                     ["Wins", careerWins],
@@ -1460,8 +1462,10 @@ export default function DriverDetail() {
                 </div>
               </div>
 
+              <div className="border-t border-white/5 pt-2.5 mt-0.5"></div>
+
               <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Averages</p>
+                <p className="text-[7px] uppercase tracking-widest text-f1-red font-bold mb-1.5 font-display">Averages</p>
                 <div className="flex flex-col gap-0.5">
                   {[
                     ["Races", careerRaces],
@@ -1477,8 +1481,10 @@ export default function DriverDetail() {
                 </div>
               </div>
 
+              <div className="border-t border-white/5 pt-2.5 mt-0.5"></div>
+
               <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Qualifying</p>
+                <p className="text-[7px] uppercase tracking-widest text-f1-red font-bold mb-1.5 font-display">Qualifying</p>
                 <div className="flex flex-col gap-0.5">
                   {[
                     ["Front Row", frontRow],
@@ -1495,8 +1501,10 @@ export default function DriverDetail() {
                 </div>
               </div>
 
+              <div className="border-t border-white/5 pt-2.5 mt-0.5"></div>
+
               <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Streaks</p>
+                <p className="text-[7px] uppercase tracking-widest text-f1-red font-bold mb-1.5 font-display">Streaks</p>
                 <div className="flex flex-col gap-0.5">
                   {[
                     ["Longest Win Streak", longestWinStreak],
@@ -1511,8 +1519,10 @@ export default function DriverDetail() {
                 </div>
               </div>
 
+              <div className="border-t border-white/5 pt-2.5 mt-0.5"></div>
+
               <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Recovery</p>
+                <p className="text-[7px] uppercase tracking-widest text-f1-red font-bold mb-1.5 font-display">Recovery</p>
                 <div className="flex flex-col gap-0.5">
                   {[
                     ["Wins from P10+", winsFromOutsideT10],
@@ -1528,8 +1538,10 @@ export default function DriverDetail() {
                 </div>
               </div>
 
+              <div className="border-t border-white/5 pt-2.5 mt-0.5"></div>
+
               <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Other</p>
+                <p className="text-[7px] uppercase tracking-widest text-f1-red font-bold mb-1.5 font-display">Other</p>
                 <div className="flex flex-col gap-0.5">
                   {[
                     ["Races Led (est)", careerRacesLed],
