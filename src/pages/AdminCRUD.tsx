@@ -55,6 +55,42 @@ export default function AdminCRUD() {
   const [managerFormPitstop, setManagerFormPitstop] = useState<Partial<PitStop>>({});
   const [managerFormPractice, setManagerFormPractice] = useState<Partial<PracticeResult>>({});
 
+  const parseLapTime = (lap: string): number | null => {
+    const match = lap.match(/^(\d+):(\d+)\.(\d+)$/);
+    if (!match) return null;
+    const minutes = parseInt(match[1], 10);
+    const seconds = parseInt(match[2], 10);
+    const millis = parseInt(match[3].padEnd(3, "0"), 10);
+    return minutes * 60000 + seconds * 1000 + millis;
+  };
+
+  const formatLapTime = (ms: number): string => {
+    const minutes = Math.floor(ms / 60000);
+    const secs = Math.floor((ms % 60000) / 1000);
+    const millis = ms % 1000;
+    return `${minutes}:${secs.toString().padStart(2, "0")}.${millis.toString().padStart(3, "0")}`;
+  };
+
+  const autoCalculateGap = (
+    position: number,
+    bestLap: string,
+    entries: PracticeResult[],
+    editId?: string | null
+  ): string => {
+    if (!bestLap) return "";
+    if (position === 1) return "-";
+    const p1 = entries.find(
+      (e) => e.position === 1 && e.bestLap && e.id !== editId
+    );
+    if (!p1 || !p1.bestLap) return "";
+    const currentMs = parseLapTime(bestLap);
+    const p1Ms = parseLapTime(p1.bestLap);
+    if (currentMs === null || p1Ms === null) return "";
+    const diff = currentMs - p1Ms;
+    if (diff <= 0) return "";
+    return "+" + formatLapTime(diff);
+  };
+
   const loadManagerData = async (raceId: string) => {
     const [race, results, sprints, qualy, pits, pracs] = await Promise.all([
       db.getRace(raceId),
@@ -1052,16 +1088,24 @@ export default function AdminCRUD() {
                     <input
                       type="number"
                       value={formPractice.position || 1}
-                      onChange={(e) => setFormPractice({ ...formPractice, position: Number(e.target.value) })}
-                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Best Lap Time</span>
-                    <input
-                      type="text"
-                      value={formPractice.bestLap || ""}
-                      onChange={(e) => setFormPractice({ ...formPractice, bestLap: e.target.value })}
+                       onChange={(e) => {
+                         const pos = Number(e.target.value);
+                         const gap = autoCalculateGap(pos, formPractice.bestLap || "", practices, formPractice.id);
+                         setFormPractice({ ...formPractice, position: pos, gap });
+                       }}
+                       className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                     />
+                   </div>
+                   <div>
+                     <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Best Lap Time</span>
+                     <input
+                       type="text"
+                       value={formPractice.bestLap || ""}
+                       onChange={(e) => {
+                         const lap = e.target.value;
+                         const gap = autoCalculateGap(formPractice.position || 1, lap, practices, formPractice.id);
+                         setFormPractice({ ...formPractice, bestLap: lap, gap });
+                       }}
                       className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
                     />
                   </div>
@@ -2238,11 +2282,19 @@ export default function AdminCRUD() {
                     </div>
                     <div>
                       <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Position</span>
-                      <input type="number" value={managerFormPractice.position || 1} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, position: Number(e.target.value) })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                      <input type="number" value={managerFormPractice.position || 1} onChange={(e) => {
+                        const pos = Number(e.target.value);
+                        const gap = autoCalculateGap(pos, managerFormPractice.bestLap || "", managerPractices, managerFormPractice.id);
+                        setManagerFormPractice({ ...managerFormPractice, position: pos, gap });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
                     </div>
                     <div>
                       <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Best Lap</span>
-                      <input type="text" value={managerFormPractice.bestLap || ""} onChange={(e) => setManagerFormPractice({ ...managerFormPractice, bestLap: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                      <input type="text" value={managerFormPractice.bestLap || ""} onChange={(e) => {
+                        const lap = e.target.value;
+                        const gap = autoCalculateGap(managerFormPractice.position || 1, lap, managerPractices, managerFormPractice.id);
+                        setManagerFormPractice({ ...managerFormPractice, bestLap: lap, gap });
+                      }} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
                     </div>
                     <div>
                       <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">Gap</span>

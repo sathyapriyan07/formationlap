@@ -27,7 +27,6 @@ export default function RaceDetail() {
 
   const [activeQualiSession, setActiveQualiSession] = useState<"q1" | "q2" | "q3">("q3");
 
-  const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [expandedQualiRow, setExpandedQualiRow] = useState<string | null>(null);
   const [expandedChampRow, setExpandedChampRow] = useState<string | null>(null);
   const [showAllWinners, setShowAllWinners] = useState(false);
@@ -506,9 +505,7 @@ export default function RaceDetail() {
           
           {/* Main content Tab lists */}
           <div className="lg:col-span-8">
-                    <div
-                className="rounded-sm mb-6 overflow-hidden bg-black/30 border-border"
-              >
+              <div className="rounded-sm mb-6 overflow-hidden bg-black/30 border-border">
                 {results.length > 0 ? (
                   <>
                     <div className="p-3 border-b border-border">
@@ -517,97 +514,83 @@ export default function RaceDetail() {
                         <span>Race Results</span>
                       </h2>
                     </div>
-                    <div className="grid grid-cols-[32px_1fr_130px_56px] gap-3 items-center px-4 py-1.5 text-[9px] font-bold uppercase tracking-widest text-text-secondary border-b border-border" >
-                      <span className="text-center">Pos</span>
-                      <span>Driver</span>
-                      <span>Team</span>
-                      <span className="text-right">Pts</span>
-                    </div>
-                    <div className="divide-y divide-white/10">
-                      {results.filter((res) => res.position < 999).map((res) => {
-                        const driverInfo = allDrivers.find((d) => d.id === res.driverId);
-                        const teamInfo = allTeams.find((c) => c.id === res.constructorId);
-                        const teamColor = teamInfo?.colorCode || "#E10600";
-                        const isFastestLap = res.fastestLapRank === 1;
-                        const isExpanded = expandedRow === res.id;
-                        const podiumColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
-                        const posColor = res.position <= 3 ? podiumColors[res.position - 1] : "#A1A1AA";
+                    <div className="overflow-x-auto">
+                      <div className="min-w-[700px]">
+                        <div className="grid grid-cols-[32px_1fr_1fr_110px_90px_110px_56px] gap-3 items-center px-4 py-1.5 text-[9px] font-bold uppercase tracking-widest text-text-secondary border-b border-border">
+                          <span className="text-center">Pos</span>
+                          <span>Driver</span>
+                          <span>Team</span>
+                          <span className="text-right">Time</span>
+                          <span className="text-right">Status</span>
+                          <span className="text-right">Fastest Lap</span>
+                          <span className="text-right">Pts</span>
+                        </div>
+                        <div className="divide-y divide-white/10">
+                          {results.filter((res) => res.position < 999).map((res) => {
+                            const driverInfo = allDrivers.find((d) => d.id === res.driverId);
+                            const teamInfo = allTeams.find((c) => c.id === res.constructorId);
+                            const teamColor = teamInfo?.colorCode || "#E10600";
+                            const isFastestLap = res.fastestLapRank === 1;
+                            const podiumColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
+                            const posColor = res.position <= 3 ? podiumColors[res.position - 1] : "#A1A1AA";
 
-                        return (
-                          <div key={res.id}>
-                            <div
-                              className="grid grid-cols-[32px_1fr_130px_56px] gap-3 items-center px-4 py-3  cursor-pointer"
-                              style={{
-                                borderLeft: `3px solid ${teamColor}`,
-                              }}
-                              onClick={() => setExpandedRow(isExpanded ? null : res.id)}
-
-                            >
-                              <div className="text-center">
-                                <span className="text-sm font-black tabular-nums leading-none" style={{ color: posColor }}>
-                                  {res.position < 999 ? res.position : "—"}
-                                </span>
-                              </div>
-                              <div className="min-w-0">
-                                <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-1.5 group" onClick={(e) => e.stopPropagation()}>
-                                  <span className="text-sm font-black text-white group-hover:text-f1-red transition-colors truncate" >
-                                    {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : "UNKNOWN"}
+                            return (
+                              <div
+                                key={res.id}
+                                className="grid grid-cols-[32px_1fr_1fr_110px_90px_110px_56px] gap-3 items-center px-4 py-3"
+                                style={{ borderLeft: `3px solid ${teamColor}` }}
+                              >
+                                <div className="text-center">
+                                  <span className="text-sm font-black tabular-nums leading-none" style={{ color: posColor }}>
+                                    {res.position < 999 ? res.position : "—"}
                                   </span>
-                                  {isFastestLap && <span className="text-[9px] text-p1" title="Fastest Lap">⚡</span>}
-                                </Link>
-                              </div>
-                              <div className="flex items-center gap-2">
+                                </div>
+                                <div className="min-w-0">
+                                  <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-1.5 group">
+                                    <span className="text-sm font-black text-white group-hover:text-f1-red transition-colors truncate">
+                                      {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : "UNKNOWN"}
+                                    </span>
+                                    {isFastestLap && <span className="text-[9px] text-p1" title="Fastest Lap">⚡</span>}
+                                  </Link>
+                                </div>
+                                <div className="flex items-center gap-2 min-w-0">
                                   {teamInfo?.logoUrl && <img src={teamInfo.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
-                                  <span className="text-xs font-bold tracking-wider truncate text-text-secondary" >
+                                  <span className="text-xs font-bold tracking-wider truncate text-text-secondary">
                                     {teamInfo?.name || "—"}
                                   </span>
+                                </div>
+                                <div className="text-right">
+                                  <span className="text-xs font-mono tabular-nums text-white">{res.time || "—"}</span>
+                                </div>
+                                <div className="text-right">
+                                  <span className={`text-[10px] font-bold ${res.status === "Finished" ? "text-completed" : "text-text-secondary"}`}>
+                                    {res.status}
+                                  </span>
+                                </div>
+                                <div className="text-right">
+                                  {res.fastestLapTime ? (
+                                    <div>
+                                      <span className="text-xs font-mono tabular-nums text-p1">{res.fastestLapTime}</span>
+                                      {res.fastestLapSpeed && <p className="text-[8px] text-text-tertiary">{res.fastestLapSpeed} km/h</p>}
+                                    </div>
+                                  ) : (
+                                    <span className="text-xs text-text-tertiary">—</span>
+                                  )}
                                 </div>
                                 <div className="text-right">
                                   <span className="text-sm font-black tabular-nums leading-none text-f1-red">
                                     +{res.points}
                                   </span>
-                                  <p className="text-[8px] uppercase tracking-widest text-text-secondary mt-0.5">PTS</p>
                                 </div>
                               </div>
-                              {isExpanded && (
-                              <div
-                                className="px-4 py-3 grid grid-cols-[32px_1fr_130px_56px] gap-3 items-center bg-white/5"
-                                style={{
-                                  borderLeft: `3px solid ${teamColor}`,
-                                }}
-                              >
-                                <div></div>
-                                <div className="flex items-center gap-6">
-                                  {res.time && (
-                                    <div>
-                                      <p className="text-[8px] uppercase tracking-widest text-text-tertiary">Time</p>
-                                      <p className="text-[11px] font-bold tabular-nums text-white font-mono">{res.time}</p>
-                                    </div>
-                                  )}
-                                  <div>
-                                    <p className="text-[8px] uppercase tracking-widest text-text-tertiary">Status</p>
-                                    <p className="text-[11px] font-bold text-white">{res.status}</p>
-                                  </div>
-                                  {res.fastestLapTime && (
-                                    <div>
-                                      <p className="text-[8px] uppercase tracking-widest text-text-tertiary">Fastest Lap</p>
-                                      <p className="text-[11px] font-bold tabular-nums text-p1 font-mono">{res.fastestLapTime}{res.fastestLapSpeed ? ` / ${res.fastestLapSpeed} km/h` : ""}</p>
-                                    </div>
-                                  )}
-                                </div>
-                                <div></div>
-                                <div></div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </>
                 ) : (
-                  <div
-                    className="text-center py-10 rounded-sm bg-black/30 border-border"
-                  >
+                  <div className="text-center py-10 rounded-sm bg-black/30 border-border">
                     <Trophy className="w-8 h-8 text-gray-600 mx-auto mb-2" />
                     <p className="text-text-secondary text-sm font-medium">Results Not Recorded</p>
                     <p className="text-text-secondary text-[11px] mt-1">
@@ -765,126 +748,119 @@ export default function RaceDetail() {
 
                     return (
                       <>
-                        {/* Qualifying Hero */}
-                        <div className="overflow-hidden bg-black/20">
-                          <div className="px-4 md:px-6 py-4 border-b border-border flex items-center justify-between">
-                            <div>
-                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary">Qualifying</p>
-                              <p className="text-sm font-black uppercase text-white" >
-                                {race?.name || "Race"} — {activeQualiSession.toUpperCase()} Session
-                              </p>
-                            </div>
-                            <span className="text-[10px] font-mono text-text-secondary">{qResults.length} Drivers</span>
+                        {/* Qualifying Header */}
+                        <div className="p-3 border-b border-border flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Zap className="w-3.5 h-3.5 text-f1-red" />
+                            <h2 className="font-display font-semibold text-xs uppercase text-white">Qualifying</h2>
                           </div>
+                          <span className="text-[10px] font-mono text-text-secondary">{qResults.length} Drivers</span>
+                        </div>
 
-                          {/* Session Selector — Segmented Control */}
-                          <div className="px-4 md:px-6 pt-4 pb-2">
-                            <div className="relative flex bg-white/5 rounded-md p-0.5 w-full max-w-[280px]">
-                              {sessions.map((s, i) => (
-                                <button
-                                  key={s.key}
-                                  onClick={() => setActiveQualiSession(s.key)}
-                                  className={`relative z-10 flex-1 py-2 text-xs font-bold uppercase tracking-wider transition-colors duration-200 cursor-pointer ${activeQualiSession === s.key ? "text-white" : "text-text-secondary"}`}
-                                >
-                                  {s.label}
-                                </button>
-                              ))}
-                              <div
-                                className="absolute bottom-0.5 top-0.5 rounded bg-f1-red transition-all duration-200 ease-out"
-                                style={{
-                                  width: `calc((100% - 4px) / 3)`,
-                                  left: `calc(2px + ${activeIdx} * ((100% - 4px) / 3))`,
-                                }}
-                              />
-                            </div>
+                        {/* Session Selector */}
+                        <div className="px-4 pt-4 pb-2">
+                          <div className="relative flex bg-white/5 rounded-md p-0.5 w-full max-w-[280px]">
+                            {sessions.map((s, i) => (
+                              <button
+                                key={s.key}
+                                onClick={() => setActiveQualiSession(s.key)}
+                                className={`relative z-10 flex-1 py-2 text-xs font-bold uppercase tracking-wider transition-colors duration-200 cursor-pointer ${activeQualiSession === s.key ? "text-white" : "text-text-secondary"}`}
+                              >
+                                {s.label}
+                              </button>
+                            ))}
+                            <div
+                              className="absolute bottom-0.5 top-0.5 rounded bg-f1-red transition-all duration-200 ease-out"
+                              style={{
+                                width: `calc((100% - 4px) / 3)`,
+                                left: `calc(2px + ${activeIdx} * ((100% - 4px) / 3))`,
+                              }}
+                            />
                           </div>
+                        </div>
 
                           {/* Qualifying Timing Table */}
-                          <div className="border-t border-border">
-                            <div className="grid grid-cols-[32px_1fr_130px_72px] gap-3 items-center px-4 py-2 text-[9px] font-bold uppercase tracking-widest text-text-secondary" >
-                              <span className="text-center">Pos</span>
-                              <span>Driver</span>
-                              <span>Team</span>
-                              <span className="text-right">Time / Gap</span>
-                            </div>
-                            <div className="divide-y divide-white/10">
-                              {(() => {
-                                const sortedQuali = [...qResults].sort((a, b) => {
-                                  if (activeQualiSession === "q1") {
-                                    const aTime = a.q1; const bTime = b.q1;
-                                    if (!aTime || aTime === "-") return 1; if (!bTime || bTime === "-") return -1;
-                                    return aTime.localeCompare(bTime);
-                                  }
-                                  if (activeQualiSession === "q2") {
-                                    const aTime = a.q2; const bTime = b.q2;
-                                    if (!aTime || aTime === "-") return 1; if (!bTime || bTime === "-") return -1;
-                                    return aTime.localeCompare(bTime);
-                                  }
-                                  return a.position - b.position;
-                                });
-                                return sortedQuali.map((qRes, idx) => {
-                                  const sessionPos = activeQualiSession !== "q3" ? idx + 1 : qRes.position;
-                                  const driverInfo = allDrivers.find((d) => d.id === qRes.driverId);
-                                  const teamInfo = allTeams.find((c) => c.id === qRes.constructorId);
-                                  const teamColor = teamInfo?.colorCode || "#E10600";
-                                  const sessionTime = activeQualiSession === "q1" ? qRes.q1 : activeQualiSession === "q2" ? qRes.q2 : qRes.q3;
-                                const hasTime = sessionTime && sessionTime !== "-";
-                                const eliminated = getEliminatedBadge(qRes);
+                          <div className="overflow-x-auto">
+                            <div className="min-w-[750px]">
+                              <div className="grid grid-cols-[32px_1fr_1fr_90px_90px_90px_80px] gap-3 items-center px-4 py-1.5 text-[9px] font-bold uppercase tracking-widest text-text-secondary border-t border-border">
+                                <span className="text-center">Pos</span>
+                                <span>Driver</span>
+                                <span>Team</span>
+                                <span className="text-right">Q1</span>
+                                <span className="text-right">Q2</span>
+                                <span className="text-right">Q3</span>
+                                <span className="text-right">Gap</span>
+                              </div>
+                              <div className="divide-y divide-white/10">
+                                {(() => {
+                                  const q3Sorted = [...qResults].sort((a, b) => a.position - b.position);
+                                  return q3Sorted.map((qRes) => {
+                                    const driverInfo = allDrivers.find((d) => d.id === qRes.driverId);
+                                    const teamInfo = allTeams.find((c) => c.id === qRes.constructorId);
+                                    const teamColor = teamInfo?.colorCode || "#E10600";
+                                    const eliminated = getEliminatedBadge(qRes);
+                                    const hasQ1 = qRes.q1 && qRes.q1 !== "-";
+                                    const hasQ2 = qRes.q2 && qRes.q2 !== "-";
+                                    const hasQ3 = qRes.q3 && qRes.q3 !== "-";
+                                    const bestTime = qRes.q3 || qRes.q2 || qRes.q1;
+                                    const q1Gap = hasQ1 && q3Sorted[0]?.q1 ? `+${(parseFloat(qRes.q1!.replace(":", "").replace(".", "")) - parseFloat(q3Sorted[0].q1!.replace(":", "").replace(".", ""))) / 1000}` : null;
 
-                                const timeGap = hasTime && sortedQuali.length > 0 && sortedQuali[0] !== qRes
-                                  ? (() => {
-                                      const bestTime = activeQualiSession === "q1" ? sortedQuali[0].q1 : activeQualiSession === "q2" ? sortedQuali[0].q2 : sortedQuali[0].q3;
-                                      if (!bestTime || bestTime === "-" || !sessionTime) return null;
-                                      const bestSecs = parseFloat(bestTime.replace(":", "").replace(".", ""));
-                                      const curSecs = parseFloat(sessionTime.replace(":", "").replace(".", ""));
-                                      const diff = ((curSecs - bestSecs) / 1000);
-                                      return diff > 0.009 ? `+${diff.toFixed(3)}s` : null;
-                                    })()
-                                  : null;
-
-                                const isPole = sessionPos === 1;
-
-                                return (
-                                  <div
-                                    key={qRes.id}
-                                    className="grid grid-cols-[32px_1fr_130px_72px] gap-3 items-center px-4 py-3 "
-                                    style={{ borderLeft: `3px solid ${teamColor}` }}
-                                  >
-                                    <div className="text-center">
-                                      <span className={`text-sm font-black tabular-nums leading-none ${isPole ? "text-p1" : "text-text-secondary"}`}>
-                                        {sessionPos}
-                                      </span>
-                                    </div>
-                                    <div className="min-w-0">
-                                      <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-1.5 group">
-                                        <span className="text-sm font-black text-white group-hover:text-f1-red transition-colors truncate" >
-                                          {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : "UNKNOWN"}
-                                        </span>
-                                      </Link>
-                                    </div>
-                                     <div className="flex items-center gap-2">
-                                       {teamInfo?.logoUrl && <img src={teamInfo.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
-                                       <span className="text-xs font-bold tracking-wider truncate text-text-secondary" >
-                                         {teamInfo?.name || "—"}
-                                       </span>
-                                     </div>
-                                     <div className="text-right">
-                                       {isPole && hasTime ? (
-                                        <span className="text-[11px] font-bold tabular-nums leading-none text-p1">
-                                          {sessionTime}
-                                        </span>
-                                      ) : timeGap ? (
-                                        <span className="text-[9px] text-text-secondary">{timeGap}</span>
-                                      ) : null}
-                                      {eliminated && (
-                                        <div className="text-[7px] font-bold uppercase tracking-wider mt-0.5" style={{ color: eliminated.color }}>
-                                          {eliminated.label}
+                                    return (
+                                      <div
+                                        key={qRes.id}
+                                        className="grid grid-cols-[32px_1fr_1fr_90px_90px_90px_80px] gap-3 items-center px-4 py-3"
+                                        style={{ borderLeft: `3px solid ${teamColor}` }}
+                                      >
+                                        <div className="text-center">
+                                          <span className={`text-sm font-black tabular-nums leading-none ${qRes.position === 1 ? "text-p1" : "text-white"}`}>
+                                            {qRes.position}
+                                          </span>
                                         </div>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })})()}
+                                        <div className="min-w-0">
+                                          <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-1.5 group">
+                                            <span className="text-sm font-black text-white group-hover:text-f1-red transition-colors truncate">
+                                              {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : "UNKNOWN"}
+                                            </span>
+                                          </Link>
+                                        </div>
+                                        <div className="flex items-center gap-2 min-w-0">
+                                          {teamInfo?.logoUrl && <img src={teamInfo.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                                          <span className="text-xs font-bold tracking-wider truncate text-text-secondary">
+                                            {teamInfo?.name || "—"}
+                                          </span>
+                                        </div>
+                                        <div className="text-right">
+                                          <span className={`text-xs font-mono tabular-nums ${hasQ1 ? "text-white" : "text-text-tertiary"}`}>
+                                            {qRes.q1 || "—"}
+                                          </span>
+                                        </div>
+                                        <div className="text-right">
+                                          <span className={`text-xs font-mono tabular-nums ${hasQ2 ? "text-white" : "text-text-tertiary"}`}>
+                                            {qRes.q2 || "—"}
+                                          </span>
+                                        </div>
+                                        <div className="text-right">
+                                          <span className={`text-xs font-mono tabular-nums ${hasQ3 ? "text-white" : "text-text-tertiary"}`}>
+                                            {qRes.q3 || "—"}
+                                          </span>
+                                          {eliminated && (
+                                            <div className="text-[7px] font-bold uppercase tracking-wider" style={{ color: eliminated.color }}>
+                                              {eliminated.label}
+                                            </div>
+                                          )}
+                                        </div>
+                                        <div className="text-right">
+                                          {q1Gap ? (
+                                            <span className="text-xs font-mono tabular-nums text-text-secondary">{q1Gap}s</span>
+                                          ) : (
+                                            <span className="text-xs text-text-tertiary">—</span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  });
+                                })()}
+                              </div>
                             </div>
                           </div>
 
@@ -952,7 +928,6 @@ export default function RaceDetail() {
                               </div>
                             </div>
                           </div>
-                        </div>
                       </>
                     );
                   })()
@@ -1257,7 +1232,7 @@ export default function RaceDetail() {
               </div>
 
               {/* Practice Results */}
-              <div className="border border-border bg-bg-surface p-6 mb-6">
+              <div className="mb-6">
                 <h2 className="font-display font-semibold text-lg uppercase text-white mb-4 flex items-center gap-2">
                   <RefreshCw className="w-5 h-5 text-f1-red" />
                   <span>Practice Results</span>
@@ -1295,60 +1270,68 @@ export default function RaceDetail() {
                       }
 
                       return (
-                        <>
-                          <div className="grid grid-cols-[32px_1fr_1fr_80px_80px_56px] gap-3 items-center px-4 py-1.5 text-[9px] font-bold uppercase tracking-widest text-text-secondary border-b border-border">
-                            <span className="text-center">Pos</span>
-                            <span>Driver</span>
-                            <span>Team</span>
-                            <span className="text-right">Best Lap</span>
-                            <span className="text-right">Gap</span>
-                            <span className="text-right">Laps</span>
+                        <div className="rounded-sm overflow-hidden bg-black/30 border-border">
+                          <div className="overflow-x-auto">
+                            <div className="min-w-[600px]">
+                              <div className="grid grid-cols-[32px_1fr_1fr_110px_90px_56px] gap-3 items-center px-4 py-1.5 text-[9px] font-bold uppercase tracking-widest text-text-secondary border-b border-border">
+                                <span className="text-center">Pos</span>
+                                <span>Driver</span>
+                                <span>Team</span>
+                                <span className="text-right">Best Lap</span>
+                                <span className="text-right">Gap</span>
+                                <span className="text-right">Laps</span>
+                              </div>
+                              <div className="divide-y divide-white/10">
+                                {sessionResults.map((res) => {
+                                  const driverInfo = allDrivers.find((d) => d.id === res.driverId);
+                                  const teamInfo = allTeams.find((t) => t.id === res.constructorId);
+                                  const teamColor = teamInfo?.colorCode || "#666";
+                                  return (
+                                    <div
+                                      key={res.id}
+                                      className="grid grid-cols-[32px_1fr_1fr_110px_90px_56px] gap-3 items-center px-4 py-3 hover:bg-white/[0.02] transition-colors"
+                                      style={{ borderLeft: `3px solid ${teamColor}` }}
+                                    >
+                                      <div className="text-center">
+                                        <span className="text-sm font-black tabular-nums leading-none text-white">
+                                          {res.position}
+                                        </span>
+                                      </div>
+                                      <div className="min-w-0">
+                                        <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="flex items-center gap-1.5 group">
+                                          <span className="text-sm font-black text-white group-hover:text-f1-red transition-colors truncate">
+                                            {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : res.driverId}
+                                          </span>
+                                        </Link>
+                                      </div>
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        {teamInfo?.logoUrl && <img src={teamInfo.logoUrl} alt="" className="w-5 h-5 object-contain shrink-0" />}
+                                        <span className="text-xs font-bold tracking-wider truncate text-text-secondary">
+                                          {teamInfo?.name || res.constructorId}
+                                        </span>
+                                      </div>
+                                      <div className="text-right">
+                                        <span className="text-xs font-mono tabular-nums text-white">{res.bestLap}</span>
+                                      </div>
+                                      <div className="text-right">
+                                        <span className="text-xs font-mono tabular-nums text-text-secondary">{res.gap}</span>
+                                      </div>
+                                      <div className="text-right">
+                                        <span className="text-sm font-black tabular-nums leading-none text-text-secondary">{res.laps}</span>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
                           </div>
-                          <div className="divide-y divide-white/10">
-                            {sessionResults.map((res) => {
-                              const driverInfo = allDrivers.find((d) => d.id === res.driverId);
-                              const teamInfo = allTeams.find((t) => t.id === res.constructorId);
-                              const teamColor = teamInfo?.colorCode || "#666";
-                              return (
-                                <div
-                                  key={res.id}
-                                  className="grid grid-cols-[32px_1fr_1fr_80px_80px_56px] gap-3 items-center px-4 py-2.5 hover:bg-white/[0.02] transition-colors"
-                                >
-                                  <span className="text-center text-xs font-bold text-white">
-                                    {res.position}
-                                  </span>
-                                  <div className="flex items-center gap-2">
-                                    <span
-                                      className="w-0.5 h-5 rounded-full shrink-0"
-                                      style={{ backgroundColor: teamColor }}
-                                    />
-                                    <span className="text-xs font-semibold text-white truncate">
-                                      {driverInfo ? `${driverInfo.givenName} ${driverInfo.familyName}` : res.driverId}
-                                    </span>
-                                  </div>
-                                  <span className="text-xs text-text-secondary truncate">
-                                    {teamInfo?.name || res.constructorId}
-                                  </span>
-                                  <span className="text-xs text-right font-mono text-white">
-                                    {res.bestLap}
-                                  </span>
-                                  <span className="text-xs text-right font-mono text-text-secondary">
-                                    {res.gap}
-                                  </span>
-                                  <span className="text-xs text-right font-mono text-text-secondary">
-                                    {res.laps}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </>
+                        </div>
                       );
                     })()}
                   </>
                 ) : (
                   <p className="text-text-secondary text-xs text-center py-6">
-                    No practice data available for this Grand Prix
+                    No practice data available for this Grand Prix.
                   </p>
                 )}
               </div>
