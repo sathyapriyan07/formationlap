@@ -443,7 +443,10 @@ export default function AdminCRUD() {
         position: 1,
         positionText: "1",
         points: 0,
-        status: "Finished"
+        status: "Finished",
+        fastestLapRank: undefined,
+        fastestLapTime: undefined,
+        fastestLapSpeed: undefined
       });
     } else if (activeTable === "sprint_results") {
       setFormSprint({
@@ -1220,6 +1223,33 @@ export default function AdminCRUD() {
                       type="text"
                       value={formResult.status || ""}
                       onChange={(e) => setFormResult({ ...formResult, status: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Fastest Lap Rank</span>
+                    <input
+                      type="number"
+                      value={formResult.fastestLapRank ?? ""}
+                      onChange={(e) => setFormResult({ ...formResult, fastestLapRank: e.target.value ? Number(e.target.value) : undefined })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Fastest Lap Time</span>
+                    <input
+                      type="text"
+                      value={formResult.fastestLapTime || ""}
+                      onChange={(e) => setFormResult({ ...formResult, fastestLapTime: e.target.value || undefined })}
+                      className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#A1A1AA] block mb-1 font-mono uppercase tracking-widest text-[10px]">Fastest Lap Speed</span>
+                    <input
+                      type="text"
+                      value={formResult.fastestLapSpeed || ""}
+                      onChange={(e) => setFormResult({ ...formResult, fastestLapSpeed: e.target.value || undefined })}
                       className="w-full bg-black/40 border border-white/10 text-white p-3 font-mono rounded-sm"
                     />
                   </div>
@@ -2188,6 +2218,24 @@ export default function AdminCRUD() {
                         <input type="text" value={managerFormResult.time || ""} onChange={(e) => setManagerFormResult({ ...managerFormResult, time: e.target.value })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
                       </div>
                     )}
+                    {managerTab === "results" && (
+                      <div>
+                        <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">FL Rank</span>
+                        <input type="number" value={managerFormResult.fastestLapRank ?? ""} onChange={(e) => setManagerFormResult({ ...managerFormResult, fastestLapRank: e.target.value ? Number(e.target.value) : undefined })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                      </div>
+                    )}
+                    {managerTab === "results" && (
+                      <div>
+                        <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">FL Time</span>
+                        <input type="text" value={managerFormResult.fastestLapTime || ""} onChange={(e) => setManagerFormResult({ ...managerFormResult, fastestLapTime: e.target.value || undefined })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                      </div>
+                    )}
+                    {managerTab === "results" && (
+                      <div>
+                        <span className="text-[9px] text-[#A1A1AA] uppercase tracking-widest">FL Speed</span>
+                        <input type="text" value={managerFormResult.fastestLapSpeed || ""} onChange={(e) => setManagerFormResult({ ...managerFormResult, fastestLapSpeed: e.target.value || undefined })} className="w-full bg-black/60 border border-white/10 text-white p-2 text-xs rounded-sm" />
+                      </div>
+                    )}
                   </>
                 )}
                 {managerTab === "qualifying" && (
@@ -2342,7 +2390,7 @@ export default function AdminCRUD() {
             <table className="w-full text-left font-mono text-xs border-collapse font-medium">
               <thead>
                 <tr className="border-b border-white/5 text-[#A1A1AA] uppercase tracking-widest">
-                  {managerTab === "results" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-3">Constructor</th><th className="py-2 px-2 text-center">Grid</th><th className="py-2 px-2 text-center">Pos</th><th className="py-2 px-2 text-center">Pts</th><th className="py-2 px-3">Status</th><th className="py-2 px-3">Time</th></>}
+                  {managerTab === "results" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-3">Constructor</th><th className="py-2 px-2 text-center">Grid</th><th className="py-2 px-2 text-center">Pos</th><th className="py-2 px-2 text-center">Pts</th><th className="py-2 px-3">Status</th><th className="py-2 px-3">Time</th><th className="py-2 px-2 text-center">FL#</th><th className="py-2 px-3">FL Time</th><th className="py-2 px-2 text-center">FL Speed</th></>}
                   {managerTab === "sprint_results" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-3">Constructor</th><th className="py-2 px-2 text-center">Grid</th><th className="py-2 px-2 text-center">Pos</th><th className="py-2 px-2 text-center">Pts</th><th className="py-2 px-3">Status</th></>}
                   {managerTab === "qualifying" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-3">Constructor</th><th className="py-2 px-2 text-center">Pos</th><th className="py-2 px-3">Q1</th><th className="py-2 px-3">Q2</th><th className="py-2 px-3">Q3</th></>}
                   {managerTab === "pitstops" && <><th className="py-2 px-3">Driver</th><th className="py-2 px-2 text-center">Lap</th><th className="py-2 px-2 text-center">Stop</th><th className="py-2 px-3">Time</th><th className="py-2 px-3">Duration</th></>}
@@ -2354,7 +2402,7 @@ export default function AdminCRUD() {
                 {(managerTab === "results" ? managerResults : managerTab === "sprint_results" ? managerSprints : managerTab === "qualifying" ? managerQualifying : managerTab === "pitstops" ? managerPitstops : managerPractices).map((item: any) => (
                   <tr key={item.id} className="hover:bg-white/[0.02]">
                     {managerTab === "results" && (
-                      <><td className="py-2 px-3 font-semibold text-white">{item.driverId}</td><td className="py-2 px-3">{item.constructorId}</td><td className="py-2 px-2 text-center">{item.grid}</td><td className="py-2 px-2 text-center">{item.position}</td><td className="py-2 px-2 text-center text-f1 font-bold">{item.points}</td><td className="py-2 px-3">{item.status}</td><td className="py-2 px-3">{item.time || "-"}</td></>
+                      <><td className="py-2 px-3 font-semibold text-white">{item.driverId}</td><td className="py-2 px-3">{item.constructorId}</td><td className="py-2 px-2 text-center">{item.grid}</td><td className="py-2 px-2 text-center">{item.position}</td><td className="py-2 px-2 text-center text-f1 font-bold">{item.points}</td><td className="py-2 px-3">{item.status}</td><td className="py-2 px-3">{item.time || "-"}</td><td className="py-2 px-2 text-center">{item.fastestLapRank ?? "-"}</td><td className="py-2 px-3">{item.fastestLapTime || "-"}</td><td className="py-2 px-2 text-center">{item.fastestLapSpeed || "-"}</td></>
                     )}
                     {managerTab === "sprint_results" && (
                       <><td className="py-2 px-3 font-semibold text-white">{item.driverId}</td><td className="py-2 px-3">{item.constructorId}</td><td className="py-2 px-2 text-center">{item.grid}</td><td className="py-2 px-2 text-center">{item.position}</td><td className="py-2 px-2 text-center text-f1 font-bold">{item.points}</td><td className="py-2 px-3">{item.status}</td></>
