@@ -4,7 +4,7 @@ import { db } from "../lib/db";
 import { Driver, Constructor, Circuit as CircuitType, RaceResult, Race, SprintResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
 import { motion } from "motion/react";
-import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Flag, Star, Users, Zap, ChevronDown, ChevronUp } from "lucide-react";
+import { Award, Trophy, MapPin, Calendar, Clock, Activity, RefreshCw, AlertTriangle, ArrowLeft, Layers, Star, Users, Zap, ChevronDown, ChevronUp } from "lucide-react";
 import SearchableSelect from "../components/SearchableSelect";
 
 export default function DriverDetail() {
@@ -29,7 +29,6 @@ export default function DriverDetail() {
   const [showAllShared, setShowAllShared] = useState(false);
   const INITIAL_SHARED_ROWS = 5;
   const [expandedH2HRow, setExpandedH2HRow] = useState<string | null>(null);
-  const [expandedOneTwoRow, setExpandedOneTwoRow] = useState<string | null>(null);
   const [expandedCircuitRow, setExpandedCircuitRow] = useState<string | null>(null);
 
   useEffect(() => {
@@ -1097,24 +1096,21 @@ export default function DriverDetail() {
                     <span>Championship Performance</span>
                   </h3>
                 </div>
-                <div className="grid grid-cols-2 gap-2 p-3">
-                  <div className="rounded-[12px] border p-3 text-center sm:col-span-2" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <p className="text-xl font-black text-white leading-none font-display">{runnerUps}</p>
-                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Runner-Up Finishes</p>
-                  </div>
-                  <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <p className="text-xl font-black text-white leading-none font-display">{top3Finishes}</p>
-                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Top 3 Finishes</p>
-                    <p className="text-[7px] text-text-tertiary mt-0.5">{seasonsRaced > 0 ? Math.round((top3Finishes / seasonsRaced) * 100) : 0}% rate</p>
-                  </div>
-                  <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <p className="text-xl font-black text-white leading-none font-display">{seasonsLed}</p>
-                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Seasons Led WDC</p>
-                  </div>
-                  <div className="rounded-[12px] border p-3 text-center sm:col-span-2" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                    <p className="text-xl font-black text-white leading-none font-display">{roundsLed}</p>
-                    <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">Rounds Led WDC</p>
-                  </div>
+                <div className="flex flex-col p-3 gap-1">
+                  {(() => {
+                    const items = [
+                      ["Runner-Up Finishes", runnerUps],
+                      ["Top 3 Finishes", top3Finishes],
+                      ["Seasons Led WDC", seasonsLed],
+                      ["Rounds Led WDC", roundsLed],
+                    ];
+                    return items.map(([label, value]) => (
+                      <div key={label as string} className="rounded-[12px] px-3 py-2.5 flex items-center justify-between" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                        <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                        <p className="text-sm font-black tabular-nums leading-none text-white">{value}</p>
+                      </div>
+                    ));
+                  })()}
                 </div>
               </div>
             );
@@ -1155,14 +1151,14 @@ export default function DriverDetail() {
                     <span>Hall of Fame</span>
                   </h3>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-3">
+                <div className="flex flex-col p-3 gap-1">
                   {ranks.map((r) => (
-                    <div key={r.label} className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">All-Time {r.label}</p>
-                      <p className="text-2xl font-black mt-1" style={{ color: r.color }}>
-                        #{r.rank}
-                      </p>
-                      <p className="text-[8px] text-text-tertiary mt-0.5">{r.value} &middot; {totalDrivers} drivers</p>
+                    <div key={r.label} className="rounded-[12px] px-3 py-2.5 flex items-center justify-between" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                      <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">All-Time {r.label}</p>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[9px] text-white/50 tabular-nums">{r.value}</span>
+                        <span className="text-sm font-black tabular-nums leading-none text-white">#{r.rank}</span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1193,11 +1189,11 @@ export default function DriverDetail() {
                     <span>Race Achievement Hub</span>
                   </h3>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3">
+                <div className="flex flex-col p-3 gap-1">
                   {achievements.map((a) => (
-                    <div key={a.label} className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-xl sm:text-2xl font-black leading-none" style={{ color: a.color }}>{a.value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1.5 font-display">{a.label}</p>
+                    <div key={a.label} className="rounded-[12px] px-3 py-2.5 flex items-center justify-between" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                      <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">{a.label}</p>
+                      <p className="text-sm font-black tabular-nums leading-none text-white">{a.value}</p>
                     </div>
                   ))}
                 </div>
@@ -1237,22 +1233,24 @@ export default function DriverDetail() {
                     <span>Season Records</span>
                   </h3>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3">
+                <div className="flex flex-col p-3 gap-1">
                   {[
-                    { label: "Best Season", season: best[0], points: best[1].points, suffix: "pts", color: "#22C55E" },
-                    { label: "Worst Season", season: worst[0], points: worst[1].points, suffix: "pts", color: "#EF4444" },
-                    { label: "Most Wins in a Season", season: mostWins[0], points: mostWins[1].wins, suffix: "wins", color: "#fbbf24" },
-                    { label: "Most Podiums in a Season", season: mostPodiums[0], points: mostPodiums[1].podiums, suffix: "podiums", color: "#C4C4C4" },
-                    { label: "Most Poles in a Season", season: mostPoles[0], points: mostPoles[1].poles, suffix: "poles", color: "#E10600" },
-                    { label: "Most Points in a Season", season: mostPoints[0], points: mostPoints[1].points, suffix: "pts", color: "#E10600" },
-                    { label: "Most Fastest Laps in a Season", season: mostFLs[0], points: mostFLs[1].fastestLaps, suffix: "fastest laps", color: "#A855F7" },
+                    { label: "Best Season", season: best[0], points: best[1].points, suffix: "pts" },
+                    { label: "Worst Season", season: worst[0], points: worst[1].points, suffix: "pts" },
+                    { label: "Most Wins in a Season", season: mostWins[0], points: mostWins[1].wins, suffix: "wins" },
+                    { label: "Most Podiums in a Season", season: mostPodiums[0], points: mostPodiums[1].podiums, suffix: "podiums" },
+                    { label: "Most Poles in a Season", season: mostPoles[0], points: mostPoles[1].poles, suffix: "poles" },
+                    { label: "Most Points in a Season", season: mostPoints[0], points: mostPoints[1].points, suffix: "pts" },
+                    { label: "Most Fastest Laps in a Season", season: mostFLs[0], points: mostFLs[1].fastestLaps, suffix: "fastest laps" },
                   ].map((rec) => (
-                    <div key={rec.label} className="rounded-[12px] border p-2.5" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{rec.label}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-sm font-black tabular-nums" style={{ color: rec.color }}>{rec.points}</span>
-                        <span className="text-[8px] text-text-tertiary font-normal normal-case">{rec.suffix}</span>
-                        <span className="text-[9px] text-text-secondary font-normal ml-auto">{rec.season}</span>
+                    <div key={rec.label} className="rounded-[12px] px-3 py-2.5 flex items-center justify-between" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display truncate">{rec.label}</p>
+                        <span className="text-[7px] text-white/40 font-normal shrink-0">{rec.season}</span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-sm font-black tabular-nums leading-none text-white">{rec.points}</span>
+                        <span className="text-[7px] text-white/40">{rec.suffix}</span>
                       </div>
                     </div>
                   ))}
@@ -1302,26 +1300,19 @@ export default function DriverDetail() {
                     <span>Career Milestones</span>
                   </h3>
                 </div>
-                <div className="relative pl-5 p-3">
-                  <div className="absolute left-[10px] top-3 bottom-3 w-px bg-white/10" />
-                  <div className="space-y-0">
-                    {out.map((m, i) => {
-                      const isFirst = m.label.startsWith("First");
-                      const isLast = m.label.startsWith("Last") || m.label.startsWith("Latest");
-                      const isMilestone = !isFirst && !isLast;
-                      const dotColor = isMilestone ? "#E10600" : isFirst ? "#22C55E" : "#3B82F6";
-                      return (
-                        <Link key={`${m.label}-${m.raceId}`} to={`/races/${m.raceId}`} className="relative flex items-start gap-3 py-2.5 group">
-                          <div className="absolute left-[-18px] top-[13px] w-[11px] h-[11px] rounded-full border-2 border-black shrink-0" style={{ backgroundColor: dotColor }} />
-                          <div className="flex-1 min-w-0">
-                            <span className="block text-[11px] font-bold text-white group-hover:text-f1-red transition-colors font-display">{m.label}</span>
-                            <span className="block text-[8px] text-text-secondary mt-0.5 truncate">{m.raceName}</span>
-                            <span className="block text-[7px] text-text-tertiary uppercase tracking-wider mt-0.5">{m.season} &middot; Round #{m.round}</span>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
+                <div className="flex flex-col p-3 gap-1">
+                  {out.map((m) => (
+                    <Link key={`${m.label}-${m.raceId}`} to={`/races/${m.raceId}`} className="rounded-[12px] px-3 py-2.5 flex items-center justify-between" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[8px] font-bold text-white font-display">{m.label}</p>
+                        <p className="text-[7px] text-text-secondary mt-0.5 truncate">{m.raceName}</p>
+                      </div>
+                      <div className="text-right shrink-0 ml-2">
+                        <p className="text-[8px] font-black tabular-nums text-white font-display">{m.season}</p>
+                        <p className="text-[6px] text-white/40 uppercase tracking-wider">R{m.round}</p>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               </div>
             );
@@ -1359,13 +1350,6 @@ export default function DriverDetail() {
             const driverPhoto = (did: string) => allDrivers.find((d) => d.id === did)?.poleImageUrl || allDrivers.find((d) => d.id === did)?.imageUrlEven || allDrivers.find((d) => d.id === did)?.imageUrl;
             const driverGiven = (did: string) => allDrivers.find((d) => d.id === did)?.givenName || "";
             const driverFamily = (did: string) => allDrivers.find((d) => d.id === did)?.familyName || did;
-            const h2hTotal = greatestRival.won + greatestRival.lost;
-            const h2hWinRate = h2hTotal > 0 ? Math.round((greatestRival.won / h2hTotal) * 100) : 50;
-            const intensityScore = Math.min(100, Math.round(
-              (greatestRival.battles * 3) + (greatestRival.races * 0.5) + Math.min(greatestRival.won, greatestRival.lost) * 2 + Math.max(0, 10 - greatestRival.avgGap) * 5
-            ));
-            const intensityLabel = intensityScore >= 80 ? "Legendary" : intensityScore >= 60 ? "Historic" : intensityScore >= 40 ? "Iconic" : "Notable";
-
             const rivalCategories = [
               { label: "Greatest Rival", data: greatestRival, sub: `${greatestRival.battles} close battles`, icon: "Zap" as const, accent: "#E10600" },
               { label: "Closest Rival", data: closestRival, sub: closestRival ? `${closestRival.avgGap.toFixed(1)} avg gap` : "", icon: "Star" as const, accent: "#00E800" },
@@ -1374,16 +1358,7 @@ export default function DriverDetail() {
               { label: "Most Defeated By", data: mostDefeatedBy, sub: `${mostDefeatedBy.lost} times lost`, icon: "Activity" as const, accent: "#FF8C00" },
             ].filter((c) => c.data);
 
-            const iconMap = { Zap, Star, Calendar, Trophy, Activity, Award, Users, Flag, ChevronDown, ChevronUp };
-
-            const insights: Array<{ label: string; desc: string; icon: keyof typeof iconMap }> = [];
-            if (greatestRival && greatestRival.avgGap <= 3) insights.push({ label: "Closest Finishes", desc: `${greatestRival.driverId} races are decided by ${greatestRival.avgGap.toFixed(1)} positions on average`, icon: "Star" });
-            if (greatestRival && Math.abs(greatestRival.won - greatestRival.lost) >= 5) {
-              const dominant = greatestRival.won > greatestRival.lost ? "dominates" : "is dominated by";
-              insights.push({ label: "One-Sided Rivalry", desc: `${driverFamily(id || "")} ${dominant} ${driverFamily(greatestRival.driverId)}`, icon: "Activity" });
-            }
-            if (greatestRival && greatestRival.races >= 15) insights.push({ label: "Longest Rivalry", desc: `${greatestRival.races} races against ${driverFamily(greatestRival.driverId)}`, icon: "Calendar" });
-            if (greatestRival && greatestRival.battles >= 5) insights.push({ label: "Wheel-to-Wheel King", desc: `${greatestRival.battles} close battles with ${driverFamily(greatestRival.driverId)}`, icon: "Flag" });
+            const iconMap = { Zap, Star, Calendar, Trophy, Activity, Award, Users, ChevronDown, ChevronUp };
 
             return (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
@@ -1394,7 +1369,7 @@ export default function DriverDetail() {
                     <Layers className="w-3.5 h-3.5 text-f1-red" />
                     Rival Categories
                   </h3>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
+                  <div className="flex flex-col gap-1">
                     {rivalCategories.map((cat, ci) => {
                       const Icon = iconMap[cat.icon];
                       return (
@@ -1406,17 +1381,15 @@ export default function DriverDetail() {
                         >
                           <Link
                             to={`/drivers/${cat.data.driverId}`}
-                            className="block rounded-[12px] border p-3 group card-hover"
-                            style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}
-                            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = cat.accent; }}
-                            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)"; }}
+                            className="rounded-[12px] px-3 py-2.5 flex items-center gap-3"
+                            style={{ backgroundColor: "rgba(0,0,0,0.3)" }}
                           >
-                            <div className="flex items-center gap-2 mb-2">
-                              <Icon className="w-3 h-3" style={{ color: cat.accent }} />
-                              <span className="text-[7px] font-bold uppercase tracking-widest text-text-secondary font-display">{cat.label}</span>
+                            <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: cat.accent }} />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[9px] font-bold text-white truncate font-display">{driverFamily(cat.data.driverId)}</p>
+                              <p className="text-[6px] text-text-secondary mt-0.5">{cat.sub}</p>
                             </div>
-                            <p className="text-sm font-black text-white group-hover:text-f1-red transition-colors truncate font-display">{driverFamily(cat.data.driverId)}</p>
-                            <p className="text-[7px] text-text-secondary mt-1">{cat.sub}</p>
+                            <span className="text-[6px] font-bold uppercase tracking-widest text-text-secondary shrink-0">{cat.label}</span>
                           </Link>
                         </motion.div>
                       );
@@ -1424,139 +1397,11 @@ export default function DriverDetail() {
                   </div>
                 </motion.div>
 
-                {/* ===== SECTION 3: HEAD-TO-HEAD COMPARISON ===== */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.3 }}>
-                  <div className="rounded-[12px] border overflow-hidden" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                    <div className="p-3 border-b border-white/5">
-                      <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary flex items-center gap-2 font-display">
-                        <Activity className="w-3.5 h-3.5 text-f1-red" />
-                        Head-to-Head vs {driverFamily(greatestRival.driverId)}
-                        <span className="text-white/20 text-[8px] font-normal ml-auto">{greatestRival.races} races</span>
-                      </h3>
-                    </div>
-                    <div className="p-3 space-y-3">
-                      {/* Win comparison bar */}
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[8px] font-bold text-white font-display">{driverFamily(id || "")}</span>
-                          <span className="text-[8px] font-bold text-white font-display">{driverFamily(greatestRival.driverId)}</span>
-                        </div>
-                        <div className="flex items-center gap-0 h-5 rounded-full overflow-hidden">
-                          <div className="h-full bg-f1-red flex items-center justify-end pr-1.5 text-[7px] font-bold text-white" style={{ width: `${h2hWinRate}%` }}>
-                            {h2hWinRate > 15 ? greatestRival.won : ""}
-                          </div>
-                          <div className="h-full bg-[#FF8C00] flex items-center pl-1.5 text-[7px] font-bold text-white" style={{ width: `${100 - h2hWinRate}%` }}>
-                            {h2hWinRate < 85 ? greatestRival.lost : ""}
-                          </div>
-                        </div>
-                        <div className="flex justify-between mt-1">
-                          <span className="text-[7px] text-text-secondary">{h2hWinRate}% win rate</span>
-                          <span className="text-[7px] text-text-secondary">{100 - h2hWinRate}% loss rate</span>
-                        </div>
-                      </div>
 
-                      {/* Stats grid */}
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/5">
-                        <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                          <p className="text-[7px] font-bold uppercase tracking-widest text-text-secondary font-display">Close Battles</p>
-                          <p className="font-display font-black text-lg text-white mt-1">{greatestRival.battles}</p>
-                          <p className="text-[7px] text-white/40">within 2 positions</p>
-                        </div>
-                        <div className="rounded-[12px] border p-3 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                          <p className="text-[7px] font-bold uppercase tracking-widest text-text-secondary font-display">Avg Finish Gap</p>
-                          <p className="font-display font-black text-lg text-white mt-1">{greatestRival.avgGap.toFixed(1)}</p>
-                          <p className="text-[7px] text-white/40">positions apart</p>
-                        </div>
-                      </div>
 
-                      {/* Races together */}
-                      <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                        {Array.from({ length: Math.min(greatestRival.races, 16) }).map((_, ri) => (
-                          <div
-                            key={ri}
-                            className="w-2 h-5 rounded-[3px]"
-                            style={{
-                              backgroundColor: ri < Math.min(greatestRival.won, 16) ? "#E10600" : ri < Math.min(greatestRival.won + greatestRival.lost, 16) ? "#FF8C00" : "#222"
-                            }}
-                            title={`Race ${ri + 1}`}
-                          />
-                        ))}
-                        {greatestRival.races > 16 && (
-                          <span className="text-[7px] text-white/30 ml-1">+{greatestRival.races - 16}</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
 
-                {/* ===== SECTION 4: QUICK INSIGHTS ===== */}
-                {insights.length > 0 && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.4 }}>
-                    <h3 className="text-[9px] font-bold uppercase tracking-widest text-text-secondary mb-3 flex items-center gap-2 font-display">
-                      <Star className="w-3.5 h-3.5 text-f1-red" />
-                      Rivalry Insights
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {insights.map((ins, ii) => {
-                        const InsIcon = iconMap[ins.icon];
-                        return (
-                          <motion.div
-                            key={ii}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: 0.05 * ii }}
-                            whileHover={{ y: -2 }}
-                            className="rounded-[12px] border p-3 flex items-start gap-3"
-                            style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}
-                          >
-                            <div className="w-8 h-8 rounded-[8px] bg-f1-red/10 flex items-center justify-center shrink-0">
-                              <InsIcon className="w-4 h-4 text-f1-red" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-[10px] font-bold text-white font-display">{ins.label}</p>
-                              <p className="text-[8px] text-text-secondary mt-0.5">{ins.desc}</p>
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
 
-                {/* ===== SECTION 5: RIVALRY INTENSITY ===== */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.5 }}>
-                  <div className="rounded-[12px] border p-4" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                    <div className="flex flex-col md:flex-row items-center gap-4">
-                      <div className="relative w-16 h-16 md:w-20 md:h-20 shrink-0">
-                        <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                          <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="2.5" />
-                          <circle
-                            cx="18" cy="18" r="15.5" fill="none"
-                            stroke="url(#intensityGrad)" strokeWidth="2.5"
-                            strokeDasharray={`${intensityScore} ${100 - intensityScore}`}
-                            strokeLinecap="round"
-                          />
-                          <defs>
-                            <linearGradient id="intensityGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                              <stop offset="0%" stopColor="#E10600" />
-                              <stop offset="100%" stopColor="#FF8C00" />
-                            </linearGradient>
-                          </defs>
-                        </svg>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="font-display font-black text-lg md:text-xl text-white">{intensityScore}</span>
-                        </div>
-                      </div>
-                      <div className="text-center md:text-left">
-                        <p className="text-[7px] font-bold uppercase tracking-widest text-text-secondary font-display">Rivalry Intensity</p>
-                        <p className="font-display font-black text-xl md:text-2xl text-white mt-1">{intensityLabel}</p>
-                        <p className="text-[8px] text-text-secondary mt-1">
-                          Based on {greatestRival.battles} close battles, {greatestRival.races} races, {h2hWinRate}% win rate
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
+
 
               </motion.div>
             );
@@ -1575,133 +1420,126 @@ export default function DriverDetail() {
               </h3>
             </div>
 
-            <div className="p-3 space-y-4">
-              {/* Championship */}
-              <div>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Championship</p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="flex flex-col p-3 gap-1">
+              <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Championship</p>
+                <div className="flex flex-col gap-0.5">
                   {[
-                    ["Titles", driver.championships, "#FFD700"],
-                    ["Best Finish", bestFinishDisplay, bestFinishDisplay === "P1" ? "#FFD700" : "#A1A1AA"],
-                    ["Win %", `${careerWinPct}%`, "#22C55E"],
-                    ["Podium %", `${careerPodiumPct}%`, "#3B82F6"],
-                  ].map(([label, value, color]) => (
-                    <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
+                    ["Titles", driver.championships],
+                    ["Best Finish", bestFinishDisplay],
+                    ["Win %", `${careerWinPct}%`],
+                    ["Podium %", `${careerPodiumPct}%`],
+                  ].map(([label, value]) => (
+                    <div key={label as string} className="flex items-center justify-between py-1">
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                      <p className="text-xs font-black tabular-nums leading-none text-white">{value}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Race Results */}
-              <div>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Race Results</p>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Race Results</p>
+                <div className="flex flex-col gap-0.5">
                   {[
-                    ["Wins", careerWins, "#fbbf24"],
-                    ["Podiums", careerPodiums, "#C4C4C4"],
-                    ["Poles", careerPoles, "#E10600"],
-                    ["Points", careerPoints, "#E10600"],
-                    ["Fastest Laps", careerFastestLaps, "#A855F7"],
-                    ["P2", careerP2, "#A1A1AA"],
-                    ["P3", careerP3, "#CD7F32"],
-                    ["DNS", careerDNSs, "#A1A1AA"],
-                    ["DNFs", careerDNFs, "#EF4444"],
-                  ].map(([label, value, color]) => (
-                    <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
+                    ["Wins", careerWins],
+                    ["Podiums", careerPodiums],
+                    ["Poles", careerPoles],
+                    ["Points", careerPoints],
+                    ["Fastest Laps", careerFastestLaps],
+                    ["P2", careerP2],
+                    ["P3", careerP3],
+                    ["DNS", careerDNSs],
+                    ["DNFs", careerDNFs],
+                  ].map(([label, value]) => (
+                    <div key={label as string} className="flex items-center justify-between py-1">
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                      <p className="text-xs font-black tabular-nums leading-none text-white">{value}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Season Averages */}
-              <div>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Averages</p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Averages</p>
+                <div className="flex flex-col gap-0.5">
                   {[
-                    ["Races", careerRaces, "#A1A1AA"],
-                    ["Avg Finish", `P${careerAvgFinish}`, "#A1A1AA"],
-                    ["Avg Pts/Season", careerAvgPointsPerSeason, "#E10600"],
-                    ["Avg Grid Pos", avgGridPos.toFixed(1), "#3B82F6"],
-                  ].map(([label, value, color]) => (
-                    <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
+                    ["Races", careerRaces],
+                    ["Avg Finish", `P${careerAvgFinish}`],
+                    ["Avg Pts/Season", careerAvgPointsPerSeason],
+                    ["Avg Grid Pos", avgGridPos.toFixed(1)],
+                  ].map(([label, value]) => (
+                    <div key={label as string} className="flex items-center justify-between py-1">
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                      <p className="text-xs font-black tabular-nums leading-none text-white">{value}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Qualifying */}
-              <div>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Qualifying</p>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Qualifying</p>
+                <div className="flex flex-col gap-0.5">
                   {[
-                    ["Front Row", frontRow, "#3B82F6"],
-                    ["Top 3 Starts", top3Starts, "#3B82F6"],
-                    ["Top 10 Starts", top10Starts, "#3B82F6"],
-                    ["Pole Conv %", `${careerPoleConversion}%`, "#FFD700"],
-                    ["Win from Pole %", `${careerWinFromPolePct}%`, "#FFD700"],
-                  ].map(([label, value, color]) => (
-                    <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
+                    ["Front Row", frontRow],
+                    ["Top 3 Starts", top3Starts],
+                    ["Top 10 Starts", top10Starts],
+                    ["Pole Conv %", `${careerPoleConversion}%`],
+                    ["Win from Pole %", `${careerWinFromPolePct}%`],
+                  ].map(([label, value]) => (
+                    <div key={label as string} className="flex items-center justify-between py-1">
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                      <p className="text-xs font-black tabular-nums leading-none text-white">{value}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Streaks */}
-              <div>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Streaks</p>
-                <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Streaks</p>
+                <div className="flex flex-col gap-0.5">
                   {[
-                    ["Longest Win Streak", longestWinStreak, "#fbbf24"],
-                    ["Longest Podium Streak", longestPodiumStreak, "#C4C4C4"],
-                    ["Longest Points Streak", longestPointsStreak, "#22C55E"],
-                  ].map(([label, value, color]) => (
-                    <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-lg font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
+                    ["Longest Win Streak", longestWinStreak],
+                    ["Longest Podium Streak", longestPodiumStreak],
+                    ["Longest Points Streak", longestPointsStreak],
+                  ].map(([label, value]) => (
+                    <div key={label as string} className="flex items-center justify-between py-1">
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                      <p className="text-xs font-black tabular-nums leading-none text-white">{value}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Recovery */}
-              <div>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Recovery</p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Recovery</p>
+                <div className="flex flex-col gap-0.5">
                   {[
-                    ["Wins from P10+", winsFromOutsideT10, "#22C55E"],
-                    ["Podiums from P10+", podiumsFromOutsideT10, "#3B82F6"],
-                    ["Total Pos Gained", totalPosGained, "#A855F7"],
-                    ["Avg Gain/Recovery", `+${avgGain}`, "#22C55E"],
-                  ].map(([label, value, color]) => (
-                    <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
+                    ["Wins from P10+", winsFromOutsideT10],
+                    ["Podiums from P10+", podiumsFromOutsideT10],
+                    ["Total Pos Gained", totalPosGained],
+                    ["Avg Gain/Recovery", `+${avgGain}`],
+                  ].map(([label, value]) => (
+                    <div key={label as string} className="flex items-center justify-between py-1">
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                      <p className="text-xs font-black tabular-nums leading-none text-white">{value}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Misc */}
-              <div>
-                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Other</p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mb-1.5 font-display">Other</p>
+                <div className="flex flex-col gap-0.5">
                   {[
-                    ["Races Led (est)", careerRacesLed, "#FFD700"],
-                    ["Pos Gain/Race", `+${posGainedPerRace.toFixed(1)}`, "#22C55E"],
-                    ["Points Finishes", pointsFinishesCount, "#3B82F6"],
-                    ["Top 10 Finishes", top10FinishesCount, "#A1A1AA"],
-                  ].map(([label, value, color]) => (
-                    <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                      <p className="text-base font-black tabular-nums leading-none" style={{ color: color as string }}>{value}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
+                    ["Races Led (est)", careerRacesLed],
+                    ["Pos Gain/Race", `+${posGainedPerRace.toFixed(1)}`],
+                    ["Points Finishes", pointsFinishesCount],
+                    ["Top 10 Finishes", top10FinishesCount],
+                  ].map(([label, value]) => (
+                    <div key={label as string} className="flex items-center justify-between py-1">
+                      <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                      <p className="text-xs font-black tabular-nums leading-none text-white">{value}</p>
                     </div>
                   ))}
                 </div>
