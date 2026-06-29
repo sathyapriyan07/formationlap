@@ -19,7 +19,7 @@ export default function DriverDetail() {
   const [allDrivers, setAllDrivers] = useState<Driver[]>([]);
   const [circuits, setCircuits] = useState<CircuitType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [teamTab, setTeamTab] = useState<"shared" | "h2h">("shared");
+
   const [selectedResultYear, setSelectedResultYear] = useState<number>(0);
   const [resultFilter, setResultFilter] = useState<"career" | "season" | "team">("season");
   const [selectedTeamId, setSelectedTeamId] = useState<string>("");
@@ -112,19 +112,29 @@ export default function DriverDetail() {
 
   // Team-wise stats for this driver (all race results + all sprint results across all seasons)
   const teamMap: Map<string, Constructor> = new Map(constructors.map((c) => [c.id, c]));
-  const teamStats: Record<string, { wins: number; podiums: number; poles: number; points: number }> = {};
+  const teamStats: Record<string, { wins: number; podiums: number; poles: number; points: number; races: number }> = {};
   for (const r of results) {
-    if (!teamStats[r.constructorId]) teamStats[r.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    if (!teamStats[r.constructorId]) teamStats[r.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0, races: 0 };
+    teamStats[r.constructorId].races += 1;
     teamStats[r.constructorId].points += r.points;
     if (r.position === 1) teamStats[r.constructorId].wins += 1;
     if (r.position >= 1 && r.position <= 3) teamStats[r.constructorId].podiums += 1;
     if (Number(r.grid) === 1) teamStats[r.constructorId].poles += 1;
   }
   for (const s of allDriverSprints) {
-    if (!teamStats[s.constructorId]) teamStats[s.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0 };
+    if (!teamStats[s.constructorId]) teamStats[s.constructorId] = { wins: 0, podiums: 0, poles: 0, points: 0, races: 0 };
     teamStats[s.constructorId].points += s.points;
   }
 
+  const teamYears: Record<string, { start: number; end: number }> = {};
+  for (const r of results) {
+    if (!teamYears[r.constructorId]) teamYears[r.constructorId] = { start: Infinity, end: -Infinity };
+    const season = raceSeasonMap.get(r.raceId);
+    if (season) {
+      if (season < teamYears[r.constructorId].start) teamYears[r.constructorId].start = season;
+      if (season > teamYears[r.constructorId].end) teamYears[r.constructorId].end = season;
+    }
+  }
 
   // Shared podiums — teammates on the podium together
   const driverPodiumRaceIds = new Set(results.filter((r) => r.position >= 1 && r.position <= 3).map((r) => r.raceId));
@@ -463,180 +473,85 @@ export default function DriverDetail() {
         }
       `}</style>
       
-      {/* Cinematic Hero Cover Section */}
-      <div className="relative w-full min-h-[70vh] overflow-hidden flex items-end" style={{ backgroundColor: "#0E1215" }}>
-        <img
-          src={driver.bannerUrl || driver.imageUrl}
-          alt={`${driver.givenName} ${driver.familyName}`}
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          style={{ filter: "brightness(0.4) contrast(1.05)" }}
-        />
-        {/* Carbon fiber texture */}
-        <div className="absolute inset-0 opacity-20" style={{
-          backgroundImage: `
-            repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px),
-            repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px)
-          `,
-        }} />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.7) 100%)" }} />
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
-
-        {/* Team color accent stripe */}
-        {team && (
-          <div className="absolute bottom-0 left-0 right-0 z-10 h-0.5" style={{ backgroundColor: team.colorCode || "#E10600" }} />
-        )}
-
-        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 md:pb-12">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <div className="flex items-center space-x-6">
-              <div className="relative w-24 h-24 md:w-36 md:h-36 rounded-full overflow-hidden shrink-0 bg-[#111]" style={{ border: "2px solid rgba(255,255,255,0.1)" }}>
-                <img
-                  src={driver.poleImageUrl || driver.imageUrl}
-                  alt={driver.familyName}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-
-              <div className="text-left">
-                <Link to="/drivers" className="inline-flex items-center gap-1.5 text-[10px] text-text-secondary hover:text-white mb-2 uppercase tracking-widest transition-colors group">
-                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-                  <span>Drivers Directory</span>
-                </Link>
-                <h1 className="font-display text-3xl md:text-6xl font-black text-white leading-none tracking-tight">
-                  {driver.givenName}{" "}
-                  <span className="uppercase text-white block md:inline">{driver.familyName}</span>
-                </h1>
-                <p className="text-[11px] tracking-widest text-text-secondary uppercase mt-2.5 flex items-center gap-2 font-semibold">
-                  <span className="bg-f1-red text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
-                  <span>{driver.code}</span>
-                  <span className="w-1 h-1 rounded-full bg-[#A1A1AA]" />
-                  {driver.nationalityImageUrl && <img src={driver.nationalityImageUrl} alt="" className="w-5 h-4 object-contain" />}
-                  <span>{driver.nationality}</span>
-                </p>
-              </div>
+      {/* Driver Header */}
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+        <Link to="/drivers" className="inline-flex items-center gap-1.5 text-[10px] text-text-secondary hover:text-white mb-4 uppercase tracking-widest transition-colors group">
+          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+          <span>Drivers Directory</span>
+        </Link>
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div className="flex flex-col md:flex-row md:items-center md:space-x-6">
+            <div className="relative w-40 h-40 md:w-52 md:h-52 shrink-0 mx-auto md:mx-0 overflow-hidden leading-none">
+              <img
+                src={driver.poleImageUrl || driver.imageUrl}
+                alt={driver.familyName}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-top block"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
             </div>
 
-            {team && (
-              <Link
-                to={`/teams/${team.id}`}
-                className="group flex items-center gap-3 rounded-[12px] overflow-hidden shrink-0 card-hover"
-                style={{
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  backgroundColor: "rgba(255,255,255,0.03)",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = team.colorCode || "#E10600";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)";
-                }}
-              >
-                <div className="flex items-center gap-3 px-4 py-3">
-                  <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-white/5 shrink-0">
-                    <img src={team.logoUrl || team.imageUrl} alt={team.name} className="w-6 h-6 object-contain" />
-                  </div>
-                  <div>
-                    <p className="text-[8px] text-text-secondary uppercase tracking-widest font-bold">Active Driver For</p>
-                    <p className="text-[11px] font-black uppercase tracking-wider" style={{ color: team.colorCode || "#E10600" }}>
-                      {team.name}
-                    </p>
-                  </div>
-                </div>
+            <div className="text-center md:text-left">
+              <h1 className="font-display text-2xl md:text-4xl font-black text-white leading-none tracking-tight">
+                {driver.givenName}{" "}
+                <span className="uppercase text-white block md:inline">{driver.familyName}</span>
+              </h1>
+              <p className="text-[11px] tracking-widest text-text-secondary uppercase mt-2.5 flex items-center gap-2 font-semibold">
+                <span className="bg-f1-red text-white text-[9px] font-black px-1.5 py-0.5 leading-none">#{driver.permanentNumber}</span>
+                <span>{driver.code}</span>
+                <span className="w-1 h-1 rounded-full bg-[#A1A1AA]" />
+                {driver.nationalityImageUrl && <img src={driver.nationalityImageUrl} alt="" className="w-5 h-4 object-contain" />}
+                <span>{driver.nationality}</span>
+              </p>
+            </div>
+          </div>
+
+          {team && (
+            <Link
+              to={`/teams/${team.id}`}
+              className="flex items-center gap-1.5 rounded-full border px-3 py-1.5 shrink-0"
+              style={{
+                borderColor: team.colorCode || "#E10600",
+                backgroundColor: team.colorCode || "#E10600",
+              }}
+            >
+              <img src={team.logoUrl || team.imageUrl} alt={team.name} className="w-8 h-8 object-contain shrink-0" />
+              <div className="flex flex-col">
+                <p className="text-[7px] uppercase tracking-widest font-bold leading-tight text-white/70">Active Driver For</p>
+                <p className="text-xs font-black uppercase tracking-wider leading-tight text-white">
+                  {team.name}
+                </p>
+              </div>
+            </Link>
+          )}
+        </div>
+
+        {/* Driver Legacy Panel */}
+        <div className="mt-6 flex flex-col sm:flex-row items-stretch gap-3">
+          {firstWin && (
+            <div className="flex-1 rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
+              <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">First Win</p>
+              <Link to={`/races/${firstWin.id}`} className="text-xs font-bold text-white hover:text-f1-red transition-colors block mt-1 leading-tight font-display">
+                {firstWin.name}
               </Link>
-            )}
-          </div>
-
-          {/* Driver Legacy Panel */}
-          <div className="mt-8 flex flex-wrap gap-3">
-            {/* First / Latest Win */}
-            {firstWin && (
-              <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">First Win</p>
-                <Link to={`/races/${firstWin.id}`} className="text-xs font-bold text-white hover:text-f1-red transition-colors block mt-1 leading-tight font-display">
-                  {firstWin.name}
-                </Link>
-                <p className="text-[9px] text-text-secondary mt-0.5">{firstWin.season}</p>
-              </div>
-            )}
-            {lastWin && lastWin.id !== firstWin?.id && (
-              <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">Latest Win</p>
-                <Link to={`/races/${lastWin.id}`} className="text-xs font-bold text-white hover:text-f1-red transition-colors block mt-1 leading-tight font-display">
-                  {lastWin.name}
-                </Link>
-                <p className="text-[9px] text-text-secondary mt-0.5">{lastWin.season}</p>
-              </div>
-            )}
-
-            {/* Career Timeline */}
-            {(() => {
-              const teamTimeline: { constructorId: string; seasonFrom: number; seasonTo: number }[] = [];
-              const seasonTeamMap = new Map<string, number[]>();
-              for (const r of results) {
-                const season = raceSeasonMap.get(r.raceId);
-                if (season == null) continue;
-                if (!seasonTeamMap.has(r.constructorId)) seasonTeamMap.set(r.constructorId, []);
-                seasonTeamMap.get(r.constructorId)!.push(season);
-              }
-              for (const [cid, seasons] of seasonTeamMap.entries()) {
-                const sorted = [...new Set(seasons)].sort((a, b) => a - b);
-                teamTimeline.push({ constructorId: cid, seasonFrom: sorted[0], seasonTo: sorted[sorted.length - 1] });
-              }
-              teamTimeline.sort((a, b) => a.seasonFrom - b.seasonFrom);
-
-              if (teamTimeline.length === 0) return null;
-
-              return (
-                <div className="rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
-                  <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold mb-2 font-display">Career Timeline</p>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {teamTimeline.map((entry, idx) => {
-                      const tm = constructors.find((c) => c.id === entry.constructorId);
-                      const tmColor = tm?.colorCode || "#E10600";
-                      const isCurrent = entry.seasonTo >= latestYear;
-                      return (
-                        <div key={entry.constructorId} className="flex items-center gap-1">
-                          {idx > 0 && <span className="text-[#1C1C1C] text-[10px]">→</span>}
-                          <Link
-                            to={`/teams/${entry.constructorId}`}
-                            className="group relative flex items-center gap-1.5 px-2.5 py-1.5 border transition-colors rounded-[6px]"
-                            style={{
-                              borderColor: isCurrent ? tmColor : "rgba(255,255,255,0.06)",
-                              backgroundColor: isCurrent ? `${tmColor}15` : "transparent",
-                            }}
-                            onMouseEnter={(e) => {
-                              (e.currentTarget as HTMLElement).style.borderColor = tmColor;
-                              (e.currentTarget as HTMLElement).style.backgroundColor = `${tmColor}20`;
-                            }}
-                            onMouseLeave={(e) => {
-                              (e.currentTarget as HTMLElement).style.borderColor = isCurrent ? tmColor : "rgba(255,255,255,0.06)";
-                              (e.currentTarget as HTMLElement).style.backgroundColor = isCurrent ? `${tmColor}15` : "transparent";
-                            }}
-                          >
-                            {tm?.logoUrl && (
-                              <img src={tm.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />
-                            )}
-                            <span className="text-[10px] font-bold uppercase text-white font-display">
-                              {tm?.name || entry.constructorId}
-                            </span>
-                            <span className="text-[8px] text-text-secondary ml-0.5">
-                              {entry.seasonFrom}{entry.seasonTo !== entry.seasonFrom ? `-${entry.seasonTo}` : ""}
-                            </span>
-                          </Link>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
+              <p className="text-[9px] text-text-secondary mt-0.5">{firstWin.season}</p>
+            </div>
+          )}
+          {lastWin && lastWin.id !== firstWin?.id && (
+            <div className="flex-1 rounded-[12px] border p-3" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
+              <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">Latest Win</p>
+              <Link to={`/races/${lastWin.id}`} className="text-xs font-bold text-white hover:text-f1-red transition-colors block mt-1 leading-tight font-display">
+                {lastWin.name}
+              </Link>
+              <p className="text-[9px] text-text-secondary mt-0.5">{lastWin.season}</p>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* Right Column: Team-wise Performance & Results */}
         <div className="lg:col-span-12 space-y-6">
@@ -648,20 +563,20 @@ export default function DriverDetail() {
                 <span>{selectedResultYear} Season Stats</span>
               </h3>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3">
+            <div className="flex flex-col p-3 gap-1">
               {[
-                ["Points", seasonPoints, "#E10600"],
-                ["Wins", seasonWins, "#fbbf24"],
-                ["Podiums", seasonPodiums, "#C4C4C4"],
-                ["Poles", seasonPoles, "#E10600"],
-                ["Races", seasonRacesEntered, "#A1A1AA"],
-                ["Fastest Laps", seasonFastestLaps, "#A1A1AA"],
-                ["Top 10s", seasonTop10s, "#A1A1AA"],
-                ["Best Finish", seasonBestFinish < 999 ? `P${seasonBestFinish}` : "-", seasonBestFinish === 1 ? "#fbbf24" : "#A1A1AA"],
-              ].map(([label, value, accentColor]) => (
-                <div key={label as string} className="rounded-[12px] border p-2.5 text-center" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.3)" }}>
-                  <p className="text-lg md:text-xl font-black tabular-nums leading-none" style={{ color: accentColor as string }}>{value}</p>
-                  <p className="text-[7px] uppercase tracking-widest text-text-secondary font-bold mt-1 font-display">{label as string}</p>
+                ["Points", seasonPoints],
+                ["Wins", seasonWins],
+                ["Podiums", seasonPodiums],
+                ["Poles", seasonPoles],
+                ["Races", seasonRacesEntered],
+                ["Fastest Laps", seasonFastestLaps],
+                ["Top 10s", seasonTop10s],
+                ["Best Finish", seasonBestFinish < 999 ? `P${seasonBestFinish}` : "-"],
+              ].map(([label, value]) => (
+                <div key={label as string} className="flex items-center justify-between rounded-[12px] px-3 py-2.5" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                  <p className="text-[9px] uppercase tracking-widest text-text-secondary font-bold font-display">{label as string}</p>
+                  <p className="text-sm font-black tabular-nums leading-none text-white">{value}</p>
                 </div>
               ))}
             </div>
@@ -675,7 +590,7 @@ export default function DriverDetail() {
               </h3>
             </div>
 
-            <div className="divide-y divide-white/[0.04]">
+            <div className="flex flex-col p-3 gap-1">
               {Object.entries(teamStats)
                 .filter(([, s]) => s.wins > 0 || s.podiums > 0 || s.poles > 0 || s.points > 0)
                 .sort(([, a], [, b]) => b.points - a.points)
@@ -683,21 +598,22 @@ export default function DriverDetail() {
                   const tm = teamMap.get(constructorId);
                   const teamColor = tm?.colorCode || "#E10600";
                   return (
-                    <div key={constructorId} className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors" style={{ borderLeft: `3px solid ${teamColor}` }}>
-                      <Link to={`/teams/${constructorId}`} className="flex items-center gap-2 min-w-0 flex-1">
+                    <div key={constructorId} className="rounded-[12px]" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                      <Link to={`/teams/${constructorId}`} className="flex items-center gap-2 px-3 py-2.5 border-b border-white/[0.04]">
                         {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-5 h-5 object-contain shrink-0" /> : <div className="w-5 h-5 shrink-0 rounded-full" style={{ backgroundColor: teamColor }} />}
-                        <span className="text-[11px] font-bold uppercase tracking-widest truncate" style={{ color: teamColor }}>{tm?.name || constructorId}</span>
+                        <span className="text-[9px] font-bold uppercase tracking-widest truncate text-white">{tm?.name || constructorId}</span>
                       </Link>
-                      <div className="flex items-center gap-4 shrink-0">
+                      <div className="flex flex-col gap-px px-3 py-1.5">
                         {[
+                          { label: "Races", val: stats.races },
                           { label: "Wins", val: stats.wins },
-                          { label: "Pod", val: stats.podiums },
-                          { label: "Pol", val: stats.poles },
-                          { label: "Pts", val: stats.points },
+                          { label: "Podiums", val: stats.podiums },
+                          { label: "Poles", val: stats.poles },
+                          { label: "Points", val: stats.points },
                         ].map((s) => (
-                          <div key={s.label} className="text-center min-w-[32px]">
-                            <p className="text-xs font-black tabular-nums leading-none" style={{ color: teamColor }}>{s.val}</p>
-                            <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">{s.label}</p>
+                          <div key={s.label} className="flex items-center justify-between py-1">
+                            <p className="text-[8px] uppercase tracking-widest text-text-secondary font-bold font-display">{s.label}</p>
+                            <p className="text-xs font-black tabular-nums leading-none text-white">{s.val}</p>
                           </div>
                         ))}
                       </div>
@@ -708,217 +624,159 @@ export default function DriverDetail() {
                 <div className="py-6 text-center text-text-secondary text-xs">No performance data recorded for this driver.</div>
               )}
             </div>
+          </div>
 
-            {/* Tab Buttons */}
-            <div className="flex border-b border-white/5">
-              {(["shared", "h2h"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setTeamTab(tab)}
-                  className={`px-4 py-2.5 text-[9px] font-bold uppercase tracking-widest transition-all cursor-pointer font-display ${
-                    teamTab === tab
-                      ? "text-f1-red border-b-2 border-f1-red -mb-px"
-                      : "text-text-secondary hover:text-white hover:bg-white/[0.02]"
-                  }`}
-                >
-                  {tab === "shared" ? "Shared / 1-2" : "H2H"}
-                </button>
-              ))}
+          {/* Shared Podiums & 1-2 Finishes */}
+          <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
+            <div className="p-3 border-b border-white/5">
+              <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
+                <Users className="w-3.5 h-3.5 text-f1-red" />
+                <span>Shared Podiums &amp; 1-2 Finishes</span>
+              </h3>
             </div>
 
             {(() => {
-              if (teamTab === "shared") {
-                // Build 1-2 details map
-                const sharedTop2Details: Record<string, { raceId: string; myPos: number; partnerPos: number }[]> = {};
-                for (const raceId of driverTop2RaceIds) {
-                  const top2 = allResults.filter((r) => r.raceId === raceId && r.position >= 1 && r.position <= 2);
-                  const myResult = top2.find((r) => r.driverId === id);
-                  for (const pf of top2) {
-                    if (pf.driverId === id) continue;
-                    if (!sharedTop2Details[pf.driverId]) sharedTop2Details[pf.driverId] = [];
-                    sharedTop2Details[pf.driverId].push({ raceId, myPos: myResult?.position || 0, partnerPos: pf.position });
-                  }
+              const sharedTop2Details: Record<string, { raceId: string; myPos: number; partnerPos: number }[]> = {};
+              for (const raceId of driverTop2RaceIds) {
+                const top2 = allResults.filter((r) => r.raceId === raceId && r.position >= 1 && r.position <= 2);
+                const myResult = top2.find((r) => r.driverId === id);
+                for (const pf of top2) {
+                  if (pf.driverId === id) continue;
+                  if (!sharedTop2Details[pf.driverId]) sharedTop2Details[pf.driverId] = [];
+                  sharedTop2Details[pf.driverId].push({ raceId, myPos: myResult?.position || 0, partnerPos: pf.position });
                 }
-                // Merge all drivers that appear in either shared podiums or 1-2s
-                const allDriverIds = [...new Set([...sharedPodiumRanking.map(([d]) => d), ...sharedTop2Ranking.map(([d]) => d)])];
-                if (allDriverIds.length === 0) return (
-                  <div className="py-8 text-center">
-                    <Users className="w-6 h-6 text-gray-600 mx-auto mb-2" />
-                    <p className="text-text-secondary text-xs">No shared podiums or 1-2 finishes recorded.</p>
-                  </div>
-                );
-                const merged = allDriverIds
-                  .map((driverId) => ({
-                    driverId,
-                    shared: sharedPodiumCounts[driverId] || 0,
-                    onetwo: sharedTop2Counts[driverId] || 0,
-                    details: sharedTop2Details[driverId] || [],
-                  }))
-                  .sort((a, b) => b.shared - a.shared || b.onetwo - a.onetwo);
-                const visible = merged.slice(0, showAllShared ? undefined : INITIAL_SHARED_ROWS);
-                return (
-                  <div>
-                    {/* Card list */}
-                    <div className="divide-y divide-white/[0.04]">
-                      {visible.map((row, idx) => {
-                        const dr = allDrivers.find((d) => d.id === row.driverId);
-                        const isExpanded = expandedOneTwoRow === row.driverId;
-                        const myP1 = row.details.filter((d) => d.myPos === 1).length;
-                        const myP2 = row.details.filter((d) => d.myPos === 2).length;
-                        const partnerP1 = row.details.filter((d) => d.partnerPos === 1).length;
-                        const partnerP2 = row.details.filter((d) => d.partnerPos === 2).length;
-                        return (
-                          <div key={row.driverId} className="cursor-pointer"
-                            onClick={() => row.onetwo > 0 && setExpandedOneTwoRow(isExpanded ? null : row.driverId)}
-                          >
-                            <div className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors">
-                              <span className="text-sm font-black tabular-nums w-6 shrink-0 text-center leading-none text-text-secondary font-display">{idx + 1}</span>
-                              <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-[#1A1A22]">
-                                {(dr?.poleImageUrl || dr?.imageUrl) && (
-                                  <img src={dr.poleImageUrl || dr.imageUrl} alt="" className="w-full h-full object-cover object-top" />
-                                )}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <Link to={`/drivers/${row.driverId}`} className="text-sm font-black uppercase text-white group-hover:text-f1-red transition-colors truncate font-display" onClick={(e) => e.stopPropagation()}>
-                                  {dr ? dr.familyName : row.driverId}
-                                </Link>
-                              </div>
-                              <div className="text-right min-w-[48px]">
-                                <p className="text-sm font-black tabular-nums leading-none text-white font-display">{row.shared || "—"}</p>
-                                <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">Shared</p>
-                              </div>
-                              <div className="text-right min-w-[48px]">
-                                <p className="text-sm font-black tabular-nums leading-none text-white font-display">{row.onetwo || "—"}</p>
-                                <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">1-2</p>
-                              </div>
-                              <div className="w-6 shrink-0 text-right">
-                                {row.onetwo > 0 && (isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-f1-red" /> : <ChevronDown className="w-3.5 h-3.5 text-text-secondary" />)}
-                              </div>
+              }
+              const allDriverIds = [...new Set([...sharedPodiumRanking.map(([d]) => d), ...sharedTop2Ranking.map(([d]) => d)])];
+              if (allDriverIds.length === 0) return (
+                <div className="py-8 text-center">
+                  <Users className="w-6 h-6 text-gray-600 mx-auto mb-2" />
+                  <p className="text-text-secondary text-xs">No shared podiums or 1-2 finishes recorded.</p>
+                </div>
+              );
+              const merged = allDriverIds
+                .map((driverId) => ({
+                  driverId,
+                  shared: sharedPodiumCounts[driverId] || 0,
+                  onetwo: sharedTop2Counts[driverId] || 0,
+                  details: sharedTop2Details[driverId] || [],
+                }))
+                .sort((a, b) => b.shared - a.shared || b.onetwo - a.onetwo);
+              const visible = merged.slice(0, showAllShared ? undefined : INITIAL_SHARED_ROWS);
+              return (
+                <div>
+                  <div className="flex flex-col p-3 gap-1">
+                    {visible.map((row) => {
+                      const dr = allDrivers.find((d) => d.id === row.driverId);
+                      return (
+                        <div key={row.driverId} className="rounded-[12px] px-3 py-2.5 flex items-center gap-3" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                          <Link to={`/drivers/${row.driverId}`} className="flex items-center gap-2 min-w-0 flex-1">
+                            {dr?.nationalityImageUrl && <img src={dr.nationalityImageUrl} alt="" className="w-4 h-3 object-contain shrink-0" />}
+                            <span className="text-[9px] font-bold uppercase tracking-widest truncate text-white">{dr ? dr.familyName : row.driverId}</span>
+                          </Link>
+                          <div className="flex items-center gap-4 shrink-0">
+                            <div className="text-center min-w-[28px]">
+                              <p className="text-xs font-black tabular-nums leading-none text-white">{row.shared || "—"}</p>
+                              <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Shared</p>
                             </div>
-                            {isExpanded && (
-                              <div className="border-t border-white/5 px-4 py-3 ml-[72px]">
-                                <div className="grid grid-cols-2 gap-4">
-                                  <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary block mb-1.5 font-display">{driver?.familyName || "Driver"}</span>
-                                    <div className="flex items-center gap-3">
-                                      <div>
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">P1</span>
-                                        <p className="text-sm font-black text-white mt-0.5 font-display">{myP1}</p>
-                                      </div>
-                                      <div>
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">P2</span>
-                                        <p className="text-sm font-black text-f1-red mt-0.5 font-display">{myP2}</p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary block mb-1.5 font-display">{dr?.familyName || row.driverId}</span>
-                                    <div className="flex items-center gap-3">
-                                      <div>
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">P1</span>
-                                        <p className="text-sm font-black text-white mt-0.5 font-display">{partnerP1}</p>
-                                      </div>
-                                      <div>
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">P2</span>
-                                        <p className="text-sm font-black text-f1-red mt-0.5 font-display">{partnerP2}</p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
+                            <div className="text-center min-w-[28px]">
+                              <p className="text-xs font-black tabular-nums leading-none text-white">{row.onetwo || "—"}</p>
+                              <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">1-2</p>
+                            </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                    {merged.length > INITIAL_SHARED_ROWS && (
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {merged.length > INITIAL_SHARED_ROWS && (
+                    <div className="px-3 pb-3">
                       <button
                         onClick={() => setShowAllShared(!showAllShared)}
-                        className="flex items-center justify-center gap-1.5 mx-auto mt-3 px-4 py-2 rounded-[12px] border text-[9px] font-bold uppercase tracking-widest transition-all cursor-pointer text-text-secondary"
-                        style={{ borderColor: "rgba(255,255,255,0.06)" }}
-                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "#E10600"; (e.currentTarget as HTMLElement).style.color = "#fff"; }}
-                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.06)"; (e.currentTarget as HTMLElement).style.color = "#A1A1AA"; }}
+                        className="flex items-center justify-center gap-1.5 mx-auto mt-3 px-5 py-2.5 rounded-full text-[9px] font-bold uppercase tracking-widest transition-all cursor-pointer font-display backdrop-blur-xl bg-white/[0.06] text-white/50 hover:bg-white/[0.14] hover:text-white/80"
                       >
                         {showAllShared ? "Show Less" : `Show All (${merged.length})`}
                         <ChevronDown className={`w-3 h-3 transition-transform ${showAllShared ? "rotate-180" : ""}`} />
                       </button>
-                    )}
-                  </div>
-                );
-              }
-              if (teamTab === "h2h") {
-                if (teammateRanking.length === 0) return (
-                  <div className="py-8 text-center">
-                    <Users className="w-6 h-6 text-gray-600 mx-auto mb-2" />
-                    <p className="text-text-secondary text-xs">No teammate head-to-head data available.</p>
-                  </div>
-                );
-                return (
-                  <div>
-                    <div className="divide-y divide-white/[0.04]">
-                      {teammateRanking.map(([driverId, h2h]) => {
-                        const dr = allDrivers.find((d) => d.id === driverId);
-                        const sharedConstructorId = allResults.find((ar) => ar.driverId === driverId && results.some((r) => r.raceId === ar.raceId && r.constructorId === ar.constructorId))?.constructorId;
-                        const tmTeam = sharedConstructorId ? teamMap.get(sharedConstructorId) : undefined;
-                        const teamColor = tmTeam?.colorCode || "#E10600";
-                        const qualiTotal = h2h.qualifying.won + h2h.qualifying.lost;
-                        const raceTotal = h2h.race.won + h2h.race.lost;
-                        const qualiPct = qualiTotal > 0 ? Math.round((h2h.qualifying.won / qualiTotal) * 100) : 0;
-                        const racePct = raceTotal > 0 ? Math.round((h2h.race.won / raceTotal) * 100) : 0;
-                        const isExpanded = expandedH2HRow === driverId;
-                        return (
-                          <div key={driverId} className="cursor-pointer"
-                            onClick={() => setExpandedH2HRow(isExpanded ? null : driverId)}
-                          >
-                            <div className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors" style={{ borderLeft: `3px solid ${teamColor}` }}>
-                              <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-[#1A1A22]">
-                                {(dr?.poleImageUrl || dr?.imageUrl) && (
-                                  <img src={dr.poleImageUrl || dr.imageUrl} alt="" className="w-full h-full object-cover object-top" />
-                                )}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Head-to-Head vs Teammates */}
+          <div className="rounded-[12px] border" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(255,255,255,0.03)" }}>
+            <div className="p-3 border-b border-white/5">
+              <h3 className="font-display font-semibold text-xs uppercase text-white flex items-center gap-2">
+                <Activity className="w-3.5 h-3.5 text-f1-red" />
+                <span>Head-to-Head vs Teammates</span>
+              </h3>
+            </div>
+
+            {(() => {
+              if (teammateRanking.length === 0) return (
+                <div className="py-8 text-center">
+                  <Users className="w-6 h-6 text-gray-600 mx-auto mb-2" />
+                  <p className="text-text-secondary text-xs">No teammate head-to-head data available.</p>
+                </div>
+              );
+              return (
+                <div className="flex flex-col p-3 gap-1">
+                  {teammateRanking.map(([driverId, h2h]) => {
+                    const dr = allDrivers.find((d) => d.id === driverId);
+                    const sharedConstructorId = allResults.find((ar) => ar.driverId === driverId && results.some((r) => r.raceId === ar.raceId && r.constructorId === ar.constructorId))?.constructorId;
+                    const tmTeam = sharedConstructorId ? teamMap.get(sharedConstructorId) : undefined;
+                    const teamColor = tmTeam?.colorCode || "#E10600";
+                    const qualiTotal = h2h.qualifying.won + h2h.qualifying.lost;
+                    const raceTotal = h2h.race.won + h2h.race.lost;
+                    const qualiPct = qualiTotal > 0 ? Math.round((h2h.qualifying.won / qualiTotal) * 100) : 0;
+                    const racePct = raceTotal > 0 ? Math.round((h2h.race.won / raceTotal) * 100) : 0;
+                    const isExpanded = expandedH2HRow === driverId;
+                    return (
+                      <div key={driverId} className="cursor-pointer rounded-[12px]" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}
+                        onClick={() => setExpandedH2HRow(isExpanded ? null : driverId)}
+                      >
+                        <div className="flex items-center gap-3 px-3 py-2.5">
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            {tmTeam?.logoUrl ? <img src={tmTeam.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" /> : <div className="w-4 h-4 shrink-0 rounded-full" style={{ backgroundColor: teamColor }} />}
+                            <span className="text-[9px] font-bold uppercase tracking-widest truncate text-white">{dr ? dr.familyName : driverId}</span>
+                          </div>
+                          <div className="flex items-center gap-4 shrink-0">
+                            <div className="text-center min-w-[36px]">
+                              <p className="text-xs font-black tabular-nums leading-none text-white">{h2h.qualifying.won}<span className="text-text-secondary font-normal">-</span>{h2h.qualifying.lost}</p>
+                              <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Quali</p>
+                            </div>
+                            <div className="text-center min-w-[36px]">
+                              <p className="text-xs font-black tabular-nums leading-none text-f1-red">{h2h.race.won}<span className="text-text-secondary font-normal">-</span>{h2h.race.lost}</p>
+                              <p className="text-[6px] uppercase tracking-widest text-text-secondary mt-0.5">Race</p>
+                            </div>
+                            <div className="w-4 shrink-0 text-right">
+                              {isExpanded ? <ChevronUp className="w-3 h-3 text-f1-red" /> : <ChevronDown className="w-3 h-3 text-text-secondary" />}
+                            </div>
+                          </div>
+                        </div>
+                        {isExpanded && (
+                          <div className="border-t border-white/5 px-3 py-2.5 ml-0">
+                            <div className="flex items-center gap-6">
+                              <div>
+                                <span className="text-[7px] font-bold uppercase tracking-widest text-text-secondary">Qualifying %</span>
+                                <p className="text-xs font-black text-white mt-0.5 font-display">{qualiPct}%</p>
                               </div>
-                              <div className="flex-1 min-w-0">
-                                <Link to={`/drivers/${driverId}`} className="text-sm font-black uppercase text-white group-hover:text-f1-red transition-colors truncate font-display" onClick={(e) => e.stopPropagation()}>
-                                  {dr ? dr.familyName : driverId}
-                                </Link>
+                              <div>
+                                <span className="text-[7px] font-bold uppercase tracking-widest text-text-secondary">Race %</span>
+                                <p className="text-xs font-black text-f1-red mt-0.5 font-display">{racePct}%</p>
                               </div>
-                              <div className="text-right min-w-[48px]">
-                                <p className="text-sm font-black tabular-nums leading-none text-white font-display">{h2h.qualifying.won}<span className="text-text-secondary font-normal">-</span>{h2h.qualifying.lost}</p>
-                                <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">Quali</p>
-                              </div>
-                              <div className="text-right min-w-[48px]">
-                                <p className="text-sm font-black tabular-nums leading-none text-f1-red font-display">{h2h.race.won}<span className="text-text-secondary font-normal">-</span>{h2h.race.lost}</p>
-                                <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">Race</p>
-                              </div>
-                              <div className="w-6 shrink-0 text-right">
-                                {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-f1-red" /> : <ChevronDown className="w-3.5 h-3.5 text-text-secondary" />}
+                              <div>
+                                <span className="text-[7px] font-bold uppercase tracking-widest text-text-secondary">Races Together</span>
+                                <p className="text-xs font-black text-white mt-0.5 font-display">{qualiTotal}</p>
                               </div>
                             </div>
-                            {isExpanded && (
-                              <div className="border-t border-white/5 px-4 py-3 ml-[52px]">
-                                <div className="flex items-center gap-6">
-                                  <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Qualifying %</span>
-                                    <p className="text-sm font-black text-white mt-0.5 font-display">{qualiPct}%</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Race %</span>
-                                    <p className="text-sm font-black text-f1-red mt-0.5 font-display">{racePct}%</p>
-                                  </div>
-                                  <div>
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-text-secondary">Races Together</span>
-                                    <p className="text-sm font-black text-white mt-0.5 font-display">{qualiTotal}</p>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              }
-              return null;
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
             })()}
           </div>
 
@@ -931,45 +789,48 @@ export default function DriverDetail() {
             </div>
 
             {currentTeamId || previousTeams.length > 0 ? (
-              <div className="divide-y divide-white/[0.04]">
+              <div className="flex flex-col">
                 {currentTeamId && team && (
-                  <div className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors" style={{ borderLeft: `3px solid ${team.colorCode || "#E10600"}` }}>
-                    <Link to={`/teams/${team.id}`} className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-white/5 flex items-center justify-center">
-                        <img src={team.logoUrl || team.imageUrl} alt={team.name} className="w-6 h-6 object-contain" />
+                  <div>
+                    <div className="px-3 pt-3 pb-1">
+                      <span className="text-[7px] font-bold uppercase tracking-widest text-white font-display">Current</span>
+                    </div>
+                    <div className="px-3 pb-2">
+                      <div className="rounded-[12px] px-3 py-2.5 flex items-center gap-3" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                        <Link to={`/teams/${team.id}`} className="flex items-center gap-2 min-w-0 flex-1">
+                          {team.logoUrl ? <img src={team.logoUrl} alt={team.name} className="w-5 h-5 object-contain shrink-0" /> : <div className="w-5 h-5 shrink-0 rounded-full" style={{ backgroundColor: team.colorCode || "#E10600" }} />}
+                          <span className="text-[9px] font-bold uppercase tracking-widest truncate text-white">{team.name}</span>
+                        </Link>
+                        {teamYears[team.id] && (
+                          <span className="text-[8px] text-text-secondary font-bold tabular-nums shrink-0">{teamYears[team.id].start} - {String(teamYears[team.id].end).slice(-2)}</span>
+                        )}
                       </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[8px] text-f1-red uppercase tracking-widest font-bold leading-tight font-display">Current</span>
-                        <span className="text-sm font-black uppercase tracking-wider truncate" style={{ color: team.colorCode || "#E10600" }}>{team.name}</span>
-                      </div>
-                    </Link>
-                    <div className="text-right shrink-0">
-                      <p className="text-sm font-black tabular-nums leading-none" style={{ color: team.colorCode || "#E10600" }}>{teamStats[team.id]?.points || 0}</p>
-                      <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">PTS</p>
                     </div>
                   </div>
                 )}
-                {previousTeams.map((tid) => {
-                  const tm = teamMap.get(tid);
-                  const tc = tm?.colorCode || "#E10600";
-                  return (
-                    <div key={tid} className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors" style={{ borderLeft: `3px solid ${tc}` }}>
-                      <Link to={`/teams/${tid}`} className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-white/5 flex items-center justify-center">
-                          {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-6 h-6 object-contain" /> : <div className="w-6 h-6 rounded-full" style={{ backgroundColor: tc }} />}
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-[8px] text-text-secondary uppercase tracking-widest font-bold leading-tight font-display">Previous</span>
-                          <span className="text-sm font-black uppercase tracking-wider truncate block" style={{ color: tc }}>{tm?.name || tid}</span>
-                        </div>
-                      </Link>
-                      <div className="text-right shrink-0">
-                        <p className="text-sm font-black tabular-nums leading-none" style={{ color: tc }}>{teamStats[tid]?.points || 0}</p>
-                        <p className="text-[7px] uppercase tracking-widest text-text-secondary mt-0.5">PTS</p>
-                      </div>
+                {previousTeams.length > 0 && (
+                  <div>
+                    <div className="px-3 pb-1">
+                      <span className="text-[7px] font-bold uppercase tracking-widest text-white font-display">Previous</span>
                     </div>
-                  );
-                })}
+                    <div className="px-3 pb-3 flex flex-col gap-1">
+                      {previousTeams.map((tid) => {
+                        const tm = teamMap.get(tid);
+                        return (
+                          <div key={tid} className="rounded-[12px] px-3 py-2.5 flex items-center gap-3" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                            <Link to={`/teams/${tid}`} className="flex items-center gap-2 min-w-0 flex-1">
+                              {tm?.logoUrl ? <img src={tm.logoUrl} alt={tm.name} className="w-5 h-5 object-contain shrink-0" /> : <div className="w-5 h-5 shrink-0 rounded-full" style={{ backgroundColor: tm?.colorCode || "#E10600" }} />}
+                              <span className="text-[9px] font-bold uppercase tracking-widest truncate text-white">{tm?.name || tid}</span>
+                            </Link>
+                            {teamYears[tid] && (
+                              <span className="text-[8px] text-text-secondary font-bold tabular-nums shrink-0">{teamYears[tid].start} - {String(teamYears[tid].end).slice(-2)}</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="py-8 text-center">
@@ -991,10 +852,10 @@ export default function DriverDetail() {
                   <button
                     key={mode}
                     onClick={() => setResultFilter(mode)}
-                    className={`text-[9px] uppercase font-bold tracking-wider px-3 py-1.5 border rounded-[12px] transition-all cursor-pointer ${
+                    className={`px-4 py-2 rounded-full text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer backdrop-blur-xl ${
                       resultFilter === mode
-                        ? "text-f1-red border-f1-red/40"
-                        : "text-text-secondary border-white/5 hover:border-white/20"
+                        ? "bg-white/20 text-white"
+                        : "bg-white/[0.06] text-white/50 hover:bg-white/[0.12] hover:text-white/80"
                     }`}
                   >
                     {mode === "career" ? "Career" : mode === "season" ? "Season" : "Team"}
@@ -2156,7 +2017,7 @@ export default function DriverDetail() {
             {driver.biography.length > 200 && (
               <button
                 onClick={() => setBioExpanded(!bioExpanded)}
-                className="mt-2 text-[10px] font-bold uppercase tracking-widest text-f1-red hover:text-white transition-colors cursor-pointer"
+                className="mt-2 px-4 py-2 rounded-full text-[9px] font-bold uppercase tracking-widest transition-all cursor-pointer backdrop-blur-xl bg-white/[0.06] text-white/50 hover:bg-white/[0.14] hover:text-white/80"
               >
                 {bioExpanded ? "Show Less" : "Read More"}
               </button>
