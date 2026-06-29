@@ -485,7 +485,7 @@ export default function DriverDetail() {
                 src={driver.poleImageUrl || driver.imageUrl}
                 alt={driver.familyName}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-top block brightness-125"
+                className="w-full h-full object-cover object-top block brightness-150"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
             </div>
