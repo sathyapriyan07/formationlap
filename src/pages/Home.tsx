@@ -249,49 +249,57 @@ export default function Home() {
             }
           >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Drivers */}
+              {/* Drivers Podium */}
               <div style={{ backgroundColor: "var(--app-surface)", border: "1px solid var(--app-border)" }}>
                 <div className="px-5 py-3.5" style={{ borderBottom: "1px solid var(--app-border)" }}>
                   <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary">Drivers</p>
                 </div>
-                <div className="divide-y divide-white/[0.04]">
-                  {topDrivers.slice(0, 5).map(([driverId, pts], i) => {
-                    const driver = drivers.find((d) => d.id === driverId);
-                    const teamId = driver ? getDriverConstructorId(driver.id, allResults, races) : null;
-                    const team = teamId ? constructors.find((c) => c.id === teamId) : null;
-                    const posColors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
-                    const color = i <= 2 ? posColors[i] : "var(--app-muted)";
-                    const maxPts = topDrivers[0]?.[1] || 1;
-                    return (
-                      <Link
-                        key={driverId}
-                        to={`/drivers/${driverId}`}
-                        className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-bg-elevated"
-                        style={{ borderLeft: `3px solid ${team?.colorCode || "#E10600"}` }}
-                      >
-                        <span className="w-6 text-sm font-bold tabular-nums text-center font-mono" style={{ color }}>{i + 1}</span>
-                        <div className="w-9 h-9 rounded-full overflow-hidden shrink-0" style={{ backgroundColor: "var(--app-bg-elevated)" }}>
-                          {(driver?.poleImageUrl || driver?.imageUrl) && (
-                            <img src={driver.poleImageUrl || driver.imageUrl} alt="" className="w-full h-full object-cover object-top" />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-bold text-white leading-tight truncate">{driver?.familyName || driverId}</p>
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />}
-                            <span className="text-[10px] text-text-secondary truncate">{team?.name || "—"}</span>
+                <div className="flex items-end justify-center gap-3 md:gap-4 px-5 pt-6 pb-8">
+                  {(() => {
+                    const podiumOrder = [1, 0, 2];
+                    const colors = ["#fbbf24", "#C4C4C4", "#cd7f32"];
+                    const sizes = ["flex-[1]", "flex-[1]", "flex-[1]"];
+                    const heights = ["h-40", "h-40", "h-40"];
+
+                    return podiumOrder.map((idx) => {
+                      const entry = topDrivers[idx];
+                      if (!entry) return null;
+                      const [driverId, pts] = entry;
+                      const driver = drivers.find((d) => d.id === driverId);
+                      const teamId = driver ? getDriverConstructorId(driver.id, allResults, races) : null;
+                      const team = teamId ? constructors.find((c) => c.id === teamId) : null;
+                      const position = idx + 1;
+                      const color = colors[idx] || "var(--app-muted)";
+                      const size = sizes[idx];
+                      const imgHeight = heights[idx];
+
+                      return (
+                        <Link
+                          key={driverId}
+                          to={`/drivers/${driverId}`}
+                          className={`${size} flex flex-col items-center text-center group`}
+                        >
+                          <div className={`relative w-full ${imgHeight} overflow-hidden mb-2`}>
+                            {(driver?.poleImageUrl || driver?.imageUrl) && (
+                              <img
+                                src={driver.poleImageUrl || driver.imageUrl}
+                                alt=""
+                                className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                              />
+                            )}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                            <div className="absolute bottom-0 left-0 right-0 h-0.5" style={{ backgroundColor: team?.colorCode || "#E10600" }} />
                           </div>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <p className="text-base font-bold tabular-nums text-white font-mono">{pts}</p>
+                          <div className="flex items-center gap-1.5 mt-1.5">
+                            {team?.logoUrl && <img src={team.logoUrl} alt="" className="w-4 h-4 object-contain shrink-0" />}
+                            <p className="text-sm font-bold text-white leading-tight truncate">{driver?.code || driverId}</p>
+                          </div>
+                          <p className="text-base font-bold tabular-nums text-white font-mono mt-1">{pts}</p>
                           <p className="text-[8px] uppercase tracking-widest text-text-secondary">PTS</p>
-                        </div>
-                        <div className="w-16 h-1 shrink-0 hidden sm:block" style={{ backgroundColor: "rgba(255,255,255,0.06)" }}>
-                          <div className="h-full transition-all" style={{ width: `${Math.max(8, (pts / maxPts) * 100)}%`, backgroundColor: color }} />
-                        </div>
-                      </Link>
-                    );
-                  })}
+                        </Link>
+                      );
+                    });
+                  })()}
                 </div>
               </div>
 
