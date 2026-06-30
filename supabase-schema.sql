@@ -167,6 +167,7 @@ create table if not exists circuits (
   "lapRecordHolder" text not null default '',
   "lapRecordYear" text not null default '',
   "imageUrl" text not null default '',
+  "heroImageUrl" text not null default '',
   "mapSvg" text default '',
   biography text not null default '',
   featured boolean not null default false

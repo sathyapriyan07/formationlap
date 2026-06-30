@@ -910,6 +910,15 @@ export default function AdminCRUD() {
                       onUrlChange={(url) => setFormCircuit({ ...formCircuit, imageUrl: url })}
                     />
                   </div>
+                  <div className="md:col-span-3">
+                    <ImageUpload
+                      currentUrl={formCircuit.heroImageUrl || ""}
+                      entity="circuits"
+                      id={formCircuit.id || "new"}
+                      label="Hero Banner Image"
+                      onUrlChange={(url) => setFormCircuit({ ...formCircuit, heroImageUrl: url })}
+                    />
+                  </div>
                 </>
               )}
 

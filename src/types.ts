@@ -54,6 +54,7 @@ export interface Circuit {
   lapRecordHolder: string;
   lapRecordYear: string;
   imageUrl: string;
+  heroImageUrl?: string;
   mapSvg?: string; // Inline SVG layout or simple outline
   biography: string;
   featured: boolean;
