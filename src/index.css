@@ -32,27 +32,27 @@
   --color-f1-white: #FFFFFF;
   --color-f1-silver: #C0C0C0;
 
-  /* Surface colors */
-  --color-bg-base: #0A0A0A;
-  --color-bg-surface: #141414;
-  --color-bg-elevated: #1C1C1C;
-  --color-bg-overlay: #242424;
+  /* Surface colors (overridden per theme) */
+  --color-bg-base: var(--app-bg);
+  --color-bg-surface: var(--app-surface);
+  --color-bg-elevated: var(--app-bg-elevated);
+  --color-bg-overlay: var(--app-bg-overlay);
 
-  /* Text colors */
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #A1A1AA;
-  --color-text-tertiary: #52525B;
+  /* Text colors (overridden per theme) */
+  --color-text-primary: var(--app-text);
+  --color-text-secondary: var(--app-muted);
+  --color-text-tertiary: var(--app-soft);
   --color-text-accent: #E10600;
 
   /* Status colors */
   --color-live: #FF1E00;
-  --color-completed: #22C55E;
+  --color-completed: #16A34A;
   --color-upcoming: #3B82F6;
   --color-sprint: #7C3AED;
 
-  /* Border colors */
-  --color-border: rgba(255,255,255,0.08);
-  --color-border-strong: rgba(255,255,255,0.16);
+  /* Border colors (overridden per theme) */
+  --color-border: var(--app-border);
+  --color-border-strong: var(--app-border-strong);
 
   /* Podium colors */
   --color-p1: #fbbf24;
@@ -63,28 +63,56 @@
   --color-f1: #E10600;
   --color-f1-hover: #cc0000;
   --color-f1-dark: #000000;
-  --color-f1-card: #111111;
-  --color-f1-grey: rgba(255,255,255,0.06);
-  --color-f1-mid: #71717A;
-  --color-f1-silver: #A1A1AA;
+  --color-f1-card: var(--app-surface);
+  --color-f1-grey: var(--app-border);
+  --color-f1-mid: var(--app-soft);
+  --color-f1-silver: var(--app-muted);
   --color-dark-950: #000000;
   --color-dark-900: #000000;
   --color-dark-800: #111111;
   --color-dark-700: #1C1C1C;
 }
 
+/* ── DARK THEME (default) ── */
 :root {
-  --app-bg: #0A0A0A;
-  --app-bg-elevated: #050505;
-  --app-surface: #141414;
-  --app-surface-2: #0c0c0c;
+  --app-bg: #090909;
+  --app-bg-elevated: #131313;
+  --app-surface: #181818;
+  --app-surface-2: #111111;
+  --app-bg-overlay: #1f1f1f;
   --app-border: rgba(255,255,255,0.08);
   --app-border-strong: rgba(255,255,255,0.16);
-  --app-text: #ffffff;
+  --app-text: #F5F5F5;
   --app-muted: #A1A1AA;
-  --app-soft: #71717A;
-  --app-navbar: rgba(10,10,10,0.95);
-  --app-footer: #0A0A0A;
+  --app-soft: #52525B;
+  --app-navbar: rgba(9,9,9,0.95);
+  --app-footer: #090909;
+  --app-shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --app-shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+  --app-shadow-lg: 0 16px 36px rgba(0,0,0,0.5);
+  --app-glass: rgba(255,255,255,0.04);
+  --app-invert: 0;
+}
+
+/* ── LIGHT THEME ── */
+[data-theme="light"] {
+  --app-bg: #F7F8FA;
+  --app-bg-elevated: #FCFCFD;
+  --app-surface: #FFFFFF;
+  --app-surface-2: #F3F4F6;
+  --app-bg-overlay: #FFFFFF;
+  --app-border: #E5E7EB;
+  --app-border-strong: #D1D5DB;
+  --app-text: #101828;
+  --app-muted: #475467;
+  --app-soft: #98A2B3;
+  --app-navbar: rgba(247,248,250,0.92);
+  --app-footer: #F7F8FA;
+  --app-shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --app-shadow-md: 0 8px 24px rgba(0,0,0,0.08);
+  --app-shadow-lg: 0 16px 36px rgba(0,0,0,0.12);
+  --app-glass: rgba(0,0,0,0.02);
+  --app-invert: 1;
 }
 
 /* Base */
@@ -98,7 +126,7 @@
     min-height: 100vh;
     overflow-x: hidden;
     scrollbar-width: thin;
-    scrollbar-color: #E10600 #000000;
+    scrollbar-color: #E10600 var(--app-bg-elevated);
   }
 
   *, *::before, *::after {
@@ -106,8 +134,8 @@
   }
 
   ::-webkit-scrollbar { width: 4px; height: 4px; }
-  ::-webkit-scrollbar-track { background: #000000; }
-  ::-webkit-scrollbar-thumb { background: #1C1C1C; border-radius: 0; }
+  ::-webkit-scrollbar-track { background: var(--app-bg); }
+  ::-webkit-scrollbar-thumb { background: var(--app-bg-elevated); border-radius: 0; }
   ::-webkit-scrollbar-thumb:hover { background: #E10600; }
 
   a { text-decoration: none; color: inherit; }
@@ -144,7 +172,7 @@
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, #1C1C1C 25%, #242424 50%, #1C1C1C 75%);
+  background: linear-gradient(90deg, var(--app-bg-elevated) 25%, var(--app-surface) 50%, var(--app-bg-elevated) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
 }
@@ -156,4 +184,18 @@
 
 .animate-fade-slide-up {
   animation: fadeSlideUp 0.3s ease-out;
+}
+
+/* F1 utility classes using theme tokens */
+[data-theme="light"] .btn-f1 {
+  background-color: #E10600;
+  color: #ffffff;
+}
+[data-theme="light"] .btn-f1-secondary {
+  background-color: transparent;
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+[data-theme="light"] .text-white\/* override for light theme headings *\/ {
+  color: var(--app-text);
 }

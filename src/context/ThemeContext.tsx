@@ -1,46 +1,61 @@
-import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, ReactNode, useCallback } from "react";
 
-export type ThemeType = "dark-cinema" | "technical-white";
+export type ThemeMode = "light" | "dark" | "system";
 
 interface ThemeContextType {
-  theme: ThemeType;
-  toggleTheme: () => void;
-  setTheme: (theme: ThemeType) => void;
+  mode: ThemeMode;
+  resolved: "light" | "dark";
+  setMode: (mode: ThemeMode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function getStoredMode(): ThemeMode {
+  if (typeof window === "undefined") return "dark";
+  const stored = localStorage.getItem("f1db-theme");
+  if (stored === "light" || stored === "dark" || stored === "system") return stored;
+  return "dark";
+}
+
+function getSystemTheme(): "light" | "dark" {
+  if (typeof window === "undefined") return "dark";
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function applyTheme(resolved: "light" | "dark") {
+  const root = document.documentElement;
+  root.dataset.theme = resolved;
+  root.classList.toggle("theme-light", resolved === "light");
+  root.classList.toggle("theme-dark", resolved === "dark");
+  root.style.colorScheme = resolved;
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeType>(() => {
-    if (typeof window === "undefined") return "dark-cinema";
-    const stored = window.localStorage.getItem("f1db-theme");
-    return stored === "technical-white" ? "technical-white" : "dark-cinema";
-  });
+  const [mode, setModeState] = useState<ThemeMode>(getStoredMode);
+
+  const resolved = useMemo<"light" | "dark">(() => {
+    if (mode === "system") return getSystemTheme();
+    return mode;
+  }, [mode]);
 
   useEffect(() => {
-    // Keep the DOM in sync whenever the theme changes.
-    const root = document.documentElement;
-    const body = document.body;
-    root.dataset.theme = theme;
-    body.dataset.theme = theme;
-    root.classList.toggle("theme-light", theme === "technical-white");
-    body.classList.toggle("theme-light", theme === "technical-white");
-    root.classList.toggle("theme-dark", theme === "dark-cinema");
-    body.classList.toggle("theme-dark", theme === "dark-cinema");
-    root.style.colorScheme = theme === "technical-white" ? "light" : "dark";
-    body.style.colorScheme = theme === "technical-white" ? "light" : "dark";
-    localStorage.setItem("f1db-theme", theme);
-  }, [theme]);
+    applyTheme(resolved);
+    localStorage.setItem("f1db-theme", mode);
+  }, [mode, resolved]);
 
-  const toggleTheme = () => {
-    setThemeState((current) => (current === "dark-cinema" ? "technical-white" : "dark-cinema"));
-  };
+  useEffect(() => {
+    if (mode !== "system") return;
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const handler = () => applyTheme(mq.matches ? "light" : "dark");
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, [mode]);
 
-  const setTheme = (nextTheme: ThemeType) => {
-    setThemeState(nextTheme);
-  };
+  const setMode = useCallback((next: ThemeMode) => {
+    setModeState(next);
+  }, []);
 
-  const value = useMemo(() => ({ theme, toggleTheme, setTheme }), [theme]);
+  const value = useMemo(() => ({ mode, resolved, setMode }), [mode, resolved, setMode]);
 
   return (
     <ThemeContext.Provider value={value}>
@@ -51,8 +66,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 export function useTheme() {
   const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
+  if (!context) throw new Error("useTheme must be used within a ThemeProvider");
   return context;
 }

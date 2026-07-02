@@ -393,6 +393,7 @@ export default function AdminCRUD() {
         lapRecordHolder: "Holder",
         lapRecordYear: "2026",
         imageUrl: "",
+        heroImageUrl: "",
         biography: "",
         featured: false
       });

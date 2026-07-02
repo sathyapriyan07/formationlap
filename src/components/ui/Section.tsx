@@ -18,7 +18,7 @@ export default function Section({ eyebrow, title, action, children, className = 
               {eyebrow}
             </p>
           )}
-          <h2 className="text-heading md:text-title font-bold uppercase text-white tracking-tight">
+          <h2 className="text-heading md:text-title font-bold uppercase tracking-tight" style={{ color: "var(--app-text)" }}>
             {title}
           </h2>
         </div>

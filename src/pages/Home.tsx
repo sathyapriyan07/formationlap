@@ -4,7 +4,6 @@ import { db } from "../lib/db";
 import { Driver, Constructor, Circuit, Race, RaceResult, SprintResult } from "../types";
 import { getDriverConstructorId } from "../lib/teamLinks";
 import PageTransition from "../components/PageTransition";
-import Badge from "../components/ui/Badge";
 import Section from "../components/ui/Section";
 import HorizontalRail from "../components/ui/HorizontalRail";
 import { ChevronRight } from "lucide-react";
@@ -266,7 +265,7 @@ export default function Home() {
                           <div className="absolute inset-0" style={{ background: "linear-gradient(to top, var(--app-bg) 0%, transparent 50%)" }} />
                           <div className="relative z-10 h-full flex flex-col justify-between p-4">
                             <div className="flex items-start justify-between">
-                              <Badge variant="upcoming">R{rc.round}</Badge>
+                              <span className="text-[10px] font-bold font-mono text-text-secondary">R{rc.round}</span>
                             </div>
                             <div>
                               <p className="text-sm font-bold uppercase text-white leading-tight line-clamp-2">{rc.name}</p>

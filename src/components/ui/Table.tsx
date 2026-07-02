@@ -52,7 +52,8 @@ export default function Table<T extends Record<string, unknown>>({
           {data.map((item, idx) => (
             <tr
               key={String(item[keyField])}
-              className={`transition-colors hover:bg-bg-elevated ${idx % 2 === 1 ? "bg-white/[0.02]" : ""}`}
+              className={`transition-colors hover:bg-bg-elevated ${idx % 2 === 1 ? "" : ""}`}
+              style={{ backgroundColor: idx % 2 === 1 ? "var(--app-glass)" : "transparent" }}
             >
               {columns.map((col) => (
                 <td

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 import { Home, Flag, Users, Building2, Map, Trophy, Search } from "lucide-react";
+import ThemeSwitcher from "./ThemeSwitcher";
 
 const NAV_LINKS = [
   { name: "Home", path: "/" },
@@ -43,7 +44,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-full">
             <Link to="/" className="flex items-center gap-0.5 shrink-0" aria-label="FOneGrid Home">
               <span className="text-lg font-black uppercase tracking-tight text-f1-red">F</span>
-              <span className="text-lg font-black uppercase tracking-tight text-white">OneGrid</span>
+              <span className="text-lg font-black uppercase tracking-tight" style={{ color: "var(--app-text)" }}>OneGrid</span>
             </Link>
 
             <div className="flex items-center gap-1 h-full">
@@ -70,13 +71,17 @@ export default function Navbar() {
               })}
             </div>
 
-            <Link
-              to="/search"
-              aria-label="Search"
-              className="w-10 h-10 flex items-center justify-center transition-colors text-text-secondary hover:text-white"
-            >
-              <Search className="w-4 h-4" />
-            </Link>
+            <div className="flex items-center gap-1">
+              <ThemeSwitcher />
+              <Link
+                to="/search"
+                aria-label="Search"
+                className="w-9 h-9 flex items-center justify-center transition-colors rounded-lg"
+                style={{ color: "var(--app-muted)" }}
+              >
+                <Search className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </nav>
