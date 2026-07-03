@@ -24,6 +24,7 @@ export default function RaceDetail() {
   const [practiceResults, setPracticeResults] = useState<PracticeResult[]>([]);
 
   const [activePracticeSession, setActivePracticeSession] = useState<"FP1" | "FP2" | "FP3">("FP1");
+  const [activeQualiTab, setActiveQualiTab] = useState<"q1" | "q2" | "q3">("q1");
 
 
 
@@ -658,7 +659,7 @@ export default function RaceDetail() {
               {/* Qualifying + Starting Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 {/* Qualifying Classifications */}
-                <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5 md:p-6">
+                <div>
                   <h2 className="flex items-center gap-2 text-xs font-semibold uppercase text-white mb-4">
                     <Zap className="w-3.5 h-3.5 text-f1-red" />
                     <span>Qualifying Classifications</span>
@@ -675,31 +676,120 @@ export default function RaceDetail() {
                           </div>
                         );
                       }
-                      const sortedByPos = [...qResults].sort((a, b) => a.position - b.position);
+
+                      const sessions = ["q1", "q2", "q3"] as const;
+
+                      const getSessionResults = (session: typeof sessions[number]) =>
+                        qResults
+                          .filter((q) => {
+                            if (session === "q1") return q.q1 && q.q1 !== "-";
+                            if (session === "q2") return q.q2 && q.q2 !== "-";
+                            return q.q3 && q.q3 !== "-";
+                          })
+                          .sort((a, b) => {
+                            const timeA = parseQualifyingTimeToSeconds(getSessionTime(a, session));
+                            const timeB = parseQualifyingTimeToSeconds(getSessionTime(b, session));
+                            if (timeA === null && timeB === null) return 0;
+                            if (timeA === null) return 1;
+                            if (timeB === null) return -1;
+                            return timeA - timeB;
+                          });
+
+                      const getSessionTime = (q: (typeof qResults)[0], session: typeof sessions[number]) => {
+                        if (session === "q1") return q.q1;
+                        if (session === "q2") return q.q2;
+                        return q.q3;
+                      };
+
+                      const sessionResults = getSessionResults(activeQualiTab);
+
+                      if (sessionResults.length === 0) {
+                        return (
+                          <div className="text-center py-6">
+                            <Zap className="w-6 h-6 text-zinc-600 mx-auto mb-2" />
+                            <p className="text-zinc-500 text-xs font-medium">No Results for {activeQualiTab.toUpperCase()}</p>
+                          </div>
+                        );
+                      }
+
+                      const validTimes = sessionResults
+                        .map((q) => parseQualifyingTimeToSeconds(getSessionTime(q, activeQualiTab)))
+                        .filter((t): t is number => t !== null);
+                      const reference = validTimes.length > 0 ? Math.min(...validTimes) : null;
+
+                      const formatSessionGap = (time: string): string => {
+                        const seconds = parseQualifyingTimeToSeconds(time);
+                        if (seconds === null || reference === null) return "-";
+                        const gap = seconds - reference;
+                        return Math.abs(gap) < 0.0005 ? "-" : `+${gap.toFixed(3)}s`;
+                      };
+
                       return (
-                        <div className="space-y-1">
-                          {sortedByPos.map((qRes) => {
-                            const driverInfo = allDrivers.find((d) => d.id === qRes.driverId);
-                            const hasQ1 = qRes.q1 && qRes.q1 !== "-";
-                            const hasQ2 = qRes.q2 && qRes.q2 !== "-";
-                            const hasQ3 = qRes.q3 && qRes.q3 !== "-";
-                            return (
-                              <div key={qRes.id} className="bg-zinc-950 border border-zinc-800 rounded-lg p-2 flex justify-between items-center text-xs">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span className="font-mono text-zinc-400 w-7 shrink-0">P{qRes.position}</span>
-                                  <Link to={driverInfo ? `/drivers/${driverInfo.id}` : "#"} className="font-bold text-white hover:text-red-400 hover:underline transition-colors truncate">
-                                    {driverInfo ? driverInfo.familyName.toUpperCase() : "UNKNOWN"}
-                                  </Link>
+                        <>
+                          <div className="flex gap-1 mb-4">
+                            {sessions.map((s) => (
+                              <button
+                                key={s}
+                                onClick={() => setActiveQualiTab(s)}
+                                className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                                  activeQualiTab === s
+                                    ? "text-f1 border-b-2 border-f1 bg-f1/5"
+                                    : "text-text-secondary hover:text-white"
+                                }`}
+                              >
+                                {s.toUpperCase()}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-2">
+                            {sessionResults.map((qRes, idx) => {
+                              const driverInfo = allDrivers.find((d) => d.id === qRes.driverId);
+                              const teamInfo = allTeams.find((c) => c.id === qRes.constructorId);
+                              const time = getSessionTime(qRes, activeQualiTab);
+                              const sessionGap = formatSessionGap(time);
+                              return (
+                                <div
+                                  key={qRes.id}
+                                  className="rounded-lg border border-zinc-800 bg-zinc-950 flex flex-col overflow-hidden"
+                                >
+                                  {driverInfo?.imageUrl && (
+                                    <div className="h-16 overflow-hidden relative">
+                                      <div className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-b from-transparent to-zinc-950 z-10" />
+                                      <img
+                                        src={driverInfo.imageUrl}
+                                        alt=""
+                                        className="w-full h-full object-cover object-top"
+                                      />
+                                    </div>
+                                  )}
+                                  <div className="flex-1 p-2 min-w-0">
+                                    <div className="flex items-center gap-1 mb-0.5">
+                                      <span className="font-mono font-bold text-[10px] text-zinc-400">
+                                        P{idx + 1}
+                                      </span>
+                                    </div>
+                                    <Link
+                                      to={driverInfo ? `/drivers/${driverInfo.id}` : "#"}
+                                      className="font-bold text-[11px] truncate block leading-tight text-white hover:text-red-400 hover:underline"
+                                    >
+                                      {driverInfo ? driverInfo.familyName.toUpperCase() : "UNKNOWN"}
+                                    </Link>
+                                    {teamInfo && (
+                                      <span className="text-[9px] text-zinc-500 truncate block leading-tight">{teamInfo.name}</span>
+                                    )}
+                                    <div className="flex items-baseline gap-1 mt-1">
+                                      <span className="font-mono text-[10px] text-zinc-300">
+                                        {time}
+                                      </span>
+                                      <span className="font-mono text-[8px] text-zinc-600">{sessionGap}</span>
+                                    </div>
+                                  </div>
                                 </div>
-                                <div className="flex items-center gap-2 shrink-0">
-                                  {hasQ1 && <span className="font-mono text-zinc-500 text-[10px]">{qRes.q1}</span>}
-                                  {hasQ2 && <span className="font-mono text-zinc-400">{qRes.q2}</span>}
-                                  {hasQ3 && <span className="font-mono text-red-400 font-semibold">{qRes.q3}</span>}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
+                              );
+                            })}
+                          </div>
+                        </>
                       );
                     })()
                   ) : (
