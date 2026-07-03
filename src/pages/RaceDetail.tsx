@@ -753,11 +753,11 @@ export default function RaceDetail() {
                                   key={qRes.id}
                                   className="rounded-lg border border-zinc-800 bg-zinc-950 flex flex-col overflow-hidden"
                                 >
-                                  {driverInfo?.imageUrl && (
-                                    <div className="h-16 overflow-hidden relative">
+                                  {driverInfo?.imageUrlEven && (
+                                    <div className="h-8 overflow-hidden relative">
                                       <div className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-b from-transparent to-zinc-950 z-10" />
                                       <img
-                                        src={driverInfo.imageUrl}
+                                        src={driverInfo.imageUrlEven}
                                         alt=""
                                         className="w-full h-full object-cover object-top"
                                       />
